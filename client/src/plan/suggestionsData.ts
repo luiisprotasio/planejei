@@ -1,4 +1,5 @@
 import fitJson from "../../../data/fit.json";
+import { compareScores } from "../../../shared/recommend.ts";
 import type { Fit, Suggestion } from "../../../shared/types.ts";
 import { readableName } from "../home/facade.ts";
 
@@ -18,15 +19,26 @@ function better(title: string, other: string) {
   return (mixed(title) - mixed(other) || title.normalize("NFD").length - other.normalize("NFD").length) > 0;
 }
 
-export function themes(titles: string[]) {
-  const found = new Map<string, string>();
+/** The names of the themes, those that score more in the chosen areas first. */
+export function themes(titles: string[], areas: string[]) {
+  const found = new Map<string, { title: string; scores: number[] }>();
   for (const raw of titles) {
     const title = raw.replace(PREFIX, "").replace(SUFFIX, "");
+    const scores = areas.map((area) => fit.topics[raw]?.scores[area] ?? 0);
     const key = plain(title);
     const other = found.get(key);
-    if (other === undefined || better(title, other)) found.set(key, title);
+    if (other === undefined) {
+      found.set(key, { title, scores });
+      continue;
+    }
+    // One theme under two names: the better spelling and the higher scores.
+    if (better(title, other.title)) other.title = title;
+    if (compareScores(scores, other.scores) < 0) other.scores = scores;
   }
-  return [...found.values()].map(readableName).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  return [...found.values()]
+    .map(({ title, scores }) => ({ name: readableName(title), scores }))
+    .sort((a, b) => compareScores(a.scores, b.scores) || a.name.localeCompare(b.name, "pt-BR"))
+    .map(({ name }) => name);
 }
 
 export function needsReview(suggestions: Suggestion[], data: Fit = fit) {
