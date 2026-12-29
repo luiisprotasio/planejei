@@ -585,6 +585,28 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   line-height: 1.25;
 }
 
+/* On a computer the board takes the whole screen. It comes after the widths it replaces. */
+@media (min-width: 900px) {
+  .container.plan:has(.board-view) {
+    max-width: none;
+  }
+
+  /* The last column stops before the "+" button. */
+  .board-scroll {
+    padding-right: 96px;
+    scroll-padding-inline-end: 96px;
+  }
+
+  .board {
+    gap: 56px;
+  }
+
+  .kol,
+  .board .intended-invite {
+    width: 17.5rem;
+  }
+}
+
 @media (max-width: 600px) {
   .kol,
   .board .intended-invite {
