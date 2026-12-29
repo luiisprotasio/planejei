@@ -303,7 +303,7 @@
     "ICE054": null,
     "ICE067": null,
     "ICE068": null,
-    "ICE071": { "scores": { "software": 2, "data-ai": 9, "math": 2, "product": 1 }, "reviewed": false },
+    "ICE071": { "scores": { "software": 2, "data-ai": 6, "math": 2, "product": 1 }, "reviewed": false },
     "ICE072": { "scores": { "software": 2, "data-ai": 10, "math": 3, "product": 2 }, "reviewed": false },
     "ICE075": null,
     "ICE137": { "scores": { "software": 1, "data-ai": 2, "theory": 2, "math": 6 }, "reviewed": false },
