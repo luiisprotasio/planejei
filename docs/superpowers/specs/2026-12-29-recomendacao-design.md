@@ -18,60 +18,71 @@ O estudante informa curso, versão, percurso e um ou dois perfis; o sistema orde
 | Semelhança entre ementa e perfil | Pouco trabalho; só 204 de 453 matérias têm ementa | Descartada |
 | IA na consulta | Texto livre; custo e justificativa inventada | Descartada como motor da ordenação; a IA do estudante entra pelo MCP e usa as mesmas regras |
 
-## Áreas
+## Notas por área
 
-`software`, `data_ai`, `systems_networks`, `security`, `theory`, `algebra_analysis`, `statistics`,
-`optimization`, `hardware`, `graphics_games`, `hci`, `management`, `information_science`, `physics`.
+Decidido em 29/12/2026, no lugar dos pesos e dos três níveis de afinidade. Com três níveis, dezenas de matérias empatavam e "Tópicos" passava na frente por ser ofertada todo semestre.
 
-Cada matéria tem uma área principal e até duas secundárias. Matérias de tópicos são classificadas pelo tema.
-Atividades como estágio, monitoria e iniciação científica não recebem área: aparecem à parte.
+Cada optativa tem uma nota inteira de 0 a 10 em cada uma das sete áreas que o estudante escolhe: Engenharia de Software; Dados e IA; Sistemas, Redes e Segurança; Pesquisa e Teoria da Computação; Matemática; Produto, Gestão e Empreendedorismo; Hardware e Embarcados.
 
-## Perfis (peso de 0 a 3 por área; omitida = 0)
+| Nota | Quer dizer | Exemplo |
+|---|---|---|
+| 10 | É a própria área: quem segue a área cursa | Mineração de Dados em Dados e IA |
+| 9 | Assunto central da área | Recuperação de Informação em Dados e IA |
+| 7 e 8 | Parte da área ou ferramenta muito usada nela | Análise de Regressão em Dados e IA |
+| 4 a 6 | Ajuda, mas o foco é outro | Pesquisa Operacional em Dados e IA |
+| 1 a 3 | Relação distante | |
+| 0 | Sem relação | |
 
-| Perfil | 3 | 2 | 1 |
-|---|---|---|---|
-| Engenharia de Software | software | hci, systems_networks | security, management, data_ai, graphics_games |
-| Dados e IA | data_ai | statistics, optimization | algebra_analysis, software, graphics_games |
-| Sistemas, Redes e Segurança | systems_networks, security | hardware | software, theory |
-| Pesquisa e Teoria da Computação | theory | optimization, algebra_analysis | data_ai, security |
-| Matemática | algebra_analysis | statistics, optimization, theory | physics, data_ai |
-| Produto, Gestão e Empreendedorismo | management | hci, information_science | software, data_ai |
-| Hardware e Embarcados | hardware | systems_networks, physics | software |
+A nota sai do nome e da ementa, quando há ementa. Ela mede só o assunto: frequência de oferta e dificuldade não entram.
+Atividades como estágio, monitoria e iniciação científica não recebem nota.
 
-Hardware e Embarcados existe porque Engenharia de Computação tem 74 optativas ENG, ELT e ELE,
-que ficariam quase sem recomendação nos outros perfis.
+## Uma ou duas áreas
 
-## Dois perfis
+O estudante escolhe uma ou duas áreas, com o mesmo peso (decidido em 29/12/2026). Com três ou mais, quase tudo seria recomendado.
 
-O estudante escolhe um ou dois perfis, com o mesmo peso (decidido em 29/12/2026). Com três ou mais, quase tudo seria recomendado.
+| Faixa | Uma área | Duas áreas |
+|---|---|---|
+| Destaque | 9 ou 10 | 9 ou 10 em alguma, ou soma acima de 16 |
+| Boa opção | 7 ou 8 | 7 ou 8 em alguma, ou soma de 12 ou mais |
+| Relacionada | 4 a 6 | 4 a 6 em alguma |
+| Fora das sugestões | até 3 | até 3 nas duas |
 
-- A afinidade é calculada em cada perfil, e vale a maior.
-- "Serve para as duas": afinidade média ou alta nos dois perfis. Dentro do mesmo nível, essas vêm primeiro.
-- Cada sugestão diz de qual perfil veio, ou que serve para os dois.
+## Base do curso
+
+Pedido do usuário em 29/12/2026: nos primeiros períodos, as matérias de base vêm em primeiro. A lista é uma proposta nossa, fica em `data/base.json` e só tem obrigatórias do 1º ao 3º período do currículo atual.
+
+| Curso | Base |
+|---|---|
+| Todos | PDS I (DCC203), PDS II (DCC219), Introdução à Lógica Computacional (DCC638), Matemática Discreta (DCC216), Estrutura de Dados (DCC221) |
+| Matemática Computacional, também | Cálculo I, II e III (MAT001, MAT039, MAT002), Geometria Analítica e Álgebra Linear (MAT038), Álgebra Linear I (MAT048) |
+| Ciência de Dados, também | Fundamentos de Ciência de Dados (ICE071), Cálculo I e II (MAT001, MAT039), Geometria Analítica e Álgebra Linear (MAT038), Estatística Básica (EST229), Probabilidade (EST241) |
+| Engenharia de Computação, também | Cálculo I (MAT001), Cálculo de Várias Variáveis (MAT042), Geometria Analítica e Álgebra Linear (MAT038), Análise de Circuitos Elétricos I (ELE064), Sistemas Digitais (ELT124) |
+
+A base não depende das áreas escolhidas. Matéria de base que falta no plano continua em primeiro em qualquer período: quem deixou Cálculo I para trás também a vê no topo.
 
 ## Regras
 
 1. **Candidatas:** matérias do percurso ainda não cursadas nem já planejadas.
 2. **Obrigatórias:** lista própria, por período sugerido. O perfil não as altera.
 3. **Pré-requisitos:** não cumprido = "ainda bloqueada", mostrando o que falta. Desconhecido = aviso, sem bloquear.
-4. **Afinidade:** maior valor entre o peso da área principal e metade do peso das secundárias.
-   Alta a partir de 2,5; média a partir de 1,5; baixa acima de 0; sem afinidade = fora da lista, mas encontrável na busca.
-5. **Ordem:** nível de afinidade; depois as que servem para os dois perfis; depois quantas matérias de afinidade média ou alta ela destrava; depois frequência de oferta; por fim, código.
-6. **Oferta:** proporção dos semestres registrados e padrão par/ímpar. Matéria de outro departamento = "sem histórico", sem perder posição por isso.
+4. **Faixa:** pela tabela acima.
+5. **Ordem:** faixa; dentro dela, primeiro as que têm oferta recente ou histórico desconhecido; depois a maior nota somada à metade da outra; depois quantas matérias das duas primeiras faixas ela destrava; depois frequência de oferta; por fim, código.
+6. **Oferta:** proporção dos semestres registrados e padrão par/ímpar. Matéria DCC que não aparece em nenhum semestre registrado fica no fim da sua faixa, com aviso. Matéria de outro departamento = "sem histórico", sem perder posição por isso.
 7. **Grupos:** se a carga máxima do grupo já foi atingida, a matéria vai para o fim com aviso.
-8. **Explicação:** cada item traz os motivos e os avisos gerados pelas próprias regras.
+8. **Tópicos:** ficam em lista própria, depois das outras sugestões, porque o tema muda a cada semestre. Contam só os temas do semestre mais recente em que a matéria foi ofertada, e vale a nota do melhor.
+9. **Explicação:** cada item diz a nota em cada área escolhida, os motivos e os avisos gerados pelas próprias regras.
 
 ## Partes
 
-- `data/areas.json`: classificação das matérias e dos temas, com marca `reviewed`.
-- `data/profiles.json`: perfis e pesos.
+- `data/fit.json`: notas das matérias e dos temas, com marca `reviewed`.
+- `data/profiles.json`: as sete áreas.
 - Função pura `recommend(catalog, areas, profiles, student)` em TypeScript, sem rede nem banco.
 - Testes: um e dois perfis; pré-requisito cumprido, faltando e desconhecido; ordem; grupo cheio; matéria sem histórico;
-  todo perfil com ao menos cinco opções de afinidade média ou alta em cada curso, ou uma exceção registrada.
+  todo perfil com ao menos cinco opções nas duas primeiras faixas em cada curso, ou uma exceção registrada.
 
 ## Limites
 
-- Há 364 optativas distintas nas versões atuais. A primeira classificação é feita pelo Claude e fica como não revisada até uma pessoa do curso conferir.
+- Há 364 optativas distintas nas versões atuais. As primeiras notas são dadas por IA, conferidas por outra, e ficam como não revisadas até uma pessoa do curso conferir.
 - O perfil Matemática varia por curso: disciplinas MAT optativas são 15 em Computação, 16 em Sistemas, 4 em Dados,
   de 18 a 23 em Matemática Computacional e 3 em Engenharia de Computação. Em Dados, o perfil se apoia mais em estatística (26 EST).
 - O histórico cobre só a lista do DCC, então quase nada de Matemática e Estatística tem frequência.
