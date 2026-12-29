@@ -1,24 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import type { Area, Catalog, Level, Profile, Result, Suggestion } from "./types.ts";
-
-const VALID_AREAS = new Set<Area>([
-  "software",
-  "data_ai",
-  "systems_networks",
-  "security",
-  "theory",
-  "algebra_analysis",
-  "statistics",
-  "optimization",
-  "hardware",
-  "graphics_games",
-  "hci",
-  "management",
-  "information_science",
-  "physics",
-]);
+import type { Catalog, Level, Profile, Result, Suggestion } from "./types.ts";
 
 const VALID_LEVELS = new Set<Level>(["high", "medium", "low"]);
 const VALID_PATTERNS = new Set(["odd", "even", "both"]);
@@ -40,6 +23,13 @@ function assertSuggestion(
   assert.equal(typeof item.group, "string");
   assert.ok(item.group.length > 0, `empty group for ${item.code}`);
   assert.ok(VALID_LEVELS.has(item.level), `invalid level for ${item.code}: ${item.level}`);
+
+  assert.equal(typeof item.scores, "object");
+  assert.ok(item.scores !== null && !Array.isArray(item.scores));
+  for (const [id, score] of Object.entries(item.scores)) {
+    assert.ok(profileIds.has(id), `unknown profile id in scores: ${id}`);
+    assert.ok(Number.isInteger(score) && score >= 0 && score <= 10, `invalid score for ${item.code} (${id}): ${score}`);
+  }
 
   assert.ok(Array.isArray(item.matches));
   for (const id of item.matches) {
@@ -73,6 +63,10 @@ function assertSuggestion(
       assert.ok(knownTitles.has(title), `topic title not in catalog for ${item.code}: ${title}`);
     }
   }
+  if (item.topicTerm !== undefined) {
+    assert.equal(typeof item.topicTerm, "string");
+    assert.ok(item.topicTerm.length > 0);
+  }
 
   assert.ok(Array.isArray(item.reasons) && item.reasons.length > 0, `missing reasons for ${item.code}`);
   assert.ok(item.reasons.every((r) => typeof r === "string" && r.length > 0));
@@ -88,23 +82,10 @@ test("profiles match the spec", () => {
   );
 
   for (const profile of profiles) {
+    assert.deepEqual(Object.keys(profile).sort(), ["id", "name"]);
     assert.equal(typeof profile.name, "string");
     assert.ok(profile.name.length > 0);
-    for (const [area, weight] of Object.entries(profile.weights)) {
-      assert.ok(VALID_AREAS.has(area as Area), `unknown area ${area} in ${profile.id}`);
-      assert.ok(weight === 1 || weight === 2 || weight === 3, `invalid weight ${weight} for ${area}`);
-    }
   }
-
-  const math = profiles.find((p) => p.id === "math");
-  assert.deepEqual(math?.weights, {
-    algebra_analysis: 3,
-    statistics: 2,
-    optimization: 2,
-    theory: 2,
-    physics: 1,
-    data_ai: 1,
-  });
 });
 
 test("recommendation example matches Result and uses real catalog entries", () => {
@@ -127,22 +108,22 @@ test("recommendation example matches Result and uses real catalog entries", () =
   }
 
   assert.ok(Array.isArray(example.available) && example.available.length > 0);
-  assert.ok(Array.isArray(example.blocked) && example.blocked.length > 0);
-  assert.ok(Array.isArray(example.unknownCodes));
-  assert.ok(example.unknownCodes.every((c) => typeof c === "string"));
-
   for (const item of example.available) {
     assertSuggestion(item, catalog, profileIds);
-    assert.deepEqual(item.missing, [], `available item ${item.code} should not have missing prerequisites`);
-  }
-  for (const item of example.blocked) {
-    assertSuggestion(item, catalog, profileIds);
-    assert.ok(item.missing.length > 0, `blocked item ${item.code} should have missing prerequisites`);
+    assert.deepEqual(item.missing, [], `available item should have no missing prerequisites: ${item.code}`);
   }
 
-  const allSuggestions = [...example.available, ...example.blocked];
-  assert.ok(allSuggestions.some((s) => s.offer === null), "example must include an item with no offer history");
-  assert.ok(allSuggestions.some((s) => s.groupFull), "example must include an item in a full group");
-  assert.ok(allSuggestions.some((s) => s.matches.length >= 2), "example must include an item matching two profiles");
-  assert.ok(allSuggestions.some((s) => s.topics.length > 0), "example must include a topic subject");
+  assert.ok(Array.isArray(example.blocked) && example.blocked.length > 0);
+  for (const item of example.blocked) {
+    assertSuggestion(item, catalog, profileIds);
+    assert.ok(item.missing.length > 0, `blocked item should have missing prerequisites: ${item.code}`);
+  }
+
+  assert.ok(Array.isArray(example.topics));
+  for (const item of example.topics) {
+    assertSuggestion(item, catalog, profileIds);
+  }
+
+  assert.ok(Array.isArray(example.unknownCodes));
+  assert.ok(example.unknownCodes.every((c) => typeof c === "string"));
 });

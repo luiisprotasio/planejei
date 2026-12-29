@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { recommend } from "./recommend.ts";
-import type { Areas, Catalog, Profile } from "./types.ts";
+import type { Catalog, Fit, Profile, Suggestion } from "./types.ts";
 
-const LEVEL_LABELS = { high: "alta", medium: "média", low: "baixa" };
+const LEVEL_LABELS = { high: "destaque", medium: "boa opção", low: "relacionada" };
 const SHOWN_TOPICS = 3;
 
 function readJson<T>(relativePath: string): T {
@@ -18,7 +18,7 @@ if (!profileIds) {
 
 const result = recommend(
   readJson<Catalog>("../data/catalog.json"),
-  readJson<Areas>("../data/areas.json"),
+  readJson<Fit>("../data/fit.json"),
   readJson<Profile[]>("../data/profiles.json"),
   {
     course,
@@ -30,14 +30,22 @@ const result = recommend(
   },
 );
 
-result.available.slice(0, 10).forEach((item, index) => {
+function printSuggestion(item: Suggestion, index: number) {
   const hidden = item.topics.length - SHOWN_TOPICS;
   const rest = hidden > 0 ? ` e mais ${hidden}` : "";
-  const topics = item.topics.length > 0 ? ` [temas: ${item.topics.slice(0, SHOWN_TOPICS).join("; ")}${rest}]` : "";
-  console.log(`${index + 1}. ${item.code} ${item.name} (afinidade ${LEVEL_LABELS[item.level]})${topics}`);
+  const term = item.topicTerm ? ` (${item.topicTerm})` : "";
+  const topics = item.topics.length > 0 ? ` [temas${term}: ${item.topics.slice(0, SHOWN_TOPICS).join("; ")}${rest}]` : "";
+  console.log(`${index + 1}. ${item.code} ${item.name} (${LEVEL_LABELS[item.level]})${topics}`);
   for (const reason of item.reasons) console.log(`   motivo: ${reason}`);
   for (const warning of item.warnings) console.log(`   aviso: ${warning}`);
-});
+}
+
+result.available.slice(0, 10).forEach(printSuggestion);
+
+if (result.topics.length > 0) {
+  console.log("\nTópicos com tema da sua área:");
+  result.topics.slice(0, 5).forEach(printSuggestion);
+}
 
 if (result.unknownCodes.length > 0) {
   console.log(`Códigos fora do catálogo, ignorados: ${result.unknownCodes.join(", ")}`);

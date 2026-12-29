@@ -54,37 +54,19 @@ export type Catalog = {
   subjects: Record<string, Subject>;
 };
 
-export type Area =
-  | "software"
-  | "data_ai"
-  | "systems_networks"
-  | "security"
-  | "theory"
-  | "algebra_analysis"
-  | "statistics"
-  | "optimization"
-  | "hardware"
-  | "graphics_games"
-  | "hci"
-  | "management"
-  | "information_science"
-  | "physics";
-
-export type Classification = {
-  primary: Area;
-  secondary: Area[];
+export type FitEntry = {
+  scores: Record<string, number>;
   reviewed: boolean;
 };
 
-export type Areas = {
-  subjects: Record<string, Classification | null>;
-  topics: Record<string, Classification | null>;
+export type Fit = {
+  subjects: Record<string, FitEntry | null>;
+  topics: Record<string, FitEntry | null>;
 };
 
 export type Profile = {
   id: string;
   name: string;
-  weights: Partial<Record<Area, 1 | 2 | 3>>;
 };
 
 export type Student = {
@@ -129,12 +111,14 @@ export type Suggestion = {
   hours: number | null;
   group: string;
   level: Level;
+  scores: Record<string, number>;
   matches: string[];
   unlocks: string[];
   offer: { rate: number; pattern: "odd" | "even" | "both" } | null;
   missing: string[];
   groupFull: boolean;
   topics: string[];
+  topicTerm?: string;
   reasons: string[];
   warnings: string[];
 };
@@ -143,5 +127,11 @@ export type Result = {
   required: { code: string; name: string; period: number; missing: string[] }[];
   available: Suggestion[];
   blocked: Suggestion[];
+  topics: Suggestion[];
   unknownCodes: string[];
+};
+
+export type BaseSubjects = {
+  all: string[];
+  courses: Record<string, string[]>;
 };
