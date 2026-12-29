@@ -34,6 +34,8 @@ HTMLDialogElement.prototype.close = function () {
 beforeEach(() => {
   systemIsDark = false;
   screenIsNarrow = false;
+  // The opening has its own tests. In the others, the visit has already begun.
+  sessionStorage.setItem("planejei.visit", "started");
   vi.stubGlobal("matchMedia", (query: string) => ({
     get matches() {
       return query.includes("max-width") ? screenIsNarrow : systemIsDark;
@@ -47,6 +49,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   localStorage.clear();
+  sessionStorage.clear();
   location.hash = "";
   delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.themeFade;
