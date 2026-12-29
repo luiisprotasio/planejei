@@ -40,13 +40,14 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 - A tela diz o currículo usado. Quem segue outro currículo ou percurso troca ali; a troca refaz os períodos e pede confirmação se algo já tiver mudado.
 - O plano só é criado e salvo ao confirmar.
 
-**3. Quadro,** "Meu plano": uma coluna por período, do 1º ao último, com o atual marcado "agora".
+**3. Quadro,** "Meu plano": uma coluna por período, do 1º ao último, com o atual marcado "agora". O campo "Período atual", no resumo do plano, é onde a pessoa escolhe em que período está; a coluna só mostra (pedido do usuário).
 
 - Os períodos futuros começam com a grade regular (decisão do usuário).
 - Setas vão do pré-requisito para a matéria que ele libera. Seta fora de ordem fica tracejada, e a matéria diz o que falta. Tocar numa matéria destaca as setas dela.
 - Cada coluna tem "Adicionar" e um X para tirar o período. No celular o X sai do cabeçalho, porque não cabe ao lado do nome: lá, tirar fica no menu da alça. O botão "+" vermelho oferece "Matéria" e "Período". O período novo entra vazio no fim, e dá para arrastar qualquer período para outra posição (decisão do usuário).
 - Tirar matéria ou período não pede confirmação: a mensagem traz "Desfazer".
 - Com mouse, a matéria pode ser arrastada entre colunas. Por toque e teclado, a troca é pelo card.
+- No computador (a partir de 900 px), o quadro usa a largura toda da janela, com colunas de 17,5rem e vão de 56 px: cabem quatro períodos inteiros em 1366 px e cinco em 1920 px (pedido do usuário). Título e resumo do plano alinham com o quadro. O topo do site vai de borda a borda em todas as telas, para não mudar de lugar na troca. As outras telas seguem com até 1160 px.
 - No celular, o quadro rola para o lado e abre com a coluna atual inteira à vista.
 - Não há botão para rever os períodos cursados: eles já estão no quadro (decisão do usuário).
 - "Recomeçar" fica no fim da página e pede confirmação.
@@ -64,7 +65,9 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 - O plano guarda em que período cada matéria foi cursada (`past`). O período atual é a quantidade de períodos passados mais um.
 - Matéria posta num período passado entra como cursada. "Já cursei" pode ser desmarcado sem tirá-la do lugar: é o caso de quem cursou e não passou. Ela deixa de liberar as outras.
 - A grade regular recomeça no menor valor entre o período informado e o período atual depois da conferência. Assim, um período passado a mais só empurra o resto. Obrigatória que ficou para trás não é encaixada sozinha: o quadro conta quantas faltam planejar e ela aparece primeiro em "Adicionar".
-- **Mover um período:** o "agora" fica na mesma coluna, e tudo à esquerda dela é passado. Período solto à esquerda do "agora" vira cursado, com as matérias dele; solto à direita, volta a ser futuro e as matérias deixam de contar como cursadas. Se o próprio "agora" for movido, a coluna seguinte a ele serve de referência: para a direita, ela vira passado; para a esquerda, ela vira o "agora". Se não houver coluna seguinte, entra uma vazia como "agora". Movimento que criaria um período além do máximo do curso não acontece, e a mensagem diz por quê. Soltar fora do quadro cancela. Os períodos são renumerados, a mensagem conta o que mudou e traz "Desfazer".
+- **Período atual:** é um número, escolhido no campo. As colunas antes dele são passado; ele e as seguintes, futuro. Ao avançar, os períodos que viram passado entram como cursados; ao voltar, as matérias dos que viram futuro deixam de contar como cursadas. O que já era passado não muda, nem o "Já cursei" desmarcado. O campo oferece os períodos que existem no quadro. A mensagem conta o que mudou e traz "Desfazer".
+- **Mover um período:** só troca a ordem; o período atual continua o mesmo número. A coluna que cruza o "agora" segue a regra acima. Mover nunca cria período. Soltar fora do quadro cancela. Os períodos são renumerados, a mensagem conta o que mudou e traz "Desfazer".
+- **Tirar um período passado:** o período atual diminui um, para nenhuma matéria virar cursada por causa disso. A mensagem diz o novo período atual.
 - Quem não arrasta usa a alça do período: por toque ou teclado, ela oferece "Mover para antes", "Mover para depois" e "Excluir período", em qualquer tamanho de tela (pedido do usuário). Excluir não pede confirmação: a mensagem traz "Desfazer".
 - Períodos passados não têm limite na conferência. No quadro, períodos podem ser acrescentados até o máximo do curso. Quem já passou dele vê um aviso e não perde nada.
 - Plano salvo antes deste fluxo continua valendo: as cursadas vão para o período delas na grade, e as que não têm período vão para o último período passado.
