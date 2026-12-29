@@ -1,4 +1,5 @@
 .suggestions {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -63,7 +64,8 @@
   list-style: none;
 }
 
-.suggestions-list > li {
+.suggestions-list > li,
+.suggestions-ghost {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -109,8 +111,40 @@
   color: var(--text);
 }
 
-.suggestions-list button {
+.suggestions-list button,
+.suggestions-ghost button {
   margin-top: auto;
+}
+
+/* The accepted suggestion on its way out. The layer takes no room and no click. */
+.suggestions-ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.suggestions-ghost {
+  position: absolute;
+  background: var(--bg);
+}
+
+.suggestions-ghost button[data-done] {
+  position: relative;
+  color: transparent;
+}
+
+/* The check, drawn with two borders, so the button keeps its size. */
+.suggestions-ghost button[data-done]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 16px;
+  border: solid var(--text);
+  border-width: 0 3px 3px 0;
+  translate: -50% -65%;
+  rotate: 45deg;
 }
 
 .suggestions-empty,
@@ -136,6 +170,40 @@
 
 .suggestions-blocked > summary::-webkit-details-marker {
   display: none;
+}
+
+/* Open and close like a subject. See subjects.css. */
+.suggestions-blocked::details-content {
+  opacity: 0;
+  transition: opacity var(--base) var(--ease-out);
+}
+
+.suggestions-blocked[open]::details-content {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .suggestions-blocked {
+    interpolate-size: allow-keywords;
+  }
+
+  .suggestions-blocked::details-content {
+    height: 0;
+    overflow-y: clip;
+    transition:
+      height var(--base) var(--ease-out),
+      opacity var(--base) var(--ease-out),
+      content-visibility var(--base) allow-discrete;
+  }
+
+  .suggestions-blocked[open]::details-content {
+    height: auto;
+  }
+}
+
+/* Room for the focus outline of the last button, which the clip above would cut. */
+.suggestions-blocked > section {
+  padding-bottom: 6px;
 }
 
 @media (max-width: 480px) {
