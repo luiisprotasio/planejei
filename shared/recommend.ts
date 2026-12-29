@@ -236,6 +236,10 @@ function evaluateSubject(
   return { level: overallLevel, evaluations, topics };
 }
 
+function sameLabel(a: string, b: string): boolean {
+  return a.trim().toLocaleLowerCase("pt-BR") === b.trim().toLocaleLowerCase("pt-BR");
+}
+
 function buildReasons(
   level: Level,
   evaluations: ProfileEvaluation[],
@@ -263,7 +267,11 @@ function buildReasons(
 
   for (const [areaText, names] of byAreaText) {
     const joinedNames = names.join(" e ");
-    reasons.push(`${prefix} ${joinedNames} (${areaText}).`);
+    if (names.length === 1 && sameLabel(joinedNames, areaText)) {
+      reasons.push(`${prefix} ${joinedNames}.`);
+    } else {
+      reasons.push(`${prefix} ${joinedNames} (${areaText}).`);
+    }
   }
 
   if (matches.length === 2) {
