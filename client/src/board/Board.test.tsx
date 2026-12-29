@@ -961,40 +961,145 @@ describe("moving periods", () => {
     }
   });
 
-  test("recalculates edge scroll limit when window resizes during drag", () => {
+  test("a short board makes room for the whole handle menu while it is open", () => {
     vi.useFakeTimers();
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
     try {
-      show();
+      show(fakePlan({ semesters: [[], []] }));
       const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
-      let cw = 360;
-      vi.spyOn(scroller, "getBoundingClientRect").mockImplementation(() => ({
-        left: 0,
-        right: cw,
-        top: 0,
-        bottom: 500,
-        width: cw,
-        height: 500,
-      }) as DOMRect);
-      Object.defineProperty(scroller, "clientWidth", { configurable: true, get: () => cw });
-      Object.defineProperty(scroller, "scrollWidth", { configurable: true, value: 400 });
-      document.elementFromPoint = () => column(4);
+      vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue({ left: 0, right: 360, top: 100, bottom: 200 } as DOMRect);
+      const headTop = { left: 24, right: 248, top: 116, bottom: 160 } as DOMRect;
+      for (const head of document.querySelectorAll(".kol-head")) {
+        vi.spyOn(head, "getBoundingClientRect").mockReturnValue(headTop);
+      }
+      const inMenu = (element: HTMLElement, size: number) => (element.classList.contains("kol-move-menu") ? size : 0);
+      let menuHeight = 180;
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+        return inMenu(this, 220);
+      });
+      vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+        return inMenu(this, 48);
+      });
+      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+        return inMenu(this, menuHeight);
+      });
 
-      const target = card("DCC002");
-      fireEvent.pointerDown(target, { pointerType: "mouse", button: 0, clientX: 200, clientY: 50, isPrimary: true });
-      fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 350, clientY: 50 });
-      act(() => vi.advanceTimersByTime(100));
-      expect(scroller.scrollLeft).toBe(40);
+      const handle = button("Mover o 3º período");
+      fireEvent.click(handle);
+      // 16 px down to the header, 48 to the menu, 180 of menu and 14 for its shadow.
+      expect(scroller.style.minHeight).toBe("258px");
+      expect(scrollIntoView.mock.contexts).toEqual([document.querySelector(".kol-move-menu")]);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
 
-      // Shrink viewport during drag -> clientWidth drops to 300 -> maxScroll becomes 100.
-      cw = 300;
-      fireEvent(window, new Event("resize"));
-      fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 290, clientY: 50 });
-      act(() => vi.advanceTimersByTime(200));
-      expect(scroller.scrollLeft).toBe(100);
-      fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 290, clientY: 50 });
+      // Another menu, with one more item: the room follows its height.
+      menuHeight = 230;
+      fireEvent.click(button("Mover o 4º período"));
+      expect(scroller.style.minHeight).toBe("308px");
+
+      // The room stays while the menu leaves, and goes with it.
+      fireEvent.keyDown(button("Excluir período"), { key: "Escape" });
+      expect(scroller.style.minHeight).toBe("308px");
+      act(() => vi.advanceTimersByTime(150));
+      expect(scroller.style.minHeight).toBe("");
     } finally {
-      delete (document as Partial<Document>).elementFromPoint;
+      Element.prototype.scrollIntoView = original;
       vi.useRealTimers();
     }
+  });
+});
+
+/** Turning the phone changes the width, and everything measured when the drag began goes stale. */
+describe("resizing the window during a drag", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (document as Partial<Document>).elementFromPoint;
+  });
+
+  function resizeTo(width: number, height: number) {
+    vi.stubGlobal("innerWidth", width);
+    vi.stubGlobal("innerHeight", height);
+    fireEvent(window, new Event("resize"));
+  }
+
+  function showPeriods() {
+    resizeTo(360, 740);
+    const log = show(fakePlan({ semesters: [["DCC002"], ["DCC006"]] }));
+    const cols = [...document.querySelectorAll<HTMLElement>("[data-column]")];
+    cols.forEach((col, i) => {
+      Object.defineProperty(col, "offsetLeft", { configurable: true, value: i * 250 });
+      Object.defineProperty(col, "offsetWidth", { configurable: true, value: 200 });
+    });
+    return { log, cols, handle: button("Mover o 4º período") };
+  }
+
+  const at = (clientX: number) => ({ pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true, clientX, clientY: 20 });
+
+  test("a new width cancels the period drag and leaves the plan intact", () => {
+    const { log, cols, handle } = showPeriods();
+    fireEvent.pointerDown(handle, at(850));
+    fireEvent.pointerMove(window, at(100));
+    expect(cols[0]!.style.translate).not.toBe("");
+
+    resizeTo(740, 360);
+    expect(cols.map((col) => col.style.translate)).toEqual(cols.map(() => ""));
+    expect(document.querySelector(".dragging-column, .kol-dragging")).toBeNull();
+
+    fireEvent.pointerMove(window, at(100));
+    fireEvent.pointerUp(window, at(100));
+    fireEvent.click(handle, { detail: 1 });
+    expect(log.saves).toBe(0);
+    expect(cols.map((col) => col.style.translate)).toEqual(cols.map(() => ""));
+    expect(absent("Mover para antes")).toBe(true);
+  });
+
+  test("a new width cancels the subject drag and leaves the plan intact", () => {
+    resizeTo(360, 740);
+    const log = show();
+    document.elementFromPoint = () => column(4);
+    const target = card("DCC002");
+    fireEvent.pointerDown(target, at(200));
+    fireEvent.pointerMove(window, at(350));
+    expect(target.style.translate).not.toBe("");
+
+    resizeTo(740, 360);
+    expect(target.style.translate).toBe("");
+    expect(document.querySelector(".dragging, .over")).toBeNull();
+
+    fireEvent.pointerUp(window, at(350));
+    fireEvent.click(target, { detail: 1 });
+    expect(log.saves).toBe(0);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("a new width before the pointer moves gives up on the drag", () => {
+    const { log, cols, handle } = showPeriods();
+    fireEvent.pointerDown(handle, at(850));
+    resizeTo(740, 360);
+    fireEvent.pointerMove(window, at(100));
+    fireEvent.pointerUp(window, at(100));
+    expect(log.saves).toBe(0);
+    expect(cols.map((col) => col.style.translate)).toEqual(cols.map(() => ""));
+  });
+
+  test("a new height alone keeps the period drag going", () => {
+    const { log, handle } = showPeriods();
+    fireEvent.pointerDown(handle, at(850));
+    fireEvent.pointerMove(window, at(100));
+    resizeTo(360, 680);
+    fireEvent.pointerUp(window, at(100));
+    expect(log.saves).toBe(1);
+  });
+
+  test("a new height alone keeps the subject drag going", () => {
+    resizeTo(360, 740);
+    const log = show();
+    document.elementFromPoint = () => column(4);
+    fireEvent.pointerDown(card("DCC002"), at(200));
+    fireEvent.pointerMove(window, at(350));
+    resizeTo(360, 680);
+    fireEvent.pointerUp(window, at(350));
+    expect(log.saves).toBe(1);
   });
 });
