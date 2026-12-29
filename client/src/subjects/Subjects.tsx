@@ -5,7 +5,7 @@ import type { Catalog } from "../../../shared/types.ts";
 import { catalog } from "../data.ts";
 import { readableName } from "../home/facade.ts";
 import { animate, duration } from "./motion.ts";
-import { filterRows, pathwayRows, unlockedBy, type Kind } from "./search.ts";
+import { filterRows, normalize, pathwayRows, unlockedBy, type Kind } from "./search.ts";
 import { SubjectItem } from "./SubjectItem.tsx";
 import "./subjects.css";
 
@@ -15,6 +15,7 @@ const KINDS: [Kind, string][] = [
   ["other", "Optativas e outras"],
 ];
 const NONE: string[] = [];
+const PLURAL: Record<Kind, string> = { all: "matérias", required: "obrigatórias", other: "optativas" };
 // About what fits in the field on a narrow screen.
 const LONG_NAME = 24;
 
@@ -43,6 +44,11 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
   const unlocks = useMemo(() => unlockedBy(rows), [rows]);
   const incomplete = rows.some(({ entry }) => entry.prerequisites === null);
   const visible = useMemo(() => filterRows(rows, deferredQuery, kind), [rows, deferredQuery, kind]);
+
+  // With nothing typed, an empty list means that the pathway has nothing of the filter.
+  const subjectOfNone = pathwayName === "Tronco comum" ? "O tronco comum" : `O percurso ${pathwayName}`;
+  const noneFound =
+    normalize(deferredQuery) === "" ? `${subjectOfNone} não tem ${PLURAL[kind]}.` : "Nenhuma matéria encontrada.";
 
   // Another pathway or filter fades the new list in. Typing is not here: the search answers at once.
   const list = useRef<HTMLUListElement>(null);
@@ -131,7 +137,7 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
 
       <p className="subjects-count" role="status">
         {visible.length === 0
-          ? "Nenhuma matéria encontrada."
+          ? noneFound
           : `${visible.length} ${visible.length === 1 ? "matéria" : "matérias"}`}
       </p>
 

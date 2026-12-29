@@ -174,6 +174,37 @@ test("writes out a pathway name too long for the field", () => {
   expect(document.querySelector(".subjects-full-name")).toBeNull();
 });
 
+describe("a filter that the pathway has nothing of", () => {
+  const status = () => screen.getByRole("status").textContent;
+  const filter = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
+
+  test("says that the common core has no electives", () => {
+    render(<Subjects />);
+    choose("Curso", "computacao");
+    filter("Optativas e outras");
+    expect(status()).toBe("O tronco comum não tem optativas.");
+
+    search("calculo");
+    expect(status()).toBe("Nenhuma matéria encontrada.");
+    search("   ");
+    expect(status()).toBe("O tronco comum não tem optativas.");
+  });
+
+  test.each([
+    ["Optativas e outras", { DCC001: entry(1, []) }, "O percurso Núcleo Geral não tem optativas."],
+    ["Obrigatórias", { DCC001: entry(null, []) }, "O percurso Núcleo Geral não tem obrigatórias."],
+  ])("names any other pathway: %s", (kind, subjects, text) => {
+    const catalog = structuredClone(fixture);
+    const [pathway] = catalog.courses[1]!.versions[0]!.pathways;
+    pathway!.name = "NÚCLEO GERAL";
+    pathway!.subjects = subjects;
+    render(<SubjectBrowser catalog={catalog} />);
+    choose("Curso", "si");
+    filter(kind);
+    expect(status()).toBe(text);
+  });
+});
+
 test("suggests removing the filter only when one is on", () => {
   render(<SubjectBrowser catalog={fixture} />);
   search("zzz");

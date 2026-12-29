@@ -416,6 +416,16 @@ describe("motion", () => {
     expect(calls[0]!.keyframes).toEqual([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }]);
   });
 
+  test("another semester right after does not add to the motion of the one before", () => {
+    show(planOf(bcc, { semesters: [[], []] }));
+    chooseSemester(1);
+    const first = [...calls];
+    expect(first).toHaveLength(6);
+    chooseSemester(0);
+    for (const { animation } of first) expect(animation.cancel).toHaveBeenCalled();
+    for (const { animation } of calls.slice(first.length)) expect(animation.cancel).not.toHaveBeenCalled();
+  });
+
   test("with reduced motion nothing slides, and the subject is added the same", () => {
     preferReducedMotion();
     const plan = planOf(bcc, { semesters: [[], []] });
