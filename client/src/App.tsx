@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { catalog, type Draft } from "./data.ts";
 import { Footer } from "./Footer.tsx";
 import { Header } from "./Header.tsx";
 import { Home } from "./home/Home.tsx";
@@ -7,10 +8,10 @@ import { useRoute } from "./route.ts";
 import { Subjects } from "./subjects/Subjects.tsx";
 import { useTheme } from "./theme.ts";
 
-const screens = {
-  home: { title: "Planejei", Screen: Home },
-  plan: { title: "Meu plano | Planejei", Screen: PlanPage },
-  subjects: { title: "Matérias | Planejei", Screen: Subjects },
+const titles = {
+  home: "Planejei",
+  plan: "Meu plano | Planejei",
+  subjects: "Matérias | Planejei",
 };
 
 export function App() {
@@ -18,7 +19,8 @@ export function App() {
   const { theme, toggleTheme } = useTheme();
   const main = useRef<HTMLElement>(null);
   const shownRoute = useRef(route);
-  const { title, Screen } = screens[route];
+  const [draft, setDraft] = useState<Draft>({ course: catalog.courses[0]!.id, profiles: [] });
+  const title = titles[route];
 
   useEffect(() => {
     document.title = title;
@@ -33,7 +35,9 @@ export function App() {
     <>
       <Header route={route} theme={theme} onToggleTheme={toggleTheme} />
       <main ref={main} tabIndex={-1}>
-        <Screen />
+        {route === "home" && <Home theme={theme} draft={draft} onDraftChange={setDraft} />}
+        {route === "plan" && <PlanPage draft={draft} />}
+        {route === "subjects" && <Subjects />}
       </main>
       <Footer />
     </>
