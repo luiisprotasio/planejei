@@ -1,9 +1,8 @@
 import type {
-  Area,
-  Areas,
   Catalog,
-  Classification,
   Entry,
+  Fit,
+  FitEntry,
   Level,
   Profile,
   Result,
@@ -12,29 +11,12 @@ import type {
   Suggestion,
 } from "./types.ts";
 
-export type { Level, Result, Suggestion } from "./types.ts";
+export type { Fit, FitEntry, Level, Result, Suggestion } from "./types.ts";
 
 const LEVEL_RANK: Record<Level, number> = {
   low: 1,
   medium: 2,
   high: 3,
-};
-
-const AREA_LABELS: Record<Area, string> = {
-  software: "engenharia de software",
-  data_ai: "dados e IA",
-  systems_networks: "sistemas e redes",
-  security: "segurança",
-  theory: "teoria",
-  algebra_analysis: "álgebra e análise",
-  statistics: "estatística",
-  optimization: "otimização",
-  hardware: "hardware",
-  graphics_games: "computação gráfica e jogos",
-  hci: "interação humano-computador",
-  management: "gestão",
-  information_science: "ciência da informação",
-  physics: "física",
 };
 
 function compareText(a: string, b: string): number {
@@ -45,66 +27,37 @@ function comparePtBr(a: string, b: string): number {
   return a.localeCompare(b, "pt-BR");
 }
 
-function areaWeight(profile: Profile, area: Area): number {
-  return Object.hasOwn(profile.weights, area) ? (profile.weights[area] ?? 0) : 0;
+function scoreOf(entry: FitEntry | null, profileId: string): number {
+  if (!entry) {
+    return 0;
+  }
+  return Object.hasOwn(entry.scores, profileId) ? (entry.scores[profileId] ?? 0) : 0;
 }
 
-function scoreClassification(
-  classification: Classification | null,
-  profile: Profile,
-): { score: number; areas: Area[] } {
-  if (!classification) {
-    return { score: 0, areas: [] };
+function scoresToLevel(values: number[]): Level | null {
+  if (values.length === 1) {
+    const score = values[0]!;
+    if (score >= 9) return "high";
+    if (score >= 7) return "medium";
+    if (score >= 4) return "low";
+    return null;
   }
 
-  const primaryScore = areaWeight(profile, classification.primary);
-  let best = primaryScore;
-
-  for (const secondary of classification.secondary) {
-    const score = areaWeight(profile, secondary) / 2;
-    if (score > best) {
-      best = score;
-    }
-  }
-
-  if (best <= 0) {
-    return { score: 0, areas: [] };
-  }
-
-  const matchedAreas = new Set<Area>();
-  if (primaryScore === best) {
-    matchedAreas.add(classification.primary);
-  }
-  for (const secondary of classification.secondary) {
-    if (areaWeight(profile, secondary) / 2 === best) {
-      matchedAreas.add(secondary);
-    }
-  }
-
-  return { score: best, areas: [...matchedAreas].sort(compareText) };
-}
-
-function scoreToLevel(score: number): Level | null {
-  if (score >= 2.5) {
-    return "high";
-  }
-  if (score >= 1.5) {
-    return "medium";
-  }
-  if (score > 0) {
-    return "low";
-  }
+  const max = Math.max(...values);
+  const sum = values.reduce((acc, value) => acc + value, 0);
+  if (max >= 9 || sum > 16) return "high";
+  if (max >= 7 || sum >= 12) return "medium";
+  if (max >= 4) return "low";
   return null;
 }
 
-function higherLevel(a: Level | null, b: Level | null): Level | null {
-  if (a === null) {
-    return b;
+function tieBreakScore(values: number[]): number {
+  if (values.length === 1) {
+    return values[0]!;
   }
-  if (b === null) {
-    return a;
-  }
-  return LEVEL_RANK[b] > LEVEL_RANK[a] ? b : a;
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  return max + min / 2;
 }
 
 function computeOffer(
@@ -133,170 +86,151 @@ function computeMedian(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1
-    ? sorted[mid]
-    : (sorted[mid - 1] + sorted[mid]) / 2;
+    ? sorted[mid]!
+    : (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
 
-type ProfileEvaluation = {
-  profile: Profile;
-  level: Level | null;
-  areas: Area[];
-};
+function latestTopicTerm(subject: Subject): string | null {
+  const terms = Object.entries(subject.topicTitles ?? {})
+    .filter(([, titles]) => titles.length > 0)
+    .map(([term]) => term)
+    .sort(compareText);
+  return terms.length > 0 ? terms.at(-1)! : null;
+}
+
+function noDccOfferWarning(offerTerms: string[]): string {
+  const sorted = [...new Set(offerTerms)].sort(compareText);
+  if (sorted.length === 0) {
+    return "Sem histórico de oferta.";
+  }
+  return `Não apareceu nas ofertas do DCC de ${sorted[0]} a ${sorted.at(-1)}.`;
+}
+
+function isDcc(code: string): boolean {
+  return code.startsWith("DCC");
+}
 
 function evaluateSubject(
   subject: Subject,
-  areas: Areas,
+  fit: Fit,
   selectedProfiles: Profile[],
 ): {
   level: Level | null;
-  evaluations: ProfileEvaluation[];
+  scores: Record<string, number>;
   topics: string[];
+  topicTerm?: string;
 } {
   if (!subject.isTopic) {
-    const classification = Object.hasOwn(areas.subjects, subject.code)
-      ? areas.subjects[subject.code]
+    const entry = Object.hasOwn(fit.subjects, subject.code)
+      ? fit.subjects[subject.code] ?? null
       : null;
 
-    let bestLevel: Level | null = null;
-    const evaluations = selectedProfiles.map((profile) => {
-      const { score, areas: matchedAreas } = scoreClassification(classification, profile);
-      const level = scoreToLevel(score);
-      bestLevel = higherLevel(bestLevel, level);
-      return { profile, level, areas: matchedAreas };
-    });
+    if (entry === null) {
+      return { level: null, scores: {}, topics: [] };
+    }
 
-    return { level: bestLevel, evaluations, topics: [] };
-  }
+    const scores: Record<string, number> = {};
+    const values: number[] = [];
+    for (const profile of selectedProfiles) {
+      const value = scoreOf(entry, profile.id);
+      scores[profile.id] = value;
+      values.push(value);
+    }
 
-  const uniqueTitles = [
-    ...new Set(Object.values(subject.topicTitles ?? {}).flat()),
-  ].sort(comparePtBr);
-
-  if (uniqueTitles.length === 0) {
     return {
-      level: null,
-      evaluations: selectedProfiles.map((profile) => ({
-        profile,
-        level: null,
-        areas: [],
-      })),
+      level: scoresToLevel(values),
+      scores,
       topics: [],
     };
   }
 
-  const titleMaxLevel = new Map<string, Level>();
-  let overallLevel: Level | null = null;
+  const term = latestTopicTerm(subject);
+  if (term === null) {
+    return { level: null, scores: {}, topics: [] };
+  }
 
-  const evaluations: ProfileEvaluation[] = selectedProfiles.map((profile) => {
-    let profileBest: Level | null = null;
-    const bestAreas = new Set<Area>();
+  const uniqueTitles = [...new Set(subject.topicTitles?.[term] ?? [])].sort(comparePtBr);
+  const scores: Record<string, number> = {};
+  const values: number[] = [];
 
+  for (const profile of selectedProfiles) {
+    let best = 0;
     for (const title of uniqueTitles) {
-      const classification = Object.hasOwn(areas.topics, title)
-        ? areas.topics[title]
-        : null;
-      const { score, areas: matchedAreas } = scoreClassification(classification, profile);
-      const level = scoreToLevel(score);
-      if (level === null) {
-        continue;
-      }
-
-      const prevTitleLevel = titleMaxLevel.get(title) ?? null;
-      const nextTitleLevel = higherLevel(prevTitleLevel, level);
-      if (nextTitleLevel !== null) {
-        titleMaxLevel.set(title, nextTitleLevel);
-      }
-
-      if (profileBest === null || LEVEL_RANK[level] > LEVEL_RANK[profileBest]) {
-        profileBest = level;
-        bestAreas.clear();
-        for (const area of matchedAreas) {
-          bestAreas.add(area);
-        }
-      } else if (LEVEL_RANK[level] === LEVEL_RANK[profileBest]) {
-        for (const area of matchedAreas) {
-          bestAreas.add(area);
-        }
+      const entry = Object.hasOwn(fit.topics, title) ? fit.topics[title] ?? null : null;
+      const value = scoreOf(entry, profile.id);
+      if (value > best) {
+        best = value;
       }
     }
+    scores[profile.id] = best;
+    values.push(best);
+  }
 
-    overallLevel = higherLevel(overallLevel, profileBest);
-    return {
-      profile,
-      level: profileBest,
-      areas: [...bestAreas].sort(compareText),
-    };
+  const level = scoresToLevel(values);
+  if (level === null) {
+    return { level: null, scores, topics: [], topicTerm: term };
+  }
+
+  const matchingTitles = uniqueTitles.filter((title) => {
+    const entry = Object.hasOwn(fit.topics, title) ? fit.topics[title] ?? null : null;
+    if (!entry) return false;
+    const titleValues = selectedProfiles.map((profile) => scoreOf(entry, profile.id));
+    return scoresToLevel(titleValues) !== null;
   });
 
   const topics =
-    overallLevel === null
-      ? []
-      : uniqueTitles.filter((title) => titleMaxLevel.get(title) === overallLevel);
+    matchingTitles.length > 0
+      ? matchingTitles
+      : uniqueTitles.filter((title) => {
+          const entry = Object.hasOwn(fit.topics, title) ? fit.topics[title] ?? null : null;
+          return selectedProfiles.some((profile) => scoreOf(entry, profile.id) > 0);
+        });
 
-  return { level: overallLevel, evaluations, topics };
-}
-
-function sameLabel(a: string, b: string): boolean {
-  return a.trim().toLocaleLowerCase("pt-BR") === b.trim().toLocaleLowerCase("pt-BR");
+  return { level, scores, topics, topicTerm: term };
 }
 
 function buildReasons(
-  level: Level,
-  evaluations: ProfileEvaluation[],
-  matches: string[],
+  scores: Record<string, number>,
+  selectedProfiles: Profile[],
   unlocks: string[],
 ): string[] {
+  const orderedProfiles = [...selectedProfiles].sort(
+    (a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0) || compareText(a.id, b.id),
+  );
+
   const reasons: string[] = [];
-  const explained =
-    matches.length > 0
-      ? evaluations.filter((e) => e.level === "medium" || e.level === "high")
-      : evaluations.filter((e) => e.level === "low");
-
-  const prefix = level === "low" ? "Afinidade baixa com" : "Combina com";
-  const byAreaText = new Map<string, string[]>();
-
-  for (const item of explained) {
-    const areaText = item.areas.map((area) => AREA_LABELS[area]).join(", ");
-    const names = byAreaText.get(areaText);
-    if (names) {
-      names.push(item.profile.name);
-    } else {
-      byAreaText.set(areaText, [item.profile.name]);
+  for (const profile of orderedProfiles) {
+    const value = scores[profile.id] ?? 0;
+    if (value > 0) {
+      reasons.push(`Nota ${value} em ${profile.name}.`);
     }
   }
 
-  for (const [areaText, names] of byAreaText) {
-    const joinedNames = names.join(" e ");
-    if (names.length === 1 && sameLabel(joinedNames, areaText)) {
-      reasons.push(`${prefix} ${joinedNames}.`);
-    } else {
-      reasons.push(`${prefix} ${joinedNames} (${areaText}).`);
-    }
-  }
-
-  if (matches.length === 2) {
-    reasons.push("Serve para as duas áreas que você escolheu.");
-  }
-
-  if (unlocks.length === 1) {
-    reasons.push("Destrava 1 matéria com afinidade.");
-  } else if (unlocks.length > 1) {
-    reasons.push(`Destrava ${unlocks.length} matérias com afinidade.`);
+  if (unlocks.length > 0) {
+    const noun = unlocks.length === 1 ? "matéria sugerida" : "matérias sugeridas";
+    reasons.push(`Destrava ${unlocks.length} ${noun} (${unlocks.join(", ")}).`);
   }
 
   return reasons;
 }
 
-export function affinity(
-  classification: Classification | null,
-  profile: Profile,
-): Level | null {
-  return scoreToLevel(scoreClassification(classification, profile).score);
-}
+type Candidate = {
+  code: string;
+  subject: Subject;
+  entry: Entry;
+  level: Level;
+  scores: Record<string, number>;
+  matches: string[];
+  offer: Suggestion["offer"];
+  missing: string[];
+  groupFull: boolean;
+  topics: string[];
+  topicTerm?: string;
+};
 
 export function recommend(
   catalog: Catalog,
-  areas: Areas,
+  fit: Fit,
   profiles: Profile[],
   student: Student,
 ): Result {
@@ -304,117 +238,66 @@ export function recommend(
   if (!course) {
     throw new Error(`Unknown course: ${student.course}`);
   }
-
   const version = course.versions.find((v) => v.id === student.version);
   if (!version) {
     throw new Error(`Unknown version: ${student.version}`);
   }
-
   const pathway = version.pathways.find((p) => p.id === student.pathway);
   if (!pathway) {
     throw new Error(`Unknown pathway: ${student.pathway}`);
   }
 
-  if (
-    !Array.isArray(student.profiles) ||
-    student.profiles.length < 1 ||
-    student.profiles.length > 2 ||
-    student.profiles.some((id) => typeof id !== "string" || id.trim().length === 0) ||
-    new Set(student.profiles).size !== student.profiles.length
-  ) {
-    throw new Error("Invalid profiles: expected 1 or 2 unique profile ids");
+  if (student.profiles.length < 1 || student.profiles.length > 2) {
+    throw new Error("Student must select 1 or 2 profiles.");
   }
-
-  const profileById = new Map<string, Profile>();
-  for (const profile of profiles) {
-    if (!profileById.has(profile.id)) {
-      profileById.set(profile.id, profile);
+  const profileById = new Map(profiles.map((p) => [p.id, p]));
+  const selectedIds = new Set<string>();
+  const selectedProfiles: Profile[] = [];
+  for (const id of student.profiles) {
+    if (selectedIds.has(id)) {
+      throw new Error(`Duplicate profile: ${id}`);
     }
-  }
-
-  const selectedProfiles = student.profiles
-    .map((id) => {
-      const profile = profileById.get(id);
-      if (!profile) {
-        throw new Error(`Unknown profile in profiles: ${id}`);
-      }
-      return profile;
-    })
-    .sort((a, b) => compareText(a.id, b.id));
-
-  const completedSet = new Set<string>();
-  const plannedSet = new Set<string>();
-  const completedKnown: string[] = [];
-  const plannedKnown: string[] = [];
-  const unknownCodes: string[] = [];
-  const unknownSeen = new Set<string>();
-
-  for (const code of student.completed) {
-    if (Object.hasOwn(catalog.subjects, code)) {
-      completedSet.add(code);
-      completedKnown.push(code);
-    } else if (!unknownSeen.has(code)) {
-      unknownSeen.add(code);
-      unknownCodes.push(code);
+    const profile = profileById.get(id);
+    if (!profile) {
+      throw new Error(`Unknown profile: ${id}`);
     }
+    selectedIds.add(id);
+    selectedProfiles.push(profile);
   }
 
-  for (const code of student.planned) {
-    if (Object.hasOwn(catalog.subjects, code)) {
-      plannedSet.add(code);
-      plannedKnown.push(code);
-    } else if (!unknownSeen.has(code)) {
-      unknownSeen.add(code);
-      unknownCodes.push(code);
-    }
-  }
+  const completedSet = new Set(student.completed);
+  const plannedSet = new Set(student.planned);
+  const takenOrPlanned = new Set([...completedSet, ...plannedSet]);
 
+  const unknownCodes = [...new Set([...student.completed, ...student.planned])]
+    .filter((code) => !Object.hasOwn(catalog.subjects, code))
+    .sort(compareText);
+
+  const groupById = new Map(pathway.groups.map((g) => [g.id, g]));
   const groupHours = new Map<string, number>();
   const groupHasUnknownHours = new Set<string>();
-  const countedNonTopic = new Set<string>();
 
-  for (const code of [...completedKnown, ...plannedKnown]) {
-    if (!Object.hasOwn(pathway.subjects, code)) {
+  for (const code of takenOrPlanned) {
+    if (!Object.hasOwn(pathway.subjects, code) || !Object.hasOwn(catalog.subjects, code)) {
       continue;
     }
-    const subject = catalog.subjects[code];
-    if (!subject.isTopic) {
-      if (countedNonTopic.has(code)) {
-        continue;
-      }
-      countedNonTopic.add(code);
-    }
-    const groupId = pathway.subjects[code].group;
+    const entry = pathway.subjects[code]!;
+    const subject = catalog.subjects[code]!;
     if (subject.hours === null) {
-      groupHasUnknownHours.add(groupId);
+      groupHasUnknownHours.add(entry.group);
     } else {
-      groupHours.set(groupId, (groupHours.get(groupId) ?? 0) + subject.hours);
+      groupHours.set(entry.group, (groupHours.get(entry.group) ?? 0) + subject.hours);
     }
   }
 
-  const groupById = new Map(pathway.groups.map((group) => [group.id, group]));
   const required: Result["required"] = [];
-
-  type Candidate = {
-    code: string;
-    subject: Subject;
-    entry: Entry;
-    level: Level;
-    evaluations: ProfileEvaluation[];
-    matches: string[];
-    offer: Suggestion["offer"];
-    missing: string[];
-    groupFull: boolean;
-    topics: string[];
-  };
-
   const candidates: Candidate[] = [];
 
   for (const [code, entry] of Object.entries(pathway.subjects)) {
     if (!Object.hasOwn(catalog.subjects, code)) {
       continue;
     }
-    const subject = catalog.subjects[code];
+    const subject = catalog.subjects[code]!;
 
     if (entry.period !== null) {
       if (completedSet.has(code) || plannedSet.has(code)) {
@@ -440,18 +323,19 @@ export function recommend(
       continue;
     }
 
-    const { level, evaluations, topics } = evaluateSubject(
+    const { level, scores, topics, topicTerm } = evaluateSubject(
       subject,
-      areas,
+      fit,
       selectedProfiles,
     );
     if (level === null) {
       continue;
     }
 
-    const matches = evaluations
-      .filter((e) => e.level === "medium" || e.level === "high")
-      .map((e) => e.profile.id);
+    const matches = selectedProfiles
+      .filter((profile) => (scores[profile.id] ?? 0) >= 7)
+      .map((profile) => profile.id)
+      .sort(compareText);
 
     const missing =
       entry.prerequisites === null
@@ -470,12 +354,13 @@ export function recommend(
       subject,
       entry,
       level,
-      evaluations,
+      scores,
       matches,
       offer,
       missing,
       groupFull,
       topics,
+      ...(topicTerm !== undefined ? { topicTerm } : {}),
     });
   }
 
@@ -492,6 +377,7 @@ export function recommend(
 
   const available: Suggestion[] = [];
   const blocked: Suggestion[] = [];
+  const topicsList: Suggestion[] = [];
 
   for (const candidate of candidates) {
     const unlocks = completedSet.has(candidate.code)
@@ -506,19 +392,18 @@ export function recommend(
           .map((other) => other.code)
           .sort(compareText);
 
-    const reasons = buildReasons(
-      candidate.level,
-      candidate.evaluations,
-      candidate.matches,
-      unlocks,
-    );
+    const reasons = buildReasons(candidate.scores, selectedProfiles, unlocks);
 
     const warnings: string[] = [];
     if (candidate.entry.prerequisites === null) {
       warnings.push("Pré-requisito não publicado; confira com o colegiado.");
     }
     if (candidate.offer === null) {
-      warnings.push("Sem histórico de oferta.");
+      warnings.push(
+        isDcc(candidate.code)
+          ? noDccOfferWarning(catalog.offerTerms)
+          : "Sem histórico de oferta.",
+      );
     }
     if (candidate.subject.hours === null) {
       warnings.push("Carga horária não publicada; confira com o colegiado.");
@@ -537,17 +422,21 @@ export function recommend(
       hours: candidate.subject.hours,
       group: candidate.entry.group,
       level: candidate.level,
+      scores: candidate.scores,
       matches: candidate.matches,
       unlocks,
       offer: candidate.offer,
       missing: candidate.missing,
       groupFull: candidate.groupFull,
       topics: candidate.topics,
+      ...(candidate.topicTerm !== undefined ? { topicTerm: candidate.topicTerm } : {}),
       reasons,
       warnings,
     };
 
-    if (candidate.missing.length === 0) {
+    if (candidate.subject.isTopic) {
+      topicsList.push(suggestion);
+    } else if (candidate.missing.length === 0) {
       available.push(suggestion);
     } else {
       blocked.push(suggestion);
@@ -565,9 +454,17 @@ export function recommend(
       return levelDiff;
     }
 
-    const bothDiff = Number(b.matches.length === 2) - Number(a.matches.length === 2);
-    if (bothDiff !== 0) {
-      return bothDiff;
+    const aNoDcc = isDcc(a.code) && a.offer === null;
+    const bNoDcc = isDcc(b.code) && b.offer === null;
+    const dccOfferDiff = Number(aNoDcc) - Number(bNoDcc);
+    if (dccOfferDiff !== 0) {
+      return dccOfferDiff;
+    }
+
+    const aTie = tieBreakScore(Object.values(a.scores));
+    const bTie = tieBreakScore(Object.values(b.scores));
+    if (bTie !== aTie) {
+      return bTie - aTie;
     }
 
     const unlocksDiff = b.unlocks.length - a.unlocks.length;
@@ -585,11 +482,13 @@ export function recommend(
 
   available.sort(compareSuggestions);
   blocked.sort(compareSuggestions);
+  topicsList.sort(compareSuggestions);
 
   return {
     required,
     available,
     blocked,
+    topics: topicsList,
     unknownCodes,
   };
 }

@@ -20,5 +20,7 @@ Conferência: `python3 test_build.py`.
 
 ## Outros arquivos
 
-- `data/profiles.json`: perfis de interesse e pesos por área usados pela recomendação.
+- `data/profiles.json`: as sete áreas de interesse usadas pela recomendação.
+- `data/fit.json`: notas inteiras de 1 a 10 por matéria e por tema mais recente de tópicos em cada área (área omitida vale 0).
 - `data/examples/recommendation.json`: resposta ilustrativa no formato `Result` (`shared/types.ts`), com matérias reais do catálogo, usada no desenvolvimento das telas.
+- `data/base.json`: matérias de base (obrigatórias do 1º ao 3º período do currículo atual) exibidas primeiro em "Adicionar matéria".

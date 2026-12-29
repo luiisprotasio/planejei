@@ -1216,6 +1216,27 @@ test("movePeriod moves across past/future, within each side, around agora, and h
   assert.deepEqual(agoraLeftNoNext.semesters, [[]]);
   assert.equal(agoraLeftNoNext.currentPeriod, 4);
   assert.ok(agoraLeftNoNext.completed.includes("DCC221"));
+
+  // At course maxSemesters (bcc = 17), moving agora left without a next column must not create an 18th period
+  const atLimit: Plan = {
+    ...base,
+    currentPeriod: 17,
+    past: Array.from({ length: 16 }, () => []),
+    semesters: [["DCC221"]],
+  };
+  assert.equal(movePeriod(catalog, atLimit, 16, 15), atLimit);
+
+  // A plan already over the limit can still be reordered when no new period is created
+  const overLimit: Plan = {
+    ...base,
+    currentPeriod: 18,
+    past: [["DCC203"], ...Array.from({ length: 16 }, () => [])],
+    semesters: [["DCC221"]],
+  };
+  assert.equal(movePeriod(catalog, overLimit, 17, 16), overLimit);
+  const reorderedOver = movePeriod(catalog, overLimit, 0, 1);
+  assert.deepEqual(reorderedOver.past![1], ["DCC203"]);
+  assert.equal(reorderedOver.past!.length + reorderedOver.semesters.length, 18);
 });
 
 test("movePeriod keeps topic subjects completed when another past copy remains", () => {

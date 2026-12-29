@@ -2,11 +2,12 @@ import { useId, useRef, useState, type JSX, type ReactNode } from "react";
 import { placeSubject, studentAt } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Pathway, Plan, Profile, Suggestion } from "../../../shared/types.ts";
+import { base } from "../data.ts";
 import { nameOf } from "../home/facade.ts";
 import { CORE } from "../plan/core.ts";
 import { count } from "../plan/labels.ts";
 import { Notice } from "../plan/Notice.tsx";
-import { areas, needsReview, themes } from "../plan/suggestionsData.ts";
+import { fit, needsReview, themes } from "../plan/suggestionsData.ts";
 import { Warning } from "../plan/Warning.tsx";
 import { filterRows, pathwayRows, type Row } from "../subjects/search.ts";
 import { codesIn, columnCount, doneBefore, isPast, missingFor, periodLabel } from "./columns.ts";
@@ -46,7 +47,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
   const suggests = !past && plan.course !== CORE;
   const result =
     suggests && chosenAreas.length > 0
-      ? recommend(catalog, areas, profiles, { ...studentAt(plan, target - current), profiles: chosenAreas })
+      ? recommend(catalog, fit, profiles, { ...studentAt(plan, target - current), profiles: chosenAreas })
       : null;
 
   const done = doneBefore(plan, target);
@@ -67,19 +68,27 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
       return row ? [{ row, suggestion }] : [];
     });
 
+  const baseSet = new Set([...base.all, ...(base.courses[plan.course] ?? [])]);
+  const isBase = (row: Row) => row.entry.period !== null && baseSet.has(row.code);
+  const byPeriod = (a: Row, b: Row) => (a.entry.period! - b.entry.period!) || a.code.localeCompare(b.code);
+
   const required = found.filter((row) => row.entry.period !== null && !blocked(row));
+  const baseUnlocked = required.filter(isBase).sort(byPeriod);
+  const otherRequired = required.filter((row) => !isBase(row));
   const suggested = withRows(result?.available ?? []);
+  const topicSuggestions = withRows(result?.topics ?? []);
   const lockedSuggestions = withRows(result?.blocked ?? []);
-  const suggestedCodes = new Set([...suggested, ...lockedSuggestions].map(({ row }) => row.code));
+  const suggestedCodes = new Set([...suggested, ...topicSuggestions, ...lockedSuggestions].map(({ row }) => row.code));
   const electives = found.filter((row) => row.entry.period === null && !suggestedCodes.has(row.code));
   const locked: Item[] = [
-    ...found.filter((row) => row.entry.period !== null && blocked(row)).map((row) => ({ row })),
+    ...found.filter((row) => isBase(row) && blocked(row)).sort(byPeriod).map((row) => ({ row })),
+    ...found.filter((row) => row.entry.period !== null && !isBase(row) && blocked(row)).map((row) => ({ row })),
     ...lockedSuggestions,
     ...electives.filter(blocked).map((row) => ({ row })),
   ];
 
   // The review notice is only about the suggestions that are on the screen.
-  const visible = [...suggested.slice(0, SUGGESTED), ...locked.slice(0, LOCKED)];
+  const visible = [...suggested.slice(0, SUGGESTED), ...topicSuggestions.slice(0, SUGGESTED), ...locked.slice(0, LOCKED)];
   const onScreen = visible.flatMap(({ suggestion }) => suggestion ?? []);
 
   const sameTerm = required.filter((row) => row.entry.period === target + 1);
@@ -119,7 +128,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
               {suggestion.reasons.map((reason) => (
                 <small key={reason}>{reason}</small>
               ))}
-              {suggestion.topics.length > 0 && <Themes titles={suggestion.topics} />}
+              {suggestion.topics.length > 0 && <Themes titles={suggestion.topics} term={suggestion.topicTerm} />}
               {suggestion.warnings.map((warning) => (
                 <Warning key={warning}>{warning}</Warning>
               ))}
@@ -186,12 +195,14 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
             : "Nenhuma matéria encontrada."}
         </p>
       )}
-      <Section title={past ? "Obrigatórias" : "Obrigatórias liberadas"} items={plain(required)} limit={8} render={item} />
+      <Section title="Base do curso" items={plain(baseUnlocked)} limit={12} render={item} />
+      <Section title={past ? "Obrigatórias" : "Obrigatórias liberadas"} items={plain(otherRequired)} limit={8} render={item} />
       {suggests && chosenAreas.length === 0 && <p>Escolha uma área para ver sugestões de optativas.</p>}
       {needsReview(onScreen) && (
-        <Notice>Sugestões em revisão: a classificação por área ainda não foi conferida por alguém do curso.</Notice>
+        <Notice>Sugestões em revisão: as notas por área ainda não foram conferidas por alguém do curso.</Notice>
       )}
       <Section title="Das suas áreas" items={suggested} limit={SUGGESTED} render={item} />
+      <Section title="Tópicos com tema da sua área" items={topicSuggestions} limit={SUGGESTED} render={item} />
       <Section
         title={result ? "Outras optativas" : "Optativas"}
         items={plain(electives.filter((row) => !blocked(row)))}
@@ -227,12 +238,13 @@ function Section({
   );
 }
 
-function Themes({ titles }: { titles: string[] }) {
+function Themes({ titles, term }: { titles: string[]; term?: string }) {
   const all = themes(titles);
+  const when = term ? `de ${term}` : "de semestre anterior";
   return (
     <small>
-      {count(all.length, "tema de semestre anterior combina", "temas de semestres anteriores combinam")}. O tema muda a
-      cada semestre. {all.length > THEMES ? `Estes são ${THEMES} deles: ` : ""}
+      {count(all.length, `tema ${when} combina`, `temas ${when} combinam`)}. O tema muda a cada semestre.{" "}
+      {all.length > THEMES ? `Estes são ${THEMES} deles: ` : ""}
       {names.format(all.slice(0, THEMES))}.
     </small>
   );

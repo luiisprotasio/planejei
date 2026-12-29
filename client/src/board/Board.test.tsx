@@ -716,6 +716,8 @@ describe("moving periods", () => {
       act(() => vi.advanceTimersByTime(5000));
       fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
       expect(button("Desfazer")).toBeTruthy();
+      const bar = document.querySelector<HTMLElement>(".board-toast .undo-bar")!;
+      expect(bar.style.animationDelay).toBe("-5000ms");
 
       // Still alive at +2.5 s (7.5 s total), gone at +3.5 s (8.5 s total, NOT restarted to 8 s).
       act(() => vi.advanceTimersByTime(2500));
@@ -779,5 +781,67 @@ describe("moving periods", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  test("dropping a dragged period outside the board cancels the move", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    const log = show(start);
+    const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+    vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      right: 1000,
+      top: 100,
+      bottom: 600,
+      width: 1000,
+      height: 500,
+    } as DOMRect);
+    const cols = [...document.querySelectorAll<HTMLElement>("[data-column]")];
+    cols.forEach((col, i) => {
+      Object.defineProperty(col, "offsetLeft", { configurable: true, value: i * 250 });
+      Object.defineProperty(col, "offsetWidth", { configurable: true, value: 200 });
+    });
+
+    const handle = button("Mover o 4º período");
+    fireEvent.pointerDown(handle, { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true, clientX: 850, clientY: 140 });
+    // Drag sideways AND up onto the site header (y = 20 < top = 100).
+    fireEvent.pointerMove(window, { pointerType: "mouse", pointerId: 1, clientX: 100, clientY: 20 });
+    fireEvent.pointerUp(window, { pointerType: "mouse", pointerId: 1, clientX: 100, clientY: 20 });
+    expect(log.saves).toBe(0);
+  });
+
+  test("edge scrolling stops at the board maxScroll measured when drag started", () => {
+    vi.useFakeTimers();
+    try {
+      show();
+      const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+      vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue({ left: 0, right: 360, top: 0, bottom: 500, width: 360, height: 500 } as DOMRect);
+      Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 360 });
+      Object.defineProperty(scroller, "scrollWidth", { configurable: true, value: 400 });
+      document.elementFromPoint = () => column(4);
+
+      const target = card("DCC002");
+      fireEvent.pointerDown(target, { pointerType: "mouse", button: 0, clientX: 200, clientY: 50, isPrimary: true });
+      fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 350, clientY: 50 });
+      // Even if translated element inflates scrollWidth, scrollLeft must stop at 400 - 360 = 40.
+      Object.defineProperty(scroller, "scrollWidth", { configurable: true, value: 2000 });
+      act(() => vi.advanceTimersByTime(300));
+      expect(scroller.scrollLeft).toBe(40);
+      fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 350, clientY: 50 });
+    } finally {
+      delete (document as Partial<Document>).elementFromPoint;
+      vi.useRealTimers();
+    }
+  });
+
+  test("moving agora left at the course limit refuses and announces why", () => {
+    const limited = structuredClone(fake);
+    limited.courses[0]!.versions[0]!.maxSemesters = 3;
+    const start = fakePlan({ semesters: [["DCC002"]] });
+    const log = show(start, limited);
+
+    fireEvent.click(button("Mover o 3º período"));
+    fireEvent.click(button("Mover para antes"));
+    expect(log.saves).toBe(0);
+    expect(announced()).toBe("O máximo de Ciência da Computação é de 3 períodos. Não dá para acrescentar outro.");
   });
 });
