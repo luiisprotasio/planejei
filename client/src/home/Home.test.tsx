@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { App } from "../App.tsx";
@@ -57,6 +57,27 @@ describe("facade", () => {
     expect(screen.getByText(/^Obrigatórias de Engenharia de Computação, currículo 2025/)).toBeTruthy();
   });
 
+  test("shows the whole window that the keyboard reaches, without an animation", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(<App />);
+    act(() => windowOf("Algoritmos I").focus());
+    expect(scrollIntoView.mock.contexts).toEqual([windowOf("Algoritmos I")]);
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "instant", block: "nearest", inline: "nearest" });
+  });
+
+  test("does not move a window under the mouse", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(<App />);
+    const target = windowOf("Algoritmos I");
+    // jsdom treats every focus as a keyboard focus.
+    vi.spyOn(target, "matches").mockReturnValue(false);
+    act(() => target.focus());
+    expect(document.activeElement).toBe(target);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
   test("groups the windows by semester", () => {
     render(<App />);
     const first = facade().getByRole("group", { name: "1º semestre" });
@@ -113,8 +134,8 @@ test("takes the course and the areas to the plan, and keeps them on the way back
   fireEvent.click(area("Dados e IA"));
   fireEvent.click(screen.getByRole("link", { name: "Montar meu plano" }));
   await screen.findByRole("heading", { level: 1, name: "Meu plano" });
-  expect(screen.getByText("Sistemas de Informação")).toBeTruthy();
-  expect(screen.getByText("Dados e IA")).toBeTruthy();
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Seu curso" }).value).toBe("bsi");
+  expect(area("Dados e IA").getAttribute("aria-pressed")).toBe("true");
 
   fireEvent.click(screen.getByRole("link", { name: "Planejei, início" }));
   await screen.findByRole("heading", { level: 1, name: "O curso inteiro num só plano." });
