@@ -268,7 +268,7 @@ export function Undo({
           {showUndo && (
             <button
               type="button"
-              className="undo-action"
+              className="undo-action pop"
               tabIndex={isLeaving ? -1 : undefined}
               onClick={(event) => {
                 if (!note.visible) return;
@@ -281,7 +281,8 @@ export function Undo({
           )}
           <button
             type="button"
-            className="undo-close"
+            className="undo-close pop"
+            style={showUndo ? { ["--pop-delay" as string]: "35ms" } : undefined}
             aria-label="Fechar aviso"
             tabIndex={isLeaving ? -1 : undefined}
             onClick={() => {

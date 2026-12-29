@@ -162,7 +162,7 @@ export function PeriodQuestion({ value, onAnswer, onBack }: PeriodProps) {
                 setInvalid(false);
               }}
             />
-            <button type="submit" className="primary">
+            <button type="submit" className="primary pop">
               Continuar
             </button>
           </div>

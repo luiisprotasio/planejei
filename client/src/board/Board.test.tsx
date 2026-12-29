@@ -729,6 +729,60 @@ describe("moving periods", () => {
     }
   });
 
+  test("Excluir período in the handle menu removes the period like X, and works on a single non-empty column", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    const log = show(start);
+
+    fireEvent.click(button("Mover o 4º período"));
+    fireEvent.click(button("Excluir período"));
+    expect(log.plan.semesters).toEqual([["DCC002"]]);
+    expect(announced()).toContain("Tirei o 4º período.");
+    expect(document.activeElement).toBe(button("Desfazer"));
+    undo();
+    expect(log.plan).toEqual(start);
+
+    // Single column with subjects: handle exists with only Excluir período (no move buttons).
+    document.body.innerHTML = "";
+    const single = fakePlan({ currentPeriod: 1, completed: [], past: [], semesters: [["DCC001"]] });
+    const singleLog = show(single);
+    fireEvent.click(button("Opções do 1º período"));
+    expect(absent("Mover para antes")).toBe(true);
+    expect(absent("Mover para depois")).toBe(true);
+    fireEvent.click(button("Excluir período"));
+    expect(singleLog.plan.semesters).toEqual([[]]);
+    expect(absent("Opções do 1º período")).toBe(true);
+  });
+
+  test("FAB and handle menus exit inert for 120 ms and handle rapid open/close cleanly", () => {
+    vi.useFakeTimers();
+    try {
+      show();
+      fireEvent.click(button("Adicionar"));
+      expect(document.querySelector(".fab-menu")).toBeTruthy();
+      fireEvent.click(button("Adicionar"));
+
+      // Exiting: hidden from roles, inert, then removed after 120 ms.
+      expect(absent("Período")).toBe(true);
+      const leavingMenu = document.querySelector<HTMLElement>(".fab-menu");
+      expect(leavingMenu).toBeTruthy();
+      expect(leavingMenu!.classList.contains("pop-out")).toBe(true);
+      expect(leavingMenu!.hasAttribute("inert")).toBe(true);
+
+      // Reopen mid-exit: cancels leaving cleanly.
+      act(() => vi.advanceTimersByTime(60));
+      fireEvent.click(button("Adicionar"));
+      expect(button("Período")).toBeTruthy();
+      expect(document.querySelector(".fab-menu")!.classList.contains("pop-out")).toBe(false);
+
+      // Close again and let exit finish.
+      fireEvent.click(button("Adicionar"));
+      act(() => vi.advanceTimersByTime(150));
+      expect(document.querySelector(".fab-menu")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("dropping a dragged period outside the board cancels the move", () => {
     const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
     const log = show(start);
@@ -789,6 +843,170 @@ describe("moving periods", () => {
     fireEvent.click(button("Mover para antes"));
     expect(log.saves).toBe(0);
     expect(announced()).toBe("O máximo de Ciência da Computação é de 3 períodos. Não dá para acrescentar outro.");
+  });
+
+  test("tabbing out of the handle menu closes it", () => {
+    vi.useFakeTimers();
+    try {
+      show(fakePlan({ semesters: [["DCC002"], ["DCC006"]] }));
+      const handle = button("Mover o 3º período");
+      fireEvent.click(handle);
+      const exclude = button("Excluir período");
+      exclude.focus();
+      expect(handle.getAttribute("aria-expanded")).toBe("true");
+
+      // Focus moves outside .kol-move (e.g. Tab to the next control).
+      fireEvent.blur(exclude, { relatedTarget: button("Adicionar matéria ao 3º período") });
+      expect(handle.getAttribute("aria-expanded")).toBe("false");
+      act(() => vi.advanceTimersByTime(150));
+      expect(document.querySelector(".kol-move-menu")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("double-tap after Mover para depois prevents focus from moving to the card underneath", () => {
+    show(fakePlan({ semesters: [["DCC002"], ["DCC006"]] }));
+    fireEvent.click(button("Mover o 3º período"), { detail: 1 });
+    fireEvent.click(button("Mover para depois"), { detail: 1 });
+    const movedHandle = button("Mover o 4º período");
+    expect(document.activeElement).toBe(movedHandle);
+
+    // Second tap lands on a card behind where the menu was: mousedown must be defaultPrevented
+    // so the browser keeps focus on the handle, while Desfazer remains clickable.
+    const under = card("DCC006");
+    const allowed = fireEvent.mouseDown(under, { button: 0, detail: 2 });
+    expect(allowed).toBe(false);
+    expect(document.activeElement).toBe(movedHandle);
+
+    const undoAllowed = fireEvent.mouseDown(button("Desfazer"), { button: 0, detail: 1 });
+    expect(undoAllowed).toBe(true);
+  });
+
+  test("handle menu clamps inside the visible board area for any column and keeps transform-origin on the handle", () => {
+    show(fakePlan({ semesters: [["DCC002"], ["DCC006"]] }));
+    const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+    vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      right: 360,
+      top: 0,
+      bottom: 740,
+      width: 360,
+      height: 740,
+    } as DOMRect);
+
+    // Middle column (2º período) positioned near the right edge of a 360 px viewport.
+    const col2 = column(2)!;
+    const head2 = col2.querySelector<HTMLElement>(".kol-head")!;
+    const handle2 = col2.querySelector<HTMLElement>(".kol-handle")!;
+    vi.spyOn(head2, "getBoundingClientRect").mockReturnValue({
+      left: 260,
+      right: 520,
+      top: 100,
+      bottom: 144,
+      width: 260,
+      height: 44,
+    } as DOMRect);
+    vi.spyOn(handle2, "getBoundingClientRect").mockReturnValue({
+      left: 254,
+      right: 298,
+      top: 100,
+      bottom: 144,
+      width: 44,
+      height: 44,
+    } as DOMRect);
+    const offsetWidthSpy = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("kol-move-menu") ? 220 : 0;
+    });
+
+    try {
+      fireEvent.click(handle2);
+      const menu = col2.querySelector<HTMLElement>(".kol-move-menu")!;
+      // Without clamping, left=0 puts the menu at 260..480 (overflowing 360).
+      // With clamping to [8, 352], menu sits at 132..352 -> left offset = 132 - 260 = -128px.
+      const leftPx = Number.parseFloat(menu.style.left);
+      expect(leftPx).toBeLessThanOrEqual(-120);
+      expect(260 + leftPx).toBeGreaterThanOrEqual(8);
+      expect(260 + leftPx + 220).toBeLessThanOrEqual(352);
+      // transform-origin points back to the handle center (276 - 132 = 144px).
+      expect(menu.style.getPropertyValue("--pop-origin")).toBe("144px top");
+
+      // Column half-hidden on the left: clamps right to stay inside visibleLeft (8px).
+      const col1 = column(1)!;
+      const head1 = col1.querySelector<HTMLElement>(".kol-head")!;
+      const handle1 = col1.querySelector<HTMLElement>(".kol-handle")!;
+      vi.spyOn(head1, "getBoundingClientRect").mockReturnValue({
+        left: -40,
+        right: 220,
+        top: 100,
+        bottom: 144,
+        width: 260,
+        height: 44,
+      } as DOMRect);
+      vi.spyOn(handle1, "getBoundingClientRect").mockReturnValue({
+        left: -10,
+        right: 34,
+        top: 100,
+        bottom: 144,
+        width: 44,
+        height: 44,
+      } as DOMRect);
+      fireEvent.click(handle1);
+      const leftMenu = col1.querySelector<HTMLElement>(".kol-move-menu")!;
+      const leftOffset = Number.parseFloat(leftMenu.style.left);
+      expect(-40 + leftOffset).toBe(8);
+      expect(leftMenu.style.getPropertyValue("--pop-origin")).toBe("4px top");
+    } finally {
+      offsetWidthSpy.mockRestore();
+    }
+  });
+
+  test("a short board makes room for the whole handle menu while it is open", () => {
+    vi.useFakeTimers();
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      show(fakePlan({ semesters: [[], []] }));
+      const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+      vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue({ left: 0, right: 360, top: 100, bottom: 200 } as DOMRect);
+      const headTop = { left: 24, right: 248, top: 116, bottom: 160 } as DOMRect;
+      for (const head of document.querySelectorAll(".kol-head")) {
+        vi.spyOn(head, "getBoundingClientRect").mockReturnValue(headTop);
+      }
+      const inMenu = (element: HTMLElement, size: number) => (element.classList.contains("kol-move-menu") ? size : 0);
+      let menuHeight = 180;
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+        return inMenu(this, 220);
+      });
+      vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+        return inMenu(this, 48);
+      });
+      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+        return inMenu(this, menuHeight);
+      });
+
+      const handle = button("Mover o 3º período");
+      fireEvent.click(handle);
+      // 16 px down to the header, 48 to the menu, 180 of menu and 14 for its shadow.
+      expect(scroller.style.minHeight).toBe("258px");
+      expect(scrollIntoView.mock.contexts).toEqual([document.querySelector(".kol-move-menu")]);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+
+      // Another menu, with one more item: the room follows its height.
+      menuHeight = 230;
+      fireEvent.click(button("Mover o 4º período"));
+      expect(scroller.style.minHeight).toBe("308px");
+
+      // The room stays while the menu leaves, and goes with it.
+      fireEvent.keyDown(button("Excluir período"), { key: "Escape" });
+      expect(scroller.style.minHeight).toBe("308px");
+      act(() => vi.advanceTimersByTime(150));
+      expect(scroller.style.minHeight).toBe("");
+    } finally {
+      Element.prototype.scrollIntoView = original;
+      vi.useRealTimers();
+    }
   });
 });
 

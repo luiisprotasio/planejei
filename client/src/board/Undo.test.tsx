@@ -217,6 +217,33 @@ describe("Undo notice behavior", () => {
     }
   });
 
+  test("blurring Desfazer while the timer is already running does not restart the timer", () => {
+    vi.useFakeTimers();
+    const onExpire = vi.fn();
+    const query = Element.prototype.querySelector;
+    // Simulate mouse focus (activeElement is Desfazer, but :focus-visible is false so timer runs).
+    const spy = vi.spyOn(Element.prototype, "querySelector").mockImplementation(function (this: Element, selector: string) {
+      if (selector === ":focus-visible") return null;
+      return query.call(this, selector);
+    });
+    try {
+      render(<Undo note={makeNote()} onUndo={() => {}} onExpire={onExpire} />);
+      const undoBtn = screen.getByRole("button", { name: "Desfazer" });
+      undoBtn.focus();
+
+      // 5 s elapsed out of 8 s -> 3 s remaining.
+      act(() => vi.advanceTimersByTime(5000));
+      // Clicking outside blurs Desfazer: must NOT restart to 8 s!
+      undoBtn.blur();
+      fireEvent.blur(undoBtn);
+
+      act(() => vi.advanceTimersByTime(3200));
+      expect(onExpire).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   test("keeps animationDelay fixed across re-renders and hover while the notice is visible", () => {
     vi.useFakeTimers();
     const note = makeNote();
