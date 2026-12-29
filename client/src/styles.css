@@ -372,6 +372,27 @@ input {
   padding-bottom: 0;
 }
 
+/*
+ * Only when the page opens: App.tsx sets the attribute when the screen changes. The text is always there,
+ * and only the animation hides it before its turn.
+ */
+main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
+  --rise: 12px;
+  animation: enter calc(var(--base) * 1.5) var(--ease-out) calc(var(--order, 0) * 60ms) backwards;
+}
+
+.opening-text > p {
+  --order: 1;
+}
+
+.opening-form {
+  --order: 2;
+}
+
+.opening-scene {
+  --order: 3;
+}
+
 .opening-text {
   flex: 999 1 540px;
   min-width: 0;
@@ -474,11 +495,31 @@ input {
   vector-effect: non-scaling-stroke;
 }
 
-.facade-grid path.active {
+.facade-grid .active path {
   stroke: var(--text);
   stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* On the <svg>, not on the path, whose box does not follow the stretched drawing. 4px is room for the stroke. */
+@keyframes reveal {
+  from {
+    clip-path: inset(-4px calc(100% - var(--start)) -4px -4px);
+  }
+
+  to {
+    clip-path: inset(-4px calc(100% - var(--end) - 4px) -4px -4px);
+  }
+}
+
+.facade-grid[data-changed] > svg:not(.active) {
+  --rise: 0px;
+  animation: enter var(--base) var(--ease-out);
+}
+
+.facade-grid[data-changed] .facade-column > * {
+  animation: enter var(--fast) var(--ease-out) calc(var(--column) * 30ms) backwards;
 }
 
 .facade-column {
@@ -511,6 +552,12 @@ input {
   line-height: 1.18;
   text-align: left;
   overflow-wrap: anywhere;
+  transition:
+    background-color var(--base) var(--ease-out),
+    border-color var(--base) var(--ease-out),
+    color var(--base) var(--ease-out),
+    scale var(--fast) var(--ease-out),
+    translate var(--fast) var(--ease-out);
 }
 
 .facade-window[data-state="before"] {
@@ -557,6 +604,11 @@ input {
 .facade-details {
   min-height: 92px;
   margin-top: 24px;
+}
+
+.facade-text {
+  --rise: 0px;
+  animation: enter var(--fast) var(--ease-out);
 }
 
 .facade-details p {
@@ -626,6 +678,19 @@ input {
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition-property: background-color, border-color;
+  transition-duration: var(--fast);
+  transition-timing-function: var(--ease-out);
+}
+
+/* The mark is drawn from the left when chosen, and leaves at once. */
+.area path {
+  clip-path: inset(-4px 100% -4px -4px);
+}
+
+.area[aria-pressed="true"] path {
+  clip-path: inset(-4px);
+  transition: clip-path var(--base) var(--ease-out);
 }
 
 .area[aria-pressed="true"] {
@@ -651,6 +716,17 @@ input {
   flex: 1 1 380px;
   align-self: center;
   min-width: 0;
+}
+
+/* Slide.tsx puts each one in its old place, and this takes it to the new one. */
+.areas-order [data-slide] {
+  transition:
+    translate var(--base) var(--ease-in-out),
+    opacity var(--base) var(--ease-out);
+}
+
+.areas-order span {
+  display: inline-block;
 }
 
 .areas-order p {
@@ -899,6 +975,10 @@ input {
     scale: 1;
   }
 
+  .facade-window:enabled:hover:not([data-state="chosen"]) {
+    border-color: var(--accent-text);
+  }
+
   select:enabled:hover,
   input:not([type="checkbox"], [type="radio"], [aria-invalid]):enabled:hover {
     border-color: var(--text);
@@ -909,6 +989,10 @@ input {
   button:enabled:active,
   a.primary:active {
     scale: 0.97;
+  }
+
+  .facade-grid .active {
+    animation: reveal calc(var(--base) * 1.5) var(--ease-in-out);
   }
 
   .dialog:not([open]) {
@@ -925,6 +1009,17 @@ input {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .theme-toggle:hover svg {
     rotate: 180deg;
+  }
+
+  .facade-window:enabled:hover {
+    translate: 0 -2px;
+  }
+
+  /* Fills the space below the raised window, or the mouse would leave it and it would shake. */
+  .facade-window:enabled:hover::after {
+    content: "";
+    position: absolute;
+    inset: 100% -2.5px -5px;
   }
 
   .picker-list button:hover svg,
