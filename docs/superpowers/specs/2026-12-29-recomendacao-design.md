@@ -82,6 +82,7 @@ A base não depende das áreas escolhidas. Matéria de base que falta no plano c
 
 ## Limites
 
+- As obrigatórias também recebem nota, só para aparecer no card da matéria: nota não muda a ordem nem a lista de obrigatórias.
 - Há 364 optativas distintas nas versões atuais. As primeiras notas são dadas por IA, conferidas por outra, e ficam como não revisadas até uma pessoa do curso conferir.
 - O perfil Matemática varia por curso: disciplinas MAT optativas são 15 em Computação, 16 em Sistemas, 4 em Dados,
   de 18 a 23 em Matemática Computacional e 3 em Engenharia de Computação. Em Dados, o perfil se apoia mais em estatística (26 EST).

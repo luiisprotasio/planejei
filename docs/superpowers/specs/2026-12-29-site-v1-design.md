@@ -21,7 +21,7 @@ O estudante vê as matérias do curso, simula os próximos semestres e recebe su
 
 1. **Início:** chamada, um botão "Montar meu plano" (ou "Abrir meu plano", se já houver um) e a fachada, que tem o próprio seletor de curso. A escolha de áreas saiu daqui: ela é feita uma vez só, nas perguntas.
 2. **Meu plano:** perguntas, conferência e quadro, como descrito em "Fluxo do plano".
-3. **Consulta** (antes "Matérias"), pedida pelo usuário em 29/12/2026: a pessoa escolhe o curso e vê todas as matérias dele numa lista simples, com busca por nome ou código e filtro por setor (DCC, ICEx etc.). O setor vem das letras do código. O nome por extenso só aparece com fonte oficial. Currículo e percurso ficam em "Mais opções". Cada matéria abre ementa, pré-requisitos e o que ela libera. Por enquanto, só os cursos ligados ao DCC.
+3. **Consulta** (antes "Matérias"), pedida pelo usuário em 29/12/2026: a pessoa escolhe o curso e vê todas as matérias dele numa lista simples, com busca por nome ou código e filtro por setor (DCC, ICEx etc.). O setor vem das letras do código. O nome por extenso só aparece com fonte oficial. Currículo e percurso ficam em "Mais opções". Tocar numa matéria abre o card dela, o mesmo de "Meu plano". Por enquanto, só os cursos ligados ao DCC.
 
 ## Fluxo do plano
 
@@ -51,7 +51,10 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 - Não há botão para rever os períodos cursados: eles já estão no quadro (decisão do usuário).
 - "Recomeçar" fica no fim da página e pede confirmação.
 
-**4. Card da matéria:** "Já cursei", pré-requisitos, o que ela libera, ofertas encontradas, ementa com link para o documento de origem, troca de período e "Tirar do plano". Dado que falta aparece como não publicado.
+**4. Card da matéria:** um só, usado em "Meu plano" e na Consulta (pedido do usuário). Abre numa janela, com dois níveis.
+- **Primeiro nível:** nome, código, carga e papel no percurso; "Bloqueios", com os pré-requisitos e o que ela desbloqueia; ofertas encontradas; ementa com link para o documento de origem. Dado que falta aparece como não publicado.
+- **Só em "Meu plano":** "Já cursei", aviso do que falta cursar, troca de período e "Tirar do plano". A Consulta não lê nem muda o plano.
+- **Segundo nível:** o botão "Notas e cursos" troca o conteúdo da mesma janela, com "Voltar". Traz a nota de 0 a 10 em cada área e o papel da matéria em cada curso: obrigatória de qual período, optativa ou fora do currículo. A nota é por área; não existe nota por curso. Matéria de Tópicos mostra a nota de cada tema do semestre mais recente. Atividade sem assunto próprio diz que não recebe nota. Enquanto não houver conferência de uma pessoa do curso, um aviso diz isso.
 
 **5. Adicionar matéria:** busca por nome ou código e, sem busca, esta ordem: base do curso, outras obrigatórias liberadas, sugestões das áreas com a nota e o motivo, tópicos com tema recente das áreas, outras optativas e as que têm pré-requisito faltando. As sugestões passam a morar aqui.
 
