@@ -134,10 +134,60 @@ details[open] > summary > .chevron {
 
 .completed input[type="checkbox"] {
   flex: none;
+  display: grid;
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: var(--text);
+  border: 2px solid var(--control);
+  border-radius: 5px;
+  appearance: none;
+  background: var(--bg);
+  cursor: pointer;
+  transition: none;
+}
+
+.completed input[type="checkbox"]:is(:checked, :indeterminate) {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+/* The mark is drawn from the left when chosen, and leaves at once. */
+.completed input[type="checkbox"]::before {
+  content: "";
+  background: var(--bg);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5.5 5.5L20 7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
+}
+
+.completed input[type="checkbox"]:indeterminate::before {
+  height: 3px;
+  margin: auto 3px;
+  mask: none;
+  clip-path: none;
+}
+
+.completed input[type="checkbox"]:checked::before {
+  clip-path: inset(0);
+  transition: clip-path var(--fast) var(--ease-out);
+}
+
+/* A whole period: the last check ends when the sweep does. */
+.completed [data-sweep] input[type="checkbox"]:checked::before {
+  --sweep: 200ms;
+  transition-duration: calc(var(--fast) / 2);
+  transition-delay: calc((var(--sweep) - var(--fast) / 2) * var(--turn));
+}
+
+/* The system draws it with its own colors. */
+@media (forced-colors: active) {
+  .completed input[type="checkbox"] {
+    appearance: auto;
+  }
+
+  .completed input[type="checkbox"]::before {
+    content: none;
+  }
 }
 
 .completed-others {
@@ -243,7 +293,10 @@ details[open] > summary > .chevron {
   color: var(--muted);
 }
 
+/* A grid, so the subject on its way goes over the others with z-index alone. */
 .semester-subjects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-bottom: 16px;
 }
 
@@ -305,6 +358,43 @@ details[open] > summary > .chevron {
 .picker-list .subject-name,
 .picker-list .subject-meta {
   display: block;
+}
+
+/* Open and close like a subject. See subjects.css. */
+:is(.completed, .semester)::details-content {
+  opacity: 0;
+  transition: opacity var(--base) var(--ease-out);
+}
+
+:is(.completed, .semester)[open]::details-content {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .completed,
+  .semester {
+    interpolate-size: allow-keywords;
+  }
+
+  :is(.completed, .semester)::details-content {
+    height: 0;
+    overflow-y: clip;
+    transition:
+      height var(--base) var(--ease-out),
+      opacity var(--base) var(--ease-out),
+      content-visibility var(--base) allow-discrete;
+  }
+
+  /* Open, it clips only on the way: a subject that comes from another semester starts outside. */
+  :is(.completed, .semester)[open]::details-content {
+    height: auto;
+    overflow-y: visible;
+    transition:
+      height var(--base) var(--ease-out),
+      opacity var(--base) var(--ease-out),
+      content-visibility var(--base) allow-discrete,
+      overflow-y 0s var(--base) allow-discrete;
+  }
 }
 
 @media (max-width: 480px) {

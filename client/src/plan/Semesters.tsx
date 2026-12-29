@@ -127,7 +127,9 @@ export function Semesters({ catalog, pathway, plan, overLimit, onChange }: Props
                 <Chevron />
                 <span className="semester-heading">
                   <h3>{name}</h3>
-                  <span className="subject-meta">{hoursText(semesterHours(catalog, codes))}</span>
+                  <span className="subject-meta" data-number>
+                    {hoursText(semesterHours(catalog, codes))}
+                  </span>
                 </span>
                 {own.length > 0 && <Warning>{count(own.length, "aviso", "avisos")}</Warning>}
               </summary>
@@ -233,7 +235,7 @@ function SemesterSubject({ catalog, plan, code, semester, issue, onMove, onRemov
   const inCatalog = issue?.kind !== "unknown_subject";
 
   return (
-    <li>
+    <li data-code={code}>
       <span className="subject-name">{name}</span>
       {inCatalog && (
         <span className="subject-meta">

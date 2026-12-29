@@ -33,7 +33,7 @@ export function App() {
   const { theme, toggleTheme } = useTheme();
   const main = useRef<HTMLElement>(null);
   const shownRoute = useRef(route);
-  const { plan, recovered, saving, changePlan } = usePlan();
+  const { plan, recovered, backedUp, saving, changePlan } = usePlan();
   const [draft, setDraft] = useState(() => draftFrom(plan));
   const title = titles[route];
 
@@ -66,6 +66,7 @@ export function App() {
             draft={draft}
             plan={plan}
             recovered={recovered}
+            backedUp={backedUp}
             saving={saving}
             onPlanChange={handlePlanChange}
           />

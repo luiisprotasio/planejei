@@ -283,6 +283,19 @@ describe("completed subjects", () => {
     fireEvent.click(others.getByRole("button", { name: "Remover OLD001" }));
     expect(saved().completed).toEqual(["DCC049"]);
   });
+
+  test("the search of electives leaves out the required ones, which have their boxes above", async () => {
+    open();
+    await openCompleted();
+    const others = within(screen.getByRole("group", { name: "Optativas e outras" }));
+    const found = () => others.queryAllByRole("button").map(({ textContent }) => textContent);
+    expect(found().length).toBeGreaterThan(0);
+    expect(found().filter((text) => /º período/.test(text!))).toEqual([]);
+    fireEvent.change(others.getByRole("searchbox"), { target: { value: "DCC006" } });
+    expect(found()).toEqual([]);
+    // Neither in the plan nor completed, so it says where to look.
+    expect(others.getByText("O que você buscou está mais acima, nas caixas dos períodos ou entre as cursadas.")).toBeTruthy();
+  });
 });
 
 describe("mascot", () => {

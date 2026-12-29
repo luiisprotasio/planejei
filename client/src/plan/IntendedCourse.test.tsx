@@ -160,6 +160,27 @@ describe("in the plan", () => {
     expect(others.getByText("Fora do currículo 2024 de Sistemas de Informação.")).toBeTruthy();
   });
 
+  test("the core has no electives, so their group appears only with something in it", async () => {
+    open();
+    fireEvent.click(screen.getByRole("heading", { level: 2, name: "Já cursei" }));
+    await screen.findByRole("group", { name: "1º período" });
+    const others = () => screen.queryByRole("group", { name: "Optativas e outras" });
+    expect(others()).toBeNull();
+    choose(FIELD, "bcc");
+    expect(within(others()!).getByRole("searchbox")).toBeTruthy();
+  });
+
+  test("what the core does not have can still leave the completed ones, and the focus stays in the section", async () => {
+    open({ completed: [...core.completed, "MAT040"] });
+    fireEvent.click(screen.getByRole("heading", { level: 2, name: "Já cursei" }));
+    const others = within(await screen.findByRole("group", { name: "Optativas e outras" }));
+    expect(others.queryByRole("searchbox")).toBeNull();
+    fireEvent.click(others.getByRole("button", { name: "Remover Equações Diferenciais C" }));
+    expect(saved().completed).toEqual(core.completed);
+    expect(screen.queryByRole("group", { name: "Optativas e outras" })).toBeNull();
+    expect(document.activeElement).toBe(document.querySelector(".completed > summary"));
+  });
+
   test("a plan over the limit of the new course loses nothing, warns and does not grow", () => {
     const semesters = Array.from({ length: 13 }, (_, index) => (index === 12 ? ["DCC206"] : []));
     open({ semesters });

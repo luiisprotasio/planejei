@@ -16,7 +16,7 @@ export function PlanStatus({ catalog, pathway, plan, theme }: Props) {
   const locked = checkPlan(catalog, plan).filter(({ kind }) => kind === "missing_prerequisite").length;
   if (locked > 0) {
     return (
-      <div className="plan-status">
+      <div className="plan-status" data-scene="locked">
         <img src={theme === "dark" ? lockedDark : lockedLight} alt="" width="820" height="820" />
         <div>
           <p className="plan-status-title">
@@ -41,7 +41,7 @@ export function PlanStatus({ catalog, pathway, plan, theme }: Props) {
 
   if (plan.course === CORE) {
     return (
-      <div className="plan-status">
+      <div className="plan-status" data-scene="core">
         <div>
           <p className="plan-status-title">O tronco comum está completo.</p>
           <p>O curso continua. Escolha um curso pretendido para simular os próximos semestres.</p>
@@ -52,7 +52,7 @@ export function PlanStatus({ catalog, pathway, plan, theme }: Props) {
 
   const free = pathway.groups.filter(({ kind }) => kind === "free");
   return (
-    <div className="plan-status">
+    <div className="plan-status" data-scene="finished">
       <img src={theme === "dark" ? finishedDark : finishedLight} alt="" width="820" height="820" />
       <div>
         <p className="plan-status-title">Obrigatórias e optativas distribuídas.</p>
