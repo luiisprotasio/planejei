@@ -211,7 +211,7 @@ describe("summary", () => {
   test("shows the course, the period and how many semesters fit", () => {
     show(plan);
     expect(screen.getByRole("heading", { level: 2, name: "Sistemas de Informação" })).toBeTruthy();
-    expect(screen.getByText("4º período")).toBeTruthy();
+    expect(screen.getByText("4º período", { selector: "dd" })).toBeTruthy();
     expect(screen.getByText("Dados e IA")).toBeTruthy();
     expect(screen.getByText("Até 12, contando o atual")).toBeTruthy();
   });

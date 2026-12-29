@@ -948,9 +948,9 @@
          "prerequisitesHint": {
           "prerequisites": [
            "FIS151",
-           "FIS069"
+           "FIS065"
           ],
-          "source": "bmc-2025-geral"
+          "source": "bcc-2019"
          }
         },
         "CAD163": {
@@ -2165,9 +2165,9 @@
          "prerequisitesHint": {
           "prerequisites": [
            "FIS151",
-           "FIS069"
+           "FIS065"
           ],
-          "source": "bmc-2025-geral"
+          "source": "bcc-2019"
          }
         },
         "CAD163": {
@@ -2502,7 +2502,7 @@
          "name": "Atividades Complementares Geradoras de Crédito",
          "minHours": 0,
          "maxHours": 240,
-         "kind": "list"
+         "kind": "container"
         },
         {
          "id": "9",
@@ -2996,9 +2996,12 @@
          ]
         },
         "FIS155": {
-         "group": "4",
+         "group": "11",
          "period": null,
-         "prerequisites": []
+         "prerequisites": [
+          "FIS151",
+          "FIS065"
+         ]
         },
         "LET223": {
          "group": "11",
@@ -3063,7 +3066,7 @@
          "name": "Atividades Complementares Geradoras de Crédito",
          "minHours": 0,
          "maxHours": 240,
-         "kind": "list"
+         "kind": "container"
         },
         {
          "id": "5",
@@ -3543,9 +3546,12 @@
          ]
         },
         "FIS155": {
-         "group": "4",
+         "group": "5",
          "period": null,
-         "prerequisites": []
+         "prerequisites": [
+          "FIS151",
+          "FIS065"
+         ]
         },
         "LET223": {
          "group": "5",
@@ -13063,8 +13069,7 @@
    "name": "Administração Financeira",
    "hours": 60,
    "hoursSource": "bsi-2019",
-   "syllabus": "Marketing: natureza, escopo e papel em organizações lucrativas e não lucrativas. Desempenho empresarial: influência do ambiente econômico, social, legal, tecnológico e competitivo. Composto mercadológico, análise e quantificação de mercado e comportamento do consumidor.",
-   "syllabusSource": "ppc-bcc",
+   "syllabus": null,
    "isTopic": false,
    "offers": []
   },
@@ -15299,10 +15304,10 @@
   },
   "ELE064": {
    "code": "ELE064",
-   "name": "Análise de Circuitos Elétricos II",
+   "name": "Análise de Circuitos Elétricos I",
    "hours": 30,
    "hoursSource": "bec-2025",
-   "syllabus": "Indutância, capacitância e indutância mútua. Circuitos de primeira ordem (RC, RL e outros circuitos). Circuitos de segunda ordem (RLC série, RLC paralelo e outros circuitos). Excitação senoidal e fasores. Análise em Regime permanente senoidal. Potência em regime permanente senoidal.",
+   "syllabus": "Fontes de tensão e corrente dependentes e independentes. Leis fundamentais de circuitos. Circuitos resistivos. Métodos de análise de circuitos. Teoremas de rede. Circuitos com amplificador operacional ideal.",
    "syllabusSource": "ppc-bec",
    "isTopic": false,
    "offers": []

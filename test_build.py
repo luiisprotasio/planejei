@@ -2,7 +2,7 @@ import re
 import unittest
 from unittest.mock import patch
 
-from build import ROW, build, max_semesters, read
+from build import ROW, build, max_semesters, parse_syllabi, parse_version_report, read
 
 DATA = build()
 REPORTS = {("bcc", "2019"): ["bcc-2019"], ("bsi", "2019"): ["bsi-2019"], ("bcd", "2026"): ["bcd-2026"], ("bec", "2025"): ["bec-2025"],
@@ -90,6 +90,56 @@ class CatalogTest(unittest.TestCase):
     def test_max_semesters_returns_none_when_unpublished(self):
         with patch("build.read", return_value="Projeto sem tempo máximo publicado.\n"):
             self.assertIsNone(max_semesters(["fake-ppc"]))
+
+    def test_ele064_keeps_first_ppc_entry_and_matches_circuitos_i(self):
+        subject = DATA["subjects"]["ELE064"]
+        self.assertEqual(subject["name"], "Análise de Circuitos Elétricos I")
+        self.assertTrue(subject["syllabus"].startswith("Fontes de tensão e corrente dependentes e independentes."))
+        self.assertEqual(subject["syllabusSource"], "ppc-bec")
+
+        fake_ppc = (
+            "11 Disciplina: Análise de Circuitos Elétricos I\n"
+            "Código: ELE064\n"
+            "Ementa: Circuitos resistivos.\n"
+            "Syllabus: Resistive circuits.\n"
+            "17 Disciplina: Análise de Circuitos Elétricos II\n"
+            "Código: ELE064\n"
+            "Ementa: Circuitos de primeira ordem.\n"
+            "Syllabus: First-order circuits.\n"
+        )
+        with patch("build.read", return_value=fake_ppc):
+            parsed = parse_syllabi("fake-ppc")
+        self.assertEqual(parsed["ELE064"]["name"], "Análise de Circuitos Elétricos I")
+        self.assertEqual(parsed["ELE064"]["syllabus"], "Circuitos resistivos.")
+
+    def test_cad167_drops_copied_syllabus_while_keeping_name_and_cad164(self):
+        cad167 = DATA["subjects"]["CAD167"]
+        self.assertEqual(cad167["name"], "Administração Financeira")
+        self.assertIsNone(cad167["syllabus"])
+        self.assertNotIn("syllabusSource", cad167)
+
+        cad164 = DATA["subjects"]["CAD164"]
+        self.assertEqual(cad164["name"], "Administração Mercadológica")
+        self.assertTrue(cad164["syllabus"].startswith("Marketing: natureza, escopo"))
+        self.assertEqual(cad164["syllabusSource"], "ppc-bcc")
+
+    def test_no_unrelated_subjects_share_a_non_variable_syllabus(self):
+        by_syllabus = {}
+        for code, subject in DATA["subjects"].items():
+            syllabus = subject["syllabus"]
+            if syllabus and "variável" not in syllabus.lower():
+                by_syllabus.setdefault(syllabus, []).append((code, subject["name"]))
+        for syllabus, items in by_syllabus.items():
+            if len(items) > 1:
+                bases = {re.sub(r"\s+[IVX]+$", "", name) for _, name in items}
+                self.assertEqual(len(bases), 1, f"Unrelated subjects share syllabus: {items}")
+
+    def test_parse_version_report_does_not_bleed_unmatched_rows_into_previous_subject(self):
+        subjects, version_pathways = parse_version_report("bcc-2019")
+        self.assertEqual(subjects["FIS155"]["name"], "FÍSICA EXPERIMENTAL BÁSICA - ONDAS E ÓPTICA")
+        by_id = {p["id"]: p["subjects"]["FIS155"] for p in version_pathways}
+        self.assertEqual(by_id["01-01"], {"group": "5", "period": None, "prerequisites": ["FIS151", "FIS065"]})
+        self.assertEqual(by_id["01-02"], {"group": "11", "period": None, "prerequisites": ["FIS151", "FIS065"]})
 
 
 if __name__ == "__main__":
