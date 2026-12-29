@@ -194,6 +194,33 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     // Only when the board opens.
   }, []);
 
+  useLayoutEffect(() => {
+    if (moveMenu === null) return;
+    const col = columnElement(moveMenu);
+    const menuEl = col?.querySelector<HTMLElement>(".kol-move-menu");
+    const headEl = col?.querySelector<HTMLElement>(".kol-head");
+    const handleEl = col?.querySelector<HTMLElement>(".kol-handle");
+    const box = scroller.current;
+    if (!menuEl || !headEl || !handleEl || !box) return;
+    const menuWidth = menuEl.offsetWidth;
+    if (menuWidth === 0) return;
+
+    const scrollerRect = box.getBoundingClientRect();
+    const headRect = headEl.getBoundingClientRect();
+    const handleRect = handleEl.getBoundingClientRect();
+    const margin = 8;
+    const visibleLeft = Math.max(margin, scrollerRect.left + margin);
+    const visibleRight = Math.min(window.innerWidth - margin, scrollerRect.right - margin);
+    const maxLeft = Math.max(visibleLeft, visibleRight - menuWidth);
+    const clampedLeft = Math.min(Math.max(headRect.left, visibleLeft), maxLeft);
+    const offset = Math.round(clampedLeft - headRect.left);
+    const handleCenter = handleRect.left + handleRect.width / 2;
+    const originX = Math.max(0, Math.min(menuWidth, Math.round(handleCenter - clampedLeft)));
+
+    menuEl.style.left = `${offset}px`;
+    menuEl.style.setProperty("--pop-origin", `${originX}px top`);
+  }, [moveMenu]);
+
   useEffect(() => {
     if (!menuOpen && moveMenu === null) return;
     const outside = (event: Event) => {
@@ -453,7 +480,6 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
             const hasMenu = columns.length > 1 || removable;
             const menuHere = shownMoveMenu.value === column;
             const menuLeaving = menuHere && shownMoveMenu.leaving;
-            const alignEnd = column === columns.length - 1 && columns.length > 1;
             return (
               <section key={column} className="kol" data-column={column} aria-label={name}>
                 <div className="kol-head">
@@ -496,7 +522,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                       </button>
                       {menuHere && (
                         <div
-                          className={`kol-move-menu${alignEnd ? " kol-move-menu-end" : ""}${menuLeaving ? " pop-out" : ""}`}
+                          className={`kol-move-menu${menuLeaving ? " pop-out" : ""}`}
                           inert={menuLeaving}
                           aria-hidden={menuLeaving || undefined}
                         >

@@ -882,4 +882,82 @@ describe("moving periods", () => {
     const undoAllowed = fireEvent.mouseDown(button("Desfazer"), { button: 0, detail: 1 });
     expect(undoAllowed).toBe(true);
   });
+
+  test("handle menu clamps inside the visible board area for any column and keeps transform-origin on the handle", () => {
+    show(fakePlan({ semesters: [["DCC002"], ["DCC006"]] }));
+    const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+    vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      right: 360,
+      top: 0,
+      bottom: 740,
+      width: 360,
+      height: 740,
+    } as DOMRect);
+
+    // Middle column (2º período) positioned near the right edge of a 360 px viewport.
+    const col2 = column(2)!;
+    const head2 = col2.querySelector<HTMLElement>(".kol-head")!;
+    const handle2 = col2.querySelector<HTMLElement>(".kol-handle")!;
+    vi.spyOn(head2, "getBoundingClientRect").mockReturnValue({
+      left: 260,
+      right: 520,
+      top: 100,
+      bottom: 144,
+      width: 260,
+      height: 44,
+    } as DOMRect);
+    vi.spyOn(handle2, "getBoundingClientRect").mockReturnValue({
+      left: 254,
+      right: 298,
+      top: 100,
+      bottom: 144,
+      width: 44,
+      height: 44,
+    } as DOMRect);
+    const offsetWidthSpy = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("kol-move-menu") ? 220 : 0;
+    });
+
+    try {
+      fireEvent.click(handle2);
+      const menu = col2.querySelector<HTMLElement>(".kol-move-menu")!;
+      // Without clamping, left=0 puts the menu at 260..480 (overflowing 360).
+      // With clamping to [8, 352], menu sits at 132..352 -> left offset = 132 - 260 = -128px.
+      const leftPx = Number.parseFloat(menu.style.left);
+      expect(leftPx).toBeLessThanOrEqual(-120);
+      expect(260 + leftPx).toBeGreaterThanOrEqual(8);
+      expect(260 + leftPx + 220).toBeLessThanOrEqual(352);
+      // transform-origin points back to the handle center (276 - 132 = 144px).
+      expect(menu.style.getPropertyValue("--pop-origin")).toBe("144px top");
+
+      // Column half-hidden on the left: clamps right to stay inside visibleLeft (8px).
+      const col1 = column(1)!;
+      const head1 = col1.querySelector<HTMLElement>(".kol-head")!;
+      const handle1 = col1.querySelector<HTMLElement>(".kol-handle")!;
+      vi.spyOn(head1, "getBoundingClientRect").mockReturnValue({
+        left: -40,
+        right: 220,
+        top: 100,
+        bottom: 144,
+        width: 260,
+        height: 44,
+      } as DOMRect);
+      vi.spyOn(handle1, "getBoundingClientRect").mockReturnValue({
+        left: -10,
+        right: 34,
+        top: 100,
+        bottom: 144,
+        width: 44,
+        height: 44,
+      } as DOMRect);
+      fireEvent.click(handle1);
+      const leftMenu = col1.querySelector<HTMLElement>(".kol-move-menu")!;
+      const leftOffset = Number.parseFloat(leftMenu.style.left);
+      expect(-40 + leftOffset).toBe(8);
+      expect(leftMenu.style.getPropertyValue("--pop-origin")).toBe("4px top");
+    } finally {
+      offsetWidthSpy.mockRestore();
+    }
+  });
 });

@@ -137,19 +137,13 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   flex-direction: column;
   gap: 6px;
   width: max-content;
-  max-width: calc(100vw - 48px);
+  max-width: calc(100vw - 32px);
   padding: 8px;
   border: 1.5px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
   box-shadow: 0 4px 14px #0003;
-  transform-origin: top left;
-}
-
-.kol-move-menu-end {
-  left: auto;
-  right: 0;
-  transform-origin: top right;
+  transform-origin: var(--pop-origin, top left);
 }
 
 .kol-move-sep {
@@ -164,11 +158,7 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   min-height: 44px;
   text-align: left;
   white-space: normal;
-  transform-origin: top left;
-}
-
-.kol-move-menu-end button {
-  transform-origin: top right;
+  transform-origin: var(--pop-origin, top left);
 }
 
 .kol-move-menu .kol-delete {
