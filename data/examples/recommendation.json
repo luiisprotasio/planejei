@@ -1,0 +1,174 @@
+{
+  "required": [
+    {
+      "code": "DCC206",
+      "name": "Algoritmos I",
+      "period": 4,
+      "missing": []
+    },
+    {
+      "code": "EST035",
+      "name": "Análise de Regressão",
+      "period": 4,
+      "missing": []
+    },
+    {
+      "code": "EST079",
+      "name": "MODELOS LINEARES GENERALIZADOS",
+      "period": 5,
+      "missing": ["EST035", "EST231"]
+    }
+  ],
+  "available": [
+    {
+      "code": "DCC071",
+      "name": "Tópicos Especiais em Informática IV",
+      "hours": 60,
+      "group": "6",
+      "level": "high",
+      "matches": ["data-ai"],
+      "unlocks": [],
+      "offer": {
+        "rate": 0.1,
+        "pattern": "odd"
+      },
+      "missing": [],
+      "groupFull": false,
+      "topics": [
+        "TEI IV: Aprendizado de Máquina Via Álgebra Linear e Otimização",
+        "TEI IV: Aprendizado de Máquina e Inferência Causal"
+      ],
+      "reasons": [
+        "Combina com Dados e IA (dados e IA)."
+      ],
+      "warnings": []
+    },
+    {
+      "code": "DCC093",
+      "name": "Sistemas de Recomendação",
+      "hours": 60,
+      "group": "6",
+      "level": "high",
+      "matches": ["data-ai"],
+      "unlocks": [],
+      "offer": null,
+      "missing": [],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Combina com Dados e IA (dados e IA)."
+      ],
+      "warnings": [
+        "Sem histórico de oferta."
+      ]
+    },
+    {
+      "code": "EST232",
+      "name": "PROBABILIDADE I",
+      "hours": 90,
+      "group": "6",
+      "level": "medium",
+      "matches": ["data-ai", "math"],
+      "unlocks": ["EST028", "EST234"],
+      "offer": null,
+      "missing": [],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Combina com Dados e IA e Matemática (estatística).",
+        "Serve para as duas áreas que você escolheu.",
+        "Destrava 2 matérias com afinidade."
+      ],
+      "warnings": [
+        "Sem histórico de oferta."
+      ]
+    },
+    {
+      "code": "DCC035",
+      "name": "Pesquisa Operacional",
+      "hours": 60,
+      "group": "6",
+      "level": "medium",
+      "matches": ["data-ai", "math"],
+      "unlocks": [],
+      "offer": {
+        "rate": 1,
+        "pattern": "both"
+      },
+      "missing": [],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Combina com Dados e IA e Matemática (otimização).",
+        "Serve para as duas áreas que você escolheu."
+      ],
+      "warnings": []
+    },
+    {
+      "code": "DCC199",
+      "name": "Teoria dos Grafos",
+      "hours": 60,
+      "group": "6",
+      "level": "medium",
+      "matches": ["math"],
+      "unlocks": [],
+      "offer": {
+        "rate": 0.5,
+        "pattern": "even"
+      },
+      "missing": [],
+      "groupFull": true,
+      "topics": [],
+      "reasons": [
+        "Combina com Matemática (teoria)."
+      ],
+      "warnings": [
+        "A carga máxima deste grupo já foi atingida."
+      ]
+    }
+  ],
+  "blocked": [
+    {
+      "code": "EST037",
+      "name": "AMOSTRAGEM",
+      "hours": 60,
+      "group": "6",
+      "level": "medium",
+      "matches": ["data-ai", "math"],
+      "unlocks": ["EST019", "EST060", "EST061"],
+      "offer": null,
+      "missing": ["EST231"],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Combina com Dados e IA e Matemática (estatística).",
+        "Serve para as duas áreas que você escolheu.",
+        "Destrava 3 matérias com afinidade."
+      ],
+      "warnings": [
+        "Sem histórico de oferta."
+      ]
+    },
+    {
+      "code": "EST036",
+      "name": "Planejamento de Experimentos",
+      "hours": 60,
+      "group": "6",
+      "level": "medium",
+      "matches": ["data-ai", "math"],
+      "unlocks": [],
+      "offer": null,
+      "missing": ["EST035", "EST231"],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Combina com Dados e IA e Matemática (estatística).",
+        "Serve para as duas áreas que você escolheu."
+      ],
+      "warnings": [
+        "Sem histórico de oferta."
+      ]
+    }
+  ],
+  "unknownCodes": []
+}

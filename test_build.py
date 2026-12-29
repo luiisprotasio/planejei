@@ -1,7 +1,8 @@
 import re
 import unittest
+from unittest.mock import patch
 
-from build import ROW, build, read
+from build import ROW, build, max_semesters, read
 
 DATA = build()
 REPORTS = {("bcc", "2019"): ["bcc-2019"], ("bsi", "2019"): ["bsi-2019"], ("bcd", "2026"): ["bcd-2026"], ("bec", "2025"): ["bec-2025"],
@@ -48,6 +49,47 @@ class CatalogTest(unittest.TestCase):
             ppc = {c for c, s in parse_syllabi(f"ppc-{key}").items() if s["required"]}
             grade = {c for course, version, p in pathways() if (course, version) == (key, "2024") for c, e in p["subjects"].items() if e["period"]}
             self.assertEqual(ppc ^ grade, set(), key)
+
+    def test_max_semesters_come_from_the_sources(self):
+        expected = {
+            ("bsi", "2019"): 15,
+            ("bsi", "2024"): 15,
+            ("bmc", "2025"): 14,
+            ("bec", "2025"): 17,
+            ("bcc", "2019"): 17,
+            ("bcc", "2024"): 17,
+            ("bcd", "2026"): 15,
+        }
+        found = {
+            (course["id"], version["id"]): version["maxSemesters"]
+            for course in DATA["courses"]
+            for version in course["versions"]
+        }
+        self.assertEqual(found, expected)
+
+    def test_max_semesters_rejects_conflicting_sources(self):
+        with self.assertRaises(ValueError):
+            max_semesters(["bsi-2019", "bmc-2025-geral"])
+
+    def test_max_semesters_rejects_conflicting_pathways(self):
+        report = (
+            "Quadro de integralização\n"
+            "Percurso Mínimo Padrão Máximo Mínima Máxima\n"
+            "  01-01    8      10     15     195    360\n"
+            "  01-02    8      10     17     195    360\n"
+            "Grupos de atividades:\n"
+        )
+        with patch("build.read", return_value=report):
+            with self.assertRaises(ValueError):
+                max_semesters(["fake-report"])
+
+    def test_max_semesters_rejects_missing_source(self):
+        with self.assertRaises(FileNotFoundError):
+            max_semesters(["missing-source"])
+
+    def test_max_semesters_returns_none_when_unpublished(self):
+        with patch("build.read", return_value="Projeto sem tempo máximo publicado.\n"):
+            self.assertIsNone(max_semesters(["fake-ppc"]))
 
 
 if __name__ == "__main__":

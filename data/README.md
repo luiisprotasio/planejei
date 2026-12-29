@@ -4,6 +4,7 @@
 (PDFs oficiais convertidos com `pdftotext -layout`; URLs no campo `sources` do JSON).
 Conferência: `python3 test_build.py`.
 
+- `courses[].versions[].maxSemesters`: limite máximo de semestres para integralização, lido dos textos oficiais; fica `null` se um curso futuro não tiver limite publicado.
 - `courses[].versions[].pathways[]`: curso, versão curricular e percurso, com `groups` e `subjects`.
 - `groups[].kind`: `list` (tem disciplinas), `free` (livre escolha) ou `container` (soma outros grupos; não contar duas vezes).
 - `period`: preenchido só nas obrigatórias.
@@ -16,3 +17,8 @@ Conferência: `python3 test_build.py`.
 - Computação e Sistemas 2024: as obrigatórias foram transcritas da grade em imagem (`sources/manual-grades.json`). Falta a carga de parte das optativas e o pré-requisito oficial de todas elas.
 - Nessas duas versões, os subgrupos das optativas foram deduzidos do nome, conforme a descrição do projeto pedagógico. A faixa de optativas de Sistemas foi calculada a partir da carga total.
 - Ofertas de 2026/2 e 2027/1 não foram encontradas no site do DCC.
+
+## Outros arquivos
+
+- `data/profiles.json`: perfis de interesse e pesos por área usados pela recomendação.
+- `data/examples/recommendation.json`: resposta ilustrativa no formato `Result` (`shared/types.ts`), com matérias reais do catálogo, usada no desenvolvimento das telas.
