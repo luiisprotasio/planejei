@@ -74,15 +74,14 @@ const names = () => [...document.querySelectorAll(".subjects-name")].map((elemen
 const choose = (label: string, value: string) =>
   fireEvent.change(screen.getByRole("combobox", { name: label }), { target: { value } });
 
-async function open(name: string) {
-  const summary = screen.getByText(name, { selector: ".subjects-name" }).closest("summary")!;
-  const item = summary.closest("details")!;
-  fireEvent.click(summary);
-  await within(item).findByText("Carga horária");
-  return within(item);
+function open(name: string) {
+  const row = screen.getByText(name, { selector: ".subjects-name" }).closest("button")!;
+  row.focus();
+  fireEvent.click(row);
+  return { dialog: within(screen.getByRole("dialog")), row };
 }
 
-/** The text under one title of an open subject. */
+/** The text under one title of an open subject card. */
 const answer = (item: ReturnType<typeof within>, title: string) =>
   item.getByText(title, { selector: "dt" }).nextElementSibling!.textContent;
 
@@ -160,8 +159,8 @@ test("shows names that come in capital letters as readable text", async () => {
   search("algoritmos e");
   expect(names()).toEqual(["Algoritmos e Estruturas de Dados II"]);
   search("");
-  const structures = await open("Estruturas de Dados");
-  expect(answer(structures, "Pré-requisitos")).toBe("DCC001 Algoritmos e Estruturas de Dados II");
+  const { dialog: structures } = open("Estruturas de Dados");
+  expect(answer(structures, "Pré-requisitos")).toContain("DCC001 Algoritmos e Estruturas de Dados II");
 });
 
 test("writes out a pathway name too long for the field", () => {
@@ -214,46 +213,160 @@ test("suggests removing the filter only when one is on", () => {
 });
 
 describe("detail", () => {
-  test("is only built when the subject is open", () => {
+  test("is only built when a subject is opened", () => {
     render(<SubjectBrowser catalog={fixture} />);
-    expect(screen.queryByText("Carga horária")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText("Bloqueios")).toBeNull();
   });
 
-  test("tells hours, syllabus, what comes before and what comes after", async () => {
+  test("tells hours, group, syllabus, offers, what comes before and what comes after in a dialog without plan controls", () => {
     render(<SubjectBrowser catalog={fixture} />);
-    const programming = await open("Programação");
-    expect(answer(programming, "Carga horária")).toBe("60 h");
+    const { dialog: programming, row } = open("Programação");
+    expect(programming.getByText(/DCC001 · 60 h · obrigatória do 1º/)).toBeTruthy();
+    expect(answer(programming, "Grupo")).toBe("Obrigatórias");
     expect(answer(programming, "Ementa")).toBe("Ementa de Programação.");
-    expect(answer(programming, "Pré-requisitos")).toBe("Não tem pré-requisito");
-    expect(answer(programming, "O que ela abre")).toContain("DCC002 Estruturas de Dados");
+    expect(answer(programming, "Pré-requisitos")).toBe("Nenhum");
+    expect(answer(programming, "Ela libera")).toContain("DCC002 Estruturas de Dados");
+    expect(answer(programming, "Ela libera")).toContain("obrigatória");
+    // Consulta never shows plan controls.
+    expect(programming.queryByRole("checkbox")).toBeNull();
+    expect(programming.queryByRole("button", { name: "Tirar do plano" })).toBeNull();
 
-    const structures = await open("Estruturas de Dados");
-    expect(answer(structures, "Pré-requisitos")).toBe("DCC001 Programação");
+    // Closing returns focus to the subject row in the list.
+    fireEvent.click(programming.getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(row);
+
+    const { dialog: structures } = open("Estruturas de Dados");
+    expect(answer(structures, "Pré-requisitos")).toContain("DCC001 Programação");
   });
 
-  test("does not take unknown for none", async () => {
+  test("does not take unknown for none", () => {
     render(<SubjectBrowser catalog={fixture} />);
-    const topics = await open("Tópicos em Visão");
-    expect(answer(topics, "Carga horária")).toBe("Carga horária não publicada");
-    expect(answer(topics, "Ementa")).toBe("Ementa não publicada");
-    expect(answer(topics, "Pré-requisitos")).toBe("Pré-requisito não publicado");
-    expect(topics.queryByText("Não tem pré-requisito")).toBeNull();
+    const { dialog: topics } = open("Tópicos em Visão");
+    expect(topics.getByText(/DCC003 · carga não publicada · optativa/)).toBeTruthy();
+    expect(answer(topics, "Ementa")).toBe("Não publicada.");
+    expect(answer(topics, "Pré-requisitos")).toContain("Pré-requisitos não publicados");
+    expect(topics.queryByText("Nenhum")).toBeNull();
   });
 
-  test("warns that what a subject opens may be incomplete", async () => {
+  test("warns that what a subject opens may be incomplete", () => {
     render(<SubjectBrowser catalog={fixture} />);
-    expect(answer(await open("Programação"), "O que ela abre")).toContain("Pode haver outras");
-    expect(answer(await open("Cálculo I"), "O que ela abre")).toBe(
+    const { dialog: programming } = open("Programação");
+    expect(answer(programming, "Ela libera")).toContain("Pode haver outras");
+    fireEvent.click(programming.getByRole("button", { name: "Fechar" }));
+
+    const { dialog: calc } = open("Cálculo I");
+    expect(answer(calc, "Ela libera")).toBe(
       "Nenhum pré-requisito publicado cita esta matéria. Há matérias sem essa informação.",
     );
   });
 
-  test("says that a subject opens nothing only when all prerequisites are published", async () => {
+  test("says that a subject opens nothing only when all prerequisites are published", () => {
     render(<SubjectBrowser catalog={fixture} />);
     choose("Currículo", "2019");
-    expect(answer(await open("Cálculo I"), "O que ela abre")).toBe(
-      "Não é pré-requisito de outra matéria deste percurso.",
+    const { dialog: calc } = open("Cálculo I");
+    expect(answer(calc, "Ela libera")).toBe(
+      "Nenhuma matéria deste percurso pede esta como pré-requisito.",
     );
+  });
+
+  test("collapses long lock lists and toggles the rest", () => {
+    const big = structuredClone(fixture);
+    const subs = big.courses[0]!.versions[1]!.pathways[0]!.subjects;
+    for (let i = 10; i <= 16; i++) {
+      const code = `DCC0${i}`;
+      big.subjects[code] = subject(code, `Matéria ${i}`);
+      subs[code] = entry(i < 13 ? 3 : null, ["DCC001"]);
+    }
+    render(<SubjectBrowser catalog={big} />);
+    const { dialog } = open("Programação");
+    // 1 (DCC002) + 7 (DCC010..DCC016) = 8 unlocked subjects -> shows 5 + button for 3 more.
+    expect(dialog.getByRole("button", { name: "Mostrar mais 3 matérias" })).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Mostrar mais 3 matérias" }));
+    expect(dialog.getByRole("button", { name: "Mostrar menos" })).toBeTruthy();
+    expect(dialog.getByText("Matéria 16")).toBeTruthy();
+  });
+
+  test("shows Notas e cursos with scores by area, roles by course/pathway, and restores scroll & focus on Voltar", () => {
+    const multi = structuredClone(fixture);
+    multi.courses[0]!.versions[1]!.pathways.push({
+      id: "02",
+      name: "NÚCLEO AVANÇADO",
+      groups,
+      subjects: { DCC001: entry(null, []), MAT001: entry(1, []) },
+    });
+    const fitData = {
+      subjects: {
+        DCC001: { scores: { software: 9, systems: 5 }, reviewed: false },
+        DCC002: null,
+      },
+      topics: {
+        "TCC: Visão Computacional": { scores: { "data-ai": 10 }, reviewed: false },
+      },
+    };
+    multi.subjects.DCC003 = subject("DCC003", "Tópicos em Visão", {
+      isTopic: true,
+      offers: ["2026/1"],
+      topicTitles: { "2026/1": ["TCC: Visão Computacional"] },
+    });
+
+    render(<SubjectBrowser catalog={multi} fitData={fitData} />);
+    const { dialog, row } = open("Programação");
+    const body = document.querySelector<HTMLElement>(".sheet-body")!;
+    body.scrollTop = 120;
+
+    fireEvent.click(dialog.getByRole("button", { name: "Notas e cursos" }));
+    expect(body.scrollTop).toBe(0);
+    expect(dialog.getByText(/A nota é por área, não por curso/)).toBeTruthy();
+    expect(dialog.getByText(/ainda não foram conferidas/)).toBeTruthy();
+    expect(dialog.getByText("9/10")).toBeTruthy();
+    expect(dialog.getByText("5/10")).toBeTruthy();
+    // Role differs across pathways in Computação (Obrigatória do 1º in Percurso 2024, Optativa in Núcleo Avançado).
+    expect(dialog.getByText(/Obrigatória do 1º período/)).toBeTruthy();
+    expect(dialog.getByText(/Núcleo Avançado/)).toBeTruthy();
+    expect(dialog.getByText("Fora do currículo")).toBeTruthy();
+
+    // Voltar restores scrollTop and focus on "Notas e cursos".
+    fireEvent.click(dialog.getByRole("button", { name: "Voltar" }));
+    expect(body.scrollTop).toBe(120);
+    expect(document.activeElement).toBe(dialog.getByRole("button", { name: "Notas e cursos" }));
+
+    // Escape from Level 2 exits the whole sheet and restores focus to the row.
+    fireEvent.click(dialog.getByRole("button", { name: "Notas e cursos" }));
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(row);
+
+    // Null entry (activity without own subject) -> explicit message.
+    const { dialog: actDialog } = open("Estruturas de Dados");
+    fireEvent.click(actDialog.getByRole("button", { name: "Notas e cursos" }));
+    expect(actDialog.getByText(/não tem assunto próprio, por isso não recebe nota por área/)).toBeTruthy();
+    fireEvent.click(actDialog.getByRole("button", { name: "Fechar" }));
+
+    // Topic subject -> per-theme scores of latest term.
+    const { dialog: topicDialog } = open("Tópicos em Visão");
+    fireEvent.click(topicDialog.getByRole("button", { name: "Notas e cursos" }));
+    expect(topicDialog.getByText("Temas do semestre 2026/1")).toBeTruthy();
+    expect(topicDialog.getByText("Visão Computacional")).toBeTruthy();
+    expect(topicDialog.getByText("10/10")).toBeTruthy();
+    fireEvent.click(topicDialog.getByRole("button", { name: "Fechar" }));
+
+    // Subject missing from fit.json (while #74 is not merged) -> explicit message, no crash.
+    const { dialog: missingDialog } = open("Cálculo I");
+    fireEvent.click(missingDialog.getByRole("button", { name: "Notas e cursos" }));
+    expect(missingDialog.getByText(/ainda não foram publicadas/)).toBeTruthy();
+  });
+
+  test("keeps search and filters intact after opening and closing a subject card", () => {
+    render(<SubjectBrowser catalog={fixture} />);
+    search("prog");
+    fireEvent.click(screen.getByRole("radio", { name: "Obrigatórias" }));
+    const { dialog } = open("Programação");
+    fireEvent.click(dialog.getByRole("button", { name: "Fechar" }));
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("prog");
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "Obrigatórias" }).checked).toBe(true);
+    expect(names()).toEqual(["Programação"]);
   });
 });
 
@@ -468,16 +581,6 @@ describe("motion", () => {
     expect(calls[0]!.options.duration).toBe(150);
   });
 
-  test("the content of a subject is there as it opens, and stays while it closes", () => {
-    render(<SubjectBrowser catalog={fixture} />);
-    const summary = screen.getByText("Programação", { selector: ".subjects-name" }).closest("summary")!;
-    fireEvent.click(summary);
-    const item = within(summary.closest("details")!);
-    expect(item.getByText("Carga horária")).toBeTruthy();
-    fireEvent.click(summary);
-    expect(item.getByText("Carga horária")).toBeTruthy();
-  });
-
   const css = readFileSync(join(import.meta.dirname, "subjects.css"), "utf8");
 
   test("the height only moves for who accepts motion", () => {
@@ -489,8 +592,8 @@ describe("motion", () => {
 
   test("the row lights up and the arrow walks 3px under a mouse", () => {
     const mouse = blocksOf(css, "@media (hover: hover) and (pointer: fine)").join("");
-    expect(mouse).toMatch(/summary:hover\s*\{[^}]*background: var\(--surface\)/);
-    expect(mouse).toMatch(/summary:hover svg\s*\{[^}]*translate: 3px;/);
+    expect(mouse).toMatch(/\.subjects-row:hover\s*\{[^}]*background: var\(--surface\)/);
+    expect(mouse).toMatch(/\.subjects-row:hover svg\s*\{[^}]*translate: 3px;/);
   });
 
   test("uses only the motion variables, and leaves reduced motion to the site rule", () => {

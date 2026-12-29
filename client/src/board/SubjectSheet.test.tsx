@@ -27,7 +27,11 @@ describe("SubjectSheet", () => {
     expect(screen.getByRole("dialog", { name: "Programação" })).toBeTruthy();
     expect(dialog().textContent).toContain("DCC001 · 60 h · obrigatória do 1º");
     expect(fact("Pré-requisitos")).toBe("Nenhum");
-    expect(fact("Ela libera")).toContain("Estruturas de Dados, Sistemas e Algoritmos");
+    const unlocks = fact("Ela libera")!;
+    expect(unlocks).toContain("DCC002 Estruturas de Dados");
+    expect(unlocks).toContain("DCC006 Sistemas");
+    expect(unlocks).toContain("DCC003 Algoritmos");
+    expect(unlocks).toContain("obrigatória");
     expect(fact("Última oferta encontrada")).toBe("2026/1");
     expect(fact("Ementa")).toContain("Variáveis e funções.");
     const link = screen.getByRole("link", { name: "Abrir o documento com a ementa" });
@@ -39,10 +43,10 @@ describe("SubjectSheet", () => {
   it("says what is not published: hours, syllabus and prerequisite", () => {
     open("DCC004", 2);
     expect(dialog().textContent).toContain("DCC004 · carga não publicada · optativa");
-    expect(fact("Pré-requisitos")).toBe("Não publicados. Confira no SIGA.");
+    expect(fact("Pré-requisitos")).toContain("Pré-requisitos não publicados. Confira no SIGA.");
     expect(fact("Ementa")).toBe("Não publicada.");
     expect(screen.queryByRole("link")).toBeNull();
-    expect(fact("Ela libera")).toBe("Nenhuma obrigatória");
+    expect(fact("Ela libera")).toContain("Nenhum pré-requisito publicado cita esta matéria.");
     expect(fact("Última oferta encontrada")).toBe("Não apareceu nas ofertas do DCC de 2021/2 a 2026/1.");
   });
 
@@ -60,7 +64,10 @@ describe("SubjectSheet", () => {
 
   it("marks the prerequisites already done and warns about what is missing", () => {
     open("DCC003", 2);
-    expect(fact("Pré-requisitos")).toBe("Estruturas de Dados e Programação (✓ cursada)");
+    const prereqs = fact("Pré-requisitos")!;
+    expect(prereqs).toContain("DCC002 Estruturas de Dados");
+    expect(prereqs).toContain("DCC001 Programação");
+    expect(prereqs).toContain("✓ cursada");
     expect(dialog().textContent).toContain("Falta cursar Estruturas de Dados antes.");
   });
 
@@ -189,5 +196,28 @@ describe("SubjectSheet", () => {
     fireEvent.click(dialog());
     fireEvent.click(within(dialog()).getByText("Variáveis e funções."));
     expect(log.closed).toBe(0);
+  });
+
+  it("marks the user's chosen areas with a word in Notas e cursos and restores focus on Voltar", () => {
+    const fitData = {
+      subjects: { DCC005: { scores: { systems: 10, software: 4 }, reviewed: false } },
+      topics: {},
+    };
+    const host = board(fakePlan({ profiles: ["systems"], semesters: [["DCC005"]] }), (props) => (
+      <SubjectSheet {...props} catalog={fake} pathway={fakePathway} code="DCC005" column={2} fitData={fitData} />
+    ));
+    render(host.element);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir" }));
+
+    const notesBtn = screen.getByRole("button", { name: "Notas e cursos" });
+    fireEvent.click(notesBtn);
+    expect(dialog().textContent).toContain("Sua área");
+    expect(dialog().textContent).toContain("10/10");
+    expect(dialog().textContent).toContain("ainda não foram conferidas");
+
+    const backBtn = screen.getByRole("button", { name: "Voltar" });
+    expect(document.activeElement).toBe(backBtn);
+    fireEvent.click(backBtn);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Notas e cursos" }));
   });
 });
