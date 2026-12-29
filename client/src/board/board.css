@@ -8,6 +8,14 @@
   min-width: 0;
 }
 
+html:has(.board-view) {
+  scroll-padding-block: 24px 104px;
+}
+
+html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
+  scroll-padding-bottom: min(11rem, 48vh);
+}
+
 /* One red button at a time: the one in the open dialog. */
 .plan:has(dialog[open]) :is(.fab, .review-end .start-actions > .primary) {
   visibility: hidden;
@@ -15,8 +23,8 @@
 
 .plan:has(.board-view) {
   gap: 16px;
-  /* The "+" button never covers the end of the page. */
-  padding-bottom: 112px;
+  /* The "+" button and undo notice never cover the end of the page. */
+  padding-bottom: max(112px, 11rem);
 }
 
 .plan:has(.board-view) > h1 {
@@ -53,6 +61,7 @@
   margin-inline: -24px;
   padding: 6px 24px 14px;
   overflow-x: auto;
+  scroll-padding-inline: 24px;
 }
 
 .board {

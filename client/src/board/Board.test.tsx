@@ -441,3 +441,154 @@ describe("motion", () => {
     expect(document.activeElement).toBe(card("DCC002"));
   });
 });
+
+describe("double-tap guard and focus polish", () => {
+  test("a double tap on remove period removes only one period, and after 500 ms removes another", () => {
+    vi.useFakeTimers();
+    try {
+      const log = show(fakePlan({ semesters: [["DCC002"], ["DCC006"]] }));
+      fireEvent.click(button("Tirar o 1º período"), { detail: 1 });
+      act(() => vi.advanceTimersByTime(250));
+      // Second tap lands on the shifted 1st period's X.
+      fireEvent.click(button("Tirar o 1º período"), { detail: 1 });
+      expect(log.plan.past).toHaveLength(1);
+      // Desfazer still works immediately inside the 500 ms window.
+      fireEvent.click(button("Desfazer"), { detail: 1 });
+      expect(log.plan.past).toHaveLength(2);
+
+      // Two intentional clicks > 500 ms apart remove two periods.
+      fireEvent.click(button("Tirar o 1º período"), { detail: 1 });
+      act(() => vi.advanceTimersByTime(550));
+      fireEvent.click(button("Tirar o 1º período"), { detail: 1 });
+      expect(log.plan.past).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("a double tap on Adicionar in AddSheet adds only one subject, and keyboard is never blocked", () => {
+    vi.useFakeTimers();
+    try {
+      const log = show(fakePlan({ semesters: [[], []] }));
+      fireEvent.click(button("Adicionar matéria ao 3º período"), { detail: 1 });
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Redes" }), { detail: 1 });
+      act(() => vi.advanceTimersByTime(200));
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Estruturas de Dados" }), { detail: 1 });
+      expect(log.plan.semesters[0]).toEqual(["DCC005"]);
+
+      // Keyboard (detail: 0) is never blocked, even right away.
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Estruturas de Dados" }), { detail: 0 });
+      expect(log.plan.semesters[0]).toEqual(["DCC005", "DCC002"]);
+
+      // Another pointer click > 500 ms later works.
+      act(() => vi.advanceTimersByTime(550));
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Algoritmos" }), { detail: 1 });
+      expect(log.plan.semesters[0]).toEqual(["DCC005", "DCC002", "DCC003"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("a double tap on Tirar do plano does not open the card behind it", () => {
+    vi.useFakeTimers();
+    try {
+      show(fakePlan({ semesters: [["DCC002", "DCC005"], []] }));
+      fireEvent.click(card("DCC002"), { detail: 1 });
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Tirar do plano" }), { detail: 1 });
+      expect(screen.queryByRole("dialog")).toBeNull();
+      act(() => vi.advanceTimersByTime(200));
+      // Second click falls on the card that was behind the button.
+      fireEvent.click(card("DCC005"), { detail: 1 });
+      expect(screen.queryByRole("dialog")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("opening and closing a card without changes does not repeat the last announcement", () => {
+    show();
+    fireEvent.click(button("Tirar o 4º período"));
+    expect(announced()).toContain("Tirei o 4º período.");
+    fireEvent.click(card("DCC002"));
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
+    expect(announced()).toBe("");
+  });
+
+  test("an expired notice inside a sheet does not come back when closing the sheet", () => {
+    vi.useFakeTimers();
+    try {
+      show();
+      fireEvent.click(button("Adicionar matéria ao 3º período"));
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Redes" }));
+      expect(within(sheet()).getByRole("button", { name: "Desfazer" })).toBeTruthy();
+      act(() => vi.advanceTimersByTime(9000));
+      expect(within(sheet()).queryByRole("button", { name: "Desfazer" })).toBeNull();
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
+      expect(absent("Desfazer")).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("when Desfazer expires while focused, focus moves to a useful control on the board", () => {
+    vi.useFakeTimers();
+    const query = Element.prototype.querySelector;
+    // In a real browser, programmatic focus after a mouse click does not match :focus-visible.
+    const spy = vi.spyOn(Element.prototype, "querySelector").mockImplementation(function (this: Element, selector: string) {
+      if (selector === ":focus-visible") return null;
+      return query.call(this, selector);
+    });
+    try {
+      show();
+      fireEvent.click(button("Tirar o 4º período"), { detail: 1 });
+      expect(document.activeElement).toBe(button("Desfazer"));
+      act(() => vi.advanceTimersByTime(9000));
+      expect(absent("Desfazer")).toBe(true);
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.querySelector(".board-view")?.contains(document.activeElement)).toBe(true);
+    } finally {
+      spy.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  test("Escape during mouse drag suppresses the click when releasing over the card later", () => {
+    vi.useFakeTimers();
+    try {
+      show();
+      const target = card("DCC002");
+      document.elementFromPoint = () => column(4);
+      fireEvent.pointerDown(target, { pointerType: "mouse", button: 0, clientX: 10, clientY: 10, isPrimary: true });
+      fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 90, clientY: 40 });
+      fireEvent.keyDown(window, { key: "Escape" });
+      act(() => vi.advanceTimersByTime(300));
+      // User releases the mouse button back over the card.
+      fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 10, clientY: 10 });
+      fireEvent.click(target, { detail: 1 });
+      expect(screen.queryByRole("dialog")).toBeNull();
+    } finally {
+      delete (document as Partial<Document>).elementFromPoint;
+      vi.useRealTimers();
+    }
+  });
+
+  test("holding the pointer at the edge keeps scrolling the board while dragging", () => {
+    vi.useFakeTimers();
+    try {
+      show();
+      const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+      vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue({ left: 0, right: 360, width: 360 } as DOMRect);
+      document.elementFromPoint = () => column(4);
+      const target = card("DCC002");
+      fireEvent.pointerDown(target, { pointerType: "mouse", button: 0, clientX: 200, clientY: 50, isPrimary: true });
+      fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 350, clientY: 50 });
+      const afterMove = scroller.scrollLeft;
+      act(() => vi.advanceTimersByTime(100));
+      expect(scroller.scrollLeft).toBeGreaterThan(afterMove);
+      fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 350, clientY: 50 });
+    } finally {
+      delete (document as Partial<Document>).elementFromPoint;
+      vi.useRealTimers();
+    }
+  });
+});

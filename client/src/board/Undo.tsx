@@ -23,15 +23,27 @@ export function useUndoNote() {
       setNote(({ id }) => ({ id: id + 1, text, visible: true, before, focus }));
     },
     dismiss() {
-      setNote((current) => ({ ...current, visible: false }));
+      setNote(({ id }) => ({ id, text: "", visible: false }));
+    },
+    expire(expiredId: number) {
+      setNote((current) =>
+        current.id === expiredId ? { ...current, visible: false, before: undefined } : current,
+      );
     },
   };
 }
 
-export function Undo({ note, onUndo }: { note: Note; onUndo(note: Note): void }) {
+export function Undo({
+  note,
+  onUndo,
+  onExpire,
+}: {
+  note: Note;
+  onUndo(note: Note): void;
+  onExpire?(note: Note): void;
+}) {
   const box = useRef<HTMLDivElement>(null);
-  const [expired, setExpired] = useState(0);
-  const shown = note.visible && expired !== note.id;
+  const shown = note.visible;
 
   useEffect(() => {
     if (!note.visible) return;
@@ -39,10 +51,10 @@ export function Undo({ note, onUndo }: { note: Note; onUndo(note: Note): void })
     // Stays while the pointer or the keyboard is on it.
     function leave() {
       if (box.current && held(box.current)) timer = setTimeout(leave, SHOWN);
-      else setExpired(note.id);
+      else onExpire?.(note);
     }
     return () => clearTimeout(timer);
-  }, [note.id, note.visible]);
+  }, [note, onExpire]);
 
   return (
     <div ref={box} className={shown ? "undo" : "undo undo-quiet"}>

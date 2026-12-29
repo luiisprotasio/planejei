@@ -9,7 +9,7 @@ import { Notice } from "./Notice.tsx";
 import { Restart } from "./Restart.tsx";
 
 /** In milliseconds: the usual limit between the two taps. */
-const DOUBLE_TAP = 500;
+export const DOUBLE_TAP = 500;
 
 type Props = {
   catalog: Catalog;

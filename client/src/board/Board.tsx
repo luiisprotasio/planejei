@@ -1,4 +1,11 @@
-import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import {
   addNextPeriod,
@@ -17,6 +24,7 @@ import { IntendedCourse, IntendedCourseInvite, intendedName } from "../plan/Inte
 import { issueText, outsideText, planIssues, type PlanIssue } from "../plan/issues.ts";
 import { count, hoursText } from "../plan/labels.ts";
 import { Notice, UnknownLimit } from "../plan/Notice.tsx";
+import { DOUBLE_TAP } from "../plan/PlanPage.tsx";
 import { PlanStatus } from "../plan/PlanStatus.tsx";
 import { Warning } from "../plan/Warning.tsx";
 import { reducedMotion } from "../subjects/motion.ts";
@@ -70,6 +78,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const menu = useRef<HTMLDivElement>(null);
   const intended = useRef<HTMLSelectElement>(null);
   const dragged = useRef(false);
+  /** When the last change happened: blocks the second tap of an accidental double tap. */
+  const guarded = useRef(-Infinity);
   /** The column that got the subject in the last change. The handlers that ask may hold the plan of before it. */
   const landed = useRef<number | undefined>(undefined);
 
@@ -77,7 +87,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const [adding, setAdding] = useState<{ column: number | null } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { note, say, dismiss } = useUndoNote();
+  const { note, say, dismiss, expire } = useUndoNote();
 
   const issues = planIssues(catalog, pathway, plan);
   const links = prerequisiteLinks(pathway, columns).map((link) => ({
@@ -111,12 +121,55 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const undoButton = () => root.current?.querySelector<HTMLElement>(".undo button");
 
   function reveal(element: HTMLElement | null | undefined) {
-    element?.scrollIntoView?.({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest", inline: "nearest" });
+    if (!element) return;
+    const behavior: ScrollBehavior = reducedMotion() ? "auto" : "smooth";
+    // Without layout (e.g. jsdom), fall back to scrollIntoView.
+    if (element.offsetWidth === 0 && element.offsetHeight === 0) {
+      element.scrollIntoView?.({ behavior, block: "nearest", inline: "nearest" });
+      return;
+    }
+    const el = layoutPosition(element);
+    const box = scroller.current;
+    if (box && box.contains(element)) {
+      const origin = layoutPosition(box);
+      const left = el.left - origin.left;
+      const right = left + element.offsetWidth;
+      const margin = 16;
+      let target = box.scrollLeft;
+      if (right + margin > box.scrollLeft + box.clientWidth) {
+        target = Math.max(0, right + margin - box.clientWidth);
+      } else if (left - margin < box.scrollLeft) {
+        target = Math.max(0, left - margin);
+      }
+      if (target !== box.scrollLeft) {
+        if (typeof box.scrollTo === "function") box.scrollTo({ left: target, behavior });
+        else box.scrollLeft = target;
+      }
+    }
+    const top = el.top;
+    const bottom = top + element.offsetHeight;
+    const topMargin = 24;
+    const bottomMargin = Math.min(Math.round(window.innerHeight * 0.35), 144);
+    let targetY = window.scrollY;
+    if (top - topMargin < window.scrollY) {
+      targetY = Math.max(0, top - topMargin);
+    } else if (bottom + bottomMargin > window.scrollY + window.innerHeight) {
+      targetY = Math.max(0, bottom + bottomMargin - window.innerHeight);
+    }
+    if (targetY !== window.scrollY) window.scrollTo?.({ top: targetY, behavior });
   }
 
   function focusOn(element: HTMLElement | null | undefined) {
     element?.focus({ preventScroll: true });
     reveal(element);
+  }
+
+  function ignoreDoubleTap(event: ReactMouseEvent) {
+    // The keyboard has no detail; Desfazer and Fechar are never blocked.
+    if (event.detail === 0 || performance.now() - guarded.current > DOUBLE_TAP) return;
+    if ((event.target as Element).closest(".undo, .sheet-close")) return;
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   // Before the first paint: the current period must be in sight, whole.
@@ -157,6 +210,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       const index = [...after.past!, ...after.semesters].findIndex((codes, i) => times(codes) > times(columns[i]));
       if (index >= 0) landed.current = index;
     }
+    guarded.current = performance.now();
     flushSync(() => {
       onPlanChange(next);
       say(message + suffix, stored, focus);
@@ -164,7 +218,21 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     settle?.();
   }
 
+  function expireNote(expiredNote: Note) {
+    const hadFocus = document.activeElement?.closest(".undo") !== null;
+    flushSync(() => expire(expiredNote.id));
+    if (!hadFocus) return;
+    const inSheet = root.current?.querySelector<HTMLElement>("dialog[open]");
+    if (inSheet?.isConnected) return inSheet.querySelector<HTMLElement>("input, button")?.focus();
+    const { focus } = expiredNote;
+    if (focus === "course") return intended.current?.focus();
+    if (!focus) return fab.current?.focus();
+    const item = focus.code === undefined ? undefined : cardIn(focus.column, focus.code);
+    focusOn(item ?? addButton(focus.column) ?? addButton(Math.max(0, focus.column - 1)) ?? fab.current);
+  }
+
   function undo({ before, focus }: Note) {
+    guarded.current = -Infinity;
     const settle = root.current && watchPlan(root.current, before!.course === plan.course);
     const inSheet = root.current?.querySelector<HTMLElement>("dialog[open]");
     const restored = withPast(catalog, before!);
@@ -227,7 +295,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       column: from,
       code,
     });
-    cardIn(to, code)?.focus({ preventScroll: true });
+    focusOn(cardIn(to, code));
   }
 
   /** The card that opened the window may have moved or left the plan. */
@@ -277,10 +345,10 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }
 
   const sheetOpen = card !== null || adding !== null;
-  const toast = <Undo note={note} onUndo={undo} />;
+  const toast = <Undo note={note} onUndo={undo} onExpire={expireNote} />;
 
   return (
-    <div ref={root} className="board-view">
+    <div ref={root} className="board-view" onClickCapture={ignoreDoubleTap}>
       <h2 className="board-course">{title}</h2>
       {inCore && (
         <div className="plan-intended">
@@ -446,7 +514,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
       {/* Always here, so that what it says is read. An open window makes it inert, so the window has its own. */}
       <div className="board-toast">
-        <Undo note={sheetOpen ? { ...note, text: "", visible: false } : note} onUndo={undo} />
+        <Undo note={sheetOpen ? { ...note, text: "", visible: false } : note} onUndo={undo} onExpire={expireNote} />
       </div>
 
       {card && (
@@ -475,6 +543,17 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       )}
     </div>
   );
+}
+
+/** Layout position, ignoring scrolling and transforms of an active slide animation. */
+function layoutPosition(element: HTMLElement) {
+  let left = 0;
+  let top = 0;
+  for (let node: HTMLElement | null = element; node; node = node.offsetParent as HTMLElement | null) {
+    left += node.offsetLeft + (node === element ? 0 : node.clientLeft);
+    top += node.offsetTop + (node === element ? 0 : node.clientTop);
+  }
+  return { left, top };
 }
 
 /** How many warnings the change brought, on the changed subject or on the others. */
