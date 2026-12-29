@@ -1,9 +1,9 @@
 @import "../../brand/tokens.css";
 
-/* shortcut: 1 MB TTF; switch to WOFF2 before announcing the site. */
+/* Converted from brand/fontes/UbuntuSans.ttf: WOFF2, normal width only, all the characters. */
 @font-face {
   font-family: "Ubuntu Sans";
-  src: url("../../brand/fontes/UbuntuSans.ttf") format("truetype");
+  src: url("../../brand/fontes/UbuntuSans-derivative-Planejei.woff2") format("woff2");
   font-weight: 100 800;
   font-display: swap;
 }
