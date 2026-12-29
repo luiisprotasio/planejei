@@ -44,7 +44,7 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 
 - Os períodos futuros começam com a grade regular (decisão do usuário).
 - Setas vão do pré-requisito para a matéria que ele libera. Seta fora de ordem fica tracejada, e a matéria diz o que falta. Tocar numa matéria destaca as setas dela.
-- Cada coluna tem "Adicionar" e um X para tirar o período. O botão "+" vermelho oferece "Matéria", "Período já cursado" e "Próximo período".
+- Cada coluna tem "Adicionar" e um X para tirar o período. O botão "+" vermelho oferece "Matéria" e "Período". O período novo entra vazio no fim, e dá para arrastar qualquer período para outra posição (decisão do usuário).
 - Tirar matéria ou período não pede confirmação: a mensagem traz "Desfazer".
 - Com mouse, a matéria pode ser arrastada entre colunas. Por toque e teclado, a troca é pelo card.
 - No celular, o quadro rola para o lado e abre com a coluna atual inteira à vista.
@@ -53,7 +53,7 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 
 **4. Card da matéria:** "Já cursei", pré-requisitos, o que ela libera, ofertas encontradas, ementa com link para o documento de origem, troca de período e "Tirar do plano". Dado que falta aparece como não publicado.
 
-**5. Adicionar matéria:** busca por nome ou código e, sem busca, esta ordem: obrigatórias liberadas, sugestões das áreas com o motivo, outras optativas e as que têm pré-requisito faltando. As sugestões passam a morar aqui.
+**5. Adicionar matéria:** busca por nome ou código e, sem busca, esta ordem: obrigatórias liberadas, sugestões das áreas com a nota e o motivo, tópicos com tema recente das áreas, outras optativas e as que têm pré-requisito faltando. As sugestões passam a morar aqui.
 
 ## Regras do plano
 
@@ -61,7 +61,9 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 - O plano guarda em que período cada matéria foi cursada (`past`). O período atual é a quantidade de períodos passados mais um.
 - Matéria posta num período passado entra como cursada. "Já cursei" pode ser desmarcado sem tirá-la do lugar: é o caso de quem cursou e não passou. Ela deixa de liberar as outras.
 - A grade regular recomeça no menor valor entre o período informado e o período atual depois da conferência. Assim, um período passado a mais só empurra o resto. Obrigatória que ficou para trás não é encaixada sozinha: o quadro conta quantas faltam planejar e ela aparece primeiro em "Adicionar".
-- Períodos passados não têm limite. Períodos futuros podem ser acrescentados até o máximo do curso. Quem já passou dele vê um aviso e não perde nada.
+- **Mover um período:** o "agora" fica na mesma coluna, e tudo à esquerda dela é passado. Período solto à esquerda do "agora" vira cursado, com as matérias dele; solto à direita, volta a ser futuro e as matérias deixam de contar como cursadas. Se o próprio "agora" for movido, a coluna seguinte a ele serve de referência: para a direita, ela vira passado; para a esquerda, ela vira o "agora". Se não houver coluna seguinte, entra uma vazia como "agora". Os períodos são renumerados, a mensagem conta o que mudou e traz "Desfazer".
+- Quem não arrasta usa a alça do período: por toque ou teclado, ela oferece "Mover para antes" e "Mover para depois".
+- Períodos passados não têm limite na conferência. No quadro, períodos podem ser acrescentados até o máximo do curso. Quem já passou dele vê um aviso e não perde nada.
 - Plano salvo antes deste fluxo continua valendo: as cursadas vão para o período delas na grade, e as que não têm período vão para o último período passado.
 - Limites encontrados nos textos oficiais: Computação 17, Sistemas 15, Ciência de Dados 15, Matemática Computacional 14, Engenharia de Computação 17. Se um curso futuro não tiver limite publicado, o site permite acrescentar e avisa.
 - Pré-requisito vale se foi cursado ou está em semestre anterior. Faltando, gera aviso e não impede.
