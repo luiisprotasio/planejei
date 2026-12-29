@@ -226,6 +226,15 @@ describe("adding", () => {
       `Adicionada ao 4º período: ${nameOf(catalog, first!.code)}.`,
     );
     expect(document.activeElement).toBe(addButton(second!.code));
+
+    const name = nameOf(catalog, first!.code);
+    expect(screen.getByRole("combobox", { name: `Semestre de ${name}` })).toBeTruthy();
+    expect(codes("Optativas")).not.toContain(first!.code);
+    expect(screen.getByRole("region", { name: "Sugestões" }).querySelector(".primary")).toBeNull();
+
+    // Taken out of the semester, it is suggested again.
+    fireEvent.click(screen.getByRole("button", { name: `Remover ${name}` }));
+    expect(codes("Optativas")).toContain(first!.code);
   });
 });
 
