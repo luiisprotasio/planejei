@@ -216,20 +216,30 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
   // Below the cards of its period, or over the last ones when there is no room in sight.
   useLayoutEffect(() => {
-    if (ghosts.length === 0) return;
+    const height = board.current!.style.minHeight;
+    if (ghosts.length === 0) {
+      if (!height) return;
+      board.current!.style.minHeight = "";
+      // At the end of the page, shrinking would scroll it and take the card from under the mouse.
+      const page = document.documentElement;
+      if (page.scrollHeight < window.scrollY + window.innerHeight) board.current!.style.minHeight = height;
+      return;
+    }
     const box = scroller.current!;
     const floating = [...board.current!.querySelectorAll<HTMLElement>("[data-column]")].flatMap((column) => {
       const cards = [...column.querySelectorAll<HTMLElement>(".kard-ghost:not(.leaving)")];
       const height = cards.reduce((total, card) => total + card.offsetHeight + 10, 0);
       return cards.length > 0 ? [{ column, cards, height }] : [];
     });
-    // It only grows: shrinking at the end of the page would scroll it and take the card from under the mouse.
     const needed = Math.max(0, ...floating.map(({ column, height }) => column.offsetHeight + 10 + height));
     if (needed > board.current!.offsetHeight) board.current!.style.minHeight = `${needed}px`;
     const visible = box.getBoundingClientRect();
     const bottom = Math.min(visible.top + box.clientTop + box.clientHeight, window.innerHeight) - 12;
     for (const { column, cards, height } of floating) {
-      let top = Math.max(0, Math.min(column.offsetHeight + 10, bottom - column.getBoundingClientRect().top - height));
+      const below = column.offsetHeight + 10;
+      const inSight = Math.max(0, bottom - column.getBoundingClientRect().top - height);
+      // Never over the subject that needs them.
+      let top = column.querySelector(`[data-subject="${CSS.escape(target ?? "")}"]`) ? below : Math.min(below, inSight);
       for (const card of cards) {
         card.style.top = `${top}px`;
         top += card.offsetHeight + 10;
@@ -412,8 +422,6 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }
 
   function drop(code: string, from: number, to: number) {
-    // The card under the mouse is another element now, and it never sees the mouse leave.
-    setPointed(null);
     change(moveSubject(catalog, plan, code, from, to), `${nameOf(catalog, code)} foi para o ${periodLabel(to)}.`, {
       column: from,
       code,
@@ -435,12 +443,18 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     startDrag(event.nativeEvent, event.currentTarget, scroller.current!, {
       dragged: () => {
         dragged.current = true;
+        setPointed(null);
         setTimeout(() => (dragged.current = false));
       },
       drop: (to) => {
         if (to !== column) drop(code, column, to);
       },
     });
+  }
+
+  function point(code: string | null) {
+    // drag.ts marks the card by itself: redrawing it would erase the mark and end the drag.
+    if (!board.current?.querySelector(".dragging, .kol-dragging")) setPointed(code);
   }
 
   function open(code: string, column: number) {
@@ -664,10 +678,10 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                           type="button"
                           className={`kard${done ? " done" : ""}${onPath.has(code) ? " path" : ""}${selected === code ? " sel" : ""}`}
                           data-subject={code}
-                          onPointerEnter={(event) => event.pointerType === "mouse" && setPointed(code)}
-                          onPointerLeave={() => setPointed(null)}
-                          onFocus={(event) => event.currentTarget.matches(":focus-visible") && setPointed(code)}
-                          onBlur={() => setPointed(null)}
+                          onPointerEnter={(event) => event.pointerType === "mouse" && point(code)}
+                          onPointerLeave={() => point(null)}
+                          onFocus={(event) => event.currentTarget.matches(":focus-visible") && point(code)}
+                          onBlur={() => point(null)}
                           onPointerDown={(event) => press(event, code, column)}
                           onClick={() => open(code, column)}
                         >

@@ -337,6 +337,21 @@ describe("dragging with the mouse", () => {
     expect(document.activeElement).toBe(card("DCC002", 4));
   });
 
+  test("what the mouse passes over on the way does not redraw the card and end the drag", () => {
+    show();
+    document.elementFromPoint = () => column(4);
+    const item = card("DCC002");
+    fireEvent.pointerEnter(item, { pointerType: "mouse" });
+    fireEvent.pointerDown(item, { pointerType: "mouse", button: 0, clientX: 10, clientY: 10, isPrimary: true });
+    fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 90, clientY: 40 });
+    fireEvent.pointerLeave(item);
+    fireEvent.pointerEnter(card("DCC001"), { pointerType: "mouse" });
+    expect(item.classList).toContain("dragging");
+    expect(item.classList).toContain("path");
+    fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 90, clientY: 40 });
+    expect(codesIn(4)).toEqual(["DCC002"]);
+  });
+
   test("in the same column changes nothing", () => {
     const log = show(fakePlan({ semesters: [["DCC002", "DCC005"], []] }));
     drag(card("DCC002"), column(3));
