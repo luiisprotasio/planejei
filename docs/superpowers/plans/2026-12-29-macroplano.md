@@ -21,7 +21,11 @@
 | 4 | #12 | S3-UI-05: sugestões por semestre | Zabe | #9, #10 |
 | 4 | #29 | S1-DAT-03: tronco comum em Computação na base e no plano | Hector | #10, #23, #27 |
 | 4 | #30 | S3-UI-06: curso pretendido | Chaimo | #11, #29 |
-| 5 | #13 | S4-QA-01: percurso completo, celular e acessibilidade | Zabe | #3, #7, #11, #12, #30 |
+| 4 | #34 | S3-UI-07: base de movimento | Chaimo | #11 |
+| 4 | #35 | S3-UI-08: movimento na tela inicial e na fachada | Chaimo | #34 |
+| 4 | #36 | S3-UI-09: movimento no plano e nos semestres | Chaimo | #34 |
+| 4 | #37 | S3-UI-10: movimento nas matérias e sugestões | Zabe | #12, #34 |
+| 5 | #13 | S4-QA-01: percurso completo, celular e acessibilidade | Zabe | #3, #7, #11, #12, #30, #35, #36, #37 |
 | 5 | #14 | S4-REL-01: publicação no GitHub Pages | Ed | #13, #15 |
 | | #15 | Revisar a classificação das optativas | pessoa do curso | #5 |
 
