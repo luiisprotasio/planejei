@@ -21,7 +21,7 @@ O estudante vê as matérias do curso, simula os próximos semestres e recebe su
 
 1. **Início:** chamada, um botão "Montar meu plano" (ou "Abrir meu plano", se já houver um) e a fachada, que tem o próprio seletor de curso. A escolha de áreas saiu daqui: ela é feita uma vez só, nas perguntas.
 2. **Meu plano:** perguntas, conferência e quadro, como descrito em "Fluxo do plano".
-3. **Matérias:** lista do curso com busca por nome ou código, ementa, pré-requisitos e o que a matéria abre.
+3. **Consulta** (antes "Matérias"), pedida pelo usuário em 29/12/2026: a pessoa escolhe o curso e vê todas as matérias dele numa lista simples, com busca por nome ou código e filtro por setor (DCC, ICEx etc.). O setor vem das letras do código. O nome por extenso só aparece com fonte oficial. Currículo e percurso ficam em "Mais opções". Cada matéria abre ementa, pré-requisitos e o que ela libera. Por enquanto, só os cursos ligados ao DCC.
 
 ## Fluxo do plano
 
