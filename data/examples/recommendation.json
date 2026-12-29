@@ -1,45 +1,108 @@
 {
   "required": [
     {
-      "code": "DCC206",
-      "name": "Algoritmos I",
-      "period": 4,
+      "code": "DCC203",
+      "name": "Programação e Desenvolvimento de Software I",
+      "period": 1,
       "missing": []
     },
     {
-      "code": "EST035",
-      "name": "Análise de Regressão",
-      "period": 4,
+      "code": "DCC638",
+      "name": "Introdução à Lógica Computacional",
+      "period": 1,
       "missing": []
     },
     {
-      "code": "EST079",
-      "name": "MODELOS LINEARES GENERALIZADOS",
-      "period": 5,
-      "missing": ["EST035", "EST231"]
+      "code": "ICE071",
+      "name": "FUNDAMENTOS DE CIÊNCIA DE DADOS",
+      "period": 1,
+      "missing": []
+    },
+    {
+      "code": "MAT001",
+      "name": "Cálculo Diferencial e Integral I",
+      "period": 1,
+      "missing": []
+    },
+    {
+      "code": "MAT038",
+      "name": "Geometria Analítica e Álgebra Linear",
+      "period": 1,
+      "missing": []
     }
   ],
   "available": [
     {
-      "code": "DCC071",
-      "name": "Tópicos Especiais em Informática IV",
+      "code": "DCC082",
+      "name": "Fundamentos Estatísticos de Ciência dos Dados B",
       "hours": 60,
       "group": "6",
       "level": "high",
-      "matches": ["data-ai"],
+      "scores": {
+        "data-ai": 9
+      },
+      "matches": [
+        "data-ai"
+      ],
       "unlocks": [],
       "offer": {
-        "rate": 0.1,
+        "rate": 0.2,
         "pattern": "odd"
       },
       "missing": [],
       "groupFull": false,
-      "topics": [
-        "TEI IV: Aprendizado de Máquina Via Álgebra Linear e Otimização",
-        "TEI IV: Aprendizado de Máquina e Inferência Causal"
-      ],
+      "topics": [],
       "reasons": [
-        "Combina com Dados e IA (dados e IA)."
+        "Nota 9 em Dados e IA."
+      ],
+      "warnings": []
+    },
+    {
+      "code": "EST233",
+      "name": "MÉTODOS COMPUTACIONAIS PARA CIÊNCIA DE DADOS I",
+      "hours": 60,
+      "group": "6",
+      "level": "high",
+      "scores": {
+        "data-ai": 9
+      },
+      "matches": [
+        "data-ai"
+      ],
+      "unlocks": [],
+      "offer": null,
+      "missing": [],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Nota 9 em Dados e IA."
+      ],
+      "warnings": [
+        "Sem histórico de oferta."
+      ]
+    },
+    {
+      "code": "DCC081",
+      "name": "Fundamentos Estatísticos de Ciência dos Dados A",
+      "hours": 60,
+      "group": "6",
+      "level": "high",
+      "scores": {
+        "data-ai": 9
+      },
+      "matches": [
+        "data-ai"
+      ],
+      "unlocks": [],
+      "offer": {
+        "rate": 0.1,
+        "pattern": "even"
+      },
+      "missing": [],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Nota 9 em Dados e IA."
       ],
       "warnings": []
     },
@@ -49,14 +112,72 @@
       "hours": 60,
       "group": "6",
       "level": "high",
-      "matches": ["data-ai"],
+      "scores": {
+        "data-ai": 9
+      },
+      "matches": [
+        "data-ai"
+      ],
       "unlocks": [],
       "offer": null,
       "missing": [],
       "groupFull": false,
       "topics": [],
       "reasons": [
-        "Combina com Dados e IA (dados e IA)."
+        "Nota 9 em Dados e IA."
+      ],
+      "warnings": [
+        "Não apareceu nas ofertas do DCC de 2021/2 a 2026/1."
+      ]
+    },
+    {
+      "code": "DCC191",
+      "name": "Computação Natural",
+      "hours": 60,
+      "group": "6",
+      "level": "medium",
+      "scores": {
+        "data-ai": 8
+      },
+      "matches": [
+        "data-ai"
+      ],
+      "unlocks": [],
+      "offer": {
+        "rate": 0.2,
+        "pattern": "both"
+      },
+      "missing": [],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Nota 8 em Dados e IA."
+      ],
+      "warnings": []
+    }
+  ],
+  "blocked": [
+    {
+      "code": "EST238",
+      "name": "MÉTODOS COMPUTACIONAIS PARA CIÊNCIA DE DADOS II",
+      "hours": 60,
+      "group": "6",
+      "level": "high",
+      "scores": {
+        "data-ai": 9
+      },
+      "matches": [
+        "data-ai"
+      ],
+      "unlocks": [],
+      "offer": null,
+      "missing": [
+        "EST231"
+      ],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Nota 9 em Dados e IA."
       ],
       "warnings": [
         "Sem histórico de oferta."
@@ -68,106 +189,173 @@
       "hours": 90,
       "group": "6",
       "level": "medium",
-      "matches": ["data-ai", "math"],
-      "unlocks": ["EST028", "EST234"],
+      "scores": {
+        "data-ai": 7
+      },
+      "matches": [
+        "data-ai"
+      ],
+      "unlocks": [
+        "EST234"
+      ],
       "offer": null,
-      "missing": [],
+      "missing": [
+        "MAT001",
+        "EST241"
+      ],
       "groupFull": false,
       "topics": [],
       "reasons": [
-        "Combina com Dados e IA e Matemática (estatística).",
-        "Serve para as duas áreas que você escolheu.",
-        "Destrava 2 matérias com afinidade."
+        "Nota 7 em Dados e IA.",
+        "Destrava 1 matéria sugerida (EST234)."
       ],
       "warnings": [
         "Sem histórico de oferta."
       ]
     },
     {
-      "code": "DCC035",
-      "name": "Pesquisa Operacional",
-      "hours": 60,
+      "code": "EST234",
+      "name": "INTRODUÇÃO À INFERÊNCIA ESTATÍSTICA",
+      "hours": 90,
       "group": "6",
       "level": "medium",
-      "matches": ["data-ai", "math"],
-      "unlocks": [],
-      "offer": {
-        "rate": 1,
-        "pattern": "both"
+      "scores": {
+        "data-ai": 7
       },
-      "missing": [],
+      "matches": [
+        "data-ai"
+      ],
+      "unlocks": [],
+      "offer": null,
+      "missing": [
+        "EST232"
+      ],
       "groupFull": false,
       "topics": [],
       "reasons": [
-        "Combina com Dados e IA e Matemática (otimização).",
-        "Serve para as duas áreas que você escolheu."
+        "Nota 7 em Dados e IA."
+      ],
+      "warnings": [
+        "Sem histórico de oferta."
+      ]
+    },
+    {
+      "code": "EST235",
+      "name": "INFERÊNCIA I",
+      "hours": 60,
+      "group": "6",
+      "level": "medium",
+      "scores": {
+        "data-ai": 7
+      },
+      "matches": [
+        "data-ai"
+      ],
+      "unlocks": [],
+      "offer": null,
+      "missing": [
+        "EST241",
+        "EST231"
+      ],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Nota 7 em Dados e IA."
+      ],
+      "warnings": [
+        "Sem histórico de oferta."
+      ]
+    },
+    {
+      "code": "MAT048",
+      "name": "Álgebra Linear I",
+      "hours": 60,
+      "group": "6",
+      "level": "medium",
+      "scores": {
+        "data-ai": 7
+      },
+      "matches": [
+        "data-ai"
+      ],
+      "unlocks": [],
+      "offer": null,
+      "missing": [
+        "MAT038"
+      ],
+      "groupFull": false,
+      "topics": [],
+      "reasons": [
+        "Nota 7 em Dados e IA."
+      ],
+      "warnings": [
+        "Sem histórico de oferta."
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "code": "DCC071",
+      "name": "Tópicos Especiais em Informática IV",
+      "hours": 60,
+      "group": "6",
+      "level": "high",
+      "scores": {
+        "data-ai": 10
+      },
+      "matches": [
+        "data-ai"
+      ],
+      "unlocks": [],
+      "offer": {
+        "rate": 0.1,
+        "pattern": "odd"
+      },
+      "missing": [],
+      "groupFull": false,
+      "topics": [
+        "TEI IV: Aprendizado de Máquina e Inferência Causal",
+        "TEI IV: Aprendizado de Máquina Via Álgebra Linear e Otimização",
+        "TEI IV: Aprendizado de Máquinas B",
+        "TEI IV: Aprendizado Descritivo (FLEX)",
+        "TEI IV: Ciência de Dados Aplicada ao Futebol",
+        "TEI IV: Fundamentos de Ciência de Dados",
+        "TEI IV: Métodos Quantitativos (FLEX)",
+        "TEI IV: Processamento De Linguagem Natural Inteligente, Responsável e Sustentável (FLEX)",
+        "TEI IV: Projeto de Agentes de Inteligência Artificial (FLEX)",
+        "TEI IV: Proteção da Privacidade em Aprendizado de Máquina (FLEX)"
+      ],
+      "topicTerm": "2026/1",
+      "reasons": [
+        "Nota 10 em Dados e IA."
       ],
       "warnings": []
     },
     {
-      "code": "DCC199",
-      "name": "Teoria dos Grafos",
-      "hours": 60,
+      "code": "DCC069",
+      "name": "Tópicos Especiais em Informática II",
+      "hours": 30,
       "group": "6",
-      "level": "medium",
-      "matches": ["math"],
+      "level": "low",
+      "scores": {
+        "data-ai": 6
+      },
+      "matches": [],
       "unlocks": [],
       "offer": {
-        "rate": 0.5,
-        "pattern": "even"
+        "rate": 0.9,
+        "pattern": "both"
       },
       "missing": [],
-      "groupFull": true,
-      "topics": [],
-      "reasons": [
-        "Combina com Matemática (teoria)."
-      ],
-      "warnings": [
-        "A carga máxima deste grupo já foi atingida."
-      ]
-    }
-  ],
-  "blocked": [
-    {
-      "code": "EST037",
-      "name": "AMOSTRAGEM",
-      "hours": 60,
-      "group": "6",
-      "level": "medium",
-      "matches": ["data-ai", "math"],
-      "unlocks": ["EST019", "EST060", "EST061"],
-      "offer": null,
-      "missing": ["EST231"],
       "groupFull": false,
-      "topics": [],
-      "reasons": [
-        "Combina com Dados e IA e Matemática (estatística).",
-        "Serve para as duas áreas que você escolheu.",
-        "Destrava 3 matérias com afinidade."
+      "topics": [
+        "TEI II: Engenharia de Software Inteligente (FLEX)"
       ],
-      "warnings": [
-        "Sem histórico de oferta."
-      ]
-    },
-    {
-      "code": "EST036",
-      "name": "Planejamento de Experimentos",
-      "hours": 60,
-      "group": "6",
-      "level": "medium",
-      "matches": ["data-ai", "math"],
-      "unlocks": [],
-      "offer": null,
-      "missing": ["EST035", "EST231"],
-      "groupFull": false,
-      "topics": [],
+      "topicTerm": "2026/1",
       "reasons": [
-        "Combina com Dados e IA e Matemática (estatística).",
-        "Serve para as duas áreas que você escolheu."
+        "Nota 6 em Dados e IA."
       ],
-      "warnings": [
-        "Sem histórico de oferta."
-      ]
+      "warnings": []
     }
   ],
   "unknownCodes": []
