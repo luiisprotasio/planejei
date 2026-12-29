@@ -9,6 +9,7 @@ import {
   changeIntendedCourse,
   checkPlan,
   createPlan,
+  isDone,
   placeSubject,
   regularPast,
   removeLastSemester,
@@ -1110,6 +1111,42 @@ test("checkPlan and studentAt respect completed subjects in current/future colum
     true,
   );
   assert.ok(!checkPlan(catalog, unknownDone).some((issue) => issue.code === "ZZZ999"));
+
+  // Repeated topic completed in past and placed again in current column stays planned and checked
+  let withTopic = placeSubject(catalog, plan, "DCC030", 0);
+  withTopic = placeSubject(catalog, withTopic, "DCC030", 3);
+  assert.equal(isDone(withTopic, "DCC030", 0), true);
+  assert.equal(isDone(withTopic, "DCC030", 3), false);
+  assert.equal(isDone(doneInCurrent, "DCC206", 3), true);
+  assert.equal(isDone(plan, "DCC221", 2), false);
+  assert.ok(studentAt(withTopic, 0).planned.includes("DCC030"));
+  assert.ok(studentAt(withTopic, 0).completed.includes("DCC030"));
+  assert.ok(
+    checkPlan(catalog, withTopic).some(
+      (issue) =>
+        issue.code === "DCC030" &&
+        issue.semester === 0 &&
+        issue.kind === "unknown_prerequisite",
+    ),
+  );
+
+  // Plan without past: nothing in semesters counts as done, matching legacy behavior
+  let legacyTopic = createPlan(catalog, bccSetup(4));
+  legacyTopic = toggleCompleted(legacyTopic, "DCC030");
+  legacyTopic = addSubject(catalog, legacyTopic, "DCC030", 0);
+  assert.equal(isDone(legacyTopic, "DCC030", 0), false);
+  assert.ok(studentAt(legacyTopic, 0).planned.includes("DCC030"));
+  assert.ok(
+    checkPlan(catalog, legacyTopic).some(
+      (issue) =>
+        issue.code === "DCC030" &&
+        issue.semester === 0 &&
+        issue.kind === "unknown_prerequisite",
+    ),
+  );
+
+  assert.throws(() => isDone(withTopic, "DCC030", -1), /column/);
+  assert.throws(() => isDone(withTopic, "DCC030", 99), /column/);
 });
 
 test("changeIntendedCourse fills missing 4th+ period requireds when plan has past, preserves past, and leaves legacy plans unchanged", () => {
@@ -1157,26 +1194,36 @@ test("changeIntendedCourse fills missing 4th+ period requireds when plan has pas
   assert.ok(bcc2.semesters[2].includes("DCC206"));
   assert.ok(bcc2.semesters[8].includes("DCC009"));
 
-  // With past at 6th period: periods 4 and 5 already passed -> land in current column (semesters[0])
-  const core6Setup: Setup = { ...core4Setup, currentPeriod: 6 };
-  const core6 = startPlan(catalog, core6Setup, regularPast(catalog, core6Setup));
-  const bcc6 = changeIntendedCourse(catalog, core6, "bcc");
-  assert.equal(bcc6.past?.length, 5);
-  assert.equal(bcc6.semesters.length, 5); // periods 6..10
-  assert.ok(bcc6.semesters[0].includes("DCC206")); // period 4 -> current (6th)
-  assert.ok(bcc6.semesters[0].includes("DCC207")); // period 5 -> current (6th)
-  assert.ok(bcc6.semesters[0].includes("DCC094")); // period 6 -> current (6th)
-  assert.ok(bcc6.semesters[4].includes("DCC009")); // period 10 -> 10th
+  // With past at 5th period: continues one period per column from current (semesters[0]..semesters[6])
+  const core5Setup: Setup = { ...core4Setup, currentPeriod: 5 };
+  const core5 = startPlan(catalog, core5Setup, regularPast(catalog, core5Setup));
+  const bcc5 = changeIntendedCourse(catalog, core5, "bcc");
+  assert.equal(bcc5.past?.length, 4);
+  assert.equal(bcc5.semesters.length, 7); // periods 4..10 -> 5th..11th
+  assert.ok(bcc5.semesters[0].includes("DCC206")); // period 4 -> current (5th)
+  assert.ok(!bcc5.semesters[0].includes("DCC207")); // period 5 does not pile into current
+  assert.ok(bcc5.semesters[1].includes("DCC207")); // period 5 -> 6th
+  assert.ok(bcc5.semesters[2].includes("DCC094")); // period 6 -> 7th
+  assert.ok(bcc5.semesters[6].includes("DCC009")); // period 10 -> 11th
 
-  // With past at 12th period: all 4th..10th requireds land in current column without creating extra columns
+  // With past at 12th period: continues one period per column from current without piling all 19 into current
   const core12Setup: Setup = { ...core4Setup, currentPeriod: 12 };
   const core12 = startPlan(catalog, core12Setup, regularPast(catalog, core12Setup));
+  const bcc12 = changeIntendedCourse(catalog, core12, "bcc");
+  assert.equal(bcc12.past?.length, 11);
+  assert.equal(bcc12.semesters.length, 7); // periods 4..10 -> 12th..18th
+  assert.ok(bcc12.semesters[0].includes("DCC206"));
+  assert.ok(!bcc12.semesters[0].includes("DCC207"));
+  assert.ok(bcc12.semesters[1].includes("DCC207"));
+  assert.ok(bcc12.semesters[6].includes("DCC009"));
+  assert.equal(new Set(bcc12.semesters.flat()).size, bcc12.semesters.flat().length);
+
   const bsi12 = changeIntendedCourse(catalog, core12, "bsi");
   assert.equal(bsi12.past?.length, 11);
-  assert.equal(bsi12.semesters.length, 1);
+  assert.equal(bsi12.semesters.length, 6); // periods 4..9 -> 12th..17th
   assert.ok(bsi12.semesters[0].includes("DCC206"));
   assert.ok(bsi12.semesters[0].includes("TGI004"));
-  assert.equal(new Set(bsi12.semesters[0]).size, bsi12.semesters[0].length);
+  assert.equal(new Set(bsi12.semesters.flat()).size, bsi12.semesters.flat().length);
 });
 
 test("legacy plan mutators preserve past without losing or mutating it", () => {
@@ -1205,6 +1252,7 @@ test("legacy plan mutators preserve past without losing or mutating it", () => {
   placeSubject(catalog, base, "DCC072", 0);
   placeSubject(catalog, base, "DCC206", 2);
   takeSubject(catalog, base, "DCC203", 0);
+  isDone(base, "DCC203", 0);
   setCompleted(catalog, base, "DCC203", false);
   addPastPeriod(catalog, base);
   addNextPeriod(catalog, base);

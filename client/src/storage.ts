@@ -49,7 +49,8 @@ function parsePlan(raw: string): Plan | null {
     !has("currentPeriod") ||
     typeof record.currentPeriod !== "number" ||
     !Number.isSafeInteger(record.currentPeriod) ||
-    record.currentPeriod < 1
+    record.currentPeriod < 1 ||
+    record.currentPeriod > 99
   ) {
     return null;
   }

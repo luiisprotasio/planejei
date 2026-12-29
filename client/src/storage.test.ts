@@ -97,6 +97,10 @@ describe("savePlan and loadPlan", () => {
     const firstPeriodPast = samplePlan({ currentPeriod: 1, completed: [], past: [] });
     expect(savePlan(storage, firstPeriodPast)).toBe(true);
     expect(loadPlan(storage)).toEqual({ plan: firstPeriodPast, recovered: false, backedUp: false });
+
+    const maxPeriod = samplePlan({ currentPeriod: 99 });
+    expect(savePlan(storage, maxPeriod)).toBe(true);
+    expect(loadPlan(storage)).toEqual({ plan: maxPeriod, recovered: false, backedUp: false });
   });
 
   test("savePlan(storage, null) clears the active plan without touching the backup", () => {
@@ -138,6 +142,8 @@ describe("savePlan and loadPlan", () => {
     ["zero currentPeriod", JSON.stringify({ ...samplePlan(), currentPeriod: 0 })],
     ["negative currentPeriod", JSON.stringify({ ...samplePlan(), currentPeriod: -2 })],
     ["fractional currentPeriod", JSON.stringify({ ...samplePlan(), currentPeriod: 2.5 })],
+    ["currentPeriod above 99", JSON.stringify({ ...samplePlan(), currentPeriod: 100 })],
+    ["huge currentPeriod", JSON.stringify({ ...samplePlan(), currentPeriod: 2 ** 40 })],
     ["non-array completed", JSON.stringify({ ...samplePlan(), completed: "DCC203" })],
     ["non-string item in completed", JSON.stringify({ ...samplePlan(), completed: [123] })],
     ["empty item in completed", JSON.stringify({ ...samplePlan(), completed: [""] })],

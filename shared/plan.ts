@@ -372,6 +372,20 @@ export function takeSubject(
   });
 }
 
+export function isDone(plan: Plan, code: string, column: number): boolean {
+  if (plan.past === undefined) {
+    return false;
+  }
+  assertColumnIndex(plan, column);
+  if (!plan.completed.includes(code)) {
+    return false;
+  }
+  if (column < plan.past.length) {
+    return true;
+  }
+  return !plan.past.some((col) => col.includes(code));
+}
+
 export function setCompleted(
   catalog: Catalog,
   plan: Plan,
@@ -504,7 +518,7 @@ export function changeIntendedCourse(
       );
 
     for (const [code, subject] of missingRequired) {
-      const semIndex = Math.max(0, (subject.period as number) - plan.currentPeriod);
+      const semIndex = Math.max(0, 4 - plan.currentPeriod) + ((subject.period as number) - 4);
       while (semesters.length <= semIndex) {
         semesters.push([]);
       }
@@ -607,7 +621,7 @@ export function toggleCompleted(plan: Plan, code: string): Plan {
 
 export function checkPlan(catalog: Catalog, plan: Plan): Issue[] {
   const pathway = findPathway(catalog, plan.course, plan.version, plan.pathway);
-  const completedSet = new Set(plan.completed);
+  const pastCount = plan.past?.length ?? 0;
   const done = new Set(plan.completed);
   const issues: Issue[] = [];
 
@@ -621,7 +635,7 @@ export function checkPlan(catalog: Catalog, plan: Plan): Issue[] {
       }
       checked.add(code);
 
-      if (completedSet.has(code)) {
+      if (isDone(plan, code, pastCount + semester)) {
         continue;
       }
 
@@ -672,15 +686,25 @@ export function semesterHours(
 
 export function studentAt(plan: Plan, semester: number): Student {
   assertSemesterIndex(plan, semester);
-  const completedSet = new Set(plan.completed);
-  const priorPlanned = plan.semesters
-    .slice(0, semester)
-    .flat()
-    .filter((code) => !completedSet.has(code));
-  const planned = plan.semesters
-    .slice(semester)
-    .flat()
-    .filter((code) => !completedSet.has(code));
+  const pastCount = plan.past?.length ?? 0;
+  const priorPlanned: string[] = [];
+  for (let s = 0; s < semester; s++) {
+    const column = pastCount + s;
+    for (const code of plan.semesters[s]) {
+      if (!isDone(plan, code, column)) {
+        priorPlanned.push(code);
+      }
+    }
+  }
+  const planned: string[] = [];
+  for (let s = semester; s < plan.semesters.length; s++) {
+    const column = pastCount + s;
+    for (const code of plan.semesters[s]) {
+      if (!isDone(plan, code, column)) {
+        planned.push(code);
+      }
+    }
+  }
 
   return {
     course: plan.course,
