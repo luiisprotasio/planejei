@@ -16,6 +16,14 @@ export function setNarrowScreen(narrow: boolean) {
   listeners.forEach((listener) => listener());
 }
 
+// jsdom has no modal dialogs. In the browser, showModal also holds the focus and closes with Escape.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
+
 beforeEach(() => {
   systemIsDark = false;
   screenIsNarrow = false;

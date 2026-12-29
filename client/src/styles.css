@@ -31,7 +31,8 @@ main {
   flex: 1;
 }
 
-main:focus {
+main:focus,
+h1:focus {
   outline: none;
 }
 
@@ -151,6 +152,7 @@ button {
   justify-content: center;
   min-height: 52px;
   padding: 0 26px;
+  border: 0;
   border-radius: 8px;
   background: var(--brand);
   color: var(--on-brand);
@@ -160,6 +162,20 @@ button {
 .primary:hover {
   background: var(--brand-hover);
   color: var(--on-brand);
+}
+
+.secondary {
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1.5px solid var(--control);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.secondary:hover {
+  background: var(--surface);
 }
 
 .field {
@@ -173,7 +189,8 @@ button {
   font-weight: 600;
 }
 
-.field select {
+.field select,
+.field input {
   width: 100%;
   height: 52px;
   padding: 0 14px;
@@ -181,6 +198,46 @@ button {
   border-radius: 8px;
   background: var(--bg);
   color: var(--text);
+}
+
+.field input[aria-invalid] {
+  border-color: var(--error);
+}
+
+.field p {
+  margin: 0;
+}
+
+.field .field-hint {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.field .field-error {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--error);
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--check-bg);
+}
+
+.notice svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--check);
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
 .opening {
@@ -509,6 +566,101 @@ button {
   font-size: 20px;
 }
 
+.plan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding-bottom: 72px;
+}
+
+.plan [role="status"] {
+  display: grid;
+  gap: 12px;
+}
+
+.plan [role="status"]:empty {
+  margin-top: -24px;
+}
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 24px 64px;
+  width: 100%;
+}
+
+.setup img {
+  width: 160px;
+  height: auto;
+}
+
+.setup-form {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.setup-form .primary {
+  justify-self: start;
+}
+
+.setup-pathway-name {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.setup-areas-title {
+  margin-top: 12px;
+  font-size: 24px;
+}
+
+.plan-summary {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+}
+
+.plan-summary dt {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.plan-summary dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dialog {
+  width: min(480px, calc(100% - 32px));
+  padding: 24px;
+  border: 1.5px solid var(--control);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: var(--bg);
+  opacity: 0.8;
+}
+
+.dialog h2 {
+  font-size: 26px;
+}
+
+.dialog p {
+  margin: 12px 0 24px;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .footer {
   border-top: 1px solid var(--line);
   font-size: 16px;
@@ -521,6 +673,31 @@ button {
   justify-content: space-between;
   gap: 8px 40px;
   padding-block: 28px;
+}
+
+@media (min-width: 800px) {
+  .setup {
+    flex-direction: row-reverse;
+    align-items: flex-start;
+  }
+
+  .setup img {
+    flex: 0 1 360px;
+    min-width: 0;
+  }
+
+  .setup-form {
+    flex: 1;
+    max-width: 640px;
+    margin-right: auto;
+  }
+}
+
+/* From here on the select has room for the longest name. */
+@media (min-width: 1160px) {
+  .setup-pathway-name {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {

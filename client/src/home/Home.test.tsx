@@ -134,8 +134,8 @@ test("takes the course and the areas to the plan, and keeps them on the way back
   fireEvent.click(area("Dados e IA"));
   fireEvent.click(screen.getByRole("link", { name: "Montar meu plano" }));
   await screen.findByRole("heading", { level: 1, name: "Meu plano" });
-  expect(screen.getByText("Sistemas de Informação")).toBeTruthy();
-  expect(screen.getByText("Dados e IA")).toBeTruthy();
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Seu curso" }).value).toBe("bsi");
+  expect(area("Dados e IA").getAttribute("aria-pressed")).toBe("true");
 
   fireEvent.click(screen.getByRole("link", { name: "Planejei, início" }));
   await screen.findByRole("heading", { level: 1, name: "O curso inteiro num só plano." });
