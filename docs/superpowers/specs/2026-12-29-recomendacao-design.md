@@ -69,7 +69,7 @@ A base não depende das áreas escolhidas. Matéria de base que falta no plano c
 5. **Ordem:** faixa; dentro dela, primeiro as que têm oferta recente ou histórico desconhecido; depois a maior nota somada à metade da outra; depois quantas matérias das duas primeiras faixas ela destrava; depois frequência de oferta; por fim, código.
 6. **Oferta:** proporção dos semestres registrados e padrão par/ímpar. Matéria DCC que não aparece em nenhum semestre registrado fica no fim da sua faixa, com aviso. Matéria de outro departamento = "sem histórico", sem perder posição por isso.
 7. **Grupos:** se a carga máxima do grupo já foi atingida, a matéria vai para o fim com aviso.
-8. **Tópicos:** ficam em lista própria, depois das outras sugestões, porque o tema muda a cada semestre. Contam só os temas do semestre mais recente em que a matéria foi ofertada, e vale a nota do melhor.
+8. **Tópicos:** ficam em lista própria, depois das outras sugestões, porque o tema muda a cada semestre. Contam só os temas do semestre mais recente em que a matéria foi ofertada, e vale o melhor tema sozinho: com duas áreas, as notas somadas são do mesmo tema.
 9. **Explicação:** cada item diz a nota em cada área escolhida, os motivos e os avisos gerados pelas próprias regras.
 
 ## Partes

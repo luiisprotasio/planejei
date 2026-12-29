@@ -35,8 +35,8 @@ TypeScript 7, React 19 e Vite 8 em `client/`, com Vitest, Testing Library e jsdo
 
 | Agente | Pastas e arquivos |
 |---|---|
-| Hector | `build.py`, `test_build.py`, `sources/`, `data/` menos `areas.json`, `shared/` menos os arquivos do Linus, `client/src/storage.ts` e seu teste |
-| Linus | `data/areas.json`, `shared/areas.test.ts`, `shared/coverage.test.ts`, `shared/demo.ts`, `shared/README.md` |
+| Hector | `build.py`, `test_build.py`, `sources/`, `data/` menos `fit.json`, `shared/` menos os arquivos do Linus, `client/src/storage.ts` e seu teste |
+| Linus | `shared/coverage.test.ts`, `shared/demo.ts`, `shared/README.md` |
 | Chaimo | `client/` menos os arquivos do Hector e da Zabe; na #52, também a limpeza de `shared/plan.ts`; na de mover períodos, `movePeriod` em `shared/plan.ts` |
 | Zabe | `client/src/subjects/`; `data/fit.json` e `shared/fit.test.ts` |
 | Ed | `.github/`, `README.md` da raiz |
