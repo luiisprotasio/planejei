@@ -47,6 +47,19 @@ O estudante escolhe uma ou duas áreas, com o mesmo peso (decidido em 29/12/2026
 | Relacionada | 4 a 6 | 4 a 6 em alguma |
 | Fora das sugestões | até 3 | até 3 nas duas |
 
+## Base do curso
+
+Pedido do usuário em 29/12/2026: nos primeiros períodos, as matérias de base vêm em primeiro. A lista é uma proposta nossa, fica em `data/base.json` e só tem obrigatórias do 1º ao 3º período do currículo atual.
+
+| Curso | Base |
+|---|---|
+| Todos | PDS I (DCC203), PDS II (DCC219), Introdução à Lógica Computacional (DCC638), Matemática Discreta (DCC216), Estrutura de Dados (DCC221) |
+| Matemática Computacional, também | Cálculo I, II e III (MAT001, MAT039, MAT002), Geometria Analítica e Álgebra Linear (MAT038), Álgebra Linear I (MAT048) |
+| Ciência de Dados, também | Fundamentos de Ciência de Dados (ICE071), Cálculo I e II (MAT001, MAT039), Geometria Analítica e Álgebra Linear (MAT038), Estatística Básica (EST229), Probabilidade (EST241) |
+| Engenharia de Computação, também | Cálculo I (MAT001), Cálculo de Várias Variáveis (MAT042), Geometria Analítica e Álgebra Linear (MAT038), Análise de Circuitos Elétricos I (ELE064), Sistemas Digitais (ELT124) |
+
+A base não depende das áreas escolhidas. Matéria de base que falta no plano continua em primeiro em qualquer período: quem deixou Cálculo I para trás também a vê no topo.
+
 ## Regras
 
 1. **Candidatas:** matérias do percurso ainda não cursadas nem já planejadas.
