@@ -53,11 +53,11 @@ export function Facade({ catalog, course, pathway }: Props) {
   return (
     <>
       <div className="facade" role="region" aria-label={`Matérias do 1º ao ${last}º semestre`} tabIndex={0}>
-        <div className="facade-building" style={{ "--width": `${width}px`, "--columns": semesters.length } as CSSProperties}>
+        <div className="facade-building" style={{ "--width": `${width / 16}rem`, "--columns": semesters.length } as CSSProperties}>
           <div className="facade-slab" />
           <div
             className="facade-grid"
-            style={{ gridTemplateRows: `auto repeat(${rows}, minmax(96px, 1fr))` }}
+            style={{ gridTemplateRows: `auto repeat(${rows}, minmax(6rem, 1fr))` }}
             data-changed={shown.changed || undefined}
           >
             {/* The new keys start the animations again, from CSS. */}

@@ -24,7 +24,7 @@
   border-radius: 8px;
   background: var(--bg);
   color: var(--text);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 
@@ -36,7 +36,7 @@
   border-radius: 8px;
   background: var(--check-bg);
   color: var(--check);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -70,7 +70,7 @@ details[open] > summary > .chevron {
 }
 
 .subject-meta {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 400;
   color: var(--muted);
 }
@@ -113,7 +113,7 @@ details[open] > summary > .chevron {
 
 .completed legend {
   padding: 0;
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
@@ -218,6 +218,7 @@ details[open] > summary > .chevron {
 
 .plan-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 20px;
   max-width: 720px;
@@ -229,13 +230,18 @@ details[open] > summary > .chevron {
   height: auto;
 }
 
+/* Goes below the scene when the space beside it gets too narrow for the text. */
+.plan-status > div {
+  flex: 1 1 9rem;
+}
+
 .plan-status p {
   margin: 4px 0 0;
 }
 
 .plan-status .plan-status-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -271,16 +277,21 @@ details[open] > summary > .chevron {
   padding-bottom: 16px;
 }
 
+/* The count of warnings goes to the next line before the name of the semester breaks in the middle. */
+.semester > summary {
+  flex-wrap: wrap;
+}
+
 .semester-heading {
   display: flex;
   flex: 1;
   flex-direction: column;
-  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .semester h3 {
   margin: 0;
-  font-size: 22px;
+  font-size: 1.375rem;
   line-height: 1.25;
 }
 
@@ -310,20 +321,21 @@ details[open] > summary > .chevron {
 
 .subject-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 2px;
 }
 
 .subject-controls select {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
-  height: 44px;
+  height: max(44px, 2.75rem);
   padding: 0 10px;
   border: 1.5px solid var(--control);
   border-radius: 8px;
   background: var(--bg);
   color: var(--text);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .semesters-limit {
@@ -337,7 +349,7 @@ details[open] > summary > .chevron {
 
 .picker-count {
   margin: 8px 0;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--muted);
 }
 
