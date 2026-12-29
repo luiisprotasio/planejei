@@ -299,24 +299,25 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   box-shadow: 0 4px 14px #0003;
 }
 
-/* Beside the "+" button, never under it. */
+/* Beside the "+" button on wide screens, never under it. */
 .board-toast {
   position: fixed;
   left: 20px;
-  right: 98px;
   bottom: 24px;
   z-index: 5;
-  max-width: 420px;
+  width: min(380px, calc(100vw - 118px));
 }
 
 .undo {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 16px;
+  gap: 4px 12px;
   min-height: 52px;
-  padding: 4px 8px 4px 16px;
+  padding: 6px 6px 9px 16px;
   border-radius: 10px;
   background: var(--text);
   color: var(--bg);
@@ -330,7 +331,15 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   margin: 0;
 }
 
-.undo button {
+.undo-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.undo .undo-action {
   min-height: 44px;
   padding: 0 12px;
   border: 1.5px solid currentColor;
@@ -340,9 +349,108 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   font-weight: 700;
 }
 
+.undo .undo-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+
+.undo .undo-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.undo-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--brand);
+  transform-origin: left;
+  animation: undo-bar linear forwards;
+}
+
+.undo.undo-paused .undo-bar {
+  animation-play-state: paused;
+}
+
 .undo :focus-visible {
   outline-color: var(--bg);
   outline-offset: -6px;
+}
+
+.undo:not(.undo-quiet):not(.undo-leaving) {
+  animation: undo-in-fade 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.undo.undo-leaving {
+  pointer-events: none;
+  animation: undo-out-fade 320ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes undo-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes undo-in-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes undo-out-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes undo-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes undo-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 28px 0;
+  }
 }
 
 /* Gone from the eyes, not from the screen readers, which only read what is already there. */
@@ -407,6 +515,23 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   .board {
     gap: 38px;
   }
+
+  /* On phones, rises above the fixed "+" button so they never overlap. */
+  .board-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 96px;
+    width: auto;
+    max-width: 380px;
+  }
+
+  html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
+    scroll-padding-bottom: min(16rem, 55vh);
+  }
+
+  .plan:has(.board-view) {
+    padding-bottom: max(180px, 14rem);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -437,7 +562,11 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
     rotate: 45deg;
   }
 
-  .undo:not(.undo-quiet) {
-    animation: enter var(--base) var(--ease-out);
+  .undo:not(.undo-quiet):not(.undo-leaving) {
+    animation: undo-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .undo.undo-leaving {
+    animation: undo-out 320ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   }
 }

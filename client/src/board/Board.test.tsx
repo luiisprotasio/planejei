@@ -552,6 +552,19 @@ describe("double-tap guard and focus polish", () => {
     }
   });
 
+  test("closing a notice with × keeps the change and moves focus to a useful control", () => {
+    const log = show();
+    fireEvent.click(button("Tirar o 4º período"));
+    expect(log.plan.semesters).toHaveLength(1);
+    const closeBtn = button("Fechar aviso");
+    closeBtn.focus();
+    fireEvent.click(closeBtn);
+    expect(log.plan.semesters).toHaveLength(1);
+    expect(absent("Desfazer")).toBe(true);
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.querySelector(".board-view")?.contains(document.activeElement)).toBe(true);
+  });
+
   test("Escape during mouse drag suppresses the click when releasing over the card later", () => {
     vi.useFakeTimers();
     try {
