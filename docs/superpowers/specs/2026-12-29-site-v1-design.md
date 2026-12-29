@@ -79,7 +79,7 @@ Decidido em 29/12/2026. Desde o SiSU 2025, Ciência da Computação e Sistemas d
 - A lista de cursos ganha "Computação". Só nela aparece o seletor "Curso pretendido": "Nenhum ainda" (padrão), "Ciência da Computação" e "Sistemas de Informação".
 - "Nenhum ainda": o plano cobre só as 15 matérias do tronco. Depois da última coluna, a tela convida a escolher um curso pretendido para simular o resto.
 - Com um curso pretendido, o plano usa o currículo 2024 dele, com percurso e sugestões.
-- Ao sair de "Nenhum ainda", os períodos seguintes ganham as obrigatórias do curso escolhido que ainda não estão no plano. Entre os dois cursos, nada é preenchido sozinho.
+- Ao sair de "Nenhum ainda", os períodos seguintes ganham as obrigatórias do curso escolhido que ainda não estão no plano. A grade continua do 4º período do plano ou do atual, o que vier depois, um período por coluna. Entre os dois cursos, nada é preenchido sozinho.
 - Trocar o curso pretendido não pede confirmação nem apaga nada: matérias cursadas, semestres, período e áreas continuam. Matéria que não faz parte do novo currículo fica no plano, com aviso.
 - Se o plano tiver mais semestres que o limite do novo curso, nenhum é apagado; a tela avisa e não deixa acrescentar outros.
 - Quem escolhe direto Ciência da Computação ou Sistemas de Informação segue como antes, sem o seletor.
