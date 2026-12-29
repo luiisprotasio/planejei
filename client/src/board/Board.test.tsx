@@ -844,4 +844,42 @@ describe("moving periods", () => {
     expect(log.saves).toBe(0);
     expect(announced()).toBe("O máximo de Ciência da Computação é de 3 períodos. Não dá para acrescentar outro.");
   });
+
+  test("tabbing out of the handle menu closes it", () => {
+    vi.useFakeTimers();
+    try {
+      show(fakePlan({ semesters: [["DCC002"], ["DCC006"]] }));
+      const handle = button("Mover o 3º período");
+      fireEvent.click(handle);
+      const exclude = button("Excluir período");
+      exclude.focus();
+      expect(handle.getAttribute("aria-expanded")).toBe("true");
+
+      // Focus moves outside .kol-move (e.g. Tab to the next control).
+      fireEvent.blur(exclude, { relatedTarget: button("Adicionar matéria ao 3º período") });
+      expect(handle.getAttribute("aria-expanded")).toBe("false");
+      act(() => vi.advanceTimersByTime(150));
+      expect(document.querySelector(".kol-move-menu")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("double-tap after Mover para depois prevents focus from moving to the card underneath", () => {
+    show(fakePlan({ semesters: [["DCC002"], ["DCC006"]] }));
+    fireEvent.click(button("Mover o 3º período"), { detail: 1 });
+    fireEvent.click(button("Mover para depois"), { detail: 1 });
+    const movedHandle = button("Mover o 4º período");
+    expect(document.activeElement).toBe(movedHandle);
+
+    // Second tap lands on a card behind where the menu was: mousedown must be defaultPrevented
+    // so the browser keeps focus on the handle, while Desfazer remains clickable.
+    const under = card("DCC006");
+    const allowed = fireEvent.mouseDown(under, { button: 0, detail: 2 });
+    expect(allowed).toBe(false);
+    expect(document.activeElement).toBe(movedHandle);
+
+    const undoAllowed = fireEvent.mouseDown(button("Desfazer"), { button: 0, detail: 1 });
+    expect(undoAllowed).toBe(true);
+  });
 });

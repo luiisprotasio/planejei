@@ -176,6 +176,13 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     event.stopPropagation();
   }
 
+  function ignoreDoubleTapMouseDown(event: ReactMouseEvent) {
+    // Keep focus on the moved handle when an accidental second tap lands on a card behind the closed menu.
+    if (performance.now() - guarded.current > DOUBLE_TAP) return;
+    if ((event.target as Element).closest(".undo, .sheet-close")) return;
+    event.preventDefault();
+  }
+
   // Before the first paint: the current period must be in sight, whole.
   useLayoutEffect(() => {
     const box = scroller.current!;
@@ -388,7 +395,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const toast = <Undo note={note} clock={clock} onUndo={undo} onExpire={expireNote} />;
 
   return (
-    <div ref={root} className="board-view" onClickCapture={ignoreDoubleTap}>
+    <div ref={root} className="board-view" onClickCapture={ignoreDoubleTap} onMouseDownCapture={ignoreDoubleTapMouseDown}>
       <h2 className="board-course">{title}</h2>
       {inCore && (
         <div className="plan-intended">
@@ -457,6 +464,11 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                         if (event.key === "Escape" && moveMenu === column) {
                           setMoveMenu(null);
                           handleOf(column)?.focus();
+                        }
+                      }}
+                      onBlur={(event) => {
+                        if (moveMenu === column && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                          setMoveMenu(null);
                         }
                       }}
                     >
