@@ -15,6 +15,16 @@ A primeira versão, sem conta nem MCP, está em `2026-12-29-site-v1-design.md`. 
 - Mesmo e-mail verificado no Google e no GitHub: a pessoa confirma antes de unir as contas.
 - Guardar só identificador, e-mail, matérias e planos. Oferecer exportar e apagar tudo.
 
+## Hospedagem
+
+**Decidido (29/12/2026):** depois que a primeira versão estiver no ar, o site continua no GitHub Pages e a Neon cuida do login (Neon Auth), da API em Hono e do MCP (Neon Functions) e do Postgres. O navegador nunca acessa o banco direto.
+
+**A verificar antes de construir, nesta ordem**
+1. Login com Google e GitHub a partir do Pages, no Safari e no celular: site e login ficam em domínios diferentes, e cookies de terceiros podem ser bloqueados. Se falhar, testar domínio próprio ou outra hospedagem para o site.
+2. Prisma 7 nas Functions; os exemplos da Neon usam Drizzle.
+3. Limites do plano gratuito e atraso, já que as Functions não rodam em São Paulo.
+4. Aviso de privacidade e exclusão da conta.
+
 ## MCP
 
 **Decidido:** a IA do estudante pode alterar o plano no site; há um pop-up que recomenda esse uso.
