@@ -1,9 +1,9 @@
-import areasJson from "../../../data/areas.json";
-import type { Areas, Suggestion } from "../../../shared/types.ts";
+import fitJson from "../../../data/fit.json";
+import type { Fit, Suggestion } from "../../../shared/types.ts";
 import { readableName } from "../home/facade.ts";
 
-// JSON imports lose the exact types; shared/areas.test.ts checks the file.
-export const areas = areasJson as unknown as Areas;
+// JSON imports lose the exact types; shared/fit.test.ts checks the file.
+export const fit = fitJson as unknown as Fit;
 
 // The source repeats a theme under the name of each offering: "TCC – ", "TSI: " and so on.
 const PREFIX =
@@ -29,11 +29,11 @@ export function themes(titles: string[]) {
   return [...found.values()].map(readableName).sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 
-export function needsReview(suggestions: Suggestion[]) {
-  // A subject of topics is classified by its themes; the others, by their code.
+export function needsReview(suggestions: Suggestion[], data: Fit = fit) {
+  // A subject of topics is scored by its themes; the others, by their code.
   return suggestions.some(({ code, topics }) =>
-    (topics.length > 0 ? topics.map((title) => areas.topics[title]) : [areas.subjects[code]]).some(
-      (classification) => classification?.reviewed === false,
+    (topics.length > 0 ? topics.map((title) => data.topics[title]) : [data.subjects[code]]).some(
+      (entry) => entry?.reviewed === false,
     ),
   );
 }

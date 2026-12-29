@@ -2,13 +2,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { recommend } from "./recommend.ts";
-import type { Areas, Catalog, Profile } from "./types.ts";
+import type { Catalog, Fit, Profile } from "./types.ts";
 
 const MINIMUM_OPTIONS = 5;
 
 // Cases where the catalog really lacks subjects, keyed as "course version pathway profile[,profile]".
 // Never force a classification to empty this list.
-const EXCEPTIONS: string[] = [];
+const EXCEPTIONS: string[] = [
+  // Engenharia de Computação 2025 has only 4 math electives scored >= 7 (MAT034, MAT047, MAT048, DCC199).
+  "bec 2025 01-01 math",
+  "bec 2025 01-02 math",
+];
 
 // Courses with only required subjects (e.g. computing core) have no electives to cover.
 const COURSES_WITHOUT_ELECTIVES = new Set(["computacao"]);
@@ -20,7 +24,7 @@ function readJson<T>(relativePath: string): T {
 }
 
 const catalog = readJson<Catalog>("../data/catalog.json");
-const areas = readJson<Areas>("../data/areas.json");
+const fit = readJson<Fit>("../data/fit.json");
 const profiles = readJson<Profile[]>("../data/profiles.json");
 
 function measureCoverage(selections: string[][]): Coverage[] {
@@ -32,7 +36,7 @@ function measureCoverage(selections: string[][]): Coverage[] {
       .flatMap((version) =>
         version.pathways.flatMap((pathway) =>
           selections.map((selected) => {
-            const result = recommend(catalog, areas, profiles, {
+            const result = recommend(catalog, fit, profiles, {
               course: course.id,
               version: version.id,
               pathway: pathway.id,
@@ -40,7 +44,7 @@ function measureCoverage(selections: string[][]): Coverage[] {
               completed: [],
               planned: [],
             });
-            const options = [...result.available, ...result.blocked].filter(
+            const options = [...result.available, ...result.blocked, ...result.topics].filter(
               (item) => item.level !== "low",
             ).length;
             return { key: `${course.id} ${version.id} ${pathway.id} ${selected.join(",")}`, options };
@@ -104,7 +108,7 @@ test("computing core has no electives and stays outside elective coverage", () =
     for (const pathway of version.pathways) {
       const electives = Object.values(pathway.subjects).filter((entry) => entry.period === null);
       assert.deepEqual(electives, []);
-      const result = recommend(catalog, areas, profiles, {
+      const result = recommend(catalog, fit, profiles, {
         course: core.id,
         version: version.id,
         pathway: pathway.id,

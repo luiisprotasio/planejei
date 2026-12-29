@@ -4,7 +4,7 @@ import { createPlan, studentAt, withPast } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Pathway, Plan } from "../../../shared/types.ts";
 import { catalog as real, profiles } from "../data.ts";
-import { areas } from "../plan/suggestionsData.ts";
+import { fit } from "../plan/suggestionsData.ts";
 import { AddSheet } from "./AddSheet.tsx";
 import { board, fake, fakePathway, fakePlan } from "./sheetsFake.tsx";
 
@@ -150,14 +150,14 @@ describe("AddSheet", () => {
     open(4, plan, real, pathway);
     const suggested = screen.getByRole("region", { name: "Das suas áreas" });
     expect(within(suggested).getAllByRole("button").length).toBeGreaterThan(0);
-    expect(suggested.textContent).toMatch(/Combina com|Afinidade baixa com/);
+    expect(suggested.textContent).toMatch(/Nota \d+ em /);
     expect(sections()).toContain("Outras optativas");
     expect(screen.getByRole("dialog").textContent).toContain("Sugestões em revisão");
   });
 
   it("has the review notice only while a suggestion is on the screen", () => {
     const { plan, pathway } = realPlan("bcd", 1, ["data-ai"]);
-    const { blocked } = recommend(real, areas, profiles, { ...studentAt(plan, 0), profiles: plan.profiles });
+    const { blocked } = recommend(real, fit, profiles, { ...studentAt(plan, 0), profiles: plan.profiles });
     open(0, plan, real, pathway);
     const notice = () => screen.queryByText(/Sugestões em revisão/);
     type("zzzz");
@@ -183,6 +183,24 @@ describe("AddSheet", () => {
     const first = within(screen.getByRole("region", { name: "Obrigatórias liberadas" })).getAllByRole("button")[0]!;
     fireEvent.click(first);
     expect(log.messages).toHaveLength(1);
+  });
+
+  it("puts unlocked base subjects first for bmc with no duplicates across sections", () => {
+    const { plan, pathway } = realPlan("bmc", 1);
+    open(0, plan, real, pathway);
+    expect(sections()[0]).toBe("Base do curso");
+    const baseItems = rows("Base do curso");
+    expect(baseItems.some((name) => /Programação e Desenvolvimento de Software I/i.test(name))).toBe(true);
+    expect(baseItems.some((name) => /Lógica Computacional/i.test(name))).toBe(true);
+    expect(baseItems.some((name) => /Cálculo Diferencial e Integral I/i.test(name))).toBe(true);
+    expect(baseItems.some((name) => /Geometria Analítica/i.test(name))).toBe(true);
+    const allShown = sections().flatMap((section) => rows(section));
+    expect(new Set(allShown).size).toBe(allShown.length);
+  });
+
+  it("hides Base do curso when no base subject is unlocked and missing", () => {
+    open(2, fakePlan({ profiles: [] }));
+    expect(sections()).not.toContain("Base do curso");
   });
 
   it("closes and gives the focus back", () => {
