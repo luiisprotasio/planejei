@@ -66,7 +66,12 @@ describe("routes", () => {
     expect(document.activeElement).toBe(screen.getByRole("main"));
   });
 
-  test("animates the new screen without holding the old one, the focus or the scroll", () => {
+  test("the browser does not scroll the old screen on the way back", () => {
+    render(<App />);
+    expect(history.scrollRestoration).toBe("manual");
+  });
+
+  test("without the Web Animations API the screen, the focus and the scroll change at once", () => {
     render(<App />);
     const main = screen.getByRole("main");
     // The first screen has its own opening.

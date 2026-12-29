@@ -9,7 +9,8 @@
 }
 
 /*
- * Motion. Every animation of the site uses only these values and the "enter" keyframes.
+ * Motion. Every animation of the site uses only these values and the "enter" keyframes. Two of them use
+ * element.animate(): the change of screen (screen.ts) and the opening, which keeps its own times (Intro.tsx).
  * The rules for prefers-reduced-motion are at the end of this file.
  */
 :root {
@@ -17,6 +18,10 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --fast: 150ms;
   --base: 220ms;
+  /* A screen leaves in --base and the next one enters in --screen. */
+  --screen: 480ms;
+  --ease-screen: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-intro: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* For what appears. --rise is the distance, 8px when not set. */
@@ -127,11 +132,61 @@ body {
 
 main {
   flex: 1;
+  /* A screen comes from the side, and must not make the page wider. */
+  overflow-x: clip;
 }
 
-/* App.tsx sets the attribute on the first change of screen. */
-main[data-entering] > * {
-  animation: enter var(--base) var(--ease-out);
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  overflow: clip;
+  cursor: pointer;
+}
+
+.intro-curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+.intro-logo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(74%, 440px);
+  aspect-ratio: 479 / 118;
+  transform-origin: 0 0;
+}
+
+.intro-logo > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.intro path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+
+.intro circle {
+  fill: var(--text);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.intro circle:last-child {
+  fill: var(--brand);
+}
+
+/* The logo is one only. When the opening ends, for whatever reason, this one is back. */
+.intro:not([data-landed]) ~ .header .header-logo img {
+  opacity: 0;
 }
 
 main:focus,
@@ -374,7 +429,7 @@ input {
 }
 
 /*
- * Only when the page opens: App.tsx sets the attribute when the screen changes. The text is always there,
+ * Only when the page opens: App.tsx sets the attribute when the screen changes or the opening plays. The text is always there,
  * and only the animation hides it before its turn.
  */
 main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
