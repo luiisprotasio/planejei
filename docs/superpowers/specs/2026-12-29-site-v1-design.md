@@ -44,7 +44,7 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 
 - Os períodos futuros começam com a grade regular (decisão do usuário).
 - Setas vão do pré-requisito para a matéria que ele libera. Seta fora de ordem fica tracejada, e a matéria diz o que falta. Tocar numa matéria destaca as setas dela.
-- Cada coluna tem "Adicionar" e um X para tirar o período. O botão "+" vermelho oferece "Matéria" e "Período". O período novo entra vazio no fim, e dá para arrastar qualquer período para outra posição (decisão do usuário).
+- Cada coluna tem "Adicionar" e um X para tirar o período. No celular o X sai do cabeçalho, porque não cabe ao lado do nome: lá, tirar fica no menu da alça. O botão "+" vermelho oferece "Matéria" e "Período". O período novo entra vazio no fim, e dá para arrastar qualquer período para outra posição (decisão do usuário).
 - Tirar matéria ou período não pede confirmação: a mensagem traz "Desfazer".
 - Com mouse, a matéria pode ser arrastada entre colunas. Por toque e teclado, a troca é pelo card.
 - No celular, o quadro rola para o lado e abre com a coluna atual inteira à vista.
@@ -62,7 +62,7 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 - Matéria posta num período passado entra como cursada. "Já cursei" pode ser desmarcado sem tirá-la do lugar: é o caso de quem cursou e não passou. Ela deixa de liberar as outras.
 - A grade regular recomeça no menor valor entre o período informado e o período atual depois da conferência. Assim, um período passado a mais só empurra o resto. Obrigatória que ficou para trás não é encaixada sozinha: o quadro conta quantas faltam planejar e ela aparece primeiro em "Adicionar".
 - **Mover um período:** o "agora" fica na mesma coluna, e tudo à esquerda dela é passado. Período solto à esquerda do "agora" vira cursado, com as matérias dele; solto à direita, volta a ser futuro e as matérias deixam de contar como cursadas. Se o próprio "agora" for movido, a coluna seguinte a ele serve de referência: para a direita, ela vira passado; para a esquerda, ela vira o "agora". Se não houver coluna seguinte, entra uma vazia como "agora". Os períodos são renumerados, a mensagem conta o que mudou e traz "Desfazer".
-- Quem não arrasta usa a alça do período: por toque ou teclado, ela oferece "Mover para antes" e "Mover para depois".
+- Quem não arrasta usa a alça do período: por toque ou teclado, ela oferece "Mover para antes", "Mover para depois" e "Excluir período", em qualquer tamanho de tela (pedido do usuário). Excluir não pede confirmação: a mensagem traz "Desfazer".
 - Períodos passados não têm limite na conferência. No quadro, períodos podem ser acrescentados até o máximo do curso. Quem já passou dele vê um aviso e não perde nada.
 - Plano salvo antes deste fluxo continua valendo: as cursadas vão para o período delas na grade, e as que não têm período vão para o último período passado.
 - Limites encontrados nos textos oficiais: Computação 17, Sistemas 15, Ciência de Dados 15, Matemática Computacional 14, Engenharia de Computação 17. Se um curso futuro não tiver limite publicado, o site permite acrescentar e avisa.
@@ -98,6 +98,7 @@ O site deve parecer vivo sem atrasar ninguém. Cada animação tem um destes mot
 - Só CSS e recursos do navegador, sem biblioteca.
 - **Abertura:** o grafo do visto se forma, o nome aparece e a logo vai para o topo, em cerca de 3 s. Aprovada pelo usuário em 29/12/2026. Toca uma vez por visita, na tela inicial; toque, clique ou tecla pula. Não toca com movimento reduzido.
 - **Troca de tela:** a atual sai em 220 ms e a nova entra em 480 ms, com `cubic-bezier(.32, .72, 0, 1)`. Antes, a troca era brusca.
+- **Botões que surgem depois de uma ação** (menu do "+", menu da alça, "Desfazer" e outros) entram com um "pop" suave, pedido pelo usuário: crescem de 0,9 a 1 com opacidade, a partir do botão que os abriu, em 200 ms com `cubic-bezier(.34, 1.3, .64, 1)`, e 35 ms entre um e outro. Saem em 120 ms, sem passar do ponto. Já aceitam toque durante a animação.
 - Outras durações: 150 ms no toque e no hover, 220 ms nas trocas pequenas, até 480 ms ao mover matéria no quadro. A comemoração chega a 600 ms, uma vez.
 - O que se move usa `transform`, `opacity` ou `clip-path`. Cor pode mudar com transição. Altura, só ao abrir e fechar detalhes.
 - O plano é salvo e o foco muda na hora; a animação vem depois e pode ser interrompida.
