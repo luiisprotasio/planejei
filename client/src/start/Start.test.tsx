@@ -6,7 +6,7 @@ import { regularPast, startPlan } from "../../../shared/plan.ts";
 import type { Plan, Setup } from "../../../shared/types.ts";
 import { App } from "../App.tsx";
 import { catalog, profiles } from "../data.ts";
-import { fakeAnimations, removeFakeAnimations } from "../subjects/motionFake.ts";
+import { fakeAnimations, removeFakeAnimations, type Call } from "../subjects/motionFake.ts";
 
 const KEY = "planejei.plan";
 const COURSE = "Qual é o seu curso?";
@@ -296,6 +296,74 @@ describe("curriculum and pathway", () => {
     const details = fold("Mudar percurso");
     expect(details.open).toBe(false);
     expect(within(details).getAllByRole("combobox", { hidden: true })).toHaveLength(1);
+  });
+});
+
+describe("graph of the steps", () => {
+  let calls: Call[];
+  beforeEach(() => {
+    vi.useFakeTimers();
+    calls = fakeAnimations();
+  });
+  afterEach(() => {
+    removeFakeAnimations();
+    vi.useRealTimers();
+  });
+  const wait = (time: number) => {
+    for (let passed = 0; passed < time; passed += 10) act(() => vi.advanceTimersByTime(10));
+  };
+  const graph = () => screen.getByRole("img", { name: /^Passo/ });
+  const step = () => graph().getAttribute("aria-label");
+  const movedGraph = () => calls.some(({ target }) => target.classList.contains("start-progress"));
+
+  test("stays in its place from the first question to the last, there and back", () => {
+    render(<App />);
+    const element = graph();
+    for (const name of ["Computação", "Ainda não sei", "4º", "Voltar", "Voltar", "Voltar"]) {
+      click(name);
+      wait(1000);
+      expect(graph()).toBe(element);
+    }
+    expect(title()).toBe(COURSE);
+    expect(movedGraph()).toBe(false);
+  });
+
+  test("walks when the question leaves, before the next one comes", () => {
+    render(<App />);
+    click("Ciência da Computação");
+    wait(230);
+    expect(title()).toBe(COURSE);
+    expect(step()).toBe("Passo 2 de 3");
+    wait(1000);
+    click("Voltar");
+    expect(title()).toBe(PERIOD);
+    expect(step()).toBe("Passo 1 de 3");
+  });
+
+  test("leaves with the last question to the review and to the plan, and comes back with it", () => {
+    render(<App />);
+    for (const name of ["Ciência da Computação", "2º"]) {
+      click(name);
+      wait(1000);
+    }
+    click("Pular");
+    expect(step()).toBe("Passo 3 de 3");
+    expect(movedGraph()).toBe(true);
+    wait(1000);
+    expect(title()).toBe(REVIEW);
+    calls.length = 0;
+    click("Voltar");
+    wait(1000);
+    expect(step()).toBe("Passo 3 de 3");
+    expect(movedGraph()).toBe(true);
+
+    click("Voltar");
+    wait(1000);
+    click("1º");
+    wait(1000);
+    calls.length = 0;
+    click("Pular");
+    expect(movedGraph()).toBe(true);
   });
 });
 

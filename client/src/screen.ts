@@ -24,9 +24,8 @@ export function enter(items: Iterable<Element>, translate: string, started: Anim
 }
 
 /** Starts from where each one is, even if it is still entering. Returns how long it takes. */
-function leave(items: Iterable<Element>, translate: string, started: Animation[]) {
+function leave(items: Iterable<Element>, translate: string, started: Animation[], time = duration("--base")) {
   const to = reducedMotion() ? { opacity: 0 } : { opacity: 0, translate };
-  const time = duration("--base");
   let moving = false;
   for (const item of items) {
     const animation = item.animate?.([to], { duration: time, easing: easing("--ease-screen"), fill: "forwards" });
@@ -36,6 +35,10 @@ function leave(items: Iterable<Element>, translate: string, started: Animation[]
   }
   return moving ? time : 0;
 }
+
+/** `data-stays` has the names of the screens that share this element: between them it does not move. */
+const stays = (item: Element, screen: string) => item.getAttribute("data-stays")?.split(" ").includes(screen) ?? false;
+const targetOf = ({ effect }: Animation) => (effect as KeyframeEffect | null | undefined)?.target;
 
 /**
  * Returns the screen to show in `box`: the old one stays until it leaves, and then the wanted one enters.
@@ -51,33 +54,50 @@ export function useScreen<T extends string>(
   const latest = useRef({ wanted, onArrive });
   const from = useRef<T>(null);
   const running = useRef<Animation[]>([]);
+  const staying = useRef(new Set<Element>());
+  const changeAt = useRef(0);
   const leaving = wanted !== shown;
 
   useLayoutEffect(() => {
     latest.current = { wanted, onArrive };
   });
 
+  const items = () => [...(box.current?.children ?? [])];
+  const side = (to: T) => Math.sign(order.indexOf(to) - order.indexOf(from.current!));
+
   // Only `leaving` matters: another choice in the middle changes where it ends, not when.
   useLayoutEffect(() => {
-    const items = () => box.current?.children ?? [];
-    const side = (to: T) => Math.sign(order.indexOf(to) - order.indexOf(from.current!));
-
     if (leaving) {
       from.current = shown;
-      const time = safely(() => leave(items(), `${side(wanted) * -20}px 0`, running.current)) ?? 0;
+      staying.current = new Set(items().filter((item) => stays(item, wanted)));
+      const others = items().filter((item) => !staying.current.has(item));
+      const time = safely(() => leave(others, `${side(wanted) * -20}px 0`, running.current)) ?? 0;
       const change = () => setShown(latest.current.wanted);
       if (time === 0) return change();
+      changeAt.current = performance.now() + time;
       const timer = setTimeout(change, time);
       return () => clearTimeout(timer);
     }
 
     if (from.current === null) return;
-    running.current.forEach((animation) => animation.cancel());
+    // What stays may still be entering, and stopping it now would be a jump.
+    const kept = (animation: Animation) => staying.current.has(targetOf(animation)!);
+    running.current.filter((animation) => !kept(animation)).forEach((animation) => animation.cancel());
     latest.current.onArrive();
-    running.current = [];
-    safely(() => enter(items(), `${side(shown) * 28}px 0`, running.current));
+    running.current = running.current.filter(kept);
+    const others = items().filter((item) => !staying.current.has(item));
+    safely(() => enter(others, `${side(shown) * 28}px 0`, running.current));
     from.current = null;
   }, [leaving]);
+
+  // Another choice in the middle may be a screen without what was staying.
+  useLayoutEffect(() => {
+    if (!leaving) return;
+    const gone = [...staying.current].filter((item) => !stays(item, wanted));
+    gone.forEach((item) => staying.current.delete(item));
+    const time = Math.max(0, changeAt.current - performance.now());
+    safely(() => leave(gone, `${side(wanted) * -20}px 0`, running.current, time));
+  }, [leaving, wanted]);
 
   return shown;
 }
