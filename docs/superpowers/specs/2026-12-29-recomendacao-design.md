@@ -29,11 +29,16 @@ Cada optativa tem uma nota inteira de 0 a 10 em cada uma das sete áreas que o e
 | 10 | É a própria área: quem segue a área cursa | Mineração de Dados em Dados e IA |
 | 9 | Assunto central da área | Recuperação de Informação em Dados e IA |
 | 7 e 8 | Parte da área ou ferramenta muito usada nela | Análise de Regressão em Dados e IA |
-| 4 a 6 | Ajuda, mas o foco é outro | Pesquisa Operacional em Dados e IA |
-| 1 a 3 | Relação distante: um conceito, método ou ferramenta em comum | Aprendizado de Máquina em Engenharia de Software |
-| 0 | Nenhum ponto em comum que dê para apontar | Libras em Hardware e Embarcados |
+| 4 a 6 | Ajuda de verdade: é base da área ou é usada nela, mas o foco é outro | Cálculo III em Pesquisa e Teoria; Pesquisa Operacional em Dados e IA |
+| 2 e 3 | Relação distante: um conceito, método ou ferramenta em comum | Aprendizado de Máquina em Engenharia de Software |
+| 1 | Ajuda pouco, como formação geral: é o piso de quase toda matéria | Cálculo I em Produto |
+| 0 | Exceção rara: não ajuda em nada, com motivo escrito na PR | Libras em Hardware e Embarcados |
 
-A nota sai do nome e da ementa, quando há ementa. O 0 também é uma avaliação: relação fraca recebe 1, 2 ou 3, e não 0 (pedido do usuário). A nota mede só o assunto: frequência de oferta e dificuldade não entram.
+A nota sai do nome e da ementa, quando há ementa. Ela mede quanto a matéria ajuda quem segue a área, como assunto ou como base (correção do usuário em 29/12/2026: é muito difícil uma matéria não ajudar em nada). Frequência de oferta e dificuldade não entram.
+
+- **A generosidade fica embaixo:** vale de 0 a 6. Nota 7 ou mais continua exigindo que a matéria seja parte da área, senão as sugestões voltam a empatar.
+- **"Pesquisa e Teoria" são duas coisas:** teoria da computação (algoritmos, lógica, prova) e fazer pesquisa (base matemática, estatística, experimento, método científico, escrita). Ajudar em uma já conta.
+- **Matérias da mesma família têm notas parecidas:** Cálculos entre si, Probabilidades entre si, Físicas entre si. Diferença maior que 1 na mesma área precisa de motivo na ementa.
 Atividades como estágio, monitoria e iniciação científica não recebem nota.
 
 ## Uma ou duas áreas
