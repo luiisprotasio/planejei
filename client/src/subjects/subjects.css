@@ -22,6 +22,7 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .subjects-field label,
@@ -50,6 +51,13 @@
   color: var(--muted);
 }
 
+/* A field this wide shows the whole sector by itself. */
+@container (min-width: 26rem) {
+  .subjects-full-sector {
+    display: none;
+  }
+}
+
 .subjects-filter {
   display: flex;
   flex-wrap: wrap;
@@ -68,9 +76,10 @@
 .subjects-filter label {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  /* Less room at the sides on a narrow screen, so large text keeps each word whole. */
+  gap: min(8px, 2vw);
   min-height: max(44px, 2.75rem);
-  padding: 6px 16px;
+  padding: 6px min(16px, 3vw);
   border: 1.5px solid var(--control);
   border-radius: 8px;
   cursor: pointer;
@@ -88,6 +97,29 @@
   height: 1.125rem;
   margin: 0;
   accent-color: var(--text);
+}
+
+.subjects-more {
+  margin-top: 16px;
+}
+
+.subjects-more summary {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.subjects-more .subjects-meta {
+  font-weight: 400;
+}
+
+.subjects-more .subjects-filter {
+  margin: 6px 0 12px;
+}
+
+/* Room for the focus outline, which the closing height would cut. */
+.subjects-more .subjects-controls {
+  margin-bottom: 0;
+  padding-block: 6px;
 }
 
 .subjects-count {

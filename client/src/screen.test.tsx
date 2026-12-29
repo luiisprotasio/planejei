@@ -74,12 +74,12 @@ test("fast changes end in the last one, without starting the time again", () => 
   render(<App />);
   goTo("#/plano");
   wait(150);
-  goTo("#/materias");
+  goTo("#/consulta");
   wait(70);
-  expect(heading()).toBe("Matérias");
-  expect(document.title).toBe("Matérias | Planejei");
+  expect(heading()).toBe("Consulta");
+  expect(document.title).toBe("Consulta | Planejei");
   wait(2000);
-  expect(heading()).toBe("Matérias");
+  expect(heading()).toBe("Consulta");
 });
 
 test("going back before the old screen leaves keeps it, with the focus and the scroll of a change", () => {

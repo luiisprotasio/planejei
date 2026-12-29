@@ -15,6 +15,7 @@ type Props = {
 
 export const SubjectItem = memo(function SubjectItem(props: Props) {
   const { code, name, entry } = props.row;
+  const hours = props.catalog.subjects[code]?.hours;
   // Built on the first opening and kept, so there is something to show while it closes.
   const [built, setBuilt] = useState(false);
 
@@ -29,7 +30,8 @@ export const SubjectItem = memo(function SubjectItem(props: Props) {
           <span className="subjects-summary">
             <span className="subjects-name">{name}</span>
             <span className="subjects-meta">
-              {code} · {entry.period === null ? props.group : `${entry.period}º período`}
+              {code} · {hours == null ? "carga não publicada" : `${hours} h`} ·{" "}
+              {entry.period === null ? props.group : `${entry.period}º período`}
             </span>
           </span>
         </summary>

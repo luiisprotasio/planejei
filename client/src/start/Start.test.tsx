@@ -194,8 +194,8 @@ describe("questions", () => {
   test("another screen keeps the answers, and reloading starts again with nothing saved", async () => {
     const first = render(<App />);
     click("Ciência da Computação", "4º");
-    fireEvent.click(screen.getByRole("link", { name: "Matérias" }));
-    await screen.findByRole("heading", { level: 1, name: "Matérias" });
+    fireEvent.click(screen.getByRole("link", { name: "Consulta" }));
+    await screen.findByRole("heading", { level: 1, name: "Consulta" });
     history.back();
     await screen.findByRole("heading", { level: 1, name: AREAS });
     click("Pular");

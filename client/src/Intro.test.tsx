@@ -148,7 +148,7 @@ describe("skipping", () => {
       goTo("#/materias");
       expect(cover()).toBeNull();
       wait(220);
-      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Matérias");
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Consulta");
       unmount();
     }
   });

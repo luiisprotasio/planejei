@@ -21,8 +21,8 @@ export function Header({ route, theme, onToggleTheme }: Props) {
 
   const nav = (
     <nav key="nav" className="header-nav" aria-label="Principal">
-      <a href="#/materias" aria-current={current("subjects")}>
-        Matérias
+      <a href="#/consulta" aria-current={current("subjects")}>
+        Consulta
       </a>
       <a href="#/plano" aria-current={current("plan")}>
         Meu plano

@@ -1,11 +1,12 @@
-import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useDeferredValue, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import sceneDark from "../../../brand/mascote/no-espera-dark.svg";
 import sceneLight from "../../../brand/mascote/no-espera-light.svg";
 import type { Catalog } from "../../../shared/types.ts";
 import { catalog } from "../data.ts";
 import { readableName } from "../home/facade.ts";
 import { animate, duration } from "./motion.ts";
-import { filterRows, normalize, pathwayRows, unlockedBy, type Kind } from "./search.ts";
+import { filterRows, normalize, pathwayRows, sectorsOf, unlockedBy, type Kind } from "./search.ts";
+import { sectorLabel } from "./sectors.ts";
 import { SubjectItem } from "./SubjectItem.tsx";
 import "./subjects.css";
 
@@ -29,6 +30,7 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
   const [choice, setChoice] = useState<Choice>({});
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("all");
+  const [chosenSector, setSector] = useState("");
   // The field answers first; the list follows.
   const deferredQuery = useDeferredValue(query);
 
@@ -43,16 +45,31 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
   const rows = useMemo(() => pathwayRows(catalog, pathway), [catalog, pathway]);
   const unlocks = useMemo(() => unlockedBy(rows), [rows]);
   const incomplete = rows.some(({ entry }) => entry.prerequisites === null);
-  const visible = useMemo(() => filterRows(rows, deferredQuery, kind), [rows, deferredQuery, kind]);
+  const sectors = useMemo(() => sectorsOf(rows), [rows]);
+  // A sector that the new pathway does not have goes back to all, and does not come back later.
+  const sector = sectors.some(({ id }) => id === chosenSector) ? chosenSector : "";
+  if (sector !== chosenSector) setSector(sector);
+  const visible = useMemo(() => filterRows(rows, deferredQuery, kind, sector), [rows, deferredQuery, kind, sector]);
+  const sectorText = sectors.filter(({ id }) => id === sector).map(({ id, count }) => sectorLabel(id, count))[0];
+  const firstChoice =
+    version === (course.versions.find(({ current }) => current) ?? course.versions[0]) &&
+    pathway === version.pathways[0];
+  const kindInUse = kind === "all" ? undefined : KINDS.find(([value]) => value === kind)![1];
 
   // With nothing typed, an empty list means that the pathway has nothing of the filter.
   const subjectOfNone = pathwayName === "Tronco comum" ? "O tronco comum" : `O percurso ${pathwayName}`;
   const noneFound =
-    normalize(deferredQuery) === "" ? `${subjectOfNone} não tem ${PLURAL[kind]}.` : "Nenhuma matéria encontrada.";
+    normalize(deferredQuery) !== ""
+      ? "Nenhuma matéria encontrada."
+      : sector === ""
+        ? `${subjectOfNone} não tem ${PLURAL[kind]}.`
+        : `O setor ${sector} não tem ${PLURAL[kind]} neste percurso.`;
+  const filtersOn = [sector !== "" && "o setor Todos", kind !== "all" && "o filtro Todas em Mais opções"].filter(Boolean);
+  const hint = filtersOn.length > 0 ? `Tente ${filtersOn.join(" ou ")}.` : "Tente parte do nome ou o código.";
 
   // Another pathway or filter fades the new list in. Typing is not here: the search answers at once.
   const list = useRef<HTMLUListElement>(null);
-  const choices = `${course.id}/${version.id}/${pathway.id}/${kind}`;
+  const choices = `${course.id}/${version.id}/${pathway.id}/${kind}/${sector}`;
   const shown = useRef(choices);
   useLayoutEffect(() => {
     if (shown.current === choices) return;
@@ -63,7 +80,7 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
 
   return (
     <section className="container subjects">
-      <h1 className="subjects-title">Matérias</h1>
+      <h1 className="subjects-title">Consulta</h1>
 
       <div className="subjects-controls">
         <div className="subjects-field">
@@ -77,36 +94,18 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
           </select>
         </div>
         <div className="subjects-field">
-          <label htmlFor="subjects-version">Currículo</label>
-          <select
-            id="subjects-version"
-            value={version.id}
-            onChange={(event) => setChoice({ course: course.id, version: event.target.value })}
-          >
-            {course.versions.map(({ id, current }) => (
+          <label htmlFor="subjects-sector">Setor</label>
+          <select id="subjects-sector" value={sector} onChange={(event) => setSector(event.target.value)}>
+            <option value="">Todos</option>
+            {sectors.map(({ id, count }) => (
               <option key={id} value={id}>
-                {current ? `${id} (atual)` : id}
+                {sectorLabel(id, count)}
               </option>
             ))}
           </select>
-        </div>
-        <div className="subjects-field">
-          <label htmlFor="subjects-pathway">Percurso</label>
-          <select
-            id="subjects-pathway"
-            value={pathway.id}
-            onChange={(event) => setChoice({ course: course.id, version: version.id, pathway: event.target.value })}
-          >
-            {version.pathways.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {readableName(name)}
-              </option>
-            ))}
-          </select>
-          {/* The closed field cuts long names, and some differ only at the end. */}
-          {pathwayName.length > LONG_NAME && (
-            <p className="subjects-full-name" aria-hidden="true">
-              {pathwayName}
+          {sectorText !== undefined && sectorText.length > LONG_NAME && (
+            <p className="subjects-full-name subjects-full-sector" aria-hidden="true">
+              {sectorText}
             </p>
           )}
         </div>
@@ -125,15 +124,85 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
         />
       </div>
 
-      <fieldset className="subjects-filter">
-        <legend>Mostrar</legend>
-        {KINDS.map(([value, label]) => (
-          <label key={value}>
-            <input type="radio" name="subjects-kind" checked={kind === value} onChange={() => setKind(value)} />
-            {label}
-          </label>
-        ))}
-      </fieldset>
+      {/* The same look and motion as a subject. */}
+      <details className="subjects-item subjects-more">
+        <summary>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+          <span className="subjects-summary">
+            <span className="subjects-more-title">Mais opções</span>
+            {/* What is chosen inside is told here, so that a filtered list always shows why. */}
+            {(!firstChoice || kindInUse !== undefined) && (
+              <span className="subjects-meta">
+                {!firstChoice && (
+                  <>
+                    Currículo {version.id} ·{" "}
+                    {/* A long name may break after a slash, not in the middle of a word. */}
+                    {pathwayName.split("/").map((part, index) => (
+                      <Fragment key={index}>
+                        {index > 0 && (
+                          <>
+                            /<wbr />
+                          </>
+                        )}
+                        {part}
+                      </Fragment>
+                    ))}
+                  </>
+                )}
+                {!firstChoice && kindInUse !== undefined && " · "}
+                {kindInUse !== undefined && `Mostrar: ${kindInUse}`}
+              </span>
+            )}
+          </span>
+        </summary>
+        <fieldset className="subjects-filter">
+          <legend>Mostrar</legend>
+          {KINDS.map(([value, label]) => (
+            <label key={value}>
+              <input type="radio" name="subjects-kind" checked={kind === value} onChange={() => setKind(value)} />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+        <div className="subjects-controls">
+          <div className="subjects-field">
+            <label htmlFor="subjects-version">Currículo</label>
+            <select
+              id="subjects-version"
+              value={version.id}
+              onChange={(event) => setChoice({ course: course.id, version: event.target.value })}
+            >
+              {course.versions.map(({ id, current }) => (
+                <option key={id} value={id}>
+                  {current ? `${id} (atual)` : id}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="subjects-field">
+            <label htmlFor="subjects-pathway">Percurso</label>
+            <select
+              id="subjects-pathway"
+              value={pathway.id}
+              onChange={(event) => setChoice({ course: course.id, version: version.id, pathway: event.target.value })}
+            >
+              {version.pathways.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {readableName(name)}
+                </option>
+              ))}
+            </select>
+            {/* The closed field cuts long names, and some differ only at the end. */}
+            {pathwayName.length > LONG_NAME && (
+              <p className="subjects-full-name" aria-hidden="true">
+                {pathwayName}
+              </p>
+            )}
+          </div>
+        </div>
+      </details>
 
       <p className="subjects-count" role="status">
         {visible.length === 0
@@ -142,7 +211,7 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
       </p>
 
       {visible.length === 0 ? (
-        <NothingFound filtered={kind !== "all"} />
+        <NothingFound hint={hint} />
       ) : (
         // A new key closes every subject when the pathway changes.
         <ul ref={list} className="subjects-list" key={`${course.id}/${version.id}/${pathway.id}`}>
@@ -169,13 +238,13 @@ function subscribeTheme(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-function NothingFound({ filtered }: { filtered: boolean }) {
+function NothingFound({ hint }: { hint: string }) {
   const theme = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme);
 
   return (
     <div className="subjects-empty">
       <img src={theme === "dark" ? sceneDark : sceneLight} alt="" width="200" height="200" />
-      <p>{filtered ? "Tente o filtro Todas." : "Tente parte do nome ou o código."}</p>
+      <p>{hint}</p>
     </div>
   );
 }
