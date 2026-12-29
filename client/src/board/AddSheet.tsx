@@ -2,6 +2,7 @@ import { useId, useRef, useState, type JSX, type ReactNode } from "react";
 import { placeSubject, studentAt } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Pathway, Plan, Profile, Suggestion } from "../../../shared/types.ts";
+import { base } from "../data.ts";
 import { nameOf } from "../home/facade.ts";
 import { CORE } from "../plan/core.ts";
 import { count } from "../plan/labels.ts";
@@ -67,14 +68,21 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
       return row ? [{ row, suggestion }] : [];
     });
 
+  const baseSet = new Set([...base.all, ...(base.courses[plan.course] ?? [])]);
+  const isBase = (row: Row) => row.entry.period !== null && baseSet.has(row.code);
+  const byPeriod = (a: Row, b: Row) => (a.entry.period! - b.entry.period!) || a.code.localeCompare(b.code);
+
   const required = found.filter((row) => row.entry.period !== null && !blocked(row));
+  const baseUnlocked = required.filter(isBase).sort(byPeriod);
+  const otherRequired = required.filter((row) => !isBase(row));
   const suggested = withRows(result?.available ?? []);
   const topicSuggestions = withRows(result?.topics ?? []);
   const lockedSuggestions = withRows(result?.blocked ?? []);
   const suggestedCodes = new Set([...suggested, ...topicSuggestions, ...lockedSuggestions].map(({ row }) => row.code));
   const electives = found.filter((row) => row.entry.period === null && !suggestedCodes.has(row.code));
   const locked: Item[] = [
-    ...found.filter((row) => row.entry.period !== null && blocked(row)).map((row) => ({ row })),
+    ...found.filter((row) => isBase(row) && blocked(row)).sort(byPeriod).map((row) => ({ row })),
+    ...found.filter((row) => row.entry.period !== null && !isBase(row) && blocked(row)).map((row) => ({ row })),
     ...lockedSuggestions,
     ...electives.filter(blocked).map((row) => ({ row })),
   ];
@@ -187,7 +195,8 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
             : "Nenhuma matéria encontrada."}
         </p>
       )}
-      <Section title={past ? "Obrigatórias" : "Obrigatórias liberadas"} items={plain(required)} limit={8} render={item} />
+      <Section title="Base do curso" items={plain(baseUnlocked)} limit={12} render={item} />
+      <Section title={past ? "Obrigatórias" : "Obrigatórias liberadas"} items={plain(otherRequired)} limit={8} render={item} />
       {suggests && chosenAreas.length === 0 && <p>Escolha uma área para ver sugestões de optativas.</p>}
       {needsReview(onScreen) && (
         <Notice>Sugestões em revisão: as notas por área ainda não foram conferidas por alguém do curso.</Notice>

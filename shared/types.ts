@@ -130,3 +130,8 @@ export type Result = {
   topics: Suggestion[];
   unknownCodes: string[];
 };
+
+export type BaseSubjects = {
+  all: string[];
+  courses: Record<string, string[]>;
+};

@@ -1,0 +1,8 @@
+{
+  "all": ["DCC203", "DCC219", "DCC638", "DCC216", "DCC221"],
+  "courses": {
+    "bmc": ["MAT001", "MAT039", "MAT002", "MAT038", "MAT048"],
+    "bcd": ["ICE071", "MAT001", "MAT039", "MAT038", "EST229", "EST241"],
+    "bec": ["MAT001", "MAT042", "MAT038", "ELE064", "ELT124"]
+  }
+}

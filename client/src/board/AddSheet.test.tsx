@@ -185,6 +185,24 @@ describe("AddSheet", () => {
     expect(log.messages).toHaveLength(1);
   });
 
+  it("puts unlocked base subjects first for bmc with no duplicates across sections", () => {
+    const { plan, pathway } = realPlan("bmc", 1);
+    open(0, plan, real, pathway);
+    expect(sections()[0]).toBe("Base do curso");
+    const baseItems = rows("Base do curso");
+    expect(baseItems.some((name) => /Programação e Desenvolvimento de Software I/i.test(name))).toBe(true);
+    expect(baseItems.some((name) => /Lógica Computacional/i.test(name))).toBe(true);
+    expect(baseItems.some((name) => /Cálculo Diferencial e Integral I/i.test(name))).toBe(true);
+    expect(baseItems.some((name) => /Geometria Analítica/i.test(name))).toBe(true);
+    const allShown = sections().flatMap((section) => rows(section));
+    expect(new Set(allShown).size).toBe(allShown.length);
+  });
+
+  it("hides Base do curso when no base subject is unlocked and missing", () => {
+    open(2, fakePlan({ profiles: [] }));
+    expect(sections()).not.toContain("Base do curso");
+  });
+
   it("closes and gives the focus back", () => {
     const { log, opener } = open(2);
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
