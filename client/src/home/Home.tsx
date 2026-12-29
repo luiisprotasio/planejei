@@ -6,6 +6,7 @@ import { AreaOrder } from "./AreaOrder.tsx";
 import { AreaPicker } from "./AreaPicker.tsx";
 import { currentPathway, readableName } from "./facade.ts";
 import { Facade } from "./Facade.tsx";
+import { Slide } from "./Slide.tsx";
 
 type Props = { theme: Theme; draft: Draft; onDraftChange(draft: Draft): void };
 
@@ -49,7 +50,7 @@ export function Home({ theme, draft, onDraftChange }: Props) {
           <h2>Cada janela é uma matéria</h2>
           <p>Escolha uma e veja o que vem antes dela e o que ela abre depois.</p>
         </div>
-        <Facade catalog={catalog} pathway={pathway} />
+        <Facade catalog={catalog} course={course.id} pathway={pathway} />
         <p className="facade-source">
           Obrigatórias de {course.name}, currículo {version.id}, {readableName(pathway.name)}. Aqui aparecem os seis
           primeiros semestres.
@@ -66,9 +67,9 @@ export function Home({ theme, draft, onDraftChange }: Props) {
               onChange={(ids) => onDraftChange({ ...draft, profiles: ids })}
             />
           </div>
-          <div className="areas-order" aria-live="polite">
+          <Slide className="areas-order" aria-live="polite">
             <AreaOrder chosen={profiles.filter(({ id }) => draft.profiles.includes(id))} />
-          </div>
+          </Slide>
         </div>
       </section>
     </>

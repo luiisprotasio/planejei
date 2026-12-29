@@ -1,6 +1,6 @@
-import { useMemo, useState, type FocusEvent } from "react";
+import { useMemo, useState, type CSSProperties, type FocusEvent } from "react";
 import type { Catalog, Pathway } from "../../../shared/types.ts";
-import { edgePoints, facadeLayout, nameOf, relations, SEMESTERS, WIDTH } from "./facade.ts";
+import { COLUMN, edgePoints, facadeLayout, nameOf, relations, SEMESTERS, STEP, WIDTH } from "./facade.ts";
 
 const FIRST_PICK = "DCC221"; // Estrutura de Dados: in the five courses, with subjects before and after.
 
@@ -12,8 +12,13 @@ function showWhole({ currentTarget }: FocusEvent<HTMLElement>) {
   currentTarget.scrollIntoView({ behavior: "instant", block: "nearest", inline: "nearest" });
 }
 
-export function Facade({ catalog, pathway }: { catalog: Catalog; pathway: Pathway }) {
+type Props = { catalog: Catalog; course: string; pathway: Pathway };
+
+export function Facade({ catalog, course, pathway }: Props) {
   const [picked, setPicked] = useState(FIRST_PICK);
+  // The windows come in one column after the other when the course changes, but not with the screen.
+  const [shown, setShown] = useState({ course, changed: false });
+  if (shown.course !== course) setShown({ course, changed: true });
   const layout = useMemo(() => facadeLayout(catalog, pathway), [catalog, pathway]);
   const { windows, rows, edges } = layout;
   const chosen =
@@ -26,6 +31,13 @@ export function Facade({ catalog, pathway }: { catalog: Catalog; pathway: Pathwa
   const names = (codes: string[]) => list.format(codes.map((code) => nameOf(catalog, code)));
   const state = (code: string) =>
     code === chosen.code ? "chosen" : before.includes(code) ? "before" : after.includes(code) ? "after" : undefined;
+
+  // The lines appear from the first column that they touch to the last one.
+  const columns = windows.filter(({ code }) => state(code)).map(({ column }) => column);
+  const reveal = {
+    "--start": `${((Math.min(...columns) * STEP + COLUMN) / WIDTH) * 100}%`,
+    "--end": `${((Math.max(...columns) * STEP) / WIDTH) * 100}%`,
+  } as CSSProperties;
 
   const path = (lines: [string, string][]) =>
     lines
@@ -42,13 +54,33 @@ export function Facade({ catalog, pathway }: { catalog: Catalog; pathway: Pathwa
       <div className="facade" role="region" aria-label="Matérias do 1º ao 6º semestre" tabIndex={0}>
         <div className="facade-building">
           <div className="facade-slab" />
-          <div className="facade-grid" style={{ gridTemplateRows: `auto repeat(${rows}, minmax(96px, 1fr))` }}>
-            <svg aria-hidden="true" viewBox={`0 0 ${WIDTH} ${rows}`} preserveAspectRatio="none">
+          <div
+            className="facade-grid"
+            style={{ gridTemplateRows: `auto repeat(${rows}, minmax(96px, 1fr))` }}
+            data-changed={shown.changed || undefined}
+          >
+            {/* The new keys start the animations again, from CSS. */}
+            <svg key={course} aria-hidden="true" viewBox={`0 0 ${WIDTH} ${rows}`} preserveAspectRatio="none">
               <path d={path(edges)} />
-              <path className="active" d={path(edges.filter((edge) => toChosen(edge) || fromChosen(edge)))} />
+            </svg>
+            <svg
+              key={`${course}/${chosen.code}`}
+              className="active"
+              style={reveal}
+              aria-hidden="true"
+              viewBox={`0 0 ${WIDTH} ${rows}`}
+              preserveAspectRatio="none"
+            >
+              <path d={path(edges.filter((edge) => toChosen(edge) || fromChosen(edge)))} />
             </svg>
             {SEMESTERS.map((semester, column) => (
-              <div key={semester} className="facade-column" role="group" aria-labelledby={`semester-${semester}`}>
+              <div
+                key={`${course}/${semester}`}
+                className="facade-column"
+                style={{ "--column": column } as CSSProperties}
+                role="group"
+                aria-labelledby={`semester-${semester}`}
+              >
                 <span id={`semester-${semester}`} className="facade-semester">
                   {semester}º semestre
                 </span>
@@ -82,17 +114,20 @@ export function Facade({ catalog, pathway }: { catalog: Catalog; pathway: Pathwa
         </div>
       </div>
       <div className="facade-details" aria-live="polite" aria-atomic="true">
-        <p className="facade-chosen">{chosen.name}</p>
-        <p>
-          {unknown
-            ? "Pré-requisito não publicado; confira com o colegiado."
-            : before.length > 0
-              ? `Antes dela: ${names(before)}.`
-              : "Não tem pré-requisito."}{" "}
-          {after.length > 0
-            ? `Ela abre caminho para ${names(after)}.`
-            : "Até o 6º semestre, nenhuma obrigatória depende dela."}
-        </p>
+        {/* One new node for each choice: it fades in, and a screen reader reads it once. */}
+        <div key={`${course}/${chosen.code}`} className="facade-text">
+          <p className="facade-chosen">{chosen.name}</p>
+          <p>
+            {unknown
+              ? "Pré-requisito não publicado; confira com o colegiado."
+              : before.length > 0
+                ? `Antes dela: ${names(before)}.`
+                : "Não tem pré-requisito."}{" "}
+            {after.length > 0
+              ? `Ela abre caminho para ${names(after)}.`
+              : "Até o 6º semestre, nenhuma obrigatória depende dela."}
+          </p>
+        </div>
       </div>
     </>
   );
