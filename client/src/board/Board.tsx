@@ -218,17 +218,25 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     settle?.();
   }
 
-  function expireNote(expiredNote: Note) {
+  function expireNote(expiredNote: Note, reason: "timeout" | "close" = "timeout") {
     const hadFocus = document.activeElement?.closest(".undo") !== null;
     flushSync(() => expire(expiredNote.id));
     if (!hadFocus) return;
     const inSheet = root.current?.querySelector<HTMLElement>("dialog[open]");
-    if (inSheet?.isConnected) return inSheet.querySelector<HTMLElement>("input, button")?.focus();
+    if (inSheet?.isConnected) return inSheet.querySelector<HTMLElement>("input, button")?.focus({ preventScroll: true });
     const { focus } = expiredNote;
-    if (focus === "course") return intended.current?.focus();
-    if (!focus) return fab.current?.focus();
-    const item = focus.code === undefined ? undefined : cardIn(focus.column, focus.code);
-    focusOn(item ?? addButton(focus.column) ?? addButton(Math.max(0, focus.column - 1)) ?? fab.current);
+    const target =
+      focus === "course"
+        ? intended.current
+        : !focus
+          ? fab.current
+          : ((focus.code === undefined ? undefined : cardIn(focus.column, focus.code)) ??
+            addButton(focus.column) ??
+            addButton(Math.max(0, focus.column - 1)) ??
+            fab.current);
+    // Auto-expire must never jump the scroll position; closing via × may scroll to the target.
+    if (reason === "timeout") target?.focus({ preventScroll: true });
+    else focusOn(target);
   }
 
   function undo({ before, focus }: Note) {

@@ -122,7 +122,7 @@ describe("Undo notice behavior", () => {
     expect(onExpire).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(4100));
     expect(onExpire).toHaveBeenCalledTimes(1);
-    expect(onExpire).toHaveBeenLastCalledWith(expect.objectContaining({ id: 2 }));
+    expect(onExpire).toHaveBeenLastCalledWith(expect.objectContaining({ id: 2 }), "timeout");
   });
 
   test("keeps buttons present and inert during the 320 ms exit, blocks Desfazer, and unmounts them after", () => {
@@ -158,5 +158,62 @@ describe("Undo notice behavior", () => {
     expect(container.querySelector(".undo-actions")).toBeNull();
     expect(container.querySelector(".undo-bar")).toBeNull();
     expect(box.classList.contains("undo-quiet")).toBe(true);
+  });
+
+  test("ignores pointer clicks on Desfazer during the first 300 ms, while keyboard works immediately", () => {
+    vi.useFakeTimers();
+    const onUndo = vi.fn();
+    render(<Undo note={makeNote()} onUndo={onUndo} onExpire={() => {}} />);
+    const undoBtn = screen.getByRole("button", { name: "Desfazer" });
+
+    // Pointer click at 150 ms is ignored (accidental second tap).
+    act(() => vi.advanceTimersByTime(150));
+    fireEvent.click(undoBtn, { detail: 1 });
+    expect(onUndo).not.toHaveBeenCalled();
+
+    // Keyboard (detail: 0) works even inside 300 ms.
+    fireEvent.click(undoBtn, { detail: 0 });
+    expect(onUndo).toHaveBeenCalledTimes(1);
+
+    // Pointer click after 300 ms works.
+    act(() => vi.advanceTimersByTime(200));
+    fireEvent.click(undoBtn, { detail: 1 });
+    expect(onUndo).toHaveBeenCalledTimes(2);
+  });
+
+  test("pauses timer and bar when tab is hidden and resumes from remaining time when visible again", () => {
+    vi.useFakeTimers();
+    const onExpire = vi.fn();
+    let isHidden = false;
+    const hiddenSpy = vi.spyOn(document, "hidden", "get").mockImplementation(() => isHidden);
+    try {
+      const { container } = render(<Undo note={makeNote()} onUndo={() => {}} onExpire={onExpire} />);
+      const box = container.querySelector(".undo")!;
+
+      // 3000 ms elapsed -> 5000 ms remaining.
+      act(() => vi.advanceTimersByTime(3000));
+      isHidden = true;
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(box.classList.contains("undo-paused")).toBe(true);
+
+      // Hidden for 15 s: must not expire.
+      act(() => vi.advanceTimersByTime(15000));
+      expect(onExpire).not.toHaveBeenCalled();
+
+      // Visible again: resumes for remaining 5000 ms.
+      isHidden = false;
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(box.classList.contains("undo-paused")).toBe(false);
+      act(() => vi.advanceTimersByTime(4500));
+      expect(onExpire).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(600));
+      expect(onExpire).toHaveBeenCalledTimes(1);
+    } finally {
+      hiddenSpy.mockRestore();
+    }
   });
 });

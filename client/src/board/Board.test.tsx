@@ -452,7 +452,8 @@ describe("double-tap guard and focus polish", () => {
       // Second tap lands on the shifted 1st period's X.
       fireEvent.click(button("Tirar o 1º período"), { detail: 1 });
       expect(log.plan.past).toHaveLength(1);
-      // Desfazer still works immediately inside the 500 ms window.
+      // Desfazer works after its 300 ms guard, still inside the 500 ms board window.
+      act(() => vi.advanceTimersByTime(100));
       fireEvent.click(button("Desfazer"), { detail: 1 });
       expect(log.plan.past).toHaveLength(2);
 
@@ -548,6 +549,37 @@ describe("double-tap guard and focus polish", () => {
       expect(document.querySelector(".board-view")?.contains(document.activeElement)).toBe(true);
     } finally {
       spy.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  test("when Desfazer expires by timer while focused, focus moves without scrolling the board or page", () => {
+    vi.useFakeTimers();
+    const query = Element.prototype.querySelector;
+    const spy = vi.spyOn(Element.prototype, "querySelector").mockImplementation(function (this: Element, selector: string) {
+      if (selector === ":focus-visible") return null;
+      return query.call(this, selector);
+    });
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const windowScroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    try {
+      show();
+      fireEvent.click(button("Tirar o 4º período"), { detail: 1 });
+      scrollIntoView.mockClear();
+      windowScroll.mockClear();
+      expect(document.activeElement).toBe(button("Desfazer"));
+      act(() => vi.advanceTimersByTime(9000));
+      expect(absent("Desfazer")).toBe(true);
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.querySelector(".board-view")?.contains(document.activeElement)).toBe(true);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(windowScroll).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+      windowScroll.mockRestore();
       vi.useRealTimers();
     }
   });

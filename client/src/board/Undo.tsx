@@ -5,6 +5,8 @@ const MIN_MS = 3000;
 const MAX_MS = 10000;
 /** With "Desfazer", at least eight seconds to think it over. */
 const UNDO_MIN_MS = 8000;
+/** Ignore accidental pointer taps on "Desfazer" right as the notice appears. */
+const UNDO_GUARD_MS = 300;
 const EXIT_MS = 320;
 
 export function durationOf(text: string, hasUndo: boolean) {
@@ -48,14 +50,16 @@ export function Undo({
 }: {
   note: Note;
   onUndo(note: Note): void;
-  onExpire?(note: Note): void;
+  onExpire?(note: Note, reason: "timeout" | "close"): void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const remaining = useRef(0);
   const startedAt = useRef(0);
+  const shownAt = useRef(0);
   const hovered = useRef(false);
   const focused = useRef(false);
+  const hidden = useRef(false);
   const wasVisible = useRef(false);
   const hadUndo = useRef(false);
   const lastDuration = useRef(MIN_MS);
@@ -76,14 +80,14 @@ export function Undo({
   function start(ms: number) {
     clear();
     if (ms <= 0) {
-      onExpireRef.current?.(note);
+      onExpireRef.current?.(note, "timeout");
       return;
     }
     startedAt.current = Date.now();
     timer.current = setTimeout(() => {
       timer.current = undefined;
       remaining.current = 0;
-      onExpireRef.current?.(note);
+      onExpireRef.current?.(note, "timeout");
     }, ms);
   }
 
@@ -96,7 +100,7 @@ export function Undo({
   }
 
   function resume() {
-    if (!note.visible || hovered.current || focused.current) return;
+    if (!note.visible || hovered.current || focused.current || hidden.current) return;
     setPaused(false);
     start(remaining.current);
   }
@@ -107,6 +111,7 @@ export function Undo({
       wasVisible.current = true;
       hadUndo.current = Boolean(note.before);
       lastDuration.current = total;
+      shownAt.current = Date.now();
       setLeaving(null);
       return;
     }
@@ -125,20 +130,31 @@ export function Undo({
       remaining.current = total;
       hovered.current = isHovered(box.current);
       focused.current = hasFocusVisible(box.current);
-      if (hovered.current || focused.current) {
+      hidden.current = document.hidden;
+      if (hovered.current || focused.current || hidden.current) {
         setPaused(true);
         clear();
       } else {
         setPaused(false);
         start(total);
       }
-      return clear;
+      const onVisibility = () => {
+        hidden.current = document.hidden;
+        if (hidden.current) pause();
+        else resume();
+      };
+      document.addEventListener("visibilitychange", onVisibility);
+      return () => {
+        document.removeEventListener("visibilitychange", onVisibility);
+        clear();
+      };
     }
 
     clear();
     setPaused(false);
     hovered.current = false;
     focused.current = false;
+    hidden.current = false;
   }, [note.id, note.visible, total]);
 
   const isLeaving = !note.visible && (leaving !== null || (wasVisible.current && Boolean(note.text)));
@@ -194,8 +210,10 @@ export function Undo({
               type="button"
               className="undo-action"
               tabIndex={isLeaving ? -1 : undefined}
-              onClick={() => {
-                if (note.visible) onUndo(note);
+              onClick={(event) => {
+                if (!note.visible) return;
+                if (event.detail > 0 && Date.now() - shownAt.current < UNDO_GUARD_MS) return;
+                onUndo(note);
               }}
             >
               Desfazer
@@ -207,7 +225,7 @@ export function Undo({
             aria-label="Fechar aviso"
             tabIndex={isLeaving ? -1 : undefined}
             onClick={() => {
-              if (note.visible) onExpire?.(note);
+              if (note.visible) onExpire?.(note, "close");
             }}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24">
