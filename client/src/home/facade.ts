@@ -1,14 +1,15 @@
 import type { Catalog, Pathway } from "../../../shared/types.ts";
 
 export type Window = { code: string; name: string; column: number; row: number };
-export type Layout = { windows: Window[]; rows: number; edges: [string, string][] };
+export type Layout = { windows: Window[]; rows: number; semesters: number[]; width: number; edges: [string, string][] };
 
-export const SEMESTERS = [1, 2, 3, 4, 5, 6];
+const SEMESTERS = [1, 2, 3, 4, 5, 6];
 
-// Same widths as .facade-grid in styles.css. Heights are in rows, because the text decides their size.
+// The gap is the same as in .facade-grid in styles.css. Heights are in rows, because the text decides their size.
 const GAP = 32;
 const STUB = 8;
-export const WIDTH = 1080;
+/** Of a facade with every semester. A shorter course has fewer columns, with the same size. */
+const WIDTH = 1080;
 export const STEP = (WIDTH + GAP) / SEMESTERS.length;
 export const COLUMN = STEP - GAP;
 
@@ -33,7 +34,9 @@ export function currentPathway(catalog: Catalog, courseId: string) {
 }
 
 export function facadeLayout(catalog: Catalog, pathway: Pathway): Layout {
-  const columns = SEMESTERS.map((semester) =>
+  const last = Math.max(...Object.values(pathway.subjects).map(({ period }) => period ?? 0));
+  const semesters = SEMESTERS.filter((semester) => semester <= last);
+  const columns = semesters.map((semester) =>
     Object.keys(pathway.subjects).filter((code) => pathway.subjects[code]!.period === semester),
   );
   const windows = columns.flatMap((codes, column) =>
@@ -45,7 +48,13 @@ export function facadeLayout(catalog: Catalog, pathway: Pathway): Layout {
       .filter((prerequisite) => shown.has(prerequisite))
       .map((prerequisite): [string, string] => [prerequisite, code]),
   );
-  return { windows, rows: Math.max(...columns.map((codes) => codes.length)), edges };
+  return {
+    windows,
+    rows: Math.max(...columns.map((codes) => codes.length)),
+    semesters,
+    width: columns.length * STEP - GAP,
+    edges,
+  };
 }
 
 export function nameOf(catalog: Catalog, code: string) {

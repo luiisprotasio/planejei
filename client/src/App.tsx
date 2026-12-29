@@ -4,6 +4,7 @@ import { catalog, profiles, type Draft } from "./data.ts";
 import { Footer } from "./Footer.tsx";
 import { Header } from "./Header.tsx";
 import { Home } from "./home/Home.tsx";
+import { CORE, startedInCore } from "./plan/core.ts";
 import { PlanPage } from "./plan/PlanPage.tsx";
 import { useRoute } from "./route.ts";
 import { Subjects } from "./subjects/Subjects.tsx";
@@ -18,7 +19,9 @@ const titles = {
 
 /** Starts from the plan, without what may have left the catalog. */
 function draftFrom(plan: Plan | null): Draft {
-  const course = catalog.courses.find(({ id }) => id === plan?.course) ?? catalog.courses[0]!;
+  // The intended course is a choice inside the plan, not the course of the person.
+  const chosen = plan && startedInCore(plan) ? CORE : plan?.course;
+  const course = catalog.courses.find(({ id }) => id === chosen) ?? catalog.courses[0]!;
   return {
     course: course.id,
     profiles: profiles.map(({ id }) => id).filter((id) => plan?.profiles.includes(id)),

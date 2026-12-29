@@ -4,7 +4,7 @@ import { catalog, profiles, type Draft } from "../data.ts";
 import type { Theme } from "../theme.ts";
 import { AreaOrder } from "./AreaOrder.tsx";
 import { AreaPicker } from "./AreaPicker.tsx";
-import { currentPathway, readableName } from "./facade.ts";
+import { currentPathway, facadeLayout, readableName } from "./facade.ts";
 import { Facade } from "./Facade.tsx";
 import { Slide } from "./Slide.tsx";
 
@@ -52,8 +52,8 @@ export function Home({ theme, draft, onDraftChange }: Props) {
         </div>
         <Facade catalog={catalog} course={course.id} pathway={pathway} />
         <p className="facade-source">
-          Obrigatórias de {course.name}, currículo {version.id}, {readableName(pathway.name)}. Aqui aparecem os seis
-          primeiros semestres.
+          Obrigatórias de {course.name}, currículo {version.id}, {readableName(pathway.name)}. Aqui aparecem os
+          semestres do 1º ao {facadeLayout(catalog, pathway).semesters.at(-1)}º.
         </p>
       </section>
 

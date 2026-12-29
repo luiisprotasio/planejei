@@ -457,7 +457,7 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
 }
 
 .facade-building {
-  width: 1112px;
+  width: calc(var(--width) + 32px);
 }
 
 .facade-slab {
@@ -465,14 +465,14 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   background: var(--text);
 }
 
-/* The columns and the gap must match WIDTH and GAP in home/facade.ts. */
+/* Facade.tsx sets the width and the columns. The gap must match GAP in home/facade.ts. */
 .facade-grid {
   position: relative;
   display: grid;
   grid-auto-flow: column;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   column-gap: 32px;
-  width: 1080px;
+  width: var(--width);
   margin: 0 auto;
   padding: 16px 0;
 }
@@ -831,6 +831,22 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   font-size: 20px;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.plan-intended {
+  width: 100%;
+  max-width: 400px;
+}
+
+.intended-invite {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.intended-invite p {
+  margin: 0;
 }
 
 /*

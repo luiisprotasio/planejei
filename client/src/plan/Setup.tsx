@@ -1,16 +1,32 @@
 import { useRef, useState, type SubmitEvent } from "react";
-import { createPlan } from "../../../shared/plan.ts";
+import { changeIntendedCourse, createPlan } from "../../../shared/plan.ts";
 import type { Catalog, Plan, Profile } from "../../../shared/types.ts";
 import type { Draft } from "../data.ts";
 import { AreaPicker } from "../home/AreaPicker.tsx";
 import { currentPathway, readableName } from "../home/facade.ts";
+import { CORE, type Intended } from "./core.ts";
+import { IntendedCourse } from "./IntendedCourse.tsx";
 import { UnknownLimit } from "./Notice.tsx";
 
 type Props = { catalog: Catalog; profiles: Profile[]; draft: Draft; onCreate(plan: Plan): void };
 
-function start(catalog: Catalog, courseId: string) {
+type Chosen = Pick<Plan, "course" | "version" | "pathway" | "entry">;
+
+function start(catalog: Catalog, courseId: string): Chosen {
   const { course, version, pathway } = currentPathway(catalog, courseId);
-  return { course: course.id, version: version.id, pathway: pathway.id };
+  return {
+    course: course.id,
+    version: version.id,
+    pathway: pathway.id,
+    ...(course.id === CORE ? { entry: CORE } : {}),
+  };
+}
+
+/** The same curriculum and pathway that a plan of the core gets when it changes. */
+function startIntended(catalog: Catalog, id: Intended): Chosen {
+  const plan = createPlan(catalog, { ...start(catalog, CORE), profiles: [], currentPeriod: 1 });
+  const { course, version, pathway, entry } = changeIntendedCourse(catalog, plan, id);
+  return { course, version, pathway, entry };
 }
 
 export function Setup({ catalog, profiles, draft, onCreate }: Props) {
@@ -24,8 +40,11 @@ export function Setup({ catalog, profiles, draft, onCreate }: Props) {
   const version = course.versions.find(({ id }) => id === chosen.version)!;
   const pathway = version.pathways.find(({ id }) => id === chosen.pathway)!;
   const max = version.maxSemesters;
+  const inCore = chosen.entry === CORE;
+  // The core belongs to one curriculum of each course.
+  const versions = inCore ? [version] : course.versions;
 
-  function choose(next: typeof chosen) {
+  function choose(next: Chosen) {
     setChosen(next);
     setInvalid(false);
   }
@@ -51,7 +70,7 @@ export function Setup({ catalog, profiles, draft, onCreate }: Props) {
         <label htmlFor="setup-course">Seu curso</label>
         <select
           id="setup-course"
-          value={course.id}
+          value={inCore ? CORE : course.id}
           onChange={(event) => choose(start(catalog, event.target.value))}
         >
           {catalog.courses.map(({ id, name }) => (
@@ -62,6 +81,16 @@ export function Setup({ catalog, profiles, draft, onCreate }: Props) {
         </select>
       </div>
 
+      {inCore && (
+        <IntendedCourse
+          id="setup-intended"
+          hint="Você pode trocar depois. Nada sai do plano."
+          catalog={catalog}
+          value={course.id}
+          onChange={(id) => choose(startIntended(catalog, id))}
+        />
+      )}
+
       <div className="field">
         <label htmlFor="setup-version">Currículo</label>
         <select
@@ -69,10 +98,10 @@ export function Setup({ catalog, profiles, draft, onCreate }: Props) {
           value={version.id}
           onChange={(event) => {
             const next = course.versions.find(({ id }) => id === event.target.value)!;
-            choose({ course: course.id, version: next.id, pathway: next.pathways[0]!.id });
+            choose({ ...chosen, version: next.id, pathway: next.pathways[0]!.id });
           }}
         >
-          {course.versions.map(({ id, current }) => (
+          {versions.map(({ id, current }) => (
             <option key={id} value={id}>
               {current ? `${id} (atual)` : id}
             </option>

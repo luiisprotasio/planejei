@@ -3,6 +3,7 @@ import { toggleCompleted } from "../../../shared/plan.ts";
 import type { Catalog, Pathway, Plan } from "../../../shared/types.ts";
 import { nameOf } from "../home/facade.ts";
 import { pathwayRows } from "../subjects/search.ts";
+import { outsideText } from "./issues.ts";
 import { periodName } from "./labels.ts";
 import { Chevron } from "./Semesters.tsx";
 import { SubjectPicker } from "./SubjectPicker.tsx";
@@ -100,7 +101,10 @@ function CompletedList({ catalog, pathway, plan, onChange }: Props) {
                 <span>
                   <span className="subject-name">{nameOf(catalog, code)}</span>
                   {Object.hasOwn(catalog.subjects, code) ? (
-                    <span className="subject-meta"> {code}</span>
+                    <>
+                      <span className="subject-meta"> {code}</span>
+                      {!Object.hasOwn(pathway.subjects, code) && <Warning>{outsideText(catalog, plan)}</Warning>}
+                    </>
                   ) : (
                     <Warning>Matéria fora do catálogo atual.</Warning>
                   )}
