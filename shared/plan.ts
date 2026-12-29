@@ -408,12 +408,74 @@ export function setCompleted(
   return clonePlan(normalized, { completed: nextCompleted });
 }
 
-export function addPastPeriod(catalog: Catalog, plan: Plan): Plan {
+export function movePeriod(catalog: Catalog, plan: Plan, from: number, to: number): Plan {
   const normalized = withPast(catalog, plan);
-  const nextPast = [...cloneGrid(normalized.past!), []];
+  assertColumnIndex(normalized, from);
+  assertColumnIndex(normalized, to);
+  if (from === to) {
+    return plan;
+  }
+
+  const past = normalized.past!;
+  const current = past.length;
+  const columns = [...cloneGrid(past), ...cloneGrid(normalized.semesters)];
+  const [moved] = columns.splice(from, 1);
+  columns.splice(to, 0, moved);
+
+  let nextPastCount: number;
+  let becamePast: string[] = [];
+  let becameFuture: string[] = [];
+
+  if (from < current) {
+    if (to < current) {
+      nextPastCount = current;
+    } else {
+      nextPastCount = current - 1;
+      becameFuture = moved;
+    }
+  } else if (from > current) {
+    if (to > current) {
+      nextPastCount = current;
+    } else {
+      nextPastCount = current + 1;
+      becamePast = moved;
+    }
+  } else {
+    // Moving the "agora" column itself: the next column is the reference.
+    nextPastCount = current + 1;
+    if (to > current) {
+      // Next column (now at index `current`) becomes past.
+      becamePast = columns[current];
+    } else {
+      // Moved column goes into past; next column (or an empty one) becomes "agora".
+      becamePast = moved;
+    }
+  }
+
+  const nextPast = columns.slice(0, nextPastCount);
+  const trailing = columns.slice(nextPastCount);
+  const nextSemesters = trailing.length > 0 ? trailing : [[]];
+
+  let nextCompleted = [...normalized.completed];
+  if (becamePast.length > 0) {
+    for (const code of becamePast) {
+      if (!nextCompleted.includes(code)) {
+        nextCompleted.push(code);
+      }
+    }
+  }
+  if (becameFuture.length > 0) {
+    const leaving = new Set(becameFuture);
+    nextCompleted = nextCompleted.filter(
+      (code) => !leaving.has(code) || nextPast.some((col) => col.includes(code)),
+    );
+  }
+
   return clonePlan(normalized, {
     currentPeriod: nextPast.length + 1,
+    completed: nextCompleted,
     past: nextPast,
+    semesters: nextSemesters,
   });
 }
 

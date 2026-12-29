@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   addNextPeriod,
-  addPastPeriod,
   changeIntendedCourse,
   checkPlan,
   createPlan,
   isDone,
+  movePeriod,
   placeSubject,
   regularPast,
   removePeriod,
@@ -410,7 +410,7 @@ test("no function mutates the received plan", () => {
   semesterLimit(catalog, base);
   withPast(catalog, base);
   addNextPeriod(catalog, base);
-  addPastPeriod(catalog, base);
+  movePeriod(catalog, base, 0, 1);
   removePeriod(catalog, base, 3);
   placeSubject(catalog, base, "DCC206", 3);
   placeSubject(catalog, base, "DCC030", 4);
@@ -871,19 +871,7 @@ test("setCompleted toggles only completed without moving columns, including on l
   assert.ok(legacyUnchecked.past![2].includes("DCC221"));
 });
 
-test("addPastPeriod has no limit and addNextPeriod respects semesterLimit", () => {
-  let bsi = startPlan(catalog, bsiSetup(4), regularPast(catalog, bsiSetup(4)));
-  // Add 20 past periods with no cap
-  for (let i = 0; i < 20; i++) {
-    bsi = addPastPeriod(catalog, bsi);
-  }
-  assert.equal(bsi.past?.length, 23);
-  assert.equal(bsi.currentPeriod, 24);
-  assert.deepEqual(bsi.past![22], []);
-
-  // Already past BSI limit (15): addNextPeriod does not add
-  assert.equal(addNextPeriod(catalog, bsi), bsi);
-
+test("addNextPeriod respects semesterLimit", () => {
   // Normal BSI plan at period 4 starts with periods 4..9 (6 semesters); limit is 12
   let freshBsi = startPlan(catalog, bsiSetup(4), regularPast(catalog, bsiSetup(4)));
   for (let i = 0; i < 20; i++) {
@@ -1124,10 +1112,172 @@ test("plan mutators do not mutate a plan with past", () => {
   takeSubject(catalog, base, "DCC203", 0);
   isDone(base, "DCC203", 0);
   setCompleted(catalog, base, "DCC203", false);
-  addPastPeriod(catalog, base);
+  movePeriod(catalog, base, 0, 1);
+  movePeriod(catalog, base, 3, 2);
+  movePeriod(catalog, base, 4, 1);
   addNextPeriod(catalog, base);
   removePeriod(catalog, base, 0);
   removePeriod(catalog, base, 3);
 
   assert.deepEqual(base, snapshot);
+});
+
+test("movePeriod moves across past/future, within each side, around agora, and handles edge cases", () => {
+  const base: Plan = {
+    schema: 1,
+    course: "bcc",
+    version: "2024",
+    pathway: "01",
+    profiles: [],
+    currentPeriod: 3,
+    completed: ["DCC203", "DCC219"],
+    past: [["DCC203"], ["DCC219"]],
+    semesters: [["DCC221"], ["DCC206"], ["DCC207"]],
+  };
+
+  // Same position returns the exact same plan reference
+  assert.equal(movePeriod(catalog, base, 2, 2), base);
+
+  // Invalid positions throw RangeError
+  assert.throws(() => movePeriod(catalog, base, -1, 0), RangeError);
+  assert.throws(() => movePeriod(catalog, base, 0, 5), RangeError);
+  assert.throws(() => movePeriod(catalog, base, 1.5, 0), RangeError);
+  assert.throws(() => movePeriod(catalog, base, -1, -1), RangeError);
+
+  // Within past (0 -> 1): agora stays on DCC221, completed unchanged (including unchecked failed subject)
+  const failedPast = setCompleted(catalog, base, "DCC203", false);
+  const withinPast = movePeriod(catalog, failedPast, 0, 1);
+  assert.deepEqual(withinPast.past, [["DCC219"], ["DCC203"]]);
+  assert.deepEqual(withinPast.semesters, [["DCC221"], ["DCC206"], ["DCC207"]]);
+  assert.equal(withinPast.currentPeriod, 3);
+  assert.deepEqual(withinPast.completed, ["DCC219"]);
+
+  // Within future (4 -> 3): agora stays on DCC221, completed unchanged
+  const withinFuture = movePeriod(catalog, base, 4, 3);
+  assert.deepEqual(withinFuture.past, [["DCC203"], ["DCC219"]]);
+  assert.deepEqual(withinFuture.semesters, [["DCC221"], ["DCC207"], ["DCC206"]]);
+  assert.equal(withinFuture.currentPeriod, 3);
+  assert.deepEqual(withinFuture.completed, ["DCC203", "DCC219"]);
+
+  // Future to past (4 -> 0) and dropped right to the left of agora (4 -> 2)
+  const futureToStart = movePeriod(catalog, base, 4, 0);
+  assert.deepEqual(futureToStart.past, [["DCC207"], ["DCC203"], ["DCC219"]]);
+  assert.deepEqual(futureToStart.semesters, [["DCC221"], ["DCC206"]]);
+  assert.equal(futureToStart.currentPeriod, 4);
+  assert.ok(futureToStart.completed.includes("DCC207"));
+
+  const futureLeftOfAgora = movePeriod(catalog, base, 4, 2);
+  assert.deepEqual(futureLeftOfAgora.past, [["DCC203"], ["DCC219"], ["DCC207"]]);
+  assert.deepEqual(futureLeftOfAgora.semesters, [["DCC221"], ["DCC206"]]);
+  assert.equal(futureLeftOfAgora.currentPeriod, 4);
+  assert.ok(futureLeftOfAgora.completed.includes("DCC207"));
+
+  // Past to future (0 -> 4) and dropped right to the right of agora (1 -> 2)
+  const pastToEnd = movePeriod(catalog, base, 0, 4);
+  assert.deepEqual(pastToEnd.past, [["DCC219"]]);
+  assert.deepEqual(pastToEnd.semesters, [["DCC221"], ["DCC206"], ["DCC207"], ["DCC203"]]);
+  assert.equal(pastToEnd.currentPeriod, 2);
+  assert.ok(!pastToEnd.completed.includes("DCC203"));
+  assert.ok(pastToEnd.completed.includes("DCC219"));
+
+  const pastRightOfAgora = movePeriod(catalog, base, 1, 2);
+  assert.deepEqual(pastRightOfAgora.past, [["DCC203"]]);
+  assert.deepEqual(pastRightOfAgora.semesters, [["DCC221"], ["DCC219"], ["DCC206"], ["DCC207"]]);
+  assert.equal(pastRightOfAgora.currentPeriod, 2);
+  assert.ok(!pastRightOfAgora.completed.includes("DCC219"));
+
+  // Moving agora itself to the right (2 -> 4): next column (DCC206) becomes past, DCC207 becomes agora
+  const agoraRight = movePeriod(catalog, base, 2, 4);
+  assert.deepEqual(agoraRight.past, [["DCC203"], ["DCC219"], ["DCC206"]]);
+  assert.deepEqual(agoraRight.semesters, [["DCC207"], ["DCC221"]]);
+  assert.equal(agoraRight.currentPeriod, 4);
+  assert.ok(agoraRight.completed.includes("DCC206"));
+  assert.ok(!agoraRight.completed.includes("DCC221"));
+
+  // Moving agora itself right by 1 (2 -> 3) with 2 future columns: DCC206 becomes past, DCC221 stays agora
+  const agoraRightOne = movePeriod(catalog, { ...base, semesters: [["DCC221"], ["DCC206"]] }, 2, 3);
+  assert.deepEqual(agoraRightOne.past, [["DCC203"], ["DCC219"], ["DCC206"]]);
+  assert.deepEqual(agoraRightOne.semesters, [["DCC221"]]);
+  assert.equal(agoraRightOne.currentPeriod, 4);
+  assert.ok(agoraRightOne.completed.includes("DCC206"));
+
+  // Moving agora itself to the left (2 -> 1) when there is a next column: DCC206 becomes agora, DCC221 becomes past
+  const agoraLeft = movePeriod(catalog, base, 2, 1);
+  assert.deepEqual(agoraLeft.past, [["DCC203"], ["DCC221"], ["DCC219"]]);
+  assert.deepEqual(agoraLeft.semesters, [["DCC206"], ["DCC207"]]);
+  assert.equal(agoraLeft.currentPeriod, 4);
+  assert.ok(agoraLeft.completed.includes("DCC221"));
+  assert.ok(!agoraLeft.completed.includes("DCC206"));
+
+  // Moving agora itself to the left when there is NO next column: an empty column enters as agora
+  const singleSem: Plan = { ...base, semesters: [["DCC221"]] };
+  const agoraLeftNoNext = movePeriod(catalog, singleSem, 2, 0);
+  assert.deepEqual(agoraLeftNoNext.past, [["DCC221"], ["DCC203"], ["DCC219"]]);
+  assert.deepEqual(agoraLeftNoNext.semesters, [[]]);
+  assert.equal(agoraLeftNoNext.currentPeriod, 4);
+  assert.ok(agoraLeftNoNext.completed.includes("DCC221"));
+});
+
+test("movePeriod keeps topic subjects completed when another past copy remains", () => {
+  const withTopics: Plan = {
+    schema: 1,
+    course: "bcc",
+    version: "2024",
+    pathway: "01",
+    profiles: [],
+    currentPeriod: 3,
+    completed: ["DCC030"],
+    past: [["DCC030"], ["DCC030"]],
+    semesters: [["DCC221"], ["DCC030"]],
+  };
+
+  // Move one past copy to future: DCC030 stays completed because column 0 still has it
+  const oneToFuture = movePeriod(catalog, withTopics, 1, 3);
+  assert.ok(oneToFuture.completed.includes("DCC030"));
+  assert.equal(isDone(oneToFuture, "DCC030", 0), true);
+  assert.equal(isDone(oneToFuture, "DCC030", 3), false);
+
+  // Move the last remaining past copy to future: DCC030 is no longer completed
+  const allToFuture = movePeriod(catalog, oneToFuture, 0, 2);
+  assert.ok(!allToFuture.completed.includes("DCC030"));
+  assert.equal(isDone(allToFuture, "DCC030", 2), false);
+});
+
+test("random sequences of movePeriod, addNextPeriod, removePeriod and undo preserve invariants", () => {
+  let seed = 42;
+  const rand = (max: number) => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed % max;
+  };
+
+  let plan = startPlan(catalog, bccSetup(4), regularPast(catalog, bccSetup(4)));
+  const history: Plan[] = [];
+  const allCodes = (p: Plan) => [...(p.past ?? []).flat(), ...p.semesters.flat()].sort();
+
+  for (let step = 0; step < 300; step++) {
+    const total = (plan.past?.length ?? 0) + plan.semesters.length;
+    const action = rand(10);
+    if (action < 6) {
+      // movePeriod must never lose or duplicate any subject
+      const from = rand(total);
+      const to = rand(total);
+      const beforeCodes = allCodes(plan);
+      history.push(plan);
+      plan = movePeriod(catalog, plan, from, to);
+      assert.deepEqual(allCodes(plan), beforeCodes);
+    } else if (action < 8) {
+      history.push(plan);
+      plan = addNextPeriod(catalog, plan);
+    } else if (action === 8) {
+      history.push(plan);
+      plan = removePeriod(catalog, plan, rand(total));
+    } else if (history.length > 0) {
+      plan = history.pop()!;
+    }
+
+    assert.equal(plan.currentPeriod, (plan.past?.length ?? 0) + 1);
+    assert.ok(plan.semesters.length >= 1);
+    // No duplicate entries in completed
+    assert.equal(new Set(plan.completed).size, plan.completed.length);
+  }
 });
