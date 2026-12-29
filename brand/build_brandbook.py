@@ -8,7 +8,7 @@ B = Path(__file__).parent
 read = lambda n: (B / n).read_text().strip()
 LOGO, ICON = read('planejei-logo-light.svg'), read('planejei-icon-light.svg')
 G = {p.stem: p.read_text().strip() for p in (B / 'grafismos').glob('*.svg')}
-UF = {t: read(f'ufmg-{t}.svg') for t in ('light', 'dark')}
+UF = '<span class="uf">para cursos da UFMG</span>'
 INK, RED, OFF = '#141414', '#C8102E', '#F5F5F5'
 
 
@@ -44,7 +44,7 @@ def divider(t, d):
 
 
 # ---------- telas de estudo ----------
-def nav(t): return f'<div class="nav"><span class="lg">{tlogo(t)}</span><span>Matérias</span><span class="on">Meu plano</span><span class="sp"></span><span class="ghostb">Entrar</span><span class="uf"><small>para cursos da</small>{UF[t]}</span></div>'
+def nav(t): return f'<div class="nav"><span class="lg">{tlogo(t)}</span><span>Matérias</span><span class="on">Meu plano</span><span class="sp"></span><span class="ghostb">Entrar</span>{UF}</div>'
 def home(t): return f'''<div class="site" data-theme="{t}">{nav(t).replace(' class="on"', '')}<div class="hero"><div><h1>O curso inteiro num só plano.</h1><p>Veja as matérias do seu curso na UFMG, simule os próximos semestres e receba sugestões para a área que você quer seguir.</p><span class="btn">Montar meu plano</span></div><div class="art">{G['fachada']}</div></div><div class="ft">Projeto independente, sem vínculo oficial com a UFMG.</div></div>'''
 def plan(t): return f'''<div class="site" data-theme="{t}">{nav(t)}<div class="pl"><div class="ph"><div><h1>Meu plano</h1><p>Ciência da Computação · 2024</p></div><div class="tr">{G['trilha-progresso']}</div></div><div class="cols">
 <div><h3>3º semestre</h3>{mat('DCC221', 'Estrutura de Dados', 'done', 'Concluída')}{mat('EST032', 'Probabilidade', 'done', 'Concluída')}{mat('DCC639', 'Álgebra Linear Computacional', 'done', 'Concluída')}</div>
@@ -56,7 +56,7 @@ def mob(t): return phone(t, f'<div class="mh"><span class="lg">{tlogo(t)}</span>
 
 # ---------- páginas ----------
 page(f'''<div class="cover"><div><h1>Manual<br><em>de marca</em></h1><p class="lead">Identidade visual, voz e base de interface do site que ajuda estudantes da UFMG a planejar o curso.</p>
-<dl><div><dt>Marca</dt><dd>Planejei</dd></div><div><dt>Território</dt><dd>Cursos da UFMG</dd></div><div><dt>Versão</dt><dd>2026 · v1.2</dd></div></dl></div>
+<dl><div><dt>Marca</dt><dd>Planejei</dd></div><div><dt>Território</dt><dd>Cursos da UFMG</dd></div><div><dt>Versão</dt><dd>2026 · v1.3</dd></div></dl></div>
 <div class="cc"><div class="ci">{icon(OFF)}</div><div class="cw">{word(OFF)}</div><p>O curso inteiro num só plano.</p></div></div>''', True)
 
 page(f'''<div class="intro"><div><h1>Apresen&shy;tação</h1>{MINI}</div><div class="card pad"><h3 class="big">Um manual curto para manter tudo com a mesma cara.</h3>
@@ -130,10 +130,10 @@ page(head('04 · Usos incorretos', 'O que não fazer com a logo') + body(
     + bad(f'<span class="low" style="width:340px">{logo()}</span>', 'Apagar no fundo', 'O nome precisa ser lido de primeira.')
     + bad(f'<span style="width:340px;filter:drop-shadow(0 12px 10px rgba(0,0,0,.5))">{logo()}</span>', 'Pôr sombra ou brilho', 'A logo é chapada, sem efeitos.')
     + bad('<span class="fake"><i>✓</i> Planejei</span>', 'Escrever com outra letra', 'O nome é um desenho. Use o arquivo.')
-    + bad(f'<span class="glue"><span style="width:240px">{logo()}</span><span style="width:110px">{UF["light"]}</span></span>', 'Colar na logo da UFMG', 'Juntas, parecem uma marca oficial.'), 'grid-template:1fr 1fr/repeat(3,1fr)'))
+    + bad(f'<span class="glue"><span style="width:240px">{logo()}</span><b style="font-size:44px">UFMG</b></span>', 'Juntar o nome da UFMG à logo', 'Assim parece uma marca oficial.'), 'grid-template:1fr 1fr/repeat(3,1fr)'))
 
-page(head('04 · Logo da UFMG', 'Um aviso de alcance, no canto', 'A logo da universidade informa quais cursos o site cobre. Ela não assina o projeto.') + body(f'''<div class="card pad uflab"><h3>Como aparece no site</h3><div class="hdr" data-theme="light"><span style="width:210px">{logo()}</span><span class="uf"><small>para cursos da</small>{UF['light']}</span></div><div class="hdr" data-theme="dark"><span style="width:210px">{logo(OFF)}</span><span class="uf"><small>para cursos da</small>{UF['dark']}</span></div><p class="foot">Projeto independente, sem vínculo oficial com a UFMG.</p><p>Essa frase fica no rodapé de todas as páginas.</p></div>
-<div class="card pad rules"><h3>Regras</h3><ul><li>Use o arquivo oficial, sem mudar cor, forma ou proporção.</li><li>Escreva “para cursos da” logo acima.</li><li>Mantenha 60 px de largura ou mais.</li><li>Deixe livre, em volta, quatro vezes a altura da barra do “M”.</li><li>Ponha a logo do Planejei no lado oposto, sempre maior.</li><li>Não use o brasão da universidade.</li></ul><div class="warn">{tag('check', 'Pendente')}<p>O uso da logo por um projeto independente ainda precisa ser confirmado com o Cedecom, da UFMG, antes da publicação. Mostre também o “n” com barra.</p></div></div>''', 'grid-template-columns:1.25fr 1fr'))
+page(head('04 · Relação com a UFMG', 'O nome da UFMG aparece só em texto', 'Ele informa quais cursos o site cobre. A logo da universidade não é usada.') + body(f'''<div class="card pad uflab"><h3>Como aparece no site</h3><div class="hdr" data-theme="light"><span style="width:210px">{logo()}</span>{UF}</div><div class="hdr" data-theme="dark"><span style="width:210px">{logo(OFF)}</span>{UF}</div><p class="foot">Projeto independente, sem vínculo oficial com a UFMG.</p><p>Essa frase fica no rodapé de todas as páginas.</p></div>
+<div class="card pad rules"><h3>Regras</h3><ul><li>Escreva “para cursos da UFMG” em texto comum, com a fonte do site.</li><li>Use a cor de texto secundário, sem vermelho.</li><li>Deixe a frase no lado oposto ao da logo do Planejei.</li><li>Não use a logo nem o brasão da universidade.</li><li>Não junte o nome da UFMG à logo do Planejei.</li></ul></div>''', 'grid-template-columns:1.25fr 1fr'))
 
 divider('Grafismos', 'Desenhos feitos de pontos, linhas e barra, como a logo.')
 def two(k): return f'<div class="gz" data-theme="light">{G[k]}</div><div class="gz" data-theme="dark">{G[k]}</div>'
@@ -161,7 +161,7 @@ page(head('06 · Cenas', 'Oito momentos do estudante', 'O vermelho é sempre a p
 def vazio(n, t, d, b, th='light'): return f'<div class="vz" data-theme="{th}"><div>{cena(n, th)}</div><h3>{t}</h3><p>{d}</p><span class="btn">{b}</span></div>'
 page(head('06 · Uso', 'O texto explica, o Nó acompanha', 'Estudos de tela. Se a ilustração sumir, a mensagem continua completa.') + body(
     vazio('comeco', 'Seu plano está vazio', 'Comece pelas matérias do 1º semestre.', 'Adicionar matérias') + vazio('conferir', 'Não achamos o pré-requisito', 'Confira no SIGA antes da matrícula.', 'Ver matéria', 'dark')
-    + '''<div class="card pad rules"><h3>Pode</h3><ul><li>Uma cena por tela, perto da mensagem.</li><li>Sumir em telas pequenas, se faltar espaço.</li><li>Mover por até 220 ms. Quem pede menos movimento no sistema vê a cena parada.</li></ul><h3>Evite</h3><ul><li>Usar no lugar da logo ou encostado nela.</li><li>Encostar na logo da UFMG ou vestir o Nó com ela.</li><li>Deixar fixo no canto, como botão de ajuda.</li><li>Mostrar susto, choro ou bronca.</li><li>Tirar o capelo. Só no plano concluído ele voa.</li></ul></div>''', 'grid-template-columns:1fr 1fr 1.1fr'))
+    + '''<div class="card pad rules"><h3>Pode</h3><ul><li>Uma cena por tela, perto da mensagem.</li><li>Sumir em telas pequenas, se faltar espaço.</li><li>Mover por até 220 ms. Quem pede menos movimento no sistema vê a cena parada.</li></ul><h3>Evite</h3><ul><li>Usar no lugar da logo ou encostado nela.</li><li>Vestir o Nó com a marca ou o brasão da UFMG.</li><li>Deixar fixo no canto, como botão de ajuda.</li><li>Mostrar susto, choro ou bronca.</li><li>Tirar o capelo. Só no plano concluído ele voa.</li></ul></div>''', 'grid-template-columns:1fr 1fr 1.1fr'))
 
 divider('Produto e interface', 'Estudos de tela e as peças que se repetem no site.')
 page(head('07 · Estudo de telas', 'Início no tema claro, plano no escuro', 'São estudos para orientar o desenho. O site ainda não foi construído.') + body(f'<div class="win">{home("light")}</div><div class="win">{plan("dark")}</div><p class="cp">Título curto, uma frase de apoio e um botão. A arte fica ao lado e some no celular.</p><p class="cp">Um semestre por coluna. O estado de cada matéria vem escrito no cartão.</p>', 'grid-template:auto auto/1fr 1fr;align-content:center;row-gap:20px'))
@@ -185,7 +185,7 @@ def fm(n, t, d, f): return f'<div class="card pad fm"><b class="ext">{n}</b><h3>
 page(head('10 · Kit de marca', 'Qual arquivo usar') + body(
     fm('SVG', 'Logo, grafismos e mascote', 'Primeira opção para o site e para impressão. Aumenta sem perder qualidade.', 'planejei-logo-light.svg<br>mascote/no-boas-vindas-light.svg')
     + fm('PNG', 'Logo sem fundo', 'Para apresentação, documento e rede social, onde o SVG não abre.', 'logo-png/')
-    + fm('PDF', 'Este manual', 'Para consultar e mandar a quem for criar peças com a marca.', 'Planejei_Brandbook_2026_v1.2.pdf')
+    + fm('PDF', 'Este manual', 'Para consultar e mandar a quem for criar peças com a marca.', 'Planejei_Brandbook_2026_v1.3.pdf')
     + fm('CSS', 'Cores do site', 'Variáveis dos temas claro e escuro, com as cores de estado.', 'tokens.css')
     + fm('TTF', 'Ubuntu Sans', 'Um arquivo com todos os pesos. A licença acompanha a fonte.', 'fontes/UbuntuSans.ttf')
     + fm('ICO', 'Ícone da aba', 'SVG que troca de cor junto com o tema do sistema.', 'favicon.svg').replace('>ICO<', '>SVG<'), 'grid-template:1fr 1fr/repeat(3,1fr)'))
@@ -224,7 +224,7 @@ body{font:400 22px/1.45 var(--f);background:#888}svg{display:block;width:100%;he
 .prot{display:flex;flex-direction:column}.prot .ctr{flex:1}.zone{position:relative;border:2px dashed var(--brand);background:#FBE6E9;padding:49px;border-radius:4px}.zone .in{width:690px;background:#fff}.dm{width:49px;height:49px;border-radius:50%;border:2px solid var(--brand);display:inline-block;flex:none}.zone .dm{position:absolute}.dm.a{left:0;top:calc(50% - 25px)}.dm.b{right:0;top:calc(50% - 25px)}.dm.c{top:0;left:calc(50% - 25px)}.dm.d{bottom:0;left:calc(50% - 25px)}.lg2{display:flex;align-items:center;gap:16px}.lg2 .dm{width:28px;height:28px}
 .mins{display:flex;flex-direction:column}.mins>div{flex:1;display:grid;grid-template-columns:150px 1fr;gap:36px;align-items:center;border-top:1px solid var(--line)}.mins>p{margin-bottom:20px}.mins div p{color:var(--muted);font-size:20px}.mins svg{width:100%}
 .bad{display:flex;flex-direction:column;padding:26px 30px}.bad>div{flex:1;display:flex;align-items:center;justify-content:center}.bad p{color:var(--muted);font-size:20px}.bad .tag{display:flex;font-size:21px;margin-bottom:8px}.low svg{opacity:.13}.fake{font:italic 700 58px "Liberation Serif",serif}.fake i{font:58px "DejaVu Sans"}.glue{display:flex;align-items:center;gap:2px}
-.uf{display:flex;flex-direction:column;gap:6px;width:96px;flex:none}.uf small{font:500 14px/1 var(--f);white-space:nowrap}.uflab{display:flex;flex-direction:column;gap:20px}.uflab h3{margin:0}.hdr{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0 44px;display:flex;align-items:center;justify-content:space-between}.hdr .uf{width:110px}.foot{font-weight:600;color:var(--text)!important}.uflab p{font-size:20px}
+.uf{color:var(--muted);font:500 20px/1.2 var(--f);white-space:nowrap}.uflab{display:flex;flex-direction:column;gap:20px}.uflab h3{margin:0}.hdr{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0 44px;display:flex;align-items:center;justify-content:space-between}.nav .uf{font-size:16px}.foot{font-weight:600;color:var(--text)!important}.uflab p{font-size:20px}
 .rules li{position:relative;padding:0 0 16px 28px;color:var(--muted)}.rules li:before{content:"";position:absolute;left:2px;top:.52em;width:10px;height:10px;border-radius:50%;background:var(--brand)}.rules ul+h3{margin-top:18px}.warn{background:var(--check-bg);border-radius:12px;padding:22px 24px;margin-top:14px;font-size:20px}.warn .tag{padding-left:0}
 .gz{background:var(--bg);color:var(--text);border-radius:16px;padding:44px;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}.prog{display:grid;grid-template-columns:1fr 1.25fr;gap:70px;align-items:center}.prog p{color:var(--muted)}.lab{flex-direction:column;gap:26px;justify-content:space-between}.lab svg{flex:1;min-height:0}.lab p{color:var(--muted);align-self:stretch}
 .tile{background:var(--bg);color:var(--text);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:repeat(4,250px);justify-content:center;align-content:center}

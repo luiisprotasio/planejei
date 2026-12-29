@@ -2,7 +2,7 @@
 
 Guia de uso · versão 1.1 · dezembro de 2026
 
-Complementa a seção 06 do [brandbook](Planejei_Brandbook_2026_v1.2.pdf). Se os dois divergirem, vale o brandbook.
+Complementa a seção 06 do [brandbook](Planejei_Brandbook_2026_v1.3.pdf). Se os dois divergirem, vale o brandbook.
 
 ![Nó acena e segura a bola vermelha, a próxima etapa](mascote/no-boas-vindas-light.svg)
 
@@ -70,7 +70,7 @@ Pode:
 Evite:
 
 - Usar no lugar da logo ou encostado nela.
-- Encostar na logo da UFMG ou vestir o Nó com ela.
+- Vestir o Nó com a marca ou o brasão da UFMG.
 - Deixar fixo no canto, como botão de ajuda.
 - Mostrar susto, choro ou bronca.
 - Tirar o capelo. Só no plano concluído ele voa.
