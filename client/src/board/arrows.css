@@ -1,0 +1,51 @@
+/* The element that holds the arrows places them, and its cards stay in front of them. */
+:where(:has(> svg.arrows)) {
+  position: relative;
+}
+
+:where(:has(> svg.arrows)) [data-subject] {
+  position: relative;
+  z-index: 2;
+}
+
+svg.arrows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.arrows .link {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 2;
+  transition: opacity 220ms;
+}
+
+.arrows .late {
+  stroke: var(--check);
+  stroke-dasharray: 6 5;
+}
+
+.arrows .on {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.arrows.some .link:not(.on) {
+  opacity: 0.25;
+}
+
+.arrows marker.plain {
+  fill: var(--control);
+}
+
+.arrows marker.on {
+  fill: var(--text);
+}
+
+.arrows marker.late {
+  fill: var(--check);
+}
