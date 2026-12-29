@@ -16,7 +16,7 @@ import { usePlan } from "./usePlan.ts";
 const titles = {
   home: "Planejei",
   plan: "Meu plano | Planejei",
-  subjects: "Matérias | Planejei",
+  subjects: "Consulta | Planejei",
 };
 
 // From left to right, as in the menu.

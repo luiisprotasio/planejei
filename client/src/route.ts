@@ -5,6 +5,8 @@ export type Route = "home" | "plan" | "subjects";
 const routes = new Map<string, Route>([
   ["#/", "home"],
   ["#/plano", "plan"],
+  ["#/consulta", "subjects"],
+  // The address that the screen had when it was called "Matérias".
   ["#/materias", "subjects"],
 ]);
 

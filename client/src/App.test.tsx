@@ -25,7 +25,8 @@ describe("routes", () => {
     ["", "O curso inteiro num só plano."],
     ["#/", "O curso inteiro num só plano."],
     ["#/plano", "Meu plano"],
-    ["#/materias", "Matérias"],
+    ["#/consulta", "Consulta"],
+    ["#/materias", "Consulta"],
     ["#/nao-existe", "O curso inteiro num só plano."],
     ["#constructor", "O curso inteiro num só plano."],
   ])("%s opens its screen", (hash, title) => {
@@ -39,10 +40,15 @@ describe("routes", () => {
     const menu = within(screen.getByRole("navigation", { name: "Principal" }));
     expect(menu.queryByRole("link", { current: "page" })).toBeNull();
 
-    goTo("#/materias");
-    expect(heading()).toBe("Matérias");
-    expect(document.title).toBe("Matérias | Planejei");
-    expect(menu.getByRole("link", { current: "page" }).textContent).toBe("Matérias");
+    for (const hash of ["#/materias", "#/consulta"]) {
+      goTo("#/");
+      goTo(hash);
+      expect(heading()).toBe("Consulta");
+      expect(document.title).toBe("Consulta | Planejei");
+      const current = menu.getByRole("link", { current: "page" });
+      expect(current.textContent).toBe("Consulta");
+      expect(current.getAttribute("href")).toBe("#/consulta");
+    }
 
     goTo("#/plano");
     expect(heading()).toBe("Meu plano");
@@ -51,12 +57,12 @@ describe("routes", () => {
 
   test("goes back to the previous screen with the browser history", async () => {
     render(<App />);
-    location.hash = "#/materias";
-    await screen.findByRole("heading", { level: 1, name: "Matérias" });
+    location.hash = "#/consulta";
+    await screen.findByRole("heading", { level: 1, name: "Consulta" });
     location.hash = "#/plano";
     await screen.findByRole("heading", { level: 1, name: "Meu plano" });
     history.back();
-    await screen.findByRole("heading", { level: 1, name: "Matérias" });
+    await screen.findByRole("heading", { level: 1, name: "Consulta" });
   });
 
   test("moves focus to the new screen, but not on the first load", () => {
@@ -79,7 +85,7 @@ describe("routes", () => {
 
     for (const [hash, title] of [
       ["#/plano", "Meu plano"],
-      ["#/materias", "Matérias"],
+      ["#/consulta", "Consulta"],
       ["#/", "O curso inteiro num só plano."],
     ] as const) {
       screen.getAllByRole("link")[0]!.focus();
@@ -193,11 +199,11 @@ test("keeps the keyboard order equal to the screen order at each width", () => {
     [...screen.getByRole("banner").querySelectorAll("a, button")].map(
       (control) => control.getAttribute("aria-label") ?? control.textContent,
     );
-  expect(order()).toEqual(["Planejei, início", "Matérias", "Meu plano", "Usar tema escuro"]);
+  expect(order()).toEqual(["Planejei, início", "Consulta", "Meu plano", "Usar tema escuro"]);
   expect(header.getByText("para cursos da UFMG")).toBeTruthy();
 
   act(() => setNarrowScreen(true));
-  expect(order()).toEqual(["Planejei, início", "Usar tema escuro", "Matérias", "Meu plano"]);
+  expect(order()).toEqual(["Planejei, início", "Usar tema escuro", "Consulta", "Meu plano"]);
   expect(header.queryByText("para cursos da UFMG")).toBeNull();
 });
 
