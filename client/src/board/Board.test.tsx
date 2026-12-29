@@ -960,4 +960,41 @@ describe("moving periods", () => {
       offsetWidthSpy.mockRestore();
     }
   });
+
+  test("recalculates edge scroll limit when window resizes during drag", () => {
+    vi.useFakeTimers();
+    try {
+      show();
+      const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+      let cw = 360;
+      vi.spyOn(scroller, "getBoundingClientRect").mockImplementation(() => ({
+        left: 0,
+        right: cw,
+        top: 0,
+        bottom: 500,
+        width: cw,
+        height: 500,
+      }) as DOMRect);
+      Object.defineProperty(scroller, "clientWidth", { configurable: true, get: () => cw });
+      Object.defineProperty(scroller, "scrollWidth", { configurable: true, value: 400 });
+      document.elementFromPoint = () => column(4);
+
+      const target = card("DCC002");
+      fireEvent.pointerDown(target, { pointerType: "mouse", button: 0, clientX: 200, clientY: 50, isPrimary: true });
+      fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 350, clientY: 50 });
+      act(() => vi.advanceTimersByTime(100));
+      expect(scroller.scrollLeft).toBe(40);
+
+      // Shrink viewport during drag -> clientWidth drops to 300 -> maxScroll becomes 100.
+      cw = 300;
+      fireEvent(window, new Event("resize"));
+      fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 290, clientY: 50 });
+      act(() => vi.advanceTimersByTime(200));
+      expect(scroller.scrollLeft).toBe(100);
+      fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 290, clientY: 50 });
+    } finally {
+      delete (document as Partial<Document>).elementFromPoint;
+      vi.useRealTimers();
+    }
+  });
 });
