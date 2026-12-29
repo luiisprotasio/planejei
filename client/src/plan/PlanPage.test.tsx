@@ -173,11 +173,13 @@ describe("starting over", () => {
     localStorage.setItem(KEY, raw);
     render(<App />);
     expect(screen.queryByRole("dialog")).toBeNull();
+    button("Recomeçar").focus();
     fireEvent.click(button("Recomeçar"));
     const dialog = screen.getByRole("dialog", { name: "Apagar este plano?" });
     expect(localStorage.getItem(KEY)).toBe(raw);
     fireEvent.click(within(dialog).getByRole("button", { name: "Manter meu plano" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(button("Recomeçar"));
     expect(inSetup()).toBe(false);
     expect(localStorage.getItem(KEY)).toBe(raw);
   });
@@ -186,8 +188,13 @@ describe("starting over", () => {
     localStorage.setItem(KEY, JSON.stringify(plan));
     render(<App />);
     fireEvent.click(button("Recomeçar"));
+    const dialog = screen.getByRole("dialog");
     fireEvent.click(button("Apagar e recomeçar"));
     expect(localStorage.getItem(KEY)).toBeNull();
+    // Still in the page, closed, so it can fade out.
+    expect(dialog.isConnected).toBe(true);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Recomeçar" })).toBeNull();
     expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Seu curso" }).value).toBe("bsi");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   });

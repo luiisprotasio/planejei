@@ -1,13 +1,18 @@
 import { useRef } from "react";
 
-export function Restart({ onConfirm }: { onConfirm(): void }) {
+type Props = { hasPlan: boolean; onConfirm(): void };
+
+/** Stays in the page without a plan, so the dialog can fade out after erasing it. */
+export function Restart({ hasPlan, onConfirm }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   return (
     <>
-      <button type="button" className="secondary" onClick={() => dialog.current?.showModal()}>
-        Recomeçar
-      </button>
+      {hasPlan && (
+        <button type="button" className="secondary" onClick={() => dialog.current?.showModal()}>
+          Recomeçar
+        </button>
+      )}
       <dialog ref={dialog} className="dialog" aria-labelledby="restart-title" aria-describedby="restart-text">
         <h2 id="restart-title">Apagar este plano?</h2>
         <p id="restart-text">

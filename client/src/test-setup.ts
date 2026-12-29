@@ -16,12 +16,19 @@ export function setNarrowScreen(narrow: boolean) {
   listeners.forEach((listener) => listener());
 }
 
-// jsdom has no modal dialogs. In the browser, showModal also holds the focus and closes with Escape.
+// jsdom has no modal dialogs. As in the browser, the focus enters the dialog and goes back when it closes.
+// The browser also holds the focus inside and closes with Escape.
+const openers = new WeakMap<HTMLDialogElement, Element | null>();
 HTMLDialogElement.prototype.showModal = function () {
+  openers.set(this, document.activeElement);
   this.open = true;
+  this.querySelector("button")?.focus();
 };
 HTMLDialogElement.prototype.close = function () {
+  if (!this.open) return;
   this.open = false;
+  const opener = openers.get(this);
+  if (opener instanceof HTMLElement) opener.focus();
 };
 
 beforeEach(() => {
@@ -42,4 +49,5 @@ afterEach(() => {
   localStorage.clear();
   location.hash = "";
   delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.themeFade;
 });
