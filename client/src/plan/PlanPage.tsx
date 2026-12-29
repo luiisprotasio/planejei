@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import sceneDark from "../../../brand/mascote/no-comeco-dark.svg";
 import sceneLight from "../../../brand/mascote/no-comeco-light.svg";
@@ -13,6 +13,7 @@ import { IntendedCourse, IntendedCourseInvite, intendedName } from "./IntendedCo
 import { planIssues, type PlanIssue } from "./issues.ts";
 import { count, periodName } from "./labels.ts";
 import { Notice } from "./Notice.tsx";
+import { watchPlan } from "./planMotion.ts";
 import { PlanStatus } from "./PlanStatus.tsx";
 import { Restart } from "./Restart.tsx";
 import { Semesters } from "./Semesters.tsx";
@@ -26,11 +27,15 @@ type Props = {
   draft: Draft;
   plan: Plan | null;
   recovered: boolean;
+  /** Whether the unreadable plan has a copy. */
+  backedUp?: boolean;
   saving: boolean;
   onPlanChange(plan: Plan | null): void;
 };
 
-export function PlanPage({ catalog, profiles, theme, draft, plan, recovered, saving, onPlanChange }: Props) {
+export function PlanPage(props: Props) {
+  const { catalog, profiles, theme, draft, plan, recovered, backedUp, saving, onPlanChange } = props;
+  const page = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const hasPlan = plan !== null;
   const shownPlan = useRef(hasPlan);
@@ -43,18 +48,31 @@ export function PlanPage({ catalog, profiles, theme, draft, plan, recovered, sav
   }, [hasPlan]);
 
   return (
-    <section className="container plan">
+    <section ref={page} className="container plan">
       <h1 ref={title} tabIndex={-1}>
         Meu plano
       </h1>
       <div role="status">
-        {recovered && <Notice>Não consegui ler o plano salvo. Guardei uma cópia e comecei outro.</Notice>}
+        {recovered && (
+          <Notice>
+            {backedUp
+              ? "Não consegui ler o plano salvo. Guardei uma cópia e comecei outro."
+              : "Não consegui ler o plano salvo nem guardar uma cópia. Não apaguei o antigo, mas criar outro plano ocupa o lugar dele."}
+          </Notice>
+        )}
         {!saving && (
           <Notice>Este navegador não está salvando o plano. Ele some quando você fechar a página.</Notice>
         )}
       </div>
       {plan ? (
-        <CurrentPlan catalog={catalog} profiles={profiles} theme={theme} plan={plan} onPlanChange={onPlanChange} />
+        <CurrentPlan
+          page={page}
+          catalog={catalog}
+          profiles={profiles}
+          theme={theme}
+          plan={plan}
+          onPlanChange={onPlanChange}
+        />
       ) : (
         <div className="setup">
           <img src={theme === "dark" ? sceneDark : sceneLight} alt="" width="820" height="820" />
@@ -67,6 +85,7 @@ export function PlanPage({ catalog, profiles, theme, draft, plan, recovered, sav
 }
 
 type CurrentPlanProps = {
+  page: RefObject<HTMLElement | null>;
   catalog: Catalog;
   profiles: Profile[];
   theme: Theme;
@@ -74,7 +93,7 @@ type CurrentPlanProps = {
   onPlanChange(plan: Plan): void;
 };
 
-function CurrentPlan({ catalog, profiles, theme, plan, onPlanChange }: CurrentPlanProps) {
+function CurrentPlan({ page, catalog, profiles, theme, plan, onPlanChange }: CurrentPlanProps) {
   const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
   const intended = useRef<HTMLSelectElement>(null);
   const { course, version, pathway } = find(catalog, plan);
@@ -93,13 +112,19 @@ function CurrentPlan({ catalog, profiles, theme, plan, onPlanChange }: CurrentPl
   const title = inCore ? (catalog.courses.find(({ id }) => id === CORE)?.name ?? course.name) : course.name;
 
   function change(next: Plan, text: string) {
-    const warnings = newWarnings(catalog, plan, next);
+    const before = issuesOf(catalog, plan);
+    const after = issuesOf(catalog, next);
+    const warnings = newWarnings(before, after);
+    const moved = JSON.stringify([plan.semesters, before]) !== JSON.stringify([next.semesters, after]);
+    // Another course may change warnings everywhere. They only fade, and nothing slides.
+    const settle = page.current && watchPlan(page.current, moved && next.course === plan.course);
     const suffix = warnings === 0 ? "" : ` ${count(warnings, "aviso novo", "avisos novos")} no plano.`;
     // The caller moves the focus right after this, so the new screen must be ready.
     flushSync(() => {
       onPlanChange(next);
       setAnnouncement(({ id }) => ({ id: id + 1, text: text + suffix }));
     });
+    settle?.();
   }
 
   function changeCourse(id: Intended) {
@@ -137,7 +162,7 @@ function CurrentPlan({ catalog, profiles, theme, plan, onPlanChange }: CurrentPl
         </div>
         <div>
           <dt>Já cursadas</dt>
-          <dd>{done === 0 ? "Nenhuma matéria cursada" : count(done, "matéria cursada", "matérias cursadas")}</dd>
+          <dd data-number>{done === 0 ? "Nenhuma matéria cursada" : count(done, "matéria cursada", "matérias cursadas")}</dd>
         </div>
         {limit !== null && (
           <div>
@@ -196,11 +221,12 @@ function isOverLimit(catalog: Catalog, plan: Plan) {
   return max !== null && plan.currentPeriod + plan.semesters.length - 1 > max;
 }
 
+const issuesOf = (catalog: Catalog, plan: Plan) => planIssues(catalog, find(catalog, plan).pathway, plan);
+
 /** How many warnings the change brought, on the changed subject or on the others. */
-function newWarnings(catalog: Catalog, before: Plan, after: Plan) {
-  const issues = (plan: Plan) => planIssues(catalog, find(catalog, plan).pathway, plan);
+function newWarnings(before: PlanIssue[], after: PlanIssue[]) {
   // Without the semester: a subject that moves takes its old warning along.
   const key = ({ code, kind, missing }: PlanIssue) => JSON.stringify([code, kind, missing]);
-  const known = new Set(issues(before).map(key));
-  return issues(after).filter((issue) => !known.has(key(issue))).length;
+  const known = new Set(before.map(key));
+  return after.filter((issue) => !known.has(key(issue))).length;
 }

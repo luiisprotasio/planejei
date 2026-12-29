@@ -16,6 +16,8 @@ vi.mock("./Suggestions.tsx", () => ({
 
 const KEY = "planejei.plan";
 const BACKUP = "planejei.plan.backup";
+const NO_COPY =
+  "Não consegui ler o plano salvo nem guardar uma cópia. Não apaguei o antigo, mas criar outro plano ocupa o lugar dele.";
 const UNREADABLE = "Não consegui ler o plano salvo. Guardei uma cópia e comecei outro.";
 const NOT_SAVING = "Este navegador não está salvando o plano. Ele some quando você fechar a página.";
 const OUTDATED = "O currículo deste plano não está mais no catálogo. Não apaguei nada: o plano continua guardado.";
@@ -117,7 +119,7 @@ describe("unreadable plan", () => {
     render(<App />);
     fireEvent.change(screen.getByRole("combobox", { name: "Seu curso" }), { target: { value: "bec" } });
     create("0");
-    expect(screen.getByText(UNREADABLE)).toBeTruthy();
+    expect(screen.getByText(NO_COPY)).toBeTruthy();
     expect(localStorage.getItem(KEY)).toBe("{broken");
 
     full.mockRestore();
