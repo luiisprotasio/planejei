@@ -3,7 +3,7 @@ const SLACK = 6;
 const EDGE = 48;
 const STEP = 16;
 
-function suppressClickAfterEscape(onRelease: () => void) {
+function suppressClickAfterCancel(onRelease: () => void) {
   const finish = () => {
     window.removeEventListener("pointerup", finish);
     window.removeEventListener("pointercancel", finish);
@@ -17,6 +17,19 @@ function suppressClickAfterEscape(onRelease: () => void) {
 function measureMaxScroll(scroller: HTMLElement) {
   if (scroller.scrollWidth === 0 && scroller.clientWidth === 0) return Infinity;
   return Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+}
+
+/**
+ * A new width (turning the phone) changes the columns, so what was measured when the drag began no longer
+ * holds. A change of height alone, as when the address bar comes and goes, does not count.
+ */
+function onWidthChange(callback: () => void) {
+  const width = window.innerWidth;
+  const resize = () => {
+    if (window.innerWidth !== width) callback();
+  };
+  window.addEventListener("resize", resize);
+  return () => window.removeEventListener("resize", resize);
 }
 
 function scrollEdge(scroller: HTMLElement, x: number, maxScroll: number) {
@@ -87,11 +100,13 @@ export function startDrag(
     place();
   }
 
-  function end(drop: boolean, cancelledByKey = false) {
+  /** `stillPressed` marks a cancel that comes before the release, whose click must not count. */
+  function end(drop: boolean, stillPressed = false) {
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", cancel);
     window.removeEventListener("keydown", escape);
+    stopWatchingWidth();
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     if (!moving) return;
@@ -100,7 +115,7 @@ export function startDrag(
     card.style.translate = "";
     over?.classList.remove("over");
     events.dragged();
-    if (cancelledByKey) suppressClickAfterEscape(events.dragged);
+    if (stillPressed) suppressClickAfterCancel(events.dragged);
     if (drop && over) events.drop(Number(over.dataset.column));
   }
 
@@ -114,6 +129,7 @@ export function startDrag(
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", cancel);
   window.addEventListener("keydown", escape);
+  const stopWatchingWidth = onWidthChange(() => end(false, true));
 }
 
 /**
@@ -212,11 +228,13 @@ export function startColumnDrag(
     place();
   }
 
-  function end(drop: boolean, cancelledByKey = false) {
+  /** `stillPressed` marks a cancel that comes before the release, whose click must not count. */
+  function end(drop: boolean, stillPressed = false) {
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", cancel);
     window.removeEventListener("keydown", escape);
+    stopWatchingWidth();
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     if (!moving) return;
@@ -225,7 +243,7 @@ export function startColumnDrag(
     columnEl.classList.remove("kol-dragging");
     for (const col of cols) col.style.translate = "";
     events.dragged();
-    if (cancelledByKey) suppressClickAfterEscape(events.dragged);
+    if (stillPressed) suppressClickAfterCancel(events.dragged);
     if (drop && inside && target !== from) events.drop(target);
   }
 
@@ -243,4 +261,5 @@ export function startColumnDrag(
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", cancel);
   window.addEventListener("keydown", escape);
+  const stopWatchingWidth = onWidthChange(() => end(false, true));
 }

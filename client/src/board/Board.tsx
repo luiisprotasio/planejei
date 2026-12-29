@@ -274,7 +274,17 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
     menuEl.style.left = `${offset}px`;
     menuEl.style.setProperty("--pop-origin", `${originX}px top`);
+
+    // The board cuts what goes past its height, so it makes room for the whole menu while it is open.
+    const room = headRect.top - scrollerRect.top + menuEl.offsetTop + menuEl.offsetHeight + MENU_SHADOW;
+    box.style.minHeight = `${Math.ceil(room)}px`;
+    menuEl.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [moveMenu]);
+
+  // The room goes only after the exit animation, or the leaving menu would be cut.
+  useLayoutEffect(() => {
+    if (shownMoveMenu.value === null) scroller.current!.style.minHeight = "";
+  }, [shownMoveMenu.value]);
 
   useEffect(() => {
     if (!menuOpen && moveMenu === null) return;
@@ -845,6 +855,9 @@ function useFading<T>(items: T[], keyOf: (item: T) => string) {
   }, [gone]);
   return [...items.map((item) => ({ item, leaving: false })), ...gone.map((item) => ({ item, leaving: true }))];
 }
+
+/** In pixels, under the menu. */
+const MENU_SHADOW = 14;
 
 /** Keeps a closing menu mounted for its 120 ms exit animation, cancelling cleanly on rapid reopen. */
 function usePresence(open: boolean) {
