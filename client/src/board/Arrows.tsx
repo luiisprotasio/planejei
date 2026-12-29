@@ -57,12 +57,10 @@ export function Arrows({
     if (!root || !svg || !paths) return;
 
     const draw = () => {
-      // Emptied first, so that the old drawing does not count as board content.
-      svg.setAttribute("width", "0");
-      svg.setAttribute("height", "0");
+      // Layout size, not scrollWidth/scrollHeight: those include cards still sliding via translate.
       const arrows = arrowPaths(links, cardBoxes(root), selected);
-      svg.setAttribute("width", String(root.scrollWidth));
-      svg.setAttribute("height", String(root.scrollHeight));
+      svg.setAttribute("width", String(root.offsetWidth));
+      svg.setAttribute("height", String(root.offsetHeight));
       svg.classList.toggle("some", arrows.some((arrow) => arrow.on));
       paths.replaceChildren(
         ...arrows.map((arrow) => {
