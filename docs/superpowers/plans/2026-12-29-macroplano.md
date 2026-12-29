@@ -22,9 +22,8 @@
 | 5 | #13 | S4-QA-01: percurso completo, celular e acessibilidade | Zabe | #3, #7, #11, #12 |
 | 5 | #14 | S4-REL-01: publicação no GitHub Pages | Ed | #13, #15 |
 | | #15 | Revisar a classificação das optativas | pessoa do curso | #5 |
-| | #16 | Limite de semestres de Computação e Dados | pessoa | nada |
 
-Uma issue começa quando as dela fecham, sem esperar a onda. #16 não impede a publicação.
+Uma issue começa quando as dela fecham, sem esperar a onda.
 
 ## Contratos que permitem o paralelo
 

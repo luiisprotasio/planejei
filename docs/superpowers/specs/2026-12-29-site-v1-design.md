@@ -28,7 +28,7 @@ O estudante vê as matérias do curso, simula os próximos semestres e recebe su
 - A pessoa informa curso, versão, percurso, até duas áreas e o período em que está.
 - As obrigatórias dos períodos anteriores entram como cursadas. Ela corrige matéria por matéria.
 - O primeiro semestre do plano é o período atual. Ela acrescenta quantos quiser, até o máximo do curso: `máximo - período atual + 1`, contando o atual.
-- Limites encontrados nos textos oficiais: Sistemas 15, Matemática Computacional 14, Engenharia de Computação 17. Computação e Ciência de Dados: desconhecido. Sem limite conhecido, o site permite acrescentar e avisa.
+- Limites encontrados nos textos oficiais: Computação 17, Sistemas 15, Ciência de Dados 15, Matemática Computacional 14, Engenharia de Computação 17. Se um curso futuro não tiver limite publicado, o site permite acrescentar e avisa.
 - Pré-requisito vale se foi cursado ou está em semestre anterior. Faltando, gera aviso e não impede.
 - Pré-requisito desconhecido gera aviso próprio, diferente de "não tem".
 - Carga do semestre: soma das horas conhecidas, com aviso se alguma for desconhecida.
