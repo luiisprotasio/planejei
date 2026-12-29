@@ -1,0 +1,115 @@
+import type { Plan } from "../../shared/types.ts";
+
+const PLAN_KEY = "planejei.plan";
+const BACKUP_KEY = "planejei.plan.backup";
+
+export type Loaded = { plan: Plan | null; recovered: boolean };
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isNonEmptyStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(isNonEmptyString);
+}
+
+function parsePlan(raw: string): Plan | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
+
+  const record = value as Record<string, unknown>;
+  const has = (key: string) => Object.hasOwn(record, key);
+
+  if (!has("schema") || record.schema !== 1) return null;
+  if (!has("course") || !isNonEmptyString(record.course)) return null;
+  if (!has("version") || !isNonEmptyString(record.version)) return null;
+  if (!has("pathway") || !isNonEmptyString(record.pathway)) return null;
+  if (
+    !has("profiles") ||
+    !isNonEmptyStringArray(record.profiles) ||
+    record.profiles.length > 2 ||
+    new Set(record.profiles).size !== record.profiles.length
+  ) {
+    return null;
+  }
+  if (
+    !has("currentPeriod") ||
+    typeof record.currentPeriod !== "number" ||
+    !Number.isSafeInteger(record.currentPeriod) ||
+    record.currentPeriod < 1
+  ) {
+    return null;
+  }
+  if (!has("completed") || !isNonEmptyStringArray(record.completed)) return null;
+  if (
+    !has("semesters") ||
+    !Array.isArray(record.semesters) ||
+    record.semesters.length < 1 ||
+    !record.semesters.every(isNonEmptyStringArray)
+  ) {
+    return null;
+  }
+
+  return {
+    schema: 1,
+    course: record.course,
+    version: record.version,
+    pathway: record.pathway,
+    profiles: [...record.profiles],
+    currentPeriod: record.currentPeriod,
+    completed: [...record.completed],
+    semesters: record.semesters.map((semester) => [...semester]),
+  };
+}
+
+export function loadPlan(storage: Storage): Loaded {
+  let raw: string | null;
+  try {
+    raw = storage.getItem(PLAN_KEY);
+  } catch {
+    return { plan: null, recovered: false };
+  }
+
+  if (raw === null) {
+    return { plan: null, recovered: false };
+  }
+
+  const plan = parsePlan(raw);
+  if (plan) {
+    return { plan, recovered: false };
+  }
+
+  try {
+    storage.setItem(BACKUP_KEY, raw);
+    try {
+      storage.removeItem(PLAN_KEY);
+    } catch {
+      // Backup succeeded; ignore cleanup failure.
+    }
+  } catch {
+    // Keep the original entry intact so unreadable data is never lost without a backup.
+  }
+
+  return { plan: null, recovered: true };
+}
+
+export function savePlan(storage: Storage, plan: Plan | null): boolean {
+  try {
+    if (plan === null) {
+      storage.removeItem(PLAN_KEY);
+    } else {
+      storage.setItem(PLAN_KEY, JSON.stringify(plan));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
