@@ -1,0 +1,191 @@
+   Oferta De Disciplinas – 2º Semestre de 2025
+ Sujeito a alterações. Atualizado em 14/08/2025. Confira a sala no site do ICEx. 
+Para conferir a turma, procure em Siga da Graduação > Oferta de atividades, selecione o período letivo e o seu curso. 
+         Código |  Disciplina |  Horário |  Professor |  Plano Ensino |  
+  DCC639 |  Algebra Linear Computacional |  2a e 4a – 13:00/14:40 |  Ana Paula |    |  
+  DCC639 |  Algebra Linear Computacional |  2a e 5a – 17:00/18:40 |  Alexandre |    |  
+  DCC030/049/831 |  Algoritmos Aproximativos |  2a e 4a – 17:00/18:40 |  Vinicius |    |  
+  DCC206 |  Algoritmos I |  3a e 5a – 14:55/16:35 |  Jussara |    |  
+  DCC206 |  Algoritmos I |  3a e 5a – 14:55/16:35 |  Vinícius |    |  
+  DCC206 |  Algoritmos I |  3a e 5a – 19:00/20:40 |  R. Vimieiro |    |  
+  DCC207 |  Algoritmos II |  3a e 5a – 14:55/16:35 |  R. Vimieiro |    |  
+  DCC852/030/049 |  Algoritmos para Bioinformática II |  2a e 4a -11:10/12:50 |  Marcos Augusto |    |  
+  DCC909 |  Ambientes de Computação |  3a e 5a – 14:55/16:35 |  Raquel M. |    |  
+  DCC033 |  Análise Numérica |  3a – 19:00/20:40 e 
+5a – 20:55/22:35 |  Frederico G? |    |  
+  DCC033 |  Análise Numérica |  3a e 5a – 14:55/16:35 |  Frederico C. |    |  
+  DCC033 |  Análise Numérica |  3a e 5a – 09:25/11:05 |  Frederico C. |    |  
+  DCC030/049 |  Aprendizado de Máquina A |  2a e 4a – 13:00/14:40 |  Gisele |   link |  
+  DCC030/049/831 |  Aprendizado por Reforço |  3a e 5a – 17:00/18:40 |  L. Chaimowicz |    |  
+  DCC831 |  Aprendizado Profundo |  3a e 5a – 11:05/12:45 |  Flavio |    |  
+  ICE035 |  Atividades Práticas Integradoras |    |  Raquel M. |    |  
+  DCC030/049/831 |  Bancos de Dados Avançados |  3a e 5a – 14:55/16:35 |  Michele Brandão |    |  
+  DCC030/049/831 |  Bancos de Dados Geográficos e Ciência de Dados Geoespaciais |  3a e 5a – 14:55/16:35 |  Clodoveu Davis |    |  
+  DCC034 |  Cálculo Numérico |  3a e 5a – 13:00/14:40 |  Alexandre |    |  
+  DCC034 |  Cálculo Numérico |  3a e 5a – 13:00/14:40 |  Ana Paula |    |  
+  DCC034 |  Cálculo Numérico |  3a e 5a – 09:25/11:05 |  Frederico G |    |  
+  DCC034 |  Cálculo Numérico |  3a e 5a – 09:25/11:05 |  Martin |    |  
+  DCC034 |  Cálculo Numérico |  3a e 5a – 07:30/09:10 |  Martin? |    |  
+  DCC030/049/831 |  Cibersegurança |  3a e 5a – 19:00/20:40 |  Michele N |    |  
+  DCC010/053 |  Compiladores/Compiladores I |  3a e 5a – 14:55/16:35 |  Fernando |    |  
+  DCC637 |  Computação e Sociedade |  5a – 14:55/16:35 |  Loureiro |    |  
+  DCC637 |  Computação e Sociedade |  5a – 19:00/20:40 |  Loureiro |    |  
+  DCC030/049 /831 |  Computação em Nuvem |  2a e 4a – 13:00/14:40 |  Italo |    |  
+  DCC027 |  Computação Gráfica |  3a e 5a – 19:00/20:40 |  Renato F. |    |  
+  DCC192 |  Desenvolvimento de Jogos Digitais |  2a e 4a – 19:00/20:40 |  Lucas |    |  
+  DCC055 |  Empreendimentos em Informática |  3a e 5a – 17:00/18:40 |  Adriano C. |    |  
+  DCC603 |  Engenharia de Software |  2a e 4a – 17:00/18:40 |  Marco Tulio |    |  
+  DCC094 |  Engenharia de Software |  2a e 4a – 17:00/18:40 |  Marco Tulio |    |  
+  DCC094 |  Engenharia de Software |  2a e 4a – 19:00/20:40 |  João Eduardo |    |  
+  DCC603 |  Engenharia de Software |  2a e 4a – 19:00/20:40 |  João Eduardo |    |  
+  DCC072 |  Engenharia de Software II |  3a e 5a – 17:00/18:40 |  André Hora |    |  
+  DCC193/030/049 |  Engenharia de Usabilidade |  2a e 4a – 14:55/16:35 |  Clarindo |    |  
+  DCC904 |  Estágio em Docência I |    |  Erickson |    |  
+  DCC905 |  Estágio em Docência II |    |  Gisele |    |  
+  DCC205 |  Estruturas de Dados |  3a e 5a – 14:55/16:35 |  Wagner |    |  
+  DCC221 |  Estruturas de Dados |  3a e 5a – 14:55/16:35 |  Wagner |    |  
+  DCC221 |  Estruturas de Dados |  3a e 5a – 14:55/16:35 |  Anisio |    |  
+  DCC205 |  Estruturas de Dados |  3a – 20:55/22:35 e 
+5a – 19:00/20:40 |  PS – Washington |    |  
+  DCC205 |  Estruturas de Dados |  3a e 5a – 19:00/20:40 |  Márcio |    |  
+  DCC221 |  Estruturas de Dados |  3a e 5a – 19:00/20:40 |  Márcio |    |  
+  DCC636 |  Ética na Computação |  3a – 14:55/16:35 |  Fabricio B. |    |  
+  DCC636 |  Ética na Computação |  3a – 19:00/20:40 |  Fabricio B. |    |  
+  DCC129 |  Fundamentos da Teoria da Computação |  2a e 4a – 14:55/16:35 |  Mário S. |    |  
+  DCC220 |  Fundamentos de Interação Humano Computador |  6a – 14:55/16:35 |  Lucas |    |  
+  DCC641 |  Fundamentos de Sistemas Paralelos e Distribuídos |  2a – 13:00/14:40 |  Dorgival |    |  
+  DCC081/831 |  Fundamentos Estatísticos de Ciência dos Dados A |  3a e 5a – 9:25/11:05 |  Renato Assunção |    |  
+  DCC030 |  Fundamentos Estatísticos de Ciência dos Dados A |  3a e 5a – 9:25/11:05 |  Renato Assunção |    |  
+  DCC030/049/831/ICE163 |  Grandes Modelos de Linguagem |  3a e 5a – 17:00/18:40 |  Rodrygo / 
+Anisio |    |  
+  DCC215/831 |  Heurísticas e Metaheurísticas |  3a e 5a – 14:55/16:35 |  Thiago |    |  
+  DCC030/049 |  Inteligência Artificial em Negócios |  3a e 5a – 17:00/18:40 |  Loureiro |    |  
+  DCC194 |  Interação Humano Computador |  2a e 4a – 17:00/18:40 |  Raquel P. |    |  
+  DCC030 |  Interação Humano Computador |  2a e 4a – 17:00/18:40 |  Raquel P. |    |  
+  DCC030 |  Interação Humano Computador |  3a e 5a – 17:00/18:40 |  Raquel P. |    |  
+  DCC194 |  Interação Humano Computador |  3a e 5a – 17:00/18:40 |  Raquel P. |    |  
+  DCC638 |  Intr. Lógica Computacional |  2a e 4a – 14:55/16:35 |  Olga |    |  
+  DCC638 |  Intr. Lógica Computacional |  2a e 4a – 14:55/16:35 |  Haniel |    |  
+  DCC638 |  Intr. Lógica Computacional |  2a e 4a – 17:00/18:40 |  Olga |    |  
+  DCC011 |  Introdução a Bancos de Dados |  3a e 5a – 17:00/18:40 |  Clodoveu Davis |    |  
+  DCC222 |  Introdução a Bancos de Dados |  3a e 5a – 17:00/18:40 |  Clodoveu Davis |    |  
+  DCC011 |  Introdução a Bancos de Dados |  2a e 4a – 09:25/11:05 |  Marcos |    |  
+  DCC011 |  Introdução a Bancos de Dados |  3a e 5a – 19:00/20:40 |  Rodrygo |    |  
+  DCC222 |  Introdução a Bancos de Dados |  3a – 17:00/18:40, 
+6a – 19:00/20:40 |  Michele Brandão |    |  
+  ICE072 |  Introdução à Ciência de Dados |  3a e 5a – 13:00/14:40 |  Flavio |    |  
+  DCC212 |  Introdução à Ciência de Dados |  3a e 5a – 13:00/14:40 |  Flavio |    |  
+  DCC212/049 |  Introdução à Ciência dos Dados |  3a e 5a – 17:00/18:40 |  Heitor |    |  
+  DCC096 |  Introdução à Computação |  6a – 17:00/18:40 |  Mário S. |    |  
+  DCC096 |  Introdução à Computação |  6a – 17:00/18:40 |  Wagner |    |  
+  DCC030/049 |  Introdução à Computação Visual |  3a e 5a – 19:00/20:40 |  Erickson |    |  
+  INU034 |  Introdução à Engenharia da Computação |  6a – 14:55/17:50 |  George |    |  
+  DCC601 |  Introdução à Informática (Panorama de Ciência de Dados) |  6a – 07:30/11:10 |  Anisio |    |  
+  DCC642/069 |  Introdução à Inteligência Artificial |  4a – 13:00/14:40 |  Lucas |    |  
+  DCC017/006 |  Introdução a Organização de Computadores |  2a e 4a – 13:00/14:40 |  Omar |    |  
+  DCC208 |  Introdução à Programação de Computadores |  2a e 4a – 13:00/14:40 |  Gilberto |    |  
+  DCC208/001 |  Introdução à Programação de Computadores (+PC) |  2a e 4a – 17:00/18:40 |  PS |    |  
+  DCC208/001 |  Introdução à Programação de Computadores (+PC) |  3a – 19:00/20:40 e 
+5a – 20:55/22:35 |  PS2 – Amanda |    |  
+  DCC218/023 |  Introdução a Sistemas Computacionais |  2a – 19:00/20:40 e 
+4a – 20:55/22:35 |  Aldri |    |  
+  DCC114 |  Introdução aos Sistemas Lógicos |  3a e 5a – 17:00/18:40 |  Michele N |    |  
+  DCC114 |  Introdução aos Sistemas Lógicos |  3a e 5a – 17:00/18:40 |  Marcos Vieira |    |  
+  DCC024 |  Linguagens de Programação |  2a e 4a – 13:00/14:40 |  João Eduardo |    |  
+  DCC024 |  Linguagens de Programação |  2a e 4a – 19:00/20:40 |  Fernando |    |  
+  DCC030/049/890 |  Manutenção e Evolução de Software |  2a e 4a – 14:55/16:35 |  Marco Tulio |    |  
+  DCC216 |  Matemática Discreta |  2a e 4a – 13:00/14:40 |  Loic |    |  
+  DCC216 |  Matemática Discreta |  3a e 5a – 13:00/14:40 |  Loic |    |  
+  DCC216 |  Matemática Discreta |  2a e 4a – 17:00/18:40 |  Jeroen |    |  
+  DCC216 |  Matemática Discreta |  2a e 4a – 19:00/20:40 |  Jeroen |    |  
+  DCC217 |  Matemática Discreta para Engenharias |  ONL |  Gabriel |    |  
+  DCC092/831 |  Métodos Formais |  2a e 4a – 13:00/14:40 |  Haniel |    |  
+  DCC851/ICE163 |  Mineração de Dados Avançada: Interpretabilidade |  3a e 5a – 17:00/18:40 |  Wagner |    |  
+  DCC046 |  Monografia em Sistemas de Informação – T1 |    |  Fabricio B. |    |  
+  DCC046 |  Monografia em Sistemas de Informação – T2 |    |    |    |  
+  DCC046 |  Monografia em Sistemas de Informação – T3 |    |    |    |  
+  DCC046 |  Monografia em Sistemas de Informação – T4 |    |    |    |  
+  DCC046 |  Monografia em Sistemas de Informação – T5 |    |    |    |  
+  DCC046 |  Monografia em Sistemas de Informação – T6 |    |    |    |  
+  DCC073 |  Monografia em Sistemas de Informação II – T1 |    |  Pedro |    |  
+  DCC073 |  Monografia em Sistemas de Informação II – T2 |    |    |    |  
+  DCC073 |  Monografia em Sistemas de Informação II – T3 |    |    |    |  
+  DCC073 |  Monografia em Sistemas de Informação II – T4 |    |    |    |  
+  DCC073 |  Monografia em Sistemas de Informação II – T5 |    |    |    |  
+  DCC073 |  Monografia em Sistemas de Informação II – T6 |    |    |    |  
+  DCC030/049/831 |  Nanocomputação |  2a e 4a – 17:00/18:40 |  Omar |    |  
+  DCC006 |  Organização de Computadores I |  2a e 4a – 19:00/20:40 |  Daniel |    |  
+  DCC006/017 |  Organização de Computadores I/Intro. à Arq. de Comp. |  2a e 4a – 13:00/14:40 |  Omar |    |  
+  DCC035 |  Pesquisa Operacional |  3a e 5a – 17:00/18:40 |  Márcio |    |  
+    |  Processamento de Linguagem Natural |  2a e 4a – 19:00/20:40 |  Adriano V. |    |  
+  DCC001 |  Programação de Computadores |  2a e 4a – 13:00/14:40 |  J. Guilherme |    |  
+  DCC001 |  Programação de Computadores |  2a e 4a – 14:55/16:35 |  J. Siqueira |    |  
+  DCC001 |  Programação de Computadores |  2a e 4a – 11:10/12:50 |  J. Siqueira |    |  
+  DCC001 |  Programação de Computadores |  2a e 4a – 13:00/14:40 |  PS |    |  
+  DCC001 |  Programação de Computadores |  2a e 4a – 09:25/11:05 |  Marcos Augusto |    |  
+  DCC001 |  Programação de Computadores |  2a e 4a – 14:55/16:35 |  PS |    |  
+  DCC001 |  Programação de Computadores (IPC) |  2a e 4a – 17:00/18:40 |  PS – vg William |    |  
+  DCC001/208 |  Programação de Computadores (IPC) |  3a – 19:00/20:40 e 
+5a – 20:55/22:35 |  PS – Henrique |    |  
+  DCC030/049/831 |  Programação e Arquitetura de Computadores Paralelos |  2a e 4a – 14:55/16:35 |  George |    |  
+  DCC203 |  Programação e Desenvolvimento de Software I |  3a e 5a – 14:55/16:35 |  Arbex |    |  
+  DCC203 |  Programação e Desenvolvimento de Software I |  3a e 5a – 13:00/14:40 |  Arbex |    |  
+  DCC203 |  Programação e Desenvolvimento de Software I |  3a e 5a – 07:30/09:10 |  PS – Roselene |    |  
+  DCC203 |  Programação e Desenvolvimento de Software I |  3a e 5a – 07:30/09:10 |  PS- vg William |    |  
+  DCC203 |  Programação e Desenvolvimento de Software I |  3a e 5a – 13:00/14:40 |  Guilherme G. |    |  
+  DCC203 |  Programação e Desenvolvimento de Software I |  3a – 20:55/22:35 e 
+5a – 19:00/20:40 |  PS – Henrique |    |  
+  DCC203 |  Programação e Desenvolvimento de Software I |  2a e 4a – 17:00/18:40 |  Adriano V. |    |  
+  DCC203 |  Programação e Desenvolvimento de Software I |  3a e 5a – 14:55/16:35 |  Pedro |    |  
+  DCC203 |  Programação e Desenvolvimento de Software I |  3a e 5a – 19:00/20:40 |  Guilherme G. |    |  
+  DCC204 |  Programação e Desenvolvimento de Software II |  3a e 5a – 14:55/16:35 |  Hector |    |  
+  DCC219 |  Programação e Desenvolvimento de Software II |  3a e 5a – 14:55/16:35 |  Hector |    |  
+  DCC219 |  Programação e Desenvolvimento de Software II |  3a e 5a – 14:55/16:35 |  Douglas |    |  
+  DCC204 |  Programação e Desenvolvimento de Software II |  3a e 5a – 13:00/14:40 |  PS – Roselene |    |  
+  DCC204 |  Programação e Desenvolvimento de Software II |  3a e 5a – 07:30/09:10 |  PS3 |    |  
+  DCC204 |  Programação e Desenvolvimento de Software II |  3a e 5a – 13:00/14:40 |  Thiago |    |  
+  DCC204 |  Programação e Desenvolvimento de Software II |  3a – 20:55/22:35 e 
+5a – 19:00/20:40 |  PS2 – Amanda |    |  
+  DCC204 |  Programação e Desenvolvimento de Software II |  3a e 5a – 14:55/16:35 |  L. Chaimowicz |    |  
+  DCC219 |  Programação e Desenvolvimento de Software II |  3a e 5a – 14:55/16:35 |  L. Chaimowicz |    |  
+  DCC204 |  Programação e Desenvolvimento de Software II |  3a e 5a – 19:00/20:40 |  Hector |    |  
+  DCC219 |  Programação e Desenvolvimento de Software II |  3a e 5a – 19:00/20:40 |  Hector |    |  
+  DCC865 |  Projeto e Análise de Algoritmos |  2a e 4a – 13:00/14:40 |  Jussara |    |  
+  DCC865 |  Projeto e Análise de Algoritmos |  2a e 4a – 13:00/14:40 |  Jussara |    |  
+  DCC604 |  Projeto Orientado I – Turma 1 |    |  Gisele |    |  
+  DCC604 |  Projeto Orientado I – Turma 2 |    |    |    |  
+  DCC604 |  Projeto Orientado I – Turma 3 |    |    |    |  
+  DCC604 |  Projeto Orientado I – Turma 4 |    |    |    |  
+  DCC604 |  Projeto Orientado I – Turma 5 |    |    |    |  
+  DCC604 |  Projeto Orientado I – Turma 6 |    |    |    |  
+  DCC009 |  Projeto Orientado II – Turma 1 |    |  Adriano C |    |  
+  DCC009 |  Projeto Orientado II – Turma 2 |    |    |    |  
+  DCC009 |  Projeto Orientado II – Turma 3 |    |    |    |  
+  DCC009 |  Projeto Orientado II – Turma 4 |    |    |    |  
+  DCC009 |  Projeto Orientado II – Turma 5 |    |    |    |  
+  DCC009 |  Projeto Orientado II – Turma 6 |    |    |    |  
+  DCC030/049/831 |  Recuperação de Informação Musical |  2a e 4a – 13:00/14:40 |  Flavio |    |  
+  DCC023 |  Redes de Computadores |  2a e 4a – 14:55/16:35 |  Luis Filipe |    |  
+  DCC095 |  Redes de Computadores |  2a e 4a – 14:55/16:35 |  Luis Filipe |    |  
+  DCC023 |  Redes de Computadores |  2a e 4a – 13:00/14:40 |  Aldri |    |  
+  DCC023 |  Redes de Computadores |  2a – 19:00/20:40 e 
+4a – 20:55/22:35 |  Aldri |    |  
+  DCC023 |  Redes de Computadores |  2a 19:00/20:40 e 
+4a 17:00/18:40 |  Luis Filipe |    |  
+  DCC095 |  Redes de Computadores |  2a 19:00/20:40 e 
+4a 17:00/18:40 |  Luis Filipe |    |  
+  DCC042/831 |  Robótica Móvel |  3a e 5a – 13:00/14:40 |  Douglas |    |  
+  DCC851 |  Seminário dos Grandes Desafios de IHC |  5a – 14:55/16:35 |  Raquel P. |    |  
+  DCC851 |  Seminários Avançados de Pós-Graduação I |  6a – 13:00/14:40 |  Pedro |    |  
+  DCC851 |  Seminários Avançados de Pós-Graduação II |  6a – 13:00/14:40 |  Pedro |    |  
+  DCC831 |  Seminários em RI e Computação Social |  2a e 4a – 14:55/16:35 |  Marcos/Jussara |    |  
+  DCC605 |  Sistemas Operacionais |  2a e 4a – 13:00/14:40 |  George |    |  
+  DCC605 |  Sistemas Operacionais |  2a e 4a – 17:00/18:40 |  Italo |    |  
+  DCC030/049/831 |  Sistemas Operacionais Avançados |  3a e 5a – 19:00/20:40 |  Marcos Vieira |    |  
+  DCC030/049 |  Startups2 |  2a e 4a – 17:00/18:40 |  Daniel |    |  
+  DCC199/831/030 |  Teoria dos Grafos |  3a e 5a -13:00/14:40 |  Gabriel |    |  
+  DCC030/049/831 |  Teoria espectral dos grafos |  3a e 5a – 9:25/11:05 |  Gabriel |    |  
+  DCC030 |  Teste de Software |  3a e 5a – 14:55/16:35 |  André Hora |    |  
+  DCC089 |  Teste de Software |  3a e 5a – 14:55/16:35 |  André Hora |    |  
+  DCC030/049/831 |  Tópicos Avançados em Programação Competitiva |  3a e 5a – 17:00/18:40 |  Vinicius |    |  
+        O Departamento

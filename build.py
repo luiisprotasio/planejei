@@ -1,0 +1,255 @@
+"""Builds data/catalog.json from the texts in sources/ (pdftotext -layout). Run: python3 build.py"""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SRC = ROOT / "sources"
+DCC = "https://dcc.ufmg.br/wp-content/uploads/"
+PPC = "https://www.ufmg.br/prograd/arquivos/cursos/projeto/"
+MATCOMP = "https://www.matcomp.dcc.ufmg.br/grade/"
+SOURCES = {
+    "bcd-2026": DCC + "BCD-versao-V2026-1-1.pdf",
+    "bec-2025": "https://cegrad.eng.ufmg.br/cegrad/storage/versao_curricular_eng_computacao.pdf",
+    "bcc-2019": DCC + "versao_curricular_bcc_20241208.pdf",
+    "bsi-2019": DCC + "versao_curricular_bsi_20250102.pdf",
+    "bmc-2025-geral": MATCOMP + "grade-geral.pdf",
+    "bmc-2025-computacao": MATCOMP + "grade-computacao.pdf",
+    "bmc-2025-matematica": MATCOMP + "grade-matematica.pdf",
+    "ppc-bcc": PPC + "PPCCienciaComp.pdf",
+    "ppc-bsi": PPC + "PPCSistInformacao.pdf",
+    "ppc-bec": PPC + "PPCEngenhariaComp",
+    "grade-bcc": DCC + "Grade-de-disciplinas-obrigatorias-do-BCC.png",
+    "grade-bsi": DCC + "Grade-BSI-2025-Percurso-I.png",
+    "offers": "https://dcc.ufmg.br/horario-de-aulas/",
+}
+CODE = r"[A-Z]{3}\d{3}"
+ROW = re.compile(rf"^\s*(?:DIG|PGG|PJG|EVG|ETG) - ({CODE}) - (.+?)\s{{2,}}(\d.*)$")
+NOISE = re.compile(r"RELATÓRIO DE|Pró-reitoria|Página \d+ de")
+PERIOD = re.compile(r"^\s*(\d+)º PERÍODO")
+
+
+def read(name):
+    return (SRC / f"{name}.txt").read_text().replace("\f", "\n")
+
+
+def codes(text):
+    return re.findall(rf"\b{CODE}\b", text)
+
+
+def parse_version_report(name):
+    """SIGA 'versão curricular': one line per pathway under each subject."""
+    text = read(name)
+    pathways = {i: {"id": i, "name": n.strip(" -"), "groups": [], "subjects": {}}
+                for i, n in re.findall(r"^\s+(01-\d\d)\s+---(.+)$", text, re.M)}
+    subjects, period, current, entry = {}, None, None, None
+    body, groups = text.split("Grupos de atividades", 1)
+    for line in body.splitlines():
+        if NOISE.search(line):
+            entry = None
+            continue
+        if m := PERIOD.match(line):
+            period, current, entry = int(m[1]), None, None
+            continue
+        if "SEM PERÍODO SUGERIDO" in line:
+            period, current, entry = None, None, None
+            continue
+        if m := ROW.match(line):
+            code, title, rest = m.groups()
+            numbers = [int(n) for n in re.split(r"\s+01-\d\d\b", rest)[0].split() if n.isdigit()]
+            current = code
+            subjects[code] = {"name": title, "hours": numbers[-3]}
+        if current and (m := re.search(r"\b(01-\d\d)\s+(?:-\s+|\d+\s+)?(\d+)\s+(OB|OP|EC)\s+(OB|OP|EC)\s+(.+)$", line)):
+            pathway, group, _, _, prerequisites = m.groups()
+            entry = {"group": group, "period": period, "prerequisites": codes(prerequisites)}
+            pathways[pathway]["subjects"][current] = entry
+            head = line[:m.start()].strip()
+            if head and not ROW.match(line):
+                subjects[current]["name"] += " " + head
+        elif entry and re.fullmatch(rf"\s*{CODE}(?:,\s*{CODE})*,?\s*", line):
+            entry["prerequisites"] += codes(line)
+    last = None
+    for line in groups.splitlines():
+        if m := re.match(r"^\s+(\d+)\s{3,}(\S.*?)\s{3,}(01-\d\d)\s+(OB|OP)\s+(?:OB|OP|EC)\s+(?:Sim|Não)\s.*?(\d+)\s+(\d+)\s+\S+\s+\S+\s*$", line):
+            last = {"id": m[1], "name": m[2], "minHours": int(m[5]), "maxHours": int(m[6])}
+            add_group(pathways[m[3]], last)
+        elif last and (m := re.match(r"^\s+(01-\d\d)\s+(OB|OP)\s*$", line)):
+            add_group(pathways[m[1]], last)
+    return subjects, list(pathways.values())
+
+
+def add_group(pathway, group):
+    if all(g["id"] != group["id"] for g in pathway["groups"]):
+        pathway["groups"].append(dict(group))
+
+
+def parse_pathway_report(name):
+    """SIGA 'percurso curricular': a single pathway per document."""
+    text = read(name)
+    pathway = {"id": re.search(r"Identificador:\s+(\S+)", text)[1],
+               "name": re.search(r"^Nome:\s+(.+?)\s*$", text, re.M)[1], "groups": [], "subjects": {}}
+    subjects, period = {}, None
+    body, groups = re.split(r"^Grupos de atividades", text, maxsplit=1, flags=re.M)
+    lines = body.splitlines()
+    for i, line in enumerate(lines):
+        if m := PERIOD.match(line):
+            period = int(m[1])
+        elif "optativas no percurso" in line:
+            period = None
+        elif m := ROW.match(line):
+            code, title, rest = m.groups()
+            fields = rest.split()
+            group = re.search(r"\s[NS]\s+(\d+)\s+(?:OB|OP)\s+(.+)$", rest)
+            if group:
+                group_id, prerequisites = group.groups()
+            else:  # wrapped title: group and prerequisites are on the next line, rest of the title after it
+                group_id, prerequisites = re.match(r"\s*(\d+)\s+(.+)", lines[i + 1]).groups()
+                title += " " + lines[i + 2].strip()
+            subjects[code] = {"name": title, "hours": int(fields[3])}
+            pathway["subjects"][code] = {"group": group_id, "period": period, "prerequisites": codes(prerequisites)}
+    for m in re.finditer(r"^\s+(\d+)\s{3,}(\S.*?)\s{3,}(?:OB|OP)\s+(?:OB|OP)\s+(?:Sim|Não)\s.*?(\d+|-)\s+(\d+)\s+-\s+-\s*$", groups, re.M):
+        add_group(pathway, {"id": m[1], "name": m[2], "minHours": 0 if m[3] == "-" else int(m[3]), "maxHours": int(m[4])})
+    return subjects, [pathway]
+
+
+def parse_syllabi(name):
+    found = {}
+    # The "Obrigatória: sim/não" field contradicts the PPC's own lists, so the section decides
+    required = True
+    for block in re.split(r"^\s*(?:\d+\s+)?Disciplina:", read(name), flags=re.M)[1:]:
+        code = re.search(rf"Código:\s*([A-Z]{{3}})\s?(\d{{3}})\b", block)
+        text = re.search(r"Ementa:(.*?)\n\s*(?:Program|Syllabus|Obrigatória|Bibliografia)[^\n]*:", block, re.S)
+        section_ends = re.search(r"^\s*Disciplinas Optativas", block, re.M)
+        if not code or not text:
+            required = required and not section_ends
+            continue
+        found[code[1] + code[2]] = {
+            "name": " ".join(re.split(r"\n\s*(?:Course|Código):", block)[0].split()),
+            "syllabus": " ".join(text[1].split()),
+            "required": required}
+        required = required and not section_ends
+    return found
+
+
+def optional_group(name):
+    """Subgroups as described in the BCC/BSI PPC, which names activity types instead of codes."""
+    name = name.lower()
+    if name.startswith("formação avançada"):
+        return "G5"
+    if "atividade de extensão" in name or "atividades de extensão" in name:
+        return "G8"
+    if re.match(r"(estágio|iniciação científica|participação em empresa|monitoria|participação em eventos|representação|cursos? de capacitação|empreendedorismo$)", name):
+        return "G1"
+    return "OP"
+
+
+def classify_groups(pathway):
+    """list = has subjects; free = open choice; container = sums other groups (do not add twice)."""
+    used = {e["group"] for e in pathway["subjects"].values()}
+    for group in pathway["groups"]:
+        free = re.search(r"Núcleo Geral|Complementar$|Formação Complementar|Formação Livre", group["name"])
+        group["kind"] = "list" if group["id"] in used else "free" if free else "container"
+
+
+def build_from_ppc(key, syllabi, specific_optional):
+    """BCC/BSI 2024: required subjects from the grade image, optional list from the PPC."""
+    grades = json.loads((SRC / "manual-grades.json").read_text())
+    rows = grades["common"] + grades[key]
+    subjects = {c: {"name": s["name"], "hours": None} for c, s in syllabi.items()}
+    entries = {}
+    for code, period, hours, prerequisites in rows:
+        subjects.setdefault(code, {"name": code})["hours"] = hours
+        entries[code] = {"group": "OB", "period": period, "prerequisites": prerequisites}
+    for code, s in syllabi.items():
+        # null = unknown: the PPC does not publish prerequisites of optional subjects
+        entries.setdefault(code, {"group": optional_group(s["name"]), "period": None, "prerequisites": None})
+    required = sum(r[2] for r in rows)
+    pathways = []
+    for pid, title, complementary, optional in specific_optional:
+        groups = [{"id": "OB", "name": "Obrigatórias", "minHours": required, "maxHours": required},
+                  {"id": "OP", "name": "Optativas", "minHours": optional[0], "maxHours": optional[1]},
+                  {"id": "NG", "name": "Núcleo Geral", "minHours": 120, "maxHours": 120}]
+        if complementary:
+            groups.append({"id": "NC", "name": "Núcleo Complementar", "minHours": 300, "maxHours": 300})
+        groups += [{"id": i, "name": n, "minHours": 0, "maxHours": h} for i, n, h in optional[2]]
+        pathways.append({"id": pid, "name": title, "groups": groups, "subjects": json.loads(json.dumps(entries))})
+    return subjects, pathways
+
+
+def parse_offers():
+    offers = {}
+    for path in sorted(SRC.glob("offer-*.txt")):
+        term = path.stem[6:].replace("-", "/")
+        text = re.sub(r"\n(?!\s*[A-Z]{3}\s?\d{3})", " ", path.read_text())
+        for line in text.splitlines():
+            cells = [c.strip() for c in line.split("|")]
+            m = re.match(r"^([A-Z]{3})\s?(\d{3}(?:\s?/\s?\d{3})*)", cells[0])
+            if not m or len(cells) < 3:
+                continue
+            # some terms have a class/course column ("TW", "CC/SI/MC") before the title
+            title = cells[2] if len(cells[1]) <= 5 or re.fullmatch(r"[A-Z]+(/[A-Z]+)+", cells[1]) else cells[1]
+            for number in re.findall(r"\d{3}", m[2]):
+                offers.setdefault(m[1] + number, {}).setdefault(term, set()).add(" ".join(title.split()))
+    return {c: {t: sorted(n) for t, n in terms.items()} for c, terms in offers.items()}
+
+
+TOPIC_CODES = {"DCC030", "DCC049", "DCC068", "DCC069", "DCC070", "DCC071"}
+
+
+def build():
+    syllabi = {k: parse_syllabi(f"ppc-{k}") for k in ("bcc", "bsi", "bec")}
+    extra_bcc = [("G1", "Atividades Complementares", 240), ("G5", "Núcleo Avançado", 300), ("G8", "Complementares de Extensão", 120)]
+    extra_bsi = [("G1", "Atividades Complementares", 180), ("G5", "Núcleo Avançado", 240), ("G8", "Complementares de Extensão", 120)]
+    bmc = [parse_pathway_report(f"bmc-2025-{p}") for p in ("geral", "computacao", "matematica")]
+    # course, name, version, current, total hours, sources, (subjects, pathways)
+    versions = [
+        ("bcc", "Ciência da Computação", "2024", True, 3210, ["ppc-bcc", "grade-bcc"], build_from_ppc("bcc", syllabi["bcc"], [
+            ("01", "Núcleo Geral e Avançado", False, (810, 1110, extra_bcc)),
+            ("02", "Núcleo Geral, Complementar e Avançado", True, (510, 810, extra_bcc))])),
+        ("bcc", "Ciência da Computação", "2019", False, 3240, ["bcc-2019"], parse_version_report("bcc-2019")),
+        ("bsi", "Sistemas de Informação", "2024", True, 3000, ["ppc-bsi", "grade-bsi"], build_from_ppc("bsi", syllabi["bsi"], [
+            ("01", "Núcleo Geral e Avançado", False, (780, 780, extra_bsi)),
+            ("02", "Núcleo Geral, Complementar e Avançado", True, (480, 480, extra_bsi))])),
+        ("bsi", "Sistemas de Informação", "2019", False, 3000, ["bsi-2019"], parse_pathway_report("bsi-2019")),
+        ("bcd", "Ciência de Dados", "2026", True, 3000, ["bcd-2026"], parse_version_report("bcd-2026")),
+        ("bmc", "Matemática Computacional", "2025", True, 2400, [f"bmc-2025-{p}" for p in ("geral", "computacao", "matematica")],
+         ({c: s for subjects, _ in bmc for c, s in subjects.items()}, [p for _, ps in bmc for p in ps])),
+        ("bec", "Engenharia de Computação", "2025", True, 3600, ["bec-2025"], parse_version_report("bec-2025")),
+    ]
+    offers = parse_offers()
+    catalog, courses = {}, {}
+    # SIGA reports first: official hours win over subjects known only from a PPC
+    for _, _, _, _, _, sources, (subjects, _) in sorted(versions, key=lambda v: v[5][0].startswith("ppc")):
+        for code, subject in subjects.items():
+            item = catalog.setdefault(code, {"code": code, "name": subject["name"], "hours": None, "hoursSource": None})
+            if item["hours"] is None and subject["hours"] is not None:
+                item["hours"], item["hoursSource"] = subject["hours"], sources[-1]
+    for key, found in syllabi.items():
+        for code, s in found.items():
+            if code in catalog and "syllabus" not in catalog[code]:
+                catalog[code] |= {"name": s["name"], "syllabus": s["syllabus"], "syllabusSource": f"ppc-{key}"}
+    for code, item in catalog.items():
+        item.setdefault("syllabus", None)
+        item["isTopic"] = code in TOPIC_CODES
+        item["offers"] = sorted(offers.get(code, {}))
+        if item["isTopic"]:
+            item["topicTitles"] = offers.get(code, {})
+    hints = {}
+    for _, _, _, _, _, sources, (_, pathways) in versions:
+        for code, entry in ((c, e) for p in pathways for c, e in p["subjects"].items() if e["prerequisites"]):
+            hints.setdefault(code, {"prerequisites": entry["prerequisites"], "source": sources[0]})
+    for key, name, version, current, total, sources, (_, pathways) in versions:
+        for pathway in pathways:
+            classify_groups(pathway)
+            for code, entry in pathway["subjects"].items():
+                if entry["prerequisites"] is None and code in hints:
+                    entry["prerequisitesHint"] = hints[code]
+        course = courses.setdefault(key, {"id": key, "name": name, "versions": []})
+        course["versions"].append({"id": version, "current": current, "totalHours": total, "sources": sources, "pathways": pathways})
+    return {"sources": SOURCES, "offerTerms": sorted({t for o in offers.values() for t in o}),
+            "courses": list(courses.values()), "subjects": dict(sorted(catalog.items()))}
+
+
+if __name__ == "__main__":
+    (ROOT / "data").mkdir(exist_ok=True)
+    (ROOT / "data/catalog.json").write_text(json.dumps(build(), ensure_ascii=False, indent=1) + "\n")

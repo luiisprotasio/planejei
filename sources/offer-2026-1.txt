@@ -1,0 +1,308 @@
+ Oferta De Disciplinas – 1º Semestre de 2026
+Sujeito a alterações. Atualizado em 30/01/2026.  Confira a sala no site do ICEx. 
+Para conferir a turma, procure em Siga da Graduação > Oferta de atividades, selecione o período letivo e o seu curso. 
+     Código |  Disciplina |  Horário |  Professor |  
+  DCC639 |  ÁLGEBRA LINEAR COMPUTACIONAL |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |  Alexandre Salles da Cunha |  
+  DCC639 |  ÁLGEBRA LINEAR COMPUTACIONAL |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Ana Paula Couto da Silva |  
+  DCC639 |  ÁLGEBRA LINEAR COMPUTACIONAL |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Erickson Rangel do Nascimento |  
+  DCC639 |  ÁLGEBRA LINEAR COMPUTACIONAL |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Lucas Nascimento Ferreira |  
+  DCC206 |  ALGORITMOS I |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Guilherme de Castro Mendes Gomes |  
+  DCC206 |  ALGORITMOS I |  Ter 19:00 – 20:40
+Qui 19:00 – 20:40 |  Jussara Marques de Almeida Gonçalves |  
+  DCC207 |  ALGORITMOS II |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Renato Vimieiro |  
+  DCC186 |  ALGORITMOS PARA BIOINFORMÁTICA I |  Seg 11:10 – 12:50
+Qua 11:10 – 12:50 |  Marcos Augusto dos Santos |  
+  DCC033 |  ANALISE NUMERICA |  Ter 09:25 – 11:05
+Qui 09:25 – 11:05 |  Loic Pascal Gilles Cerf |  
+  DCC033 |  ANALISE NUMERICA |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Loic Pascal Gilles Cerf |  
+  DCC033 |  ANALISE NUMERICA |  Ter 19:00 – 20:40
+Qui 20:55 – 22:35 |  Frederico Gadelha Guimarães |  
+  ICE182 |  APRENDIZADO DE MÁQUINA B |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Pedro Olmo Stancioli Vaz de Melo |  
+  DCC034 |  CALCULO NUMERICO |  Ter 07:30 – 09:10
+Qui 07:30 – 09:10 |  Martin Gomez Ravetti |  
+  DCC034 |  CALCULO NUMERICO |  Ter 09:25 – 11:05
+Qui 09:25 – 11:05 |  Cristiano Arbex Valle |  
+  DCC034 |  CALCULO NUMERICO |  Ter 09:25 – 11:05
+Qui 09:25 – 11:05 |  Gilberto Medeiros Ribeiro |  
+  DCC034 |  CALCULO NUMERICO |  Ter 09:25 – 11:05
+Qui 09:25 – 11:05 |  Martin Gomez Ravetti |  
+  DCC034 |  CALCULO NUMERICO |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Ana Paula Couto da Silva |  
+  DCC034 |  CALCULO NUMERICO |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |    |  
+  DCC034 |  CALCULO NUMERICO |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |    |  
+  DCC034 |  CALCULO NUMERICO |  Ter 19:00 – 20:40
+Qui 20:55 – 22:35 |  Kleber Netto Fonseca |  
+  DCC010 |  COMPILADORES |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Renato Antonio Celso Ferreira |  
+  DCC053 |  COMPILADORES I |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Renato Antonio Celso Ferreira |  
+  DCC637 |  COMPUTAÇÃO E SOCIEDADE |  Qui 14:55 – 16:35 |  Antonio Alfredo Ferreira Loureiro |  
+  DCC637 |  COMPUTAÇÃO E SOCIEDADE |  Qui 19:00 – 20:40 |  Antonio Alfredo Ferreira Loureiro |  
+  DCC055 |  EMPREENDIMENTOS EM INFORMÁTICA |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Adriano Cesar Machado Pereira |  
+  DCC094 |  ENGENHARIA DE SOFTWARE |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Marco Tulio de Oliveira Valente |  
+  DCC094 |  ENGENHARIA DE SOFTWARE |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |  João Eduardo Montandon de Araujo |  
+  DCC094 |  ENGENHARIA DE SOFTWARE |  Seg 19:00 – 20:40
+Qua 19:00 – 20:40 |  Eduardo Magno Lages Fiugueiredo |  
+  DCC072 |  ENGENHARIA DE SOFTWARE II |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Andre Cavalcante Hora |  
+  DCC205 |  ESTRUTURAS DE DADOS |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Anisio Mendes Lacerda |  
+  DCC221 |  ESTRUTURAS DE DADOS |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Gisele Lobo Pappa |  
+  DCC205 |  ESTRUTURAS DE DADOS |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Marcio Costa Santos |  
+  DCC221 |  ESTRUTURAS DE DADOS |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Marcio Costa Santos |  
+  DCC221 |  ESTRUTURAS DE DADOS |  Ter 19:00 – 20:40
+Qui 19:00 – 20:40 |  Wagner Meira Junior |  
+  DCC636 |  ÉTICA NA COMPUTAÇÃO |  Ter 14:55 – 16:35 |  Fabricio Benevenuto de Souza |  
+  DCC636 |  ÉTICA NA COMPUTAÇÃO |  Ter 19:00 – 20:40 |  Fabricio Benevenuto de Souza |  
+  DCC220 |  FUNDAMENTOS DA INTERAÇÃO HUMANO-COMPUTADOR |  Sex 14:55 – 16:35 |  Raquel Oliveira Prates |  
+  DCC129 |  FUNDAMENTOS DA TEORIA DA COMPUTAÇÃO |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Mario Sergio Ferreira Alvim Junior |  
+  DCC129 |  FUNDAMENTOS DA TEORIA DA COMPUTAÇÃO |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |  Mario Sergio Ferreira Alvim Junior |  
+  DCC074 |  FUNDAMENTOS DE ARQUITETURA DE COMPUTADORES |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Omar Paranaiba Vilela Neto |  
+  ICE071 |  FUNDAMENTOS DE CIÊNCIA DE DADOS |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Lourenço Ribeiro Grossi Araujo |  
+  DCC641 |  FUNDAMENTOS DE SISTEMAS PARALELOS E DISTRIBUÍDOS |  Seg 13:00 – 14:40 |  Dorgival Olavo Guedes Neto |  
+  DCC082 |  FUNDAMENTOS ESTATÍTICOS DE CIÊNCIA DOS DADOS B |  Ter 09:25 – 11:05
+Qui 09:25 – 11:05 |  Renato Martins Assunção |  
+  UNI279 |  GESTÃO DE EMPRESAS JUNIORES I |  Sáb 09:20 – 11:00 |  Adriano Cesar Machado Pereira |  
+  DCC194 |  INTERAÇÃO HUMANO-COMPUTADOR |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Raquel Oliveira Prates |  
+  DCC017 |  INTRODUCAO A ARQUITETURA DE COMPUTADORES |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |  Daniel Fernandes Macedo |  
+  DCC011 |  INTRODUÇÃO A BANCO DE DADOS |  Seg 09:25 – 11:05
+Qua 09:25 – 11:05 |  Rodrygo Luis Teodoro Santos |  
+  DCC011 |  INTRODUÇÃO A BANCO DE DADOS |  Ter 19:00 – 20:40
+Qui 19:00 – 20:40 |  Washington Luiz Miranda da Cunha |  
+  DCC222 |  INTRODUÇÃO A BANCOS DE DADOS |  Seg 17:00 – 18:40
+Sex 19:00 – 20:40 |  Michele Amaral Brandao |  
+  DCC222 |  INTRODUÇÃO A BANCOS DE DADOS |  Seg 19:00 – 20:40
+Qua 19:00 – 20:40 |  Marcos Andre Gonçalves |  
+  DCC222 |  INTRODUÇÃO A BANCOS DE DADOS |  Seg 19:00 – 20:40
+Qua 19:00 – 20:40 |  Michele Amaral Brandao |  
+  DCC222 |  INTRODUÇÃO A BANCOS DE DADOS |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Clodoveu Augusto Davis Junior |  
+  DCC051 |  INTRODUÇÃO À CIÊNCIA DOS DADOS |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Heitor Soares Ramos Filho |  
+  DCC212 |  INTRODUÇÃO À CIÊNCIA DOS DADOS |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Heitor Soares Ramos Filho |  
+  DCC096 |  INTRODUÇÃO À COMPUTAÇÃO |  Sex 17:00 – 18:40 |  Mario Sergio Ferreira Alvim Junior |  
+  DCC096 |  INTRODUÇÃO À COMPUTAÇÃO |  Sex 17:00 – 18:40 |  Wagner Meira Junior |  
+  INU034 |  INTRODUÇÃO À ENGENHARIA DA COMPUTAÇÃO |  Sex 14:55 – 17:50 |  George Luiz Medeiros Teodoro |  
+  DCC601 |  INTRODUCAO A INFORMATICA |  Seg 19:00 – 22:30 |  Michele Amaral Brandao |  
+  DCC642 |  INTRODUÇÃO À INTELIGÊNCIA ARTIFICIAL |  Qua 13:00 – 14:40 |  Luiz Chaimowicz |  
+  DCC642 |  INTRODUÇÃO À INTELIGÊNCIA ARTIFICIAL |  Ter 17:00 – 18:40 |  Luiz Chaimowicz |  
+  DCC638 |  INTRODUÇÃO À LÓGICA COMPUTACIONAL |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Haniel Moreira Barbosa |  
+  DCC638 |  INTRODUÇÃO À LÓGICA COMPUTACIONAL |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Olga Nikolaevna Goussevskaia |  
+  DCC638 |  INTRODUÇÃO À LÓGICA COMPUTACIONAL |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |  Haniel Moreira Barbosa |  
+  ICE137 |  INTRODUÇÃO À MATEMÁTICA COMPUTACIONAL |  Seg 17:00 – 18:40 |  Denise Bulgarelli Duczmal |  
+  DCC208 |  INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES |  Seg 09:25 – 11:05
+Qua 09:25 – 11:05 |  Marcos Augusto dos Santos |  
+  DCC208 |  INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |  Jose Lopes de Siqueira Neto |  
+  DCC208 |  INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES |  Ter 19:00 – 20:40
+Qui 20:55 – 22:35 |    |  
+  DCC041 |  INTRODUÇÃO À ROBÓTICA |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Hector Ignacio Azpurua Perez Imaz |  
+  DCC218 |  INTRODUÇÃO A SISTEMAS COMPUTACIONAIS |  Qua 20:55 – 22:35
+Seg 19:00 – 20:40 |  Marcos Augusto Menezes Vieira |  
+  DCC114 |  INTRODUÇÃO AOS SISTEMAS LÓGICOS |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Luiz Filipe Menezes Vieira |  
+  DCC114 |  INTRODUÇÃO AOS SISTEMAS LÓGICOS |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Omar Paranaiba Vilela Neto |  
+  DCC024 |  LINGUAGENS DE PROGRAMACAO |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |  Fernando Magno Quintao Pereira |  
+  DCC024 |  LINGUAGENS DE PROGRAMACAO |  Seg 19:00 – 20:40
+Qua 19:00 – 20:40 |  João Eduardo Montandon de Araujo |  
+  DCC216 |  MATEMÁTICA DISCRETA |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |  Jeroen Antonius Maria Van de Graaf |  
+  DCC216 |  MATEMÁTICA DISCRETA |  Seg 19:00 – 20:40
+Qua 19:00 – 20:40 |  Jeroen Antonius Maria Van de Graaf |  
+  DCC216 |  MATEMÁTICA DISCRETA |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Gabriel de Morais Coutinho |  
+  DCC217 |  MATEMÁTICA DISCRETA PARA ENGENHARIA |    |  Leonardo Barbosa e Oliveira |  
+  DCC057 |  MINERACAO DE DADOS |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Wagner Meira Junior |  
+  ICE144 |  MINERAÇÃO DE DADOS |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Marcos Oliveira Prares |  
+  DCC046 |  MONOGRAFIA EM SISTEMAS DE INFORMAÇÃO I |    |  Adriano Cesar Machado Pereira |  
+  DCC073 |  MONOGRAFIA EM SISTEMAS DE INFORMAÇÃO II |    |  Pedro Olmo Stancioli Vaz de Melo |  
+  DCC006 |  ORGANIZAÇÃO DE COMPUTADORES I |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |  Daniel Fernandes Macedo |  
+  DCC006 |  ORGANIZAÇÃO DE COMPUTADORES I |  Seg 19:00 – 20:40
+Qua 19:00 – 20:40 |  Michele Nogueira Lima |  
+  DCC035 |  PESQUISA OPERACIONAL |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Cristiano Arbex Valle |  
+  DCC035 |  PESQUISA OPERACIONAL |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Cristiano Arbex Valle |  
+  DCC001 |  PROGRAMACAO DE COMPUTADORES |  Seg 09:25 – 11:05
+Qua 09:25 – 11:05 |  José Lopes de Siqueira Neto |  
+  DCC001 |  PROGRAMACAO DE COMPUTADORES |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |  Italo Fernando Scota Cunha |  
+  DCC001 |  PROGRAMACAO DE COMPUTADORES |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |  João Guilherme Maia de Menezes |  
+  DCC001 |  PROGRAMACAO DE COMPUTADORES |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |  Michele Nogueira Lima |  
+  DCC001 |  PROGRAMACAO DE COMPUTADORES |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Daniel Fernandes Macedo |  
+  DCC001 |  PROGRAMACAO DE COMPUTADORES |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  João Guilherme Maia de Menezes |  
+  DCC001 |  PROGRAMACAO DE COMPUTADORES |  Ter 19:00 – 20:40
+Qui 20:55 – 22:35 |    |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |    |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Ter 07:30 – 09:10
+Qui 07:30 – 09:10 |  Leonardo Barbosa e Oliveira |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Pedro Olmo Stancioli Vaz de Melo |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Washington Luiz Miranda da Cunha |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |    |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Clodoveu Augusto Davis Junior |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Lucas Nascimento Ferreira |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Adriano Alonso Veloso |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Ter 19:00 – 20:40
+Qui 19:00 – 20:40 |  Adriano Alonso Veloso |  
+  DCC203 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  Ter 20:55 – 22:35
+Qui 19:00 – 20:40 |  Kleber Netto Fonseca |  
+  DCC204 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  Ter 07:30 – 09:10
+Qui 07:30 – 09:10 |  Flavio Vinicius Diniz de Figueiredo |  
+  DCC204 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  Ter 07:30 – 09:10
+Qui 07:30 – 09:10 |  Thiago Ferreira de Noronha |  
+  DCC204 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Douglas Guimaraes Macharet |  
+  DCC204 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Thiago Ferreira de Noronha |  
+  DCC219 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Douglas Guimaraes Macharet |  
+  DCC219 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Luiz Chaimowicz |  
+  DCC219 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  Ter 19:00 – 20:40
+Qui 19:00 – 20:40 |  Hector Ignacio Azpurua Perez Imaz |  
+  DCC204 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  Ter 20:55 – 22:35
+Qui 19:00 – 20:40 |    |  
+  DCC604 |  PROJETO ORIENTADO EM COMPUTACAO I |    |  Gisele Lobo Pappa |  
+  DCC009 |  PROJETO ORIENTADO EM COMPUTACAO II |    |  Adriano Cesar Machado Pereira |  
+  DCC076 |  RECUPERAÇÃO DE INFORMAÇÃO |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Rodrygo Luis Teodoro Santos |  
+  DCC023 |  REDES DE COMPUTADORES |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |  Aldri Luiz dos Santos |  
+  DCC095 |  REDES DE COMPUTADORES |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Marcos Augusto Menezes Vieira |  
+  DCC023 |  REDES DE COMPUTADORES |  Seg 19:00 – 20:40
+Qua 20:55 – 22:35 |  Marcos Augusto Menezes Vieira |  
+  DCC095 |  REDES DE COMPUTADORES |  Seg 19:00 – 20:40
+Qua 19:00 – 20:40 |  Dorgival Olavo Guedes Neto |  
+  DCC605 |  SISTEMAS OPERACIONAIS |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |  George Luiz Medeiros Teodoro |  
+  DCC605 |  SISTEMAS OPERACIONAIS |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |  Italo Fernando Scota Cunha |  
+  DCC030 |  TCC: Aprendizado de Máquina e Inferência Causal |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Anisio Mendes Lacerda |  
+  DCC030 |  TCC: Aprendizado de Máquina Via Álgebra Linear e Otimização |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |    |  
+  DCC030 |  TCC: Aprendizado de Máquinas B |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |    |  
+  DCC030 |  TCC: Aprendizado Descritivo |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |  Renato Vimieiro |  
+  DCC030 |  TCC: Ciência de Dados Aplicada ao Futebol. |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |    |  
+  DCC030 |  TCC: Computação Quântica |  Ter 09:25 – 11:05
+Qui 09:25 – 11:05 |  Gabriel de Morais Coutinho |  
+  DCC030 |  TCC: Confiabilidade em Sistemas de Redes Distribuídos |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |  Aldri Luiz dos Santos |  
+  DCC030 |  TCC: Empreendimentos em Informática |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |    |  
+  DCC030 |  TCC: Fundamentos da Teoria da Computação |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |    |  
+  DCC030 |  TCC: Fundamentos Estatísticos de Ciência dos Dados B |  Ter 09:25 – 11:05
+Qui 09:25 – 11:05 |  Renato Martins Assunção |  
+  DCC030 |  TCC: Interação Humano-Computadores |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |    |  
+  DCC030 |  TCC: Manutenção e Evolução de Software |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Marco Tulio de Oliveira Valente |  
+  DCC030 |  TCC: Menores em Grafos |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Guilherme de Castro Mendes Gomes |  
+  DCC030 |  TCC: Métodos Quantitativos |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Jussara Marques de Almeida Gonçalves |  
+  DCC030 |  TCC: Mineração de Dados |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |    |  
+  DCC030 |  TCC: Processamento De Linguagem Natural Inteligente, Responsável e Sustentável |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |  Marcos Andre Gonçalves |  
+  DCC030 |  TCC: Projeto de Agentes de Inteligência Artificial |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Antonio Alfredo Ferreira Loureiro |  
+  DCC030 |  TCC: Proteção da Privacidade em Aprendizado de Máquina |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |  Frederico Gadelha Guimarães |  
+  DCC030 |  TCC: Recuperação de Informação |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Rodrygo Luis Teodoro Santos |  
+  DCC030 |  TCC: Redes sem fio |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |  Luiz Filipe Menezes Vieira |  
+  DCC030 |  TCC: Static Program Analysis |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |    |  
+  DCC030 |  TCC: Teste de Software |  Ter 19:00 – 20:40
+Qui 19:00 – 20:40 |  Andre Cavalcante Hora |  
+  DCC068 |  TEI I: Seminários Avançados em Compiladores (FLEX) |  Sex 14:00 – 15:40 |  Fernando Magno Quintao Pereira |  
+  DCC069 |  TEI II: Engenharia de Software Inteligente (FLEX) |  Qui 17:00 – 18:40 |  Eduardo Magno Lages Figueiredo |  
+  DCC069 |  TEI II: Métodos de Avaliação de Comunicabilidade (FLEX) |  Ter 19:00 – 20:40 |  Raquel Oliveira Prates |  
+  DCC069 |  TEI II: Seminários em Engenharia de Software |  Qui 19:00 – 20:40 |  Eduardo Magno Lages Figueiredo |  
+  DCC069 |  TEI II: Tópicos avançados de combinatória algébrica (FLEX) |  Ter 11:10 – 12:50 |  Gabriel de Morais Coutinho |  
+  DCC069 |  TEI II: Verificação Formal de Hardware (FLEX) |  Ter 19:00 – 20:40 |  Fernando Magno Quintao Pereira |  
+  DCC071 |  TEI IV: Aprendizado de Máquina e Inferência Causal |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |    |  
+  DCC071 |  TEI IV: Aprendizado de Máquina Via Álgebra Linear e Otimização |  Seg 13:00 – 14:40
+Qua 13:00 – 14:40 |    |  
+  DCC071 |  TEI IV: Aprendizado de Máquinas B |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |    |  
+  DCC071 |  TEI IV: Aprendizado Descritivo (FLEX) |  Ter 17:00 – 18:40
+Qui 17:00 – 18:40 |    |  
+  DCC071 |  TEI IV: Ciência de Dados Aplicada ao Futebol |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |    |  
+  DCC071 |  TEI IV: Computação Quântica |  Ter 09:25 – 11:05
+Qui 09:25 – 11:05 |  Gabriel de Morais Coutinho |  
+  DCC071 |  TEI IV: Confiabilidade em Sistemas de Redes Distribuídos (FLEX) |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |    |  
+  DCC071 |  TEI IV: Fundamentos de Ciência de Dados |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |    |  
+  DCC071 |  TEI IV: Manutenção e Evolução de Software (FLEX) |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |  Marco Tulio de Oliveira Valente |  
+  DCC071 |  TEI IV: Menores em Grafos (FLEX) |  Ter 13:00 – 14:40
+Qui 13:00 – 14:40 |  Guilherme |  
+  DCC071 |  TEI IV: Métodos Quantitativos (FLEX) |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |    |  
+  DCC071 |  TEI IV: Processamento De Linguagem Natural Inteligente, Responsável e Sustentável (FLEX) |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |    |  
+  DCC071 |  TEI IV: Projeto de Agentes de Inteligência Artificial (FLEX) |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |    |  
+  DCC071 |  TEI IV: Proteção da Privacidade em Aprendizado de Máquina (FLEX) |  Seg 17:00 – 18:40
+Qua 17:00 – 18:40 |    |  
+  DCC071 |  TEI IV: Redes sem fio (FLEX) |  Ter 14:55 – 16:35
+Qui 14:55 – 16:35 |    |  
+  DCC071 |  TEI IV: Static Program Analysis (FLEX) |  Seg 14:55 – 16:35
+Qua 14:55 – 16:35 |    |  
+  DCC089 |  TESTE DE SOFTWARE |  Ter 19:00 – 20:40
+Qui 19:00 – 20:40 |  Andre Cavalcante Hora |  
+        O Departamento

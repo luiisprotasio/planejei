@@ -1,0 +1,526 @@
+                               UNIVERSIDADE FEDERAL DE MINAS GERAIS
+                               Configuração Curricular
+                               Pró-reitoria de Graduação
+
+                                                                                    Relatório de percurso curricular
+
+Curso:                 MATEMÁTICA COMPUTACIONAL                                                              Versão curricular:        V-20251
+
+Identificador:         01-04                                                                                 Situação:                 Vigente
+
+
+Nome:                  BACHARELADO COM PERFIL EM MATEMÁTICA/NÚCLEO AVANÇADO/NÚCLEO GERAL
+
+
+
+
+Formação Complementar:               Não Possui                                                              Nome:       -
+
+
+
+
+Disponibilidade nas subdivisões do curso:
+
+                                                                                                                                                             É versão para vinculação
+                                                       Subdivisão de Curso                                                          Disponível                                             Modalidade Educacional
+                                                                                                                                                                 de ingressantes
+
+   02006PD001/Presencial/DIURNO                                                                                                         Sim                               Sim                       Presencial
+   02006PV002/Presencial/VESPERTINO/Bacharelado                                                                                         Sim                               Sim                       Presencial
+
+
+
+
+Regras gerais:
+
+            Número de semestres para integralização                   Matrícula no semestre                                                          Regras adicionais
+                                                                                                          Período para opção de                                                           Carga horária mínima para
+                                                                                                               vinculação         Pré-requisitos para opção de                                  integralização
+         Padrão             Mínimo            Máximo        Carga horária mínima   Carga horária máxima                                    vinculação                    Integralização
+
+            8                  6                  14                180                       -                    4                             -                              -                   2400
+
+
+
+
+                                                                                         RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                                 Página 1 de 10
+Pró-reitoria de Graduação
+Atividades acadêmicas e carga horária adicional por período
+
+
+
+   1º PERÍODO
+
+                                                                               Atividades acadêmicas obrigatórias no percurso
+                                                                                                           Conteúdo
+                                                                                      Carga Horária                                     Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                            variável
+                             Atividade Acadêmica                    Créditos                                                                                                   Pré-requisitos
+                                                                                                                                                Natureza
+                                                                               Teórica Prática    Total                         Grupo
+                                                                                                                                                do grupo             Atividades                 Adicionais
+
+      DIG - DCC203 - PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I       4         60        0          60      N                  22                OB                     -                         -
+      DIG - DCC638 - INTRODUÇÃO À LÓGICA COMPUTACIONAL                 4         60        0          60      N                  22                OB                     -                         -
+      DIG - ICE137 - INTRODUÇÃO À MATEMÁTICA COMPUTACIONAL             2         30        0          30      N                  22                OB                     -                         -
+      DIG - MAT001 - CALCULO DIFERENCIAL E INTEGRAL I                  6         90        0          90      N                  22                OB                     -                         -
+      DIG - MAT038 - GEOMETRIA ANALITICA E ALGEBRA LINEAR              4         60        0          60      N                  22                OB                     -                         -
+
+
+
+
+   2º PERÍODO
+
+                                                                               Atividades acadêmicas obrigatórias no percurso
+                                                                                                           Conteúdo
+                                                                                      Carga Horária                                     Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                            variável
+                             Atividade Acadêmica                    Créditos                                                                                                   Pré-requisitos
+                                                                                                                                                Natureza
+                                                                               Teórica Prática    Total                         Grupo
+                                                                                                                                                do grupo             Atividades                 Adicionais
+
+      DIG - DCC216 - MATEMÁTICA DISCRETA                               4         60        0          60      N                  22                OB                 DCC638                        -
+      DIG - DCC219 - PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II      4         45        15         60      N                  22                OB                 DCC203                        -
+      DIG - MAT034 - ÁLGEBRA A                                         4         60        0          60      N                  22                OB                     -                         -
+      DIG - MAT039 - CÁLCULO DIFERENCIAL E INTEGRAL II                 4         60        0          60      N                  22                OB                 MAT001                        -
+      DIG - MAT048 - ÁLGEBRA LINEAR I                                  4         60        0          60      N                  22                OB                 MAT038                        -
+
+
+
+
+   3º PERÍODO
+
+                                                                               Atividades acadêmicas obrigatórias no percurso
+                                                                                                           Conteúdo
+                                                                                      Carga Horária                                     Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                            variável
+                             Atividade Acadêmica                    Créditos                                                                                                   Pré-requisitos
+                                                                                                                                                Natureza
+                                                                               Teórica Prática    Total                         Grupo
+                                                                                                                                                do grupo             Atividades                 Adicionais
+
+      DIG - DCC221 - ESTRUTURAS DE DADOS                               4         45        15         60      N                  22                OB                 DCC219                        -
+      DIG - DCC639 - ÁLGEBRA LINEAR COMPUTACIONAL                      4         60        0          60      N                  22                OB                 MAT038                        -
+      DIG - EST032 - PROBABILIDADE                                     4         60        0          60      N                  22                OB                     -                         -
+
+                                                                                      RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                                Página 2 de 10
+Pró-reitoria de Graduação
+                                                                     Atividades acadêmicas obrigatórias no percurso
+                                                                                                 Conteúdo
+                                                                            Carga Horária                                     Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                  variável
+                                 Atividade Acadêmica      Créditos                                                                                                   Pré-requisitos
+                                                                                                                                      Natureza
+                                                                     Teórica Prática    Total                         Grupo
+                                                                                                                                      do grupo             Atividades                 Adicionais
+
+      DIG - MAT002 - CALCULO DIFERENCIAL E INTEGRAL III      4         60        0          60      N                  22                OB                 MAT039                        -
+      DIG - MAT015 - EQUAÇÕES DIFERENCIAIS A                 4         60        0          60      N                  22                OB                 MAT039                        -
+
+
+
+
+   4º PERÍODO
+
+                                                                     Atividades acadêmicas obrigatórias no percurso
+                                                                                                 Conteúdo
+                                                                            Carga Horária                                     Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                  variável
+                                 Atividade Acadêmica      Créditos                                                                                                   Pré-requisitos
+                                                                                                                                      Natureza
+                                                                     Teórica Prática    Total                         Grupo
+                                                                                                                                      do grupo             Atividades                 Adicionais
+
+      DIG - DCC051 - INTRODUÇÃO À CIÊNCIA DOS DADOS          4         45        15         60      N                  22                OB                 EST032                        -
+      DIG - DCC206 - ALGORITMOS I                            4         60        0          60      N                  22                OB                 DCC221                        -
+      DIG - DCC222 - INTRODUÇÃO A BANCOS DE DADOS            4         45        15         60      N                  22                OB                 DCC216                        -
+      DIG - MAT016 - EQUAÇÕES DIFERENCIAIS B                 4         60        0          60      N                  22                OB                     -                         -
+      DIG - MAT213 - ALGEBRA LINEAR II                       6         90        0          90      N                  22                OB                 MAT048                        -
+
+
+
+
+   5º PERÍODO
+
+                                                                     Atividades acadêmicas obrigatórias no percurso
+                                                                                                 Conteúdo
+                                                                            Carga Horária                                     Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                  variável
+                                 Atividade Acadêmica      Créditos                                                                                                   Pré-requisitos
+                                                                                                                                      Natureza
+                                                                     Teórica Prática    Total                         Grupo
+                                                                                                                                      do grupo             Atividades                 Adicionais
+
+      DIG - DCC035 - PESQUISA OPERACIONAL                    4         60        0          60      N                  22                OB                 DCC216                        -
+      DIG - MAT118 - VARIAVEL COMPLEXA                       4         60        0          60      N                  22                OB                 MAT002                        -
+      DIG - MAT234 - INTRODUCAO A TOPOLOGIA                  4         60        0          60      N                  22                OB                     -                         -
+      DIG - MAT243 - ANALISE I                               6         90        0          90      N                  22                OB                     -                         -
+
+
+
+
+                                                                            RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                      Página 3 de 10
+Pró-reitoria de Graduação
+   6º PERÍODO
+
+                                                                         Atividades acadêmicas obrigatórias no percurso
+                                                                                                     Conteúdo
+                                                                                Carga Horária                                     Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                      variável
+                             Atividade Acadêmica              Créditos                                                                                                  Pré-requisitos
+                                                                                                                                          Natureza
+                                                                         Teórica Prática    Total                         Grupo
+                                                                                                                                          do grupo             Atividades                Adicionais
+
+      DIG - MAT233 - ANEIS E MODULOS                              4        60        0          60      N                  22                OB                     -                        -
+      DIG - MAT235 - ALGEBRA LINEAR NUMERICA                      4        60        0          60      N                  22                OB                     -                        -
+
+
+
+
+                                                                                 Carga horária adicional do período
+
+     Grupo de Atividades:                              Carga Horária
+      Optativas                                        180
+
+
+
+
+   7º PERÍODO
+
+                                                                         Atividades acadêmicas obrigatórias no percurso
+                                                                                                     Conteúdo
+                                                                                Carga Horária                                     Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                      variável
+                             Atividade Acadêmica              Créditos                                                                                                  Pré-requisitos
+                                                                                                                                          Natureza
+                                                                         Teórica Prática    Total                         Grupo
+                                                                                                                                          do grupo             Atividades                Adicionais
+
+      DIG - MAT236 - EQUACOES DIFERENCIAIS NUMERICAS              4        60        0          60      N                  22                OB                     -                        -
+
+
+
+
+                                                                                 Carga horária adicional do período
+
+     Grupo de Atividades:                              Carga Horária
+      Núcleo Avançado                                  60
+      Núcleo Geral                                     60
+      Optativas                                        120
+
+
+
+
+                                                                                RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                         Página 4 de 10
+Pró-reitoria de Graduação
+   8º PERÍODO
+
+
+                                                                                               Carga horária adicional do período
+
+     Grupo de Atividades:                                           Carga Horária
+      Núcleo Avançado                                               120
+      Núcleo Geral                                                  60
+      Optativas                                                     120
+
+
+     Observações:
+     Não existem atividades acadêmicas cadastradas para o 8 período.
+
+
+
+
+Atividades de estágio curricular obrigatório
+
+      Observações:
+      Não existem atividades acadêmicas cadastradas.
+
+
+   Obs.: As atividades obrigatórias de Estágio Curricular Obrigatório com período sugerido serão listadas apenas em seus respectivos períodos, na seção 'Atividades acadêmicas e carga horária adicional por período'.
+
+
+
+Atividades optativas no percurso
+
+                                                                                         Atividades acadêmicas optativas no percurso
+                                                                                                                    Conteúdo
+                                                                                               Carga Horária                                    Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                                     variável
+                               Atividade Acadêmica                           Créditos                                                                                                  Pré-requisitos
+                                                                                                                                                        Natureza
+                                                                                        Teórica Prática    Total                       Grupo
+                                                                                                                                                        do grupo             Atividades                 Adicionais
+
+      DIG - DCC006 - ORGANIZAÇÃO DE COMPUTADORES I                              4         60        0          60      N                23                 OB                 DCC090                        -
+      DIG - DCC007 - ORGANIZAÇÃO DE COMPUTADORES II                             4         60        0          60      N                23                 OB                 DCC006                        -
+      DIG - DCC024 - LINGUAGENS DE PROGRAMACAO                                  4         60        0          60      N                23                 OB                 DCC221                        -
+      DIG - DCC027 - COMPUTAÇÃO GRÁFICA                                         4         60        0          60      N                23                 OB                     -                         -
+      DIG - DCC028 - INTELIGENCIA ARTIFICIAL                                    4         60        0          60      N                23                 OB                     -                         -
+      DIG - DCC029 - PROCESSAMENTOS DIGITAL DE IMAGENS                          4         60        0          60      N                23                 OB                     -                         -
+      DIG - DCC030 - TOPICOS EM CIENCIA DA COMPUTACAO                           4         60        0          60      S                23                 OB                     -                         -
+      DIG - DCC041 - INTRODUÇÃO À ROBÓTICA                                      4         60        0          60      N                23                 OB                     -                         -
+      DIG - DCC042 - ROBÓTICA MÓVEL                                             4         60        0          60      N                23                 OB                     -                         -
+
+                                                                                               RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                                        Página 5 de 10
+Pró-reitoria de Graduação
+                                                                                Atividades acadêmicas optativas no percurso
+                                                                                                           Conteúdo
+                                                                                      Carga Horária                                   Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                            variável
+                              Atividade Acadêmica                   Créditos                                                                                                 Pré-requisitos
+                                                                                                                                              Natureza
+                                                                               Teórica Prática    Total                       Grupo
+                                                                                                                                              do grupo             Atividades                 Adicionais
+
+      DIG - DCC043 - VISAO COMPUTACIONAL                               4         60        0          60      N                23                OB                 DCC129                        -
+      DIG - DCC053 - COMPILADORES I                                    4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC055 - EMPREENDIMENTOS EM INFORMÁTICA                    4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC057 - MINERACAO DE DADOS                                4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC058 - PROJETOS E CONCEITOS DE SISTEMAS PARALELOS E      4         60        0          60      N                                  OB
+                                                                                                                               23                                       -                         -
+      DISTRIBUÍDOS
+      DIG - DCC068 - TÓPICOS ESPECIAIS EM INFORMÁTICA I                1         15        0          15      S                23                OB                     -                         -
+      DIG - DCC069 - TÓPICOS ESPECIAIS EM INFORMÁTICA II               2         30        0          30      S                23                OB                     -                         -
+      DIG - DCC070 - TÓPICOS ESPECIAIS EM INFORMÁTICA III              3         45        0          45      S                23                OB                     -                         -
+      DIG - DCC071 - TÓPICOS ESPECIAIS EM INFORMÁTICA IV               4         60        0          60      S                23                OB                     -                         -
+      DIG - DCC072 - ENGENHARIA DE SOFTWARE II                         4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC074 - FUNDAMENTOS DE ARQUITETURA DE COMPUTADORES        4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC075 - FUNDAMENTOS DE SISTEMAS COMPUTACIONAIS            4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC076 - RECUPERAÇÃO DE INFORMAÇÃO                         4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC078 - BANCOS DE DADOS GEOGRÁFICOS                       4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC079 - BIOINFORMÁTICA                                    4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC090 - TEORIA DA INFORMAÇÃO                              4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC091 - FLUXO DE INFORMAÇÃO QUANTITATIVO                  4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC092 - MÉTODOS FORMAIS                                   4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC093 - SISTEMAS DE RECOMENDAÇÃO                          4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC094 - ENGENHARIA DE SOFTWARE                            4         45        15         60      N                23                OB             DCC222, DCC219                    -
+      DIG - DCC095 - REDES DE COMPUTADORES                             4         45        15         60      N                23                OB                     -                         -
+      DIG - DCC114 - INTRODUÇÃO AOS SISTEMAS LÓGICOS                   4         60        0          60      N                23                OB                 DCC638                        -
+      DIG - DCC129 - FUNDAMENTOS DA TEORIA DA COMPUTAÇÃO               4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC186 - ALGORITMOS PARA BIOINFORMÁTICA I                  4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC190 - BIBLIOTECAS DIGITAIS                              4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC191 - COMPUTAÇÃO NATURAL                                4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC192 - DESENVOLVIMENTO DE JOGOS DIGITAIS                 4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC193 - ENGENHARIA DE USABILIDADE                         4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC194 - INTERAÇÃO HUMANO-COMPUTADOR                       4         60        0          60      N                23                OB                     -                         -
+      DIG - DCC198 - REDES COMPLEXAS EM COMP.: MODELAGEM,              4         60        0          60      N                                  OB
+                                                                                                                               23                                       -                         -
+      ALGORITMOS E APLICAÇÕES
+      DIG - DCC199 - TEORIA DOS GRAFOS                                 4         60        0          60      N                23                OB                 DCC216                        -
+      DIG - DCC207 - ALGORITMOS II                                     4         60        0          60      N                23                OB                 DCC206                        -
+      DIG - DCC215 - HEURÍSTICAS E METAHEURÍSTICAS                     4         60        0          60      N                23                OB                     -                         -
+
+
+                                                                                      RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                              Página 6 de 10
+Pró-reitoria de Graduação
+                                                                                  Atividades acadêmicas optativas no percurso
+                                                                                                             Conteúdo
+                                                                                        Carga Horária                                   Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                              variável
+                                  Atividade Acadêmica                 Créditos                                                                                                  Pré-requisitos
+                                                                                                                                                Natureza
+                                                                                 Teórica Prática    Total                       Grupo
+                                                                                                                                                do grupo             Atividades                  Adicionais
+
+      DIG - DCC218 - INTRODUÇÃO A SISTEMAS COMPUTACIONAIS                4         60        0          60      N                23                OB                     -                          -
+      DIG - DCC223 - INTRODUÇÃO À SEGURANÇA COMPUTACIONAL                4         60        0          60      N                23                OB                     -                          -
+      DIG - DCC605 - SISTEMAS OPERACIONAIS                               4         60        0          60      N                23                OB                 DCC006                         -
+      DIG - DCC636 - ÉTICA NA COMPUTAÇÃO                                 2         30        0          30      N                23                OB                     -                          -
+      DIG - DCC637 - COMPUTAÇÃO E SOCIEDADE                              2         30        0          30      N                23                OB                     -                          -
+      DIG - DCC641 - FUNDAMENTOS DE SISTEMAS PARALELOS E                 2         30        0          30      N                                  OB
+                                                                                                                                 23                                       -                          -
+      DISTRIBUÍDOS
+      DIG - DCC642 - INTRODUÇÃO À INTELIGÊNCIA ARTIFICIAL                2         30        0          30      N                23                OB                     -                          -
+      DIG - ECN015 - ECONOMIA MATEMATICA                                 6         90        0          90      N                23                OB                     -                          -
+      DIG - ECN101 - ECONOMIA A I                                        4         60        0          60      N                23                OB                     -                          -
+      DIG - EST011 - ESTATÍSTICA MULTIVARIADA                            4         60        0          60      N                23                OB                     -                          -
+      DIG - EST028 - PROBABILIDADE II                                    6         90        0          90      N                23                OB                     -                          -
+      DIG - EST034 - ESTATISTICA GERAL                                   4         60        0          60      N                23                OB                     -                          -
+      DIG - EST035 - ANÁLISE DE REGRESSÃO                                4         60        0          60      N                23                OB                     -                          -
+      DIG - EST036 - PLANEJAMENTO DE EXPERIMENTOS                        4         60        0          60      N                23                OB                     -                          -
+      DIG - EST038 - MÉTODOS ESTATÍSTICOS DE PREVISÃO                    4         60        0          60      N                23                OB                     -                          -
+      DIG - EST039 - PROCESSOS ESTOCÁSTICOS                              4         60        0          60      N                23                OB                     -                          -
+      DIG - EST055 - INFERENCIA                                          4         60        0          60      N                23                OB                     -                          -
+      DIG - EST079 - MODELOS LINEARES GENERALIZADOS                      4         60        0          60      N                23                OB                     -                          -
+      DIG - EST080 - ESTATÍSTICA NÃO PARAMÉTRICA                         4         60        0          60      N                23                OB                     -                          -
+      DIG - EST082 - INICIACAO A ESTATISTICA                             4         60        0          60      N                23                OB                     -                          -
+      DIG - EST088 - INFERÊNCIA ESTATÍSTICA COM ABORDAGEM BAYESIANA      4         60        0          60      N                23                OB                     -                          -
+      DIG - EST171 - TOPICOS EM ESTATISTICA                              4         60        0          60      S                23                OB                     -                          -
+      DIG - EST230 - PROBABILIDADE                                       6         90        0          90      N                23                OB                     -                          -
+      DIG - EST231 - INFERÊNCIA CLÁSSICA                                 4         60        0          60      N                23                OB                     -                          -
+      DIG - FIS034 - MECANICA I                                          4         60        0          60      N                23                OB                     -                          -
+      DIG - FIS036 - MECANICA II                                         4         60        0          60      N                23                OB                     -                          -
+      DIG - FIS037 - ELETROMAGNETISMO I                                  4         60        0          60      N                23                OB                     -                          -
+      DIG - FIS065 - FUNDAMENTOS DE MECANICA                             4         60        0          60      N                23                OB                     -                          -
+      DIG - FIS069 - FUNDAMENTOS DE ELETROMAGNETISMO                     4         60        0          60      N                23                OB                     -                          -
+      DIG - FIS073 - INTRODUCAO A FISICA QUANTICA                        4         60        0          60      N                23                OB                  FIS086                        -
+      DIG - FIS086 - FUNDAMENTOS DE OSCILAÇÕES,ONDAS E ÓPTICA            4         60        0          60      N                23                OB                  FIS069                        -
+      DIG - FIS088 - FUNDAMENTOS DE FÍSICA QUÂNTICA                      2         30        0          30      N                23                OB                  FIS069                        -
+      DIG - FIS120 - FISICA QUANTICA I                                   4         60        0          60      N                23                OB                     -                          -
+
+
+                                                                                        RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                                 Página 7 de 10
+Pró-reitoria de Graduação
+                                                                                Atividades acadêmicas optativas no percurso
+                                                                                                           Conteúdo
+                                                                                      Carga Horária                                   Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                            variável
+                               Atividade Acadêmica                  Créditos                                                                                                  Pré-requisitos
+                                                                                                                                              Natureza
+                                                                               Teórica Prática    Total                       Grupo
+                                                                                                                                              do grupo             Atividades                  Adicionais
+
+      DIG - FIS126 - TERMODINAMICA                                     4         60        0          60      N                23                OB                     -                          -
+      DIG - FIS151 - FÍSICA EXPERIMENTAL BÁSICA: MECÂNICA              2         0         30         30      N                23                OB                     -                          -
+      DIG - FIS152 - FUNDAMENTOS DE MECÂNICA DOS FLUIDOS E             2         30        0          30      N                                  OB
+                                                                                                                               23                                    FIS065                        -
+      TERMODINÂMICA
+      DIG - FIS153 - FÍSICA EXPERIMENTAL BÁSICA: ELETROMAGNETISMO      2         0         30         30      N                23                OB                  FIS065                        -
+      DIG - FIS154 - FÍSICA EXPERIMENTAL BÁSICA: TERMODINÂMICA         2         0         30         30      N                23                OB                  FIS151                        -
+      DIG - FIS155 - FÍSICA EXPERIMENTAL BÁSICA - ONDAS E ÓPTICA       2         0         30         30      N                23                OB              FIS151, FIS069                    -
+      DIG - ICB001 - BASES ECOLÓGICAS PARA O DESENVOLVIMENTO           2         30        0          30      N                                  OB
+                                                                                                                               23                                       -                          -
+      SUSTENTÁVEL
+      PGG - ICE047 - PARTICIPAÇÃO EM EMPRESA JÚNIOR I                  1         0         15         15      S                 9                OB                     -                          -
+      PGG - ICE052 - PARTICIPAÇÃO EM EMPRESA JÚNIOR II                 2         0         30         30      S                 9                OB                     -                          -
+      PGG - ICE053 - MONITORIA I                                       2         0         30         30      S                 9                OB                     -                          -
+      PGG - ICE054 - MONITORIA II                                      4         0         60         60      S                 9                OB                     -                          -
+      PGG - ICE067 - REPRESENTAÇÃO EM ÓRGÃOS COLEGIADOS                1         0         15         15      S                 9                OB                     -                          -
+      PGG - ICE068 - PARTICIPAÇÃO EM EVENTOS I                         1         0         15         15      S                 9                OB                     -                          -
+      PJG - ICE075 - INICIAÇÃO CIENTÍFICA                              4         0         60         60      S                 9                OB                     -                          -
+      DIG - ICE144 - MINERAÇÃO DE DADOS                                4         45        15         60      N                23                OB                     -                          -
+      DIG - ICE147 - APRENDIZADO DE MÁQUINA SUPERVISIONADO             4         45        15         60      N                23                OB                     -                          -
+      DIG - ICE148 - APRENDIZADO DE MÁQUINA NÃO SUPERVISIONADO         4         45        15         60      N                23                OB                     -                          -
+      EVG - ICE156 - PARTICIPAÇÃO EM ATIVIDADES DE EXTENSÃO I          1         0         15         15      S                 9                OB                     -                          -
+      PGG - ICE157 - PARTICIPAÇÃO EM ATIVIDADE DE EXTENSÃO II          2         0         30         30      S                 9                OB                     -                          -
+      PGG - ICE158 - PARTICIPAÇÃO EM ATIVIDADE DE EXTENSÃO III         3         0         45         45      S                 9                OB                     -                          -
+      PGG - ICE159 - PARTICIPAÇÃO EM ATIVIDADE DE EXTENSÃO IV          4         0         60         60      S                 9                OB                     -                          -
+      DIG - ICE160 - FORMAÇÃO AVANÇADA I                               1         15        0          15      S                 8                OB                     -                          -
+      DIG - ICE161 - FORMAÇÃO AVANÇADA II                              2         30        0          30      S                 8                OB                     -                          -
+      DIG - ICE162 - FORMAÇÃO AVANÇADA III                             3         45        0          45      S                 8                OB                     -                          -
+      DIG - ICE163 - FORMAÇÃO AVANÇADA IV                              4         60        0          60      S                 8                OB                     -                          -
+      ETG - ICE173 - ESTÁGIO                                           4         0         60         60      S                 9                OB                     -                          -
+      PGG - ICE174 - DISCUSSÕES TEMÁTICAS                              1         0         15         15      S                 9                OB                     -                          -
+      DIG - ICE175 - TÓPICOS EM MATEMÁTICA COMPUTACIONAL I             1         15        0          15      S                23                OB                     -                          -
+      DIG - ICE176 - TÓPICOS EM MATEMÁTICA COMPUTACIONAL II            2         30        0          30      S                23                OB                     -                          -
+      DIG - ICE177 - TÓPICOS EM MATEMÁTICA COMPUTACIONAL III           3         45        0          45      S                23                OB                     -                          -
+      DIG - ICE178 - TÓPICOS EM MATEMÁTICA COMPUTACIONAL IV            4         60        0          60      S                23                OB                     -                          -
+      DIG - LET223 - FUNDAMENTOS DE LIBRAS                             4         60        0          60      N                23                OB                     -                          -
+      DIG - MAT033 - TOPICOS EM MATEMATICA A                           4         60        0          60      S                23                OB                     -                          -
+
+
+                                                                                      RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                               Página 8 de 10
+Pró-reitoria de Graduação
+                                                                                                   Atividades acadêmicas optativas no percurso
+                                                                                                                                Conteúdo
+                                                                                                         Carga Horária                                            Grupo(s) de atividades ao(s) qual(quais) pertence
+                                                                                                                                 variável
+                                   Atividade Acadêmica                               Créditos                                                                                                              Pré-requisitos
+                                                                                                                                                                          Natureza
+                                                                                                  Teórica Prática      Total                            Grupo
+                                                                                                                                                                          do grupo              Atividades                   Adicionais
+
+      DIG - MAT037 - TOPICOS EM MATEMATICA B                                            6           90           0       90        S                      23                 OB                     -                            -
+      DIG - MAT041 - TOPICOS EM MATEMATICA COMPUTACIONAL                                4           60           0       60        S                      23                 OB                     -                            -
+      DIG - MAT047 - ANÁLISE COMBINATÓRIA                                               4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT087 - TÓPICOS EM MOBILIDADE ACADÊMICA A                                  2           30           0       30        S                      23                 OB                     -                            -
+      DIG - MAT088 - TÓPICOS EM MOBILIDADE ACADÊMICA B                                  4           60           0       60        S                      23                 OB                     -                            -
+      DIG - MAT232 - GRUPOS E CORPOS                                                    4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT237 - TEORIA DOS NUMEROS                                                 4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT238 - INTRODUÇÃO ÀS CURVAS ALGÉBRICAS                                    4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT239 - INTRODUCAO A TEORIA DA MEDIDA                                      4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT240 - INTRODUCAO A PROBABILIDADE                                         4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT241 - FORMAS DIFERENCIAIS EM VARIEDADES                                  4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT242 - INTRODUCAO A ANALISE FUNCIONAL                                     4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT244 - INTRODUCAO A GEOMETRIA DIFERENCIAL                                 4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT245 - ANALISE II                                                         4           60           0       60        N                      23                 OB                   MAT243                         -
+      DIG - MAT246 - INTROD. EQUACOES DIFERENCIAIS ORDINARIAS                           4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT247 - INTROD. EQUACOES DIFERENCIAIS PARCIAIS                             4           60           0       60        N                      23                 OB                     -                            -
+      DIG - MAT248 - GEOMETRIA MODERNA                                                  4           60           0       60        N                      23                 OB                     -                            -
+
+
+
+Quadro de integralização
+
+                                                                                                                                                   Carga horária em
+                                       Carga horária de                                                                                                                      Carga horária em           Carga horária em
+                                                                 Carga horária em        Carga horária em            Carga horária em estágio   atividades de formação                                                              Total (Carga
+              Semestres              matrícula por semestre                                                                                                               atividades de formação     atividades de formação
+                                                              atividades obrigatórias   atividades optativas               obrigatório               complementar                                                                 horária mínima
+                                                                                                                                                                           complementar aberta                livre
+                                                                                                                                                    preestabelecida                                                                     para
+                                                                                                                                                                                                                                  integralização)
+     Mínimo     Padrão      Máximo     Mínima     Máxima        Mínima      Máxima       Mínima          Máxima        Mínima       Máxima       Mínima         Máxima      Mínima       Máxima         Mínima        Máxima
+
+        6          8          14        180          -           1680        1680           600            660            0            0            0             0           0             0              60          120             2400
+
+
+
+
+Grupos de atividades
+
+
+
+
+                                                                                                         RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                                                             Página 9 de 10
+Pró-reitoria de Graduação
+                            Grupo                                                                     Propriedades do grupo não predefinido                   Carga Horária                Regras
+                                                         Natureza
+                                                                    Natureza
+                                                            no                 Predef.                                       Permite atividades
+                                                                    do Grupo
+         Identificador                 Nome              percurso                        Tipo de formação                                                    Mínima   Máxima   Pré-requisitos       Integralização
+                                                                                                                Do próprio curso       Do próprio percurso
+
+              11                   Núcleo Geral            OB         OB        Não           Livre                   Não                         Não          60      120           -                     -
+              22                    Obrigatórias           OB         OB        Sim             -                        -                         -          1680     1680          -                     -
+              29                      Optativas            OB         OB        Sim             -                        -                         -          600      660           -                     -
+               9             Atividades Complementares     OP         OP        Sim             -                        -                         -           -       240           -                     -
+               8                 Núcleo Avançado           OP         OP        Sim             -                        -                         -           -       120           -                     -
+              23                  Optativas Gerais         OB         OB        Sim             -                        -                         -          180      660           -                     -
+
+
+
+Tipos de atividades
+
+                   Código                                                                                    Descrição
+   DIG                       DISCIPLINA GRADUAÇÃO
+   PGG                       PROGRAMA
+   PJG                       PROJETO
+   EVG                       EVENTO
+   ETG                       ESTÁGIO
+
+
+
+
+Regras curriculares
+  Não há regras curriculares.
+
+
+
+
+                                                                                RELATÓRIO DE PERCURSO CURRICULAR
+
+24/05/2025 01.46.03                                                                                                                                                                             Página 10 de 10
+Pró-reitoria de Graduação
+

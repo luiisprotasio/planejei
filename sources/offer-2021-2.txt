@@ -1,0 +1,140 @@
+Oferta de disciplinas – 2º semestre de 2021
+ 13 de setembro de 2021  / Oferta de disciplinas / Por    Luciana    
+   COD | Disciplina | Turma | CL | Tipo | Horário | Prof | 
+DCC639 | Algebra Linear Computacional | CC / MC | OB | 1-OBG | 3a e 5a – 17:00/18:40 | Erickson | 
+DCC639 | Algebra Linear Computacional | SI | OB | 1-OBG | 3a e 5a – 17:00/18:40 | F. Murai | 
+DCC831 | Algoritmos de Aprendizado Profundo | PG | OP | 3-PG-OP | 3a e 5a – 09:25/11:05 | F. Murai | 
+DCC030/049/831 | Algoritmos exatos exponenciais e complexidade parametrizada | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a – 17:00/18:40 | Vinícius | 
+DCC206 | Algoritmos I | CC/MC | OB | 1-OBG | 3a e 5a – 14:55/16:35 | Jussara | 
+DCC206 | Algoritmos I | SI | OB | 1-OBG | 3a e 5a – 19:00/20:40 | Olga | 
+DCC207 | Algoritmos II | CC/SI/MC | OB/OP | 1-OBG | 3a e 5a – 14:55/16:35 | R. Vimieiro | 
+DCC187/030 | Algoritmos para Bioinformática II | CC/SI/MC/PGBio | OP | 4-Flex | 3a e 5a – 14:55/16:35 | M.A. Santos | 
+DCC909 | Ambientes de Computação | PG – BIO | OB | 2-PG-OB | 2a e 4a – 14:55/16:35 | R. Minardi | 
+DCC033 | Análise Numérica | ECA(Not)/ES(Not) | OB | 1-OBG | 3a – 19:00/20:40 e 5a – 20:55/22:35 | PS (Jailton) | 
+DCC033 | Análise Numérica | EE/EST | OB/OP | 1-OBG | 3a e 5a – 09:25/11:05 | Frederico | 
+DCC033 | Análise Numérica | ECA | OB | 1-OBG | 3a e 5a – 14:55/16:35 | Alexandre | 
+DCC033 | Análise Numérica | Eaero / EST | OB | 1-OBG | 3a e 5a – 14:55/16:35 | Löic | 
+DCC030/049/831 | Aprendizado Profundo para Processamento de Linguagem Natural | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 19:00/20:40 | A. Veloso | 
+ICE035 | Atividades Práticas Integradoras | Sistemas Informação | OB | 1-OBG |  | A. César | 
+DCC030/049/831 | Bancos de Dados Geográficos | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 14:55/16:35 | Clodoveu | 
+DCC030/049/831 | Bioinformática | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a – 13:00/14:40 | R. Minardi | 
+DCC034 | Cálculo Numérico | Ciclo Básico | OB | 1-OBG | 3a e 5a – 07:30/09:10 | Ana Paula | 
+DCC034 | Cálculo Numérico | Ciclo Básico | OB | 1-OBG | 3a e 5a – 09:25/11:05 | C. Arbex | 
+DCC034 | Cálculo Numérico | Ciclo Básico | OB | 1-OBG | 3a e 5a – 09:25/11:05 | Löic | 
+DCC034 | Cálculo Numérico | Ciclo Básico | OB | 1-OBG | 3a e 5a – 13:00/14:40 | Ana Paula | 
+DCC034 | Cálculo Numérico | Ciclo Básico | OB | 1-OBG | 3a e 5a – 13:00/14:40 | Frederico | 
+DCC034 | Cálculo Numérico | Ciclo Básico | OB | 1-OBG | 3a e 5a – 13:00/14:40 | M.A. Santos | 
+DCC030/049/831 | Cibersegurança | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a – 13:00/14:40 | Leonardo | 
+DCC010 /053 | Compiladores/Compiladores I | CC/SI/EE | OB/OP | 1-OBG | 3a e 5a – 14:55/16:35 | Mariza | 
+DCC637 | Computação e Sociedade | CC | OB | 1-OBG | 5a – 14:55/16:35 | Berthier | 
+DCC637 | Computação e Sociedade | SI | OB | 1-OBG | 5a – 19:00/20:40 | Berthier | 
+DCC027 | Computação Gráfica | CA/CC/MC/SI | OB/OP | 1-OBG | 3a e 5a – 19:00/20:40 | R. Ferreira | 
+DCC030/049/831 | Confiabilidade em Sistemas de Redes Distribuídos | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 19:00/20:40 | Aldri | 
+DCC030/049/831 | Cyberscurity Data Science | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 17:00/18:40 | Michele | 
+DCC055/030/049 | Empreendimentos em Informática | CC/SI/MC | OP | 5-OP | 3a e 5a – 17:00/18:40 | A. César | 
+DCC603 | Engenharia de Software | CC/EE/EP/MC | OB/OP | 1-OBG | 2a e 4a – 14:55/16:35 | M. Túlio | 
+DCC603 | Engenharia de Software | SI/ECA(Not) | OB/OP | 1-OBG | 2a e 4a – 17:00/18:40 | Eduardo | 
+DCC072 | Engenharia de Software II | SI/CC | OB/OP | 1-OBG | 2a e 4a – 17:00/18:40 | André | 
+DCC193/030 | Engenharia de Usabilidade | CC/SI/MC | OP | 5-OP | 3a e 5a – 09:25/11:05 | Clarindo | 
+DCC904 | Estágio em Docência I | PG | OP | 2-PG-OB |  | William | 
+DCC905 | Estágio em Docência II | PG | OP | 2-PG-OB |  | William | 
+DCC205 | Estruturas de Dados | ES/ECA(Not) | OB/OP | 1-OBG | 3a – 20:55/22:35 e 5a – 19:00/20:40 | Gisele | 
+DCC205 | Estruturas de Dados | CC | OB | 1-OBG | 3a e 5a – 14:55/16:35 | Wagner | 
+DCC205 | Estruturas de Dados | SI | OB | 1-OBG | 3a e 5a – 19:00/20:40 | Gisele | 
+DCC636 | Ética na Computação | CC | OB | 1-OBG | 3a – 14:55/16:35 | F. Benevenuto | 
+DCC636 | Ética na Computação | SI | OB | 1-OBG | 3a – 19:00/20:40 | F. Benevenuto | 
+DCC030/049/831 | Finanças quantitativas e gerenciamento de risco | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 19:00/20:40 | C. Arbex | 
+DCC851 | Fundamentos da Engenharia Semiótica | PG | OP | 3-PG-OP | 2a 17:00/18:40 | R. Prates | 
+DCC129 | Fundamentos da Teoria da Computação | CC/MC/EE/SI/ES/PG | OB/OP | 1-OBG | 3a e 5a – 14:55/16:35 | M. Sérgio | 
+DCC129 | Fundamentos da Teoria da Computação | CC/MC/SI | OB/OP | 1-OBG | 3a e 5a – 17:00/18:40 | M. Sérgio | 
+DCC044 | Fundamentos de Sistemas de Informação | SI | OB | 1-OBG | 4a – 17:00/18:40 | Jussara | 
+DCC641 | Fundamentos de Sistemas Paralelos e Distribuídos | CC / MC | OB/OP | 1-OBG | 2a 13:00 as 14:40 | Dorgival | 
+DCC030/049 | Gestão de Equipes | CC/SI/MC | OP | 5-OP | 2a e 4a 19:00/20:40 | Martín | 
+DCC215/049/831 | Heurísticas e Metaheurísticas | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 19:00/20:40 | Thiago | 
+DCC194 | Interação Humano Computador | SI/CC | OB/OP | 1-OBG | 3a e 5a – 17:00/18:40 | R. Prates | 
+DCC638 | Intr. Lógica Computacional | SI | OB | 1-OBG | 2a e 4a – 19:00/20:40 | R. Vimieiro | 
+DCC638 | Intr. Lógica Computacional | CC / MC | OB | 1-OBG | 2a e 4a – 17:00/18:40 | Olga | 
+DCC011 | Introdução a Bancos de Dados | CC/MC | OB | 1-OBG | 2a e 4a – 13:00/14:40 | Rodrygo | 
+DCC011 | Introdução a Bancos de Dados | ECA/EE/EP/EST | OP | 1-OBG | 3a e 5a – 09:25/11:05 | Clodoveu | 
+DCC011 | Introdução a Bancos de Dados | SI | OB | 1-OBG | 3a e 5a – 17:00/18:40 | M. André | 
+DCC050 | Introdução à Ciência da Computação | CC | OB | 1-OBG | 2a – 14:55/16:35 | Wagner | 
+DCC212/049 | Introdução à Ciência dos Dados | CC/MC/SI | OB | 1-OBG | 2a e 4a – 14:55/16:35 | Flávio | 
+DCC030/049 | Introdução à Computação Visual | CC/SI/MC | OP | 5-OP | 2a e 4a 17:00/18:40 | Erickson | 
+DCC601 | Introdução à Informática (Novo Conteúdo) | Biblioteconomia | OB | 1-OBG | 6a – 07:30/11:10 | Leonardo | 
+DCC642/069 | Introdução à Inteligência Artificial | CC/SI/MC | OB | 1-OBG | 4a 13:00 as 14:40 | L. Chaimowicz | 
+DCC208 | Introdução à Programação de Computadores | EST | OB | 1-OBG | 2a e 4a – 07:30/09:10 | Ítalo | 
+DCC208 | Introdução à Programação de Computadores | FIS | OB | 1-OBG | 2a e 4a – 13:00/14:40 | J. Guilherme | 
+DCC030/049 | Introdução à Prototipagem Rápida | CC/SI/MC | OP | 5-OP | 3a e 5a – 17:00/18:40 | Daniel | 
+DCC114 | Introdução aos Sistemas Lógicos | CC/MC | OB/OP | 1-OBG | 2a e 4a – 17:00/18:40 | Gilberto | 
+DCC114 | Introdução aos Sistemas Lógicos | SI | OB | 1-OBG | 2a e 6a – 19:00/20:40 | Michele | 
+DCC024 | Linguagens de Programação | CC | OB | 1-OBG | 2a e 4a – 13:00/14:40 | Haniel | 
+DCC024 | Linguagens de Programação | SI/EE | OB/OP | 1-OBG | 2a e 4a – 19:00/20:40 | Haniel | 
+DCC216 | Matemática Discreta | CC | OB | 1-OBG | 2a e 4a – 13:00/14:40 | A. Loureiro | 
+DCC216 | Matemática Discreta | MC/EST(OP) | OB | 1-OBG | 2a e 4a – 13:00/14:40 | Jeroen | 
+DCC216 | Matemática Discreta | SI | OB | 1-OBG | 2a e 4a – 19:00/20:40 | Jeroen | 
+DCC057/917 | Mineração de Dados | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a 19:00/20:40 | Wagner | 
+DCC030/049/831 | Modularidade | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 13:00/14:40 | Mariza | 
+DCC046 | Monografia em Sistemas de Informação | SI | OB | 1-OBG |  | A. César | 
+DCC073 | Monografia em Sistemas de Informação II | SI | OB | 1-OBG |  | A. César | 
+DCC030/049/831 | Nanocomputação | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a – 09:25/11:05 | Omar | 
+DCC006 | Organização de Computadores I | SI | OB | 1-OBG | 2a e 4a – 19:00/20:40 | L. Filipe | 
+DCC006/017 | Organização de Computadores I/Intro. à Arq. de Comp. | CC/EE | OB/OP | 1-OBG | 2a e 4a – 13:00/14:40 | Omar | 
+DCC831 | Pattern Recognition for Earth Observation | PG | OP | 3-PG-OP | 2a e 4a – 09:25/11:05 | Jefersson | 
+DCC035 | Pesquisa Operacional | CC/MC | OB | 1-OBG | 3a e 5a – 17:00/18:40 | Phablo | 
+DCC030/049 | Prática em Desenvolvimento de Software | CC/SI | OP | 5-OP | 2a e 4a 17:00/18:40 | M. Túlio | 
+DCC030/049/831 | Processamento de dados massivos | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a – 14:55/16:35 | Dorgival | 
+DCC001 | Programação de Computadores | Ciclo Básico | OB | 1-OBG | 2a e 4a – 09:25/11:05 | J. Siqueira | 
+DCC001 | Programação de Computadores | Ciclo Básico | OB | 1-OBG | 2a e 4a – 13:00/14:40 | Helton | 
+DCC001 | Programação de Computadores | Ciclo Básico | OB | 1-OBG | 2a e 4a – 13:00/14:40 | William | 
+DCC001 | Programação de Computadores | Ciclo Básico | OB | 1-OBG | 2a e 4a – 14:55/16:35 | Helton | 
+DCC001 | Programação de Computadores | Ciclo Básico | OB | 1-OBG | 2a e 4a – 14:55/16:35 | J. Siqueira | 
+DCC001 | Programação de Computadores (IPC) | Ciclo Básico | OB | 1-OBG | 2a e 4a – 13:00/14:40 | Jefersson | 
+DCC001/DCC208 | Programação de Computadores (IPC) | MAT(Not)/Fis{Not) | OB | 1-OBG | 3a – 19:00/20:40 e 5a – 20:55/22:35 | J. Guilherme | 
+DCC203 | Programação e Desenvolvimento de Software I | ES/ECA(Not) | OB | 1-OBG | 3a – 20:55/22:35 e 5a – 19:00/20:40 | Pedro | 
+DCC203 | Programação e Desenvolvimento de Software I | EE | OB | 1-OBG | 3a e 5a – 07:30/09:10 | F. Benevenuto | 
+DCC203 | Programação e Desenvolvimento de Software I | EP | OB | 1-OBG | 3a e 5a – 13:00/14:40 | A. Veloso | 
+DCC203 | Programação e Desenvolvimento de Software I | ECA/MC | OB | 1-OBG | 3a e 5a – 13:00/14:40 | Heitor | 
+DCC203 | Programação e Desenvolvimento de Software I | CC | OB | 1-OBG | 3a e 5a – 14:55/16:35 | Heitor | 
+DCC203 | Programação e Desenvolvimento de Software I | SI | OB | 1-OBG | 3a e 5a – 19:00/20:40 | Pedro | 
+DCC204 | Programação e Desenvolvimento de Software II | ES/ECA(Not) | OB | 1-OBG | 3a – 20:55/22:35 e 5a – 19:00/20:40 | PS (Jailton) | 
+DCC204 | Programação e Desenvolvimento de Software II | EE | OB | 1-OBG | 3a e 5a – 07:30/09:10 | Fernando | 
+DCC204 | Programação e Desenvolvimento de Software II | EP | OB | 1-OBG | 3a e 5a – 13:00/14:40 | Douglas | 
+DCC204 | Programação e Desenvolvimento de Software II | ECA/MC | OB | 1-OBG | 3a e 5a – 13:00/14:40 | Fernando | 
+DCC204 | Programação e Desenvolvimento de Software II | CC | OB | 1-OBG | 3a e 5a – 14:55/16:35 | Thiago | 
+DCC204 | Programação e Desenvolvimento de Software II | SI | OB | 1-OBG | 3a e 5a – 19:00/20:40 | Douglas | 
+DCC831 | Programação Estocástica: Modelagem, Aplicações e Algoritmos | PG | OP | 3-PG-OP | 3a e 5a – 17:00/18:40 | Alexandre | 
+DCC030/049/831 | Programação Paralela | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a – 11:10/12:50 | George | 
+DCC865 | Projeto e Análise de Algoritmos | PG | OB | 2-PG-OB | 2a e 4a – 13:00/14:40 | Phablo | 
+DCC865 | Projeto e Análise de Algoritmos | PG | OB | 2-PG-OB | 2a e 4a – 13:00/14:40 | Vinícius | 
+DCC604 | Projeto Orientado I | Computação | OB | 1-OBG |  | A. Loureiro | 
+DCC009 | Projeto Orientado II | Computação | OB | 1-OBG |  | A. Loureiro | 
+DCC030/049/831 | Recuperação de Informação Musical | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 17:00/18:40 | Flávio | 
+DCC023 | Redes de Computadores | ECA(Not)/ES | OB | 1-OBG | 2a – 19:00/20:40 e 4a – 20:55/22:35 | Ítalo | 
+DCC023 | Redes de Computadores | ECA | OB | 1-OBG | 2a e 4a – 13:00/14:40 | L. Filipe | 
+DCC023 | Redes de Computadores | CC/MC | OB/OP | 1-OBG | 2a e 4a – 14:55/16:35 | M.A. Vieira | 
+DCC023 | Redes de Computadores | SI | OB | 1-OBG | 2a e 4a – 19:00/20:40 | Aldri | 
+DCC030/049/831 | Reutilização de Software | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a – 14:55/16:35 | Eduardo | 
+DCC042/049/831 | Robótica Móvel | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a – 14:55/16:35 | Douglas | 
+DCC831 | Seminarios Avancados em Recuperação de Informaçao e Computação Social | PG | OP | 3-PG-OP | 3a e 5a – 9:25/11:05 | M. André | 
+DCC831 | Seminários Avançados sobre Desinformação e Ódio nas Plataformas Digitais | PG | OP | 3-PG-OP | 3a e 5a – 13:00/14:40 | Fabrício Benevenuto/ Fabrício Murai | 
+DCC030/049/831 | Sistemas de Informação Biomédicos | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 14:55/16:35 | Sérgio | 
+DCC030/049/831 | Sistemas de Recomendação | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a – 09:25/11:05 | Rodrygo | 
+DCC605 | Sistemas Operacionais | CC/ECA/EE/MC | OB/OP | 1-OBG | 2a e 4a – 13:00/14:40 | George | 
+DCC605 | Sistemas Operacionais | SI/ES(Not)/ECA | OB/OP | 1-OBG | 2a e 4a – 19:00/20:40 | Daniel | 
+DCC030/049/831 | Sistemas Operacionais Avançados | CC/SI/MC/PG | OP | 4-Flex | 2a e 4a 17:00/18:40 | M.A. Vieira | 
+DCC030/049/831 | Spectral Graph Theory | CC/SI/MC/PG | OP | 4-Flex | 3a e 5a – 13:00/14:40 | Gabriel | 
+DCC199/831 | Teoria dos Grafos | MC/CC/SI/PG | OB/OP | 1-OBG | 3a e 5a -9:25/11:05 | Gabriel | 
+DCC030/049 | Teste de Software | CC/SI/MC | OP | 5-OP | 2a e 4a 19:00/20:40 | André | 
+   ← Post anterior
+Post seguinte →
+   Outras notícias 
+   Oferta De Disciplinas – 1º Semestre de 2026 
+   Oferta de disciplinas – 2º semestre de 2025 
+   Oferta de disciplinas – 1º semestre de 2025 
+   Oferta de disciplinas – 2º semestre de 2024 
+   Oferta de disciplinas – 1º semestre de 2024 
+   Oferta De Disciplinas – 2º Semestre de 2023 
+   Oferta De Disciplinas – 1º Semestre de 2023 
+   Oferta de disciplinas – 2º semestre de 2022 
+   Oferta de disciplinas – 1º semestre de 2022 
+        O Departamento

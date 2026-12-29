@@ -1,0 +1,23 @@
+/* Planejei: cores (proposta). Vermelho e preto vêm da marca da UFMG. */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --bg: #FFFFFF; --surface: #F5F4F4; --text: #141414; --muted: #625E5E;
+  --line: #E2DFDF; --control: #8C8787;
+  --brand: #C8102E; --brand-hover: #A30D25; --on-brand: #FFFFFF;
+  --accent-text: #C8102E;
+  --done: #23704A; --done-bg: #E2F2E9;
+  --open: #1B5A8C; --open-bg: #E3EEF7;
+  --check: #8A5A00; --check-bg: #FCF0D2;
+  --error: #C8102E; --error-bg: #FBE6E9;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141414; --surface: #201F1F; --text: #F5F5F5; --muted: #ABA6A6;
+  --line: #353232; --control: #757070;
+  --brand: #C8102E; --brand-hover: #A30D25; --on-brand: #FFFFFF;
+  --accent-text: #FF6B7A;
+  --done: #6CC799; --done-bg: #173326;
+  --open: #7DB8E8; --open-bg: #162C3E;
+  --check: #F2BE3E; --check-bg: #382B0C;
+  --error: #FF6B7A; --error-bg: #40151C;
+}

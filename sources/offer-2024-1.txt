@@ -1,0 +1,258 @@
+ Oferta De Disciplinas – 1º Semestre de 2024
+ Sujeito a alterações. Atualizado em 03/05/2024. Confira a sala no site do ICEx.
+     Código |  Turma |  Disciplina |  Horário |  Sala |  Professor |  
+    DCC639 |  TZ3 |  ÁLGEBRA LINEAR COMPUTACIONAL |  17:00 18:40 (Ter) 17:00 18:40 (Qui) |  Sala 2013 (DCC) – (Ter e Qui) |  Alexandre Salles da Cunha |  
+  DCC639 |  TTZ2 |  ÁLGEBRA LINEAR COMPUTACIONAL |  17:00 18:40 (Ter)
+17:00 18:40 (Qui) |  CAD3 – AUDITÓRIO B302 |  Ana Paula Couto da Silva |  
+  DCC207 |  TW |  ALGORITMOS I |  19:00 20:40 (Ter) 19:00 20:40 (Qui) |  Sala 1022 – ICEx |  Antonio Alfredo Ferreira Loureiro |  
+  DCC206 |  TN1 |  ALGORITMOS I |  14:55 16:35 (Ter)
+14:55 16:35 (Qui) |  CAD3 – Sala 310 |  Guilherme de Castro Mendes Gomes |  
+  DCC207 |  TN2 |  ALGORITMOS II |  14:55 16:35 (Ter) 14:55 16:35 (Qui) |  Sala 1022 – ICEx |  Renato Vimieiro |  
+  DCC207 |  TN |  ALGORITMOS II |  14:55 16:35 (Ter) 14:55 16:35 (Qui) |  Sala 1022 – ICEx |  Renato Vimieiro |  
+  DCC207 |  TN1 |  ALGORITMOS II |  14:55 16:35 (Ter) 14:55 16:35 (Qui) |  Sala 1022 – ICEx |  Renato Vimieiro |  
+  DCC186 |  TC |  ALGORITMOS PARA BIOINFORMATICA I |  11:10 12:50 (Ter) 11:10 12:50 (Qui) |  Sala 2015 – DCC |  Raquel Cardoso de Melo Minardi |  
+  DCC186 |  TD |  ALGORITMOS PARA BIOINFORMATICA I |  11:10 12:50 (Ter) 11:10 12:50 (Qui) |  Sala 2015 – DCC |  Raquel Cardoso de Melo Minardi |  
+  DCC909 |  PG |  AMBIENTES DE COMPUTAÇÃO |  14:55 16:35 (Seg) 14:55 16:35 (Qua) |  Sala – 2009 – DCC |  Raquel Cardoso de Melo Minardi |  
+  DCC033 |  TB |  ANÁLISE NUMÉRICA |  09:25 11:05 (Qui)
+09:25 11:05 (Ter) |  CAD 3 – AUDITÓRIO B-301 |  Cristiano Arbex Valle |  
+  DCC033 |  TE |  ANÁLISE NUMÉRICA |  19:00 20:40 (Ter) 20:55 22:35 (Qui) |  Sala 2013 – DCC |  Letícia Pereira Pinto |  
+  DCC033 |  TN1 |  ANÁLISE NUMÉRICA |  14:55 16:35 (Ter)
+14:55 16:35 (Qui) |  CAD 3 – Sala 307 |  Martín Gomez Ravetti |  
+  ICE035 |  TAE |  ATIVIDADES PRATICAS INTEGRADORAS — |  – |  – |  Heitor Soares Ramos Filho |  
+  DCC034 |  TM1 |  CALCULO NUMÉRICO |  13:00 14:40 (Ter)
+13:00 14:40 (Qui) |  CAD 3 – AUDITÓRIO B301 |  Cristiano Arbex Valle |  
+  DCC034 |  TM2 |  CALCULO NUMÉRICO |  13:00 14:40 (Ter)
+13:00 14:40 (Qui) |  CAD 3 – AUDITÓRIO B301 |  Frederico Gadelha Guimarães |  
+  DCC034 |  TZ |  CALCULO NUMÉRICO |  17:00 18:40 (Ter) 17:00 18:40 (Qui) |  Sala 2014 – DCC |  Letícia Pereira Pinto |  
+  DCC034 |  TE |  CALCULO NUMÉRICO |  19:00 20:40 (Ter) 20:55 22:35 (Qui) |  Sala 2013 – DCC |  Letícia Pereira Pinto |  
+  DCC034 |  TB3 |  CALCULO NUMÉRICO |  09:25 11:05 (Ter)
+09:25 11:05 (Qui) |  CAD3 -Sala – B 302 |  Lianny Sanchez Lopez |  
+  DCC034 |  TA1 |  CALCULO NUMÉRICO |  07:30 09:10 (Ter)
+07:30 09:10 (Qui) |  CAD 3 – sala – B 302 |  Lianny Sanchez Lopez |  
+  DCC034 |  TB1 |  CALCULO NUMÉRICO |  09:25 11:05 (Ter)
+09:25 11:05 (Qui) |  CAD 3 – AUDITÓRIO B301 |  Loic Pascal Gilles Cerf |  
+  DCC010 |  TN |  COMPILADORES |  14:55 16:35 (Ter) 14:55 16:35 (Qui) |  Sala 2013 – DCC |  Renato Antônio Celso Ferreira |  
+  DCC053 |  TN |  COMPILADORES I |  14:55 16:35 (Ter)
+14:55 16:35 (Qui) |  Sala 2013 – DCC |  Renato Antônio Celso Ferreira |  
+  DCC637 |  TW |  COMPUTAÇÃO E SOCIEDADE |  19:00 20:40 (Qui) |  Sala 2015 – DCC |  Dorgival Olavo Guedes Neto |  
+  DCC637 |  TN |  COMPUTAÇÃO E SOCIEDADE |  14:55 16:35 (Qui) |  Sala 2015 – DCC |  Dorgival Olavo Guedes Neto |  
+  DCC637 |  TN1 |  COMPUTAÇÃO E SOCIEDADE |  14:55 16:35 (Qui) |  Sala 2015 – DCC |  Dorgival Olavo Guedes Neto |  
+  DCC055 |  TZ |  EMPREENDIMENTOS EM INFORMÁTICA |  17:00 18:40 (Ter) 17:00 18:40 (Qui) |  CAD 3 – AUDITÓRIO B – 306 |  Adriano César Machado Pereira |  
+  DCC603 |  TZ |  ENGENHARIA DE SOFTWARE |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  Sala 2008 – DCC |  Eduardo Magno Lages Figueiredo |  
+  DCC603 |  TN |  ENGENHARIA DE SOFTWARE |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  CAD3 – AUDITÓRIO 412 |  Marco Túlio de Oliveira Valente |  
+  DCC072 |  TZ1 |  ENGENHARIA DE SOFTWARE II |  17:00 18:40 (Seg) 17:00 18:40 (Qua) |  CAD 3 – Sala 213 |  André Cavalcante Hora |  
+  DCC072 |  TZ |  ENGENHARIA DE SOFTWARE II |  17:00 18:40 (Seg) 17:00 18:40 (Qua) |  CAD 3 – Sala 213 |  André Cavalcante Hora |  
+  DCC904 |  PG |  ESTÁGIO EM DOCÊNCIA I |  – |  – |  Gisele Lobo Pappa |  
+  DCC905 |  PG |  ESTÁGIO EM DOCÊNCIA II |  – |  – |  Gisele Lobo Pappa |  
+  DCC205 |  TF |  ESTRUTURAS DE DADOS |  19:00 20:40 (Ter)
+20:55 22:35 (Qui) |  CAD 3 – Lab. LAICO B – 307 CAD 3 – Sala 212 |  Eder Ferreira de Figueiredo |  
+  DCC205 |  TN |  ESTRUTURAS DE DADOS |  14:55 16:35 (Ter)
+14:55 16:35 (Qui) |  CAD 3 – Lab. LAICO B – 307 CAD3 – AUDITÓRIO 309 |  Wagner Meira Júnior |  
+  DCC205 |  TW |  ESTRUTURAS DE DADOS |  19:00 20:40 (Ter) 19:00 20:40 (Qui) |  CAD 3 – Lab. LAICO B – 307 CAD3 – Sala 211 |  Wagner Meira Júnior |  
+  DCC636 |  TN |  ÉTICA NA COMPUTAÇÃO |  14:55 16:35 (Ter) |  Sala 1021 – ICEX |  Fabrício Benevenuto de Souza |  
+  DCC636 |  TW |  ÉTICA NA COMPUTAÇÃO |  19:00 20:40 (Ter) |  Sala 2015 – DCC |  Fabrício Benevenuto de Souza |  
+  DCC636 |  TN1 |  ÉTICA NA COMPUTAÇÃO |  14:55 16:35 (Ter) |  Sala 1021 – ICEx |  Fabrício Benevenuto de Souza |  
+  DCC129 |  TZ |  FUNDAMENTOS DA TEORIA DA COMPUTAÇÃO |  17:00 18:40 (Ter)
+17:00 18:40 (Qui) |  CAD3 – Sala 309 |  Mario Sérgio Ferreira Alvim Júnior |  
+  ICE071 |  TC |  FUNDAMENTOS DE CIÊNCIA DE DADOS |  14:55 16:35 (Ter) 14:55 16:35 (Qui) |  Sala 2014 – DCC |  Flávio Vinicius Diniz de Figueiredo |  
+  DCC044 |  TZ |  FUNDAMENTOS DE SISTEMAS DE INFORMAÇÃO |  17:00 18:40 (Seg) |  Sala 1015 – ICEx |  Douglas Guimarães Macharet |  
+  DCC641 |  TM |  FUNDAMENTOS DE SISTEMAS PARALELOS E DISTRIBUÍDOS |  13:00 14:40 (Qua) |  Sala 2009 – DCC |  Dorgival Olavo Guedes Neto |  
+  DCC194 |  TZ1 |  INTERAÇÃO HUMANO – COMPUTADOR |  17:00 18:40 (Qui) 17:00 18:40 (Ter) |  CAD3 – Sala 310 |  Raquel Oliveira Prates |  
+  DCC194 |  TZ |  INTERAÇÃO HUMANO – COMPUTADOR |  17:00 18:40 (Ter) 17:00 18:40 (Qui) |  CAD3 – Sala 310 |  Raquel Oliveira Prates |  
+  DCC017 |  TM |  INTRODUÇÃO A ARQUITETURA DE COMPUTADORES |  13:00 14:40 (Seg) 13:00 14:40 (Qua) |  CAD 3 – Sala 213 (Junto com DCC006) |  Daniel Fernandes Macedo |  
+  DCC011 |  TZ |  INTRODUÇÃO A BANCO DE DADOS |  17:00 18:40 (Ter)
+17:00 18:40 (Qui) |  Sala 1024 – ICEx (Junto com Rodrygo) |  Clodoveu Augusto Davis Júnior |  
+  DCC011 |  TB |  INTRODUÇÃO A BANCO DE DADOS |  09:25 11:05 (Ter) 09:25 11:05 (Qui) |  CAD 3 – Sala 211 |  Pedro Saint Clair Garcia |  
+  DCC011 |  TM |  INTRODUÇÃO A BANCO DE DADOS |  13:00 14:40 (Qua)
+13:00 14:40 (Seg) |  Sala 2013 – DCC (Junto com Clodoveu) |  Rodrygo Luis Teodoro Santos |  
+  DCC050 |  TN |  INTRODUÇÃO A CIÊNCIA DA COMPUTAÇÃO |  14:55 16:35 (Seg) |  Sala 2010 – DCC |  Thiago Ferreira de Noronha |  
+  DCC212 |  TN |  INTRODUÇÃO À CIÊNCIA DOS DADOS |  14:55 16:35 (Qua) 14:55 16:35 (Seg) |  Sala 2008 – DCC |  Flávio Vinicius Diniz de Figueiredo |  
+  DCC601 |  TBN |  INTRODUÇÃO A INFORMATICA |  19:00 22:30 (Seg) |  Sala 1016 – ICEx |  Anísio Mendes Lacerda |  
+  DCC642 |  TM1 |  INTRODUÇÃO À INTELIGÊNCIA ARTIFICIAL |  13:00 14:40 (Seg) |  Sala 2009 – DCC |  Gisele Lobo Pappa |  
+  DCC642 |  TM |  INTRODUÇÃO À INTELIGÊNCIA ARTIFICIAL |  13:00 14:40 (Seg) |  Sala 2009 – DCC |  Gisele Lobo Pappa |  
+  DCC638 |  TZ1 |  INTRODUÇÃO À LÓGICA COMPUTACIONAL |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  Sala 2015 – DCC |  Haniel Moreira Barbosa |  
+  DCC638 |  TZ |  INTRODUÇÃO À LÓGICA COMPUTACIONAL |  17:00 18:40 (Seg) 17:00 18:40 (Qua) |  Sala 2015 – DCC |  Haniel Moreira Barbosa |  
+  DCC638 |  TTW |  INTRODUÇÃO À LÓGICA COMPUTACIONAL |  14:55 16:35 (Seg) 14:55 16:35 (Qua) |  Sala 2015 – DCC |  Haniel Moreira Barbosa |  
+  DCC638 |  TW |  INTRODUÇÃO À LÓGICA COMPUTACIONAL |  19:00 20:40 (Seg) 19:00 20:40 (Qua) |  CAD 3 – AUDITÓRIO 210 |  Olga Nikolaevna Goussevskaia |  
+  DCC208 |  TM |  INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES |  13:00 14:40 (Seg) 13:00 14:40 (Qua) |  Sala 1021 – ICEx CAD 2 – Lab. C204 e C206 |  João Guilherme Maia de Menezes |  
+  DCC208 |  TB |  INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES |  09:25 11:05 (Seg)
+09:25 11:05 (Qua) |  Laboratório 1009-1010 (ICEx) Sala 2010 (DCC) |  José Lopes de Siqueira Neto |  
+  DCC208 |  TE |  INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES |  19:00 20:40 (Ter) 20:55 22:35 (Qui) |  Sala 1024 – ICEx CAD 3 – Lab. LAICO B – 307 |  Rodrigo de Carvalho |  
+  DCC114 |  TW |  INTRODUÇÃO AOS SISTEMAS LOGICOS |  19:00 20:40 (Seg) 19:00 20:40 (Sex) |  Sala 2015 – DCC |  Marcos Augusto Menezes Vieira |  
+  DCC114 |  TZ |  INTRODUÇÃO AOS SISTEMAS LOGICOS |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  CAD 3 – Sala 212 |  Michele Nogueira Lima |  
+  DCC024 |  TW |  LINGUAGENS DE PROGRAMAÇÃO |  19:00 20:40 (Seg) 19:00 20:40 (Qua) |  Sala 2008 – DCC |  Fernando Magno Quintão Pereira |  
+  DCC024 |  TM |  LINGUAGENS DE PROGRAMAÇÃO |  13:00 14:40 (Seg) 13:00 14:40 (Qua) |  Sala 2008 – DCC |  Márcio Costa Santos |  
+  DCC216 |  TM1 |  MATEMÁTICA DISCRETA |  13:00 14:40 (Seg)
+13:00 14:40 (Qua) |  CAD 3 – Sala 411 |  Antonio Alfredo Ferreira Loureiro |  
+  DCC216 |  TM2 |  MATEMÁTICA DISCRETA |  13:00 14:40 (Seg)
+13:00 14:40 (Qua) |  Sala 2014 – DCC |  Jeroen Antonius Maria Van de Graaf |  
+  DCC216 |  TW |  MATEMÁTICA DISCRETA |  19:00 20:40 (Seg)
+19:00 20:40 (Qua) |  CAD3 – AUDITÓRIO B306 |  Jeroen Antonius Maria Van de Graaf |  
+  DCC0046 |  TAA |  MONOGRAFIA EM SISTEMAS DE INFORMAÇÃO |  – |    |  Heitor Soares Ramos Filho |  
+  DCC073 |  TAB |  MONOGRAFIA EM SISTEMAS DE INFORMAÇÃO II |  – |  – |  Heitor Soares Ramos Filho |  
+  DCC006 |  TM |  ORGANIZAÇÃO DE COMPUTADORES I |  13:00 14:40 (Seg) 13:00 14:40 (Qua) |  CAD 3 – Sala 213 |  Daniel Fernandes Macedo |  
+  DCC006 |  TW |  ORGANIZAÇÃO DE COMPUTADORES I |  19:00 20:40 (Seg) 19:00 20:40 (Qua) |  Sala 2010 – DCC |  Omar Paranaiva Vilela Neto |  
+  DCC035 |  TZ |  PESQUISA OPERACIONAL |  17:00 18:40 (Qui)
+17:00 18:40 (Ter) |  CAD 3 – Sala 212 |  Márcio Costa Santos |  
+  DCC001 |  TN01 |  PROGRAMAÇÃO DE COMPUTADORES |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  Lab. LAICO – CAD 3 – (Seg e Qua) / Junto com GEOGE |  Daniel Fernandes Macedo |  
+  DCC001 |  TN2 |  PROGRAMAÇÃO DE COMPUTADORES |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  CAD 3 – Lab. LAICO B – 307 – (Junto com Daniel) |  George Luiz Medeiros Teodoro |  
+  DCC001 |  TM1 |  PROGRAMAÇÃO DE COMPUTADORES |  13:00 14:40 (Seg)
+13:00 14:40 (Qua) |  Lab. LAICO – CAD 3 – (Seg e Qua) |  Gilberto Medeiros Ribeiro |  
+  DCC001 |  TB |  PROGRAMAÇÃO DE COMPUTADORES |  09:25 11:05 (Seg)
+09:25 11:05 (Qua) |  Lab. LAICO – CAD 3 – (Seg e Qua) |  João Guilherme Maia de Menezes |  
+  DCC001 |  TM2 |  PROGRAMAÇÃO DE COMPUTADORES |  13:00 14:40 (Seg)
+13:00 14:40 (Qua) |  CAD3 – Sala 406 |  João Guilherme Maia de Menezes |  
+  DCC001 |  TN3 |  PROGRAMAÇÃO DE COMPUTADORES |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  Laboratório 1009-1010 (ICEx) Sala 2010 (DCC) |  José Lopes de Siqueira Neto |  
+  DCC001 |  TE |  PROGRAMAÇÃO DE COMPUTADORES |  19:00 20:40 (Ter) 20:55 22:35 (Qui) |  Sala 1024 – ICEx CAD 3 – Lab. LAICO B – 307 |  Rodrigo de Carvalho |  
+  DCC001 |  TM3 |  PROGRAMAÇÃO DE COMPUTADORES |  13:00 14:40 (Seg)
+13:00 14:40 (Qua) |  Lab. B206 / B207 – CAD 2 CAD 3 Sala 412 |  William Robson Schwartz |  
+  DCC203 |  TZ |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  Lab. LAICO – CAD 3 – (Seg e Qua) |  Adriano Alonso Veloso |  
+  DCC203 |  TA |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  07:30 09:10 (Ter)
+07:30 09:10 (Qui) |  Lab. LAICO – CAD 3 – (Ter e Qui) |  Anísio Mendes Lacerda |  
+  DCC203 |  TM1 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  13:00 14:40 (Ter)
+13:00 14:40 (Qui) |  Lab. LAICO – CAD 3 Sala 2008 – DCC |  Clodoveu Augusto Davis Júnior |  
+  DCC203 |  TM3 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  13:00 14:40 (Ter)
+13:00 14:40 (Qui) |  Sala 1014 – ICEx Lab. LAICO – CAD 3 |  Fabrício Benevenuto de Souza |  
+  DCC203 |  TN |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  14:55 16:35 (Ter)
+14:55 16:35 (Qui) |  Sala 2008 – DCC CAD 3 – Lab. LAICO B – 307 |  Heitor Soares Ramos Filho |  
+  DCC203 |  TF |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  20:55 22:35 (Ter) 19:00 20:40 (Qui) |  Sala 1009 e 1010 – ICEx |  Max Vieira Santiago |  
+  DCC203 |  TM2 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  13:00 14:40 (Ter)
+13:00 14:40 (Qui) |  Lab. B206 / B207 – CAD 2 |  Max Vieira Santiago |  
+  DCC204 |  TA1 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  07:30 09:10 (Qui)
+07:30 09:10 (Ter) |  CAD3 – Sala 212 |  Evellyn Soares Cavalcante |  
+  DCC204 |  TM1 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  13:00 14:40 (Ter)
+13:00 14:40 (Qui) |  CAD3 – Sala 307 |  Evellyn Soares Cavalcante |  
+  DCC204 |  TN |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  14:55 16:35 (Ter)
+14:55 16:35 (Qui) |  CAD 3 – Sala 408 |  Luiz Chaimowicz |  
+  DCC204 |  TW |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  19:00 20:40 (Ter) 19:00 20:40 (Qui) |  CAD 3 – Sala 307 |  Luiz Chaimowicz |  
+  DCC204 |  TM2 |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  13:00 14:40 (Ter)
+13:00 14:40 (Qui) |  CAD 3 – Sala 213 |  Pedro Saint Clair Garcia |  
+  DCC204 |  TF |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  20:55 22:35 (Ter) 19:00 20:40 (Qui) |  CAD 3 – Sala 406 |  Rodrigo de Carvalho |  
+  DCC204 |  TA |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II |  07:30 09:10 (Ter)
+07:30 09:10 (Qui) |  AUDITÓRIO. I – ICEx |  Thiago Ferreira de Noronha |  
+  DCC203 |  TW |  PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I |  19:00 20:40 (Ter) 19:00 20:40 (Qui) |  Sala 1024 – ICEx CAD 3 – Lab. LAICO B – 307 |  Frederico Gadelha Guimarães |  
+  DCC865 |  PG1 |  PROJETO E ANÁLISE DE ALGORITMOS |  13:00 14:40 (Seg) 13:00 14:40 (Qua) |  CAD 3 -AUDITÓRIO B – 306 |  Olga Nikolaevna Goussevskaia |  
+  DCC865 |  PG2 |  PROJETO E ANÁLISE DE ALGORITMOS |  13:00 14:40 (Seg) 13:00 14:40 (Qua) |  CAD 3 -AUDITÓRIO B – 306 |  Vinícius Fernandes dos Santos |  
+  DCC009 |  PM |  PROJETO ORIENTADO EM COMPUTAÇÃO |  – |    |  Omar Paranaiva Vilela Neto |  
+  DCC604 |  PM |  PROJETO ORIENTADO EM COMPUTAÇÃO I |  – |  – |  Omar Paranaiva Vilela Neto |  
+  DCC023 |  TE |  REDES DE COMPUTADORES |  19:00 20:40 (Seg) 20:55 22:35 (Qua) |  CAD 3 – Sala 307 |  Aldri Luiz dos Santos |  
+  DCC023 |  TN |  REDES DE COMPUTADORES |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  CAD 3 – Sala 213 |  Ítalo Fernando Scotá Cunha |  
+  DCC023 |  TW |  REDES DE COMPUTADORES |  19:00 20:40 (Seg) 19:00 20:40 (Qua) |  CAD 3 – Sala 213 |  Luiz Filipe Menezes Vieira |  
+  DCC023 |  TM |  REDES DE COMPUTADORES |  13:00 14:40 (Seg)
+13:00 14:40 (Qua) |  Sala 2015 – DCC |  Marcos Augusto Menezes Vieira |  
+  DCC042 |  TTZ3 |  ROBÓTICA MÓVEL |  17:00 18:40 (Ter)
+17:00 18:40 (Qui) |  Sala 2009 – DCC |  Douglas Guimarães Macharet |  
+  DCC911 |  PG |  ROBÓTICA MÓVEL |  17:00 18:40 (Ter) 17:00 18:40 (Qui) |  Sala 2009 – DCC |  Douglas Guimarães Macharet |  
+  DCC605 |  TW |  SISTEMAS OPERACIONAIS |  19:00 20:40 (Seg)
+19:00 20:40 (Qua) |  Sala 2013 – DCC |  George Luiz Medeiros Teodoro |  
+  DCC605 |  TM |  SISTEMAS OPERACIONAIS |  13:00 14:40 (Seg)
+13:00 14:40 (Qua) |  CAD 3 – Sala 211 |  Ítalo Fernando Scotá Cunha |  
+  DCC030 |  TD |  TCC – ANÁLISE ESTÁTICA DE PROGRAMAS |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  Sala 1022 – ICEx |  Fernando Magno Quintão Pereira |  
+  DCC030 |  TE |  TCC – APRENDIZADO DE MÁQUINA |  19:00 20:40 (Seg)
+19:00 20:40 (Qua) |  CAD 3 – AUDITÓRIO B302 |  Adriano Alonso Veloso |  
+  DCC030 |  TF |  TCC – APRENDIZADO DESCRITIVO |  17:00 18:40 (Ter)
+17:00 18:40 (Qui) |  CAD3 – AUDITÓRIO B301 |  Renato Vimieiro |  
+  DCC030 |  TG |  TCC – CIBERSEGURANÇA |  19:00 20:40 (Ter)
+19:00 20:40 (Qui) |  Sala 1017 – ICEx |  Michele Nogueira Lima |  
+  DCC030 |  TC |  TCC – CIÊNCIA DE DADOS APLICADA AO FUTEBOL |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  CAD 3 – AUDITÓRIO B302 |  Wagner Meira Júnior / Adriano César Machado Pereira |  
+  DCC030 |  TI |  TCC – COMPLEXIDADE PARAMETRIZADA |  09:25 11:05 (Ter)
+09:25 11:05 (Qui) |  CAD 3 – Sala 310 |  Guilherme de Castro Mendes Gomes |  
+  DCC030 |  TA |  TCC – COMPUTAÇÃO SOCIAL CONCEITOS, ALGORITIMOS E APLICAÇÕES |  19:00 20:40 (Ter)
+19:00 20:40 (Qui) |  CAD3 – AUDITÓRIO B302 |  Ana Paula Couto da Silva |  
+  DCC030 |  TJ |  TCC – CONFIABILIDADE EM SISTEMAS DE REDES DISTRIBUÍDOS |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  CAD 3 – Sala 309 |  Aldri Luiz dos Santos |  
+  DCC030 |  TX |  TCC – EMPREENDIMENTOS EM INFORMÁTICA |  17:00 18:40 (Ter)
+17:00 18:40 (Qui) |  CAD 3 – AUDITÓRIO B – 306 |  Adriano César Machado Pereira |  
+  DCC030 |  TK |  TCC – FUNDAMENTOS ESTATÍSTICOS DE CIÊNCIA DOS DADOS A |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  Sala 1023 – ICEx |  Renato Martins Assunção |  
+  DCC030 |  TL |  TCC – GESTÃO DE EQUIPES |  17:00 18:40 (Ter)
+17:00 18:40 (Qui) |  CAD 3 – Sala 307 |  Martín Gomez Ravetti |  
+  DCC030 |  TM |  TCC – INFORMATION THEORY |  14:55 16:35 (Ter) 14:55 16:35 (Qui) |  CAD3 – AUDITÓRIO B301 |  Mario Sérgio Ferreira Alvim Júnior |  
+  DCC030 |  TR |  TCC – INTRODUÇÃO À COMPUTAÇÃO VISUAL |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  Sala 1018 – ICEx |  William Robson Schwartz |  
+  DCC030 |  TS |  TCC – INTRODUÇÃO AO APRENDIZADO PROFUNDO |  09:25 11:05 (Ter)
+09:25 11:05 (Qui) |  Sala 2013 – DCC |  Flávio Vinicius Diniz de Figueiredo |  
+  DCC030 |  TZ |  TCC – MEDIÇÃO E QUALIDADE DE SOFTWARE |  19:00 20:40 (Seg) 19:00 20:40 (Qua) |  Sala 1016 – ICEx |  Eduardo Magno Lages Figueiredo |  
+  DCC030 |  TB |  TCC – MINERAÇÃO DE DADOS APLICADOS |  13:00 14:40 (Ter)
+13:00 14:40 (Qui) |  Sala 1011 – ICEx |  Loic Pascal Gilles Cerf |  
+  DCC030 |  TT |  TCC – MODELAGEM E RESOLIÇÃO DE PROBLEMAS DE OTIMIZAÇÃO COMBINATÓRIA |  11:10 12:50 (Ter)
+11:10 12:50 (Qui) |  Sala 2014 – DCC |  Alexandre Salles da Cunha |  
+  DCC030 |  TN |  TCC – OTIMIZAÇÃO SEMIDEFINIDA EM GRAFOS |  09:25 11:05 (Seg)
+09:25 11:05 (Qua) |  Sala 2015 – DCC |  Gabriel de Morais Coutinho |  
+  DCC030 |  TU |  TCC – PRÁTICA EM DESENVOLVIMENTO DE SOFTWARE |  17:00 18:40 (Qua)
+17:00 18:40 (Seg) |  CAD3 – AUDITÓRIO 409 |  Marco Túlio de Oliveira Valente |  
+  DCC030 |  TO |  TCC – PROGRAMAÇÃO COMPETITIVA |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  Sala 2009 – DCC |  Vinícius Fernandes dos Santos |  
+  DCC030 |  TP |  TCC – REDES SEM FIO |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  CAD 3 – Sala 211 |  Luiz Filipe Menezes Vieira |  
+  DCC030 |  TV |  TCC – TESTE DE SOFTWARE |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  CAD3 – Sala 310 |  André Cavalcante Hora |  
+  DCC030 |  TQ |  TCC – VISUALIZAÇÃO DE DADOS |  13:00 14:40 (Seg)
+13:00 14:40 (Qua) |  CAD3 – AUDITÓRIO B302 |  Raquel Cardoso de Melo Minardi |  
+  DCC831 |  PG2 |  TECC: ANÁLISE ESTÁTICA DE PROGRAMAS |  14:55 16:35 (Seg) 14:55 16:35 (Qua) |  Sala 1022 – ICEx |  Fernando Magno Quintão Pereira |  
+  DCC831 |  PG3 |  TECC: APRENDIZADO DE MÁQUINA |  19:00 20:40 (Seg) 19:00 20:40 (Qua) |  CAD 3 – AUDITÓRIO B302 |  Adriano Alonso Veloso |  
+  DCC831 |  PG4 |  TECC: APRENDIZADO DESCRITIVO |  17:00 18:40 (Ter) 17:00 18:40 (Qui) |  CAD3 – AUDITÓRIO B301 |  Renato Vimieiro |  
+  DCC831 |  PG5 |  TECC: CIBERSEGURANÇA |  19:00 20:40 (Ter) 19:00 20:40 (Qui) |  Sala 1017 – ICEx |  Michele Nogueira Lima |  
+  DCC831 |  PG7 |  TECC: COMPLEXIDADE PARAMETRIZADA |  09:25 11:05 (Ter) 09:25 11:05 (Qui) |  CAD 3 -Sala 310 |  Guilherme de Castro Mendes Gomes |  
+  DCC831 |  PG8 |  TECC: CONFIABILIDADE EM SISTEMAS DE REDES DISTRIBUÍDOS |  17:00 18:40 (Seg) 17:00 18:40 (Qua) |  CAD 3 – Sala 310 |  Aldri Luiz dos Santos |  
+  DCC831 |  PG9 |  TECC: FUNDAMENTOS ESTÁTISTICOS DE CIÊNCIA DE DADOS A |  17:00 18:40 (Seg) 17:00 18:40 (Qua) |  Sala 1023 – ICEx |  Renato Martins Assunção |  
+  DCC831 |  PG11 |  TECC: INFORMATION THEROY |  14:55 16:35 (Ter) 14:55 16:35 (Qui) |  Sala 1026 – ICEx |  Mario Sérgio Ferreira Alvim Júnior |  
+  DCC831 |  PG12 |  TECC: OTIMIZAÇÃO SEMIDEFINIDA EM GRAFOS |  09:25 11:05 (Seg) 09:25 11:05 (Qua) |  Sala 2015 – DCC |  Gabriel de Morais Coutinho |  
+  DCC831 |  PG13 |  TECC: PROGRAMAÇÃO COMPETITIVA |  17:00 18:40 (Seg) 17:00 18:40 (Qua) |  Sala 2009 – DCC |  Vinícius Fernandes dos Santos |  
+  DCC831 |  PG14 |  TECC: REDES SEM FIO |  14:55 16:35 (Seg) 14:55 16:35 (Qua) |  CAD3 – Sala 211 |  Luiz Filipe Menezes Vieira |  
+  DCC851 |  PG |  TECC: SEMINÁRIOS AVANÇADOS EM GRANDES MODELOS DE LÍNGUAGEM |  09:25 11:05 (Seg) 09:25 11:05 (Qua) |  Sala 2014 – DCC |  Rodrygo Luis Teodoro Santos |  
+  DCC831 |  PG15 |  TECC: TEORIA DOS JOGOS EM COMPUTAÇÃO |  14:55 16:35 (Seg) 14:55 16:35 (Qua) |  Sala 2013 – DCC |  Pedro Olmo Stancioli Vaz de Melo |  
+  DC047 |  TEEAD |  TECNOLOGIAS DA INFORMAÇÃO E DA COMUNICAÇÃO |  – |    |  Adriano César Machado Pereira |  
+  DCC890 |  PG |  TES: MEDIÇÃO E QUALIDADE DE SOFTWARE |  19:00 20:40 (Seg) 19:00 20:40 (Qua) |  Sala 1016 – ICEx |  Eduardo Magno Lages Figueiredo |  
+  DCC069 |  TM1 |  TOPICOS ESPECIAIS EM INFORMATICA II –
+Introdução à Inteligência Artificial |  13:00 14:40 (Seg) |  Sala 2009 – DCC |  Gisele Lobo Pappa |  
+  DCC069 |  TM2 |  TOPICOS ESPECIAIS EM INFORMATICA II – Fundamentos de Sistemas Paralelos e Distribuídos |  13:00 14:40 (Qua) |  Sala 2009 – DCC |  Dorgival Olavo Guedes Neto |  
+  DCC069 |  TA |  TOPICOS ESPECIAIS EM INFORMATICA II – Monitoria de Graduação I |  – |  – |  Gisele Lobo Pappa |  
+  DCC049 |  TC |  TSI – ANÁLISE ESTÁTICA DE PROGRAMAS |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  Sala 1022 – ICEx |  Fernando Magno Quintão Pereira |  
+  DCC049 |  TD |  TSI – APRENDIZADO DE MÁQUINA |  19:00 20:40 (Seg) 19:00 20:40 (Qua) |  CAD 3 – AUDITÓRIO B302 |  Adriano Alonso Veloso |  
+  DCC049 |  TE |  TSI – APRENDIZADO DESCRITIVO |  17:00 18:40 (Ter) 17:00 18:40 (Qui) |  CAD3 – AUDITÓRIO B301 |  Renato Vimieiro |  
+  DCC049 |  TF |  TSI – CIBERSEGURANÇA |  19:00 20:40 (Ter) 19:00 20:40 (Qui) |  Sala 1017 – ICEx |  Michele Nogueira Lima |  
+  DCC049 |  TY |  TSI – CIÊNCIA DE DADOS APLICADA AO FUTEBOL |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  CAD 3 – AUDITÓRIO B302 |  Wagner Meira Júnior / Adriano César Machado Pereira |  
+  DCC049 |  TH |  TSI – COMPLEXIDADE PARAMETRIZADA |  09:25 11:05 (Ter)
+09:25 11:05 (Qui) |  CAD3 – Sala 310 |  Guilherme de Castro Mendes Gomes |  
+  DCC049 |  TA2 |  TSI – COMPUTAÇÃO SOCIAL: CONCEITOS, ALGORITIMOS E APLICAÇÕES |  19:00 20:40 (Ter) 19:00 20:40 (Qui) |  CAD3 – AUDITÓRIO B302 |  Ana Paula Couto da Silva |  
+  DCC049 |  TI |  TSI – CONFIABILIDADE EM SISTEMAS DE REDES DISTRIBUÍDOS |  17:00 18:40 (Seg) 17:00 18:40 (Qua) |  CAD 3 – Sala 309 |  Aldri Luiz dos Santos |  
+  DCC049 |  TU |  TSI – EMPREENDIMENTOS EM INFORMÁTICA (DCC055) |  17:00 18:40 (Ter)
+17:00 18:40 (Qui) |  CAD 3 – AUDITÓRIO B – 306 |  Adriano César Machado Pereira |  
+  DCC049 |  TJ |  TSI – FUNDAMENTOS ESTATÍSTICOS DE CIÊNCIA DOS DADOS A |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  Sala 1023 – ICEx |  Renato Martins Assunção |  
+  DCC049 |  TK |  TSI – GESTÃO DE EQUIPES |  17:00 18:40 (Ter) 17:00 18:40 (Qui) |  CAD 3 – Sala 307 |  Martín Gomez Ravetti |  
+  DCC049 |  TL |  TSI – INFORMATION THEORY |  14:55 16:35 (Ter) 14:55 16:35 (Qui) |  CAD3 – AUDITÓRIO B301 |  Mario Sérgio Ferreira Alvim Júnior |  
+  DCC049 |  TV |  TSI – INTRODUÇÃO À CIÊNCIA DOS DADOS (DCC212) |  14:55 16:35 (Seg)
+14:55 16:35 (Qua) |  Sala 2008 – DCC |  Flávio Vinicius Diniz de Figueiredo |  
+  DCC049 |  TP |  TSI – INTRODUÇÃO À COMPUTAÇÃO VISUAL |  17:00 18:40 (Seg)
+17:00 18:40 (Qua) |  Sala 1018 – ICEx |  William Robson Schwartz |  
+  DCC049 |  TQ |  TSI – INTRODUÇÃO AO APRENDIZADO PRONFUNDO |  09:25 11:05 (Ter)
+09:25 11:05 (Qui) |  Sala 2013 – DCC |  Flávio Vinicius Diniz de Figueiredo |  
+  DCC049 |  TZ |  TSI – MEDIÇÃO E QUALIDADE DE SOFTWARE |  19:00 20:40 (Seg)
+19:00 20:40 (Qua) |  Sala 1016 – ICEx |  Eduardo Magno Lages Figueiredo |  
+  DCC049 |  TB |  TSI – MINERAÇÃO DE DADOS APLICADA |  13:00 14:40 (Ter)
+13:00 14:40 (Qui) |  Sala 1011 – ICEx |  Loic Pascal Gilles Cerf |  
+  DCC049 |  TR |  TSI – MODELAGEM E RESOLUÇÃO DE PROBLEMAS DE OTIMIZAÇÃO COMBINATÓRIA |  11:10 12:50 (Ter) 11:10 12:50 (Qui) |  Sala 2014 – DCC |  Alexandre Salles da Cunha |  
+  DCC049 |  TM |  TSI – OTIMIZAÇÃO SEMIDEFINIDA EM GRAFOS |  09:25 11:05 (Seg)
+09:25 11:05 (Qua) |  Sala 2015 – DCC |  Gabriel de Morais Coutinho |  
+  DCC049 |  TS |  TSI – PRÁTICA EM DESENVOLVIMENTO DE SOFTWARE |  17:00 18:40 (Seg) 17:00 18:40 (Qua) |  CAD3 – AUDITÓRIO 409 |  Marco Túlio de Oliveira Valente |  
+  DCC049 |  TN |  TSI – PROGRAMAÇÃO COMPETITIVAS |  17:00 18:40 (Qua) 17:00 18:40 (Seg) |  Sala 2009 – DCC |  Vinícius Fernandes dos Santos |  
+  DCC049 |  TO |  TSI – REDES SEM FIO |  14:55 16:35 (Seg) 14:55 16:35 (Qua) |  CAD 3 – Sala 211 |  Luiz Filipe Menezes Vieira |  
+  DCC049 |  TT |  TSI – TESTE DE SOFTWARE |  14:55 16:35 (Seg) 14:55 16:35 (Qua) |  CAD3 – Sala 310 |  André Cavalcante Hora |  
+  DCC049 |  TX |  TSI – VISUALIZAÇÃO DE DADOS |  13:00 14:40 (Seg) 13:00 14:40 (Qua) |  CAD3 – AUDITÓRIO B302 |  Raquel Cardoso de Melo Minardi |  
+  DCC831 |  PG1 |  VISUALIZAÇÃO DE DADOS |  13:00 14:40 (Seg) 13:00 14:40 (Qua) |  CAD3 – AUDITÓRIO B302 |  Raquel Cardoso de Melo Minardi |  
+        O Departamento

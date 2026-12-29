@@ -1,0 +1,157 @@
+         Oferta de disciplinas – 1º semestre de 2022
+ 16 de fevereiro de 2022  / Oferta de disciplinas / Por    Luciana    
+   Sujeito a alterações
+ COD | Disciplina | Turma | Horário | Prof | Sala | 
+DCC639 | Álgebra Linear Computacional | CC / MC | 3a e 5a – 17:00/18:40 | Erickson | A208-CAD3 | 
+DCC639 | Álgebra Linear Computacional | SI | 3a e 5a – 17:00/18:40 | F. Murai | 207-CAD3 | 
+DCC207 | Algoritmos II | CC / SI / MC | 3a e 5a – 14:55/16:35 | R. Vimieiro | 213-CAD3 | 
+DCC206 | Algoritmos I | CC/MC | 3a e 5a – 14:55/16:35 | Olga | 206-CAD3 | 
+DCC206 | Algoritmos I | SI | 3a e 5a – 19:00/20:40 | Jussara | 1024-ICEx | 
+DCC033 | Análise Numérica | ECA(Not)/ES | 3a – 19:00/20:40 e 5a – 20:55/22:35 | Martín | 207-CAD3 | 
+DCC033 | Análise Numérica | EE | 3a e 5a – 09:25/11:05 | Löic | B101-CAD3 | 
+DCC033 | Análise Numérica | ECA | 3a e 5a – 14:55/16:35 | Alexandre | 2008-DCC | 
+DCC033 | Análise Numérica | EAero | 3a e 5a – 14:55/16:35 | C. Arbex | 310-CAD3 | 
+ICE035 | Atividades Práticas Integradoras | SI |  | William |  | 
+DCC034 | Cálculo Numérico | MAT(Not) | 3a – 19:00/20:40 e 5a – 20:55/22:35 | Martin | 207-CAD3 | 
+DCC034 | Cálculo Numérico | Ciclo Básico | 3a e 5a – 07:30/09:10 | Ana Paula | 2008-DCC | 
+DCC034 | Cálculo Numérico | Ciclo Básico | 3a e 5a – 07:30/09:10 | M.A. Santos | AUD. 2- ICEx | 
+DCC034 | Cálculo Numérico | Ciclo Básico | 3a e 5a – 09:25/11:05 | C. Arbex | 212-CAD3 | 
+DCC034 | Cálculo Numérico | Ciclo Básico | 3a e 5a – 09:25/11:05 | F. Murai | B107-CAD3 | 
+DCC034 | Cálculo Numérico | Ciclo Básico | 3a e 5a – 13:00/14:40 | Frederico | 1014 | 
+DCC034 | Cálculo Numérico | Ciclo Básico | 3a e 5a – 13:00/14:40 | Löic | Aud 1 – ICEx | 
+DCC034 | Cálculo Numérico | Ciclo Básico | 3a e 5a – 17:00/18:40 | Frederico | 1014-ICEx | 
+DCC010/053 | Compiladores/Compiladores I | CC/SI/MC/EE | 3a e 5a – 14:55/16:35 | R. Ferreira | 406-CAD3 | 
+DCC637 | Computação e Sociedade | CC / MC | 5a 14:55 as 16:35 | Berthier | 1024-ICEx | 
+DCC637 | Computação e Sociedade | SI | 5a 19:00 as 20:40 | Berthier | 2015-DCC | 
+DCC603 | Engenharia de Software | CC/EE/EP/MC | 2a e 4a – 14:55/16:35 | M. Túlio | 213-CAD3 | 
+DCC603 | Engenharia de Software | SI/ECA/ECA(Not) | 2a e 4a – 17:00/18:40 | Eduardo | 2009-DCC | 
+DCC072 | Engenharia de Software II | SI/CC | 2a e 4a – 17:00/18:40 | André | 213-CAD3 | 
+DCC205 | Estruturas de Dados | ECA(Not)/ES | 3a – 20:55/22:35 e 5a – 19:00/20:40 | Wagner | 211-CAD3 | 
+DCC205 | Estruturas de Dados | CC/MC | 3a e 5a – 14:55/16:35 | Wagner | 3ª LAICO-CAD3
+5ª 212-CAD3 | 
+DCC205 | Estruturas de Dados | SI | 3a e 5a – 19:00/20:40 | Gisele | 3ª LAICO-CAD3
+5ª B-101-CAD3 | 
+DCC636 | Ética na Computação | CC / MC | 3a 14:55 as 16:35 | F. Benevenuto | 1024-ICEx | 
+DCC636 | Ética na Computação | SI | 3a 19:00 as 20:40 | F. Benevenuto | 2015-DCC | 
+DCC129 | Fundamentos da Teoria da Computação | CC/MC/SI/EE | 3a e 5a – 17:00/18:40 | R. Vimieiro | 212-CAD3 | 
+DCC044 | Fundamentos de Sistemas de Informação | SI | 4a – 17:00/18:40 | Michele | 1015-ICEx | 
+DCC641 | Fundamentos de Sistemas Paralelos e Distribuídos | CC / MC | 2a 13:00 as 14:40 | Dorgival | 1024-ICEx | 
+DCC194 | Interação Humano-Computador | SI/CC | 3a e 5a – 17:00/18:40 | R. Prates | 310-CAD3 | 
+DCC638 | Intr. Lógica Computacional | CC/MC | 2a e 4a – 17:00/18:40 | M. Sérgio | 408-CAD1 | 
+DCC638 | Intr. Lógica Computacional | SI | 2a e 4a – 19:00/20:40 | Olga | 210-CAD3 | 
+DCC011 | Introdução a Bancos de Dados | CC/MC | 2a e 4a – 13:00/14:40 | M. André | 213-CAD3 | 
+DCC011 | Introdução a Bancos de Dados | ECA/EE/EP/Est | 3a e 5a – 09:25/11:05 | Rodrygo | 2013-DCC | 
+DCC011 | Introdução a Bancos de Dados | SI/ECA(Not)/ES/Est | 3a e 5a – 17:00/18:40 | Clodoveu | 211-CAD3 | 
+DCC050 | Introdução à Ciência da Computação | CC | 2a – 14:55/16:35 | L. Filipe | 2015-DCC | 
+DCC212 | Introdução à Ciência dos Dados | CC / MC | 2a e 4a – 14:55/16:35 | Flávio | 211-CAD3 | 
+DCC601 | Introdução à Informática (Novo Conteúdo) | BIB(Not) | 2a – 19:00/22:30 | Clodoveu | 2013-DCC | 
+DCC601 | Introdução à Informática (Novo Conteúdo) | BIB | 6a – 14:00/17:40 | Ana Paula | 2013-DCC | 
+DCC642 | Introdução à Inteligência Artificial | CC / MC | 4a 13:00 as 14:40 | L. Chaimowicz | 1024-ICEx | 
+DCC208 | Introdução à Programação de Computadores | Atuariais/EST | 2a e 4a – 09:25/11:05 | J. Guilherme | 2ª 206/207-CAD2
+4ª LAICO-CAD3 | 
+DCC208 | Introdução à Programação de Computadores | Fis | 2a e 4a – 13:00/14:40 | J. Guilherme | C204 e C206-CAD2 | 
+DCC208 | Introdução à Programação de Computadores | Fis | 3a – 19:00/20:40 e 5a – 20:55/22:35 | Ítalo | 3ª 209-CAD3
+5ª LAICO-CAD3 | 
+DCC114 | Introdução aos Sistemas Lógicos | CC/MC | 2a e 4a – 17:00/18:40 | M.A. Vieira | 211-CAD3 | 
+DCC114 | Introdução aos Sistemas Lógicos | SI | 2a e 6a – 19:00/20:40 | Michele | 1015-ICEx | 
+DCC024 | Linguagens de Programação | CC/EE | 2a e 4a – 13:00/14:40 | Haniel | 2013-DCC | 
+DCC024 | Linguagens de Programação | SI | 2a e 4a – 19:00/20:40 | Haniel | 2008-DCC | 
+DCC216 | Matemática Discreta | CC | 2a e 4a – 13:00/14:40 | A. Loureiro | 207-CAD3 | 
+DCC216 | Matemática Discreta | CC | 2a e 4a – 13:00/14:40 | Jeroen | 2010-DCC | 
+DCC216 | Matemática Discreta | SI | 2a e 4a – 19:00/20:40 | A. Loureiro | 208-CAD1 | 
+DCC046 | Monografia em Sistemas de Informação | SI |  | William |  | 
+DCC073 | Monografia em Sistemas de Informação II | SI |  | William |  | 
+DCC006 | Organização de Computadores I | SI | 2a e 4a – 19:00/20:40 | Omar | 2009-DCC | 
+DCC006/017 | Organização de Computadores I / Intro Arq. Comp | CC/MC/EE | 2a e 4a – 13:00/14:40 | Daniel | 1015-ICEx | 
+DCC007 | Organização de Computadores II |  | 2a e 4a – 09:25/11:05 | Omar | 2014-DCC | 
+DCC035 | Pesquisa Operacional | CC/MC | 3a e 5a – 19:00/20:40 | Gabriel | 2008-DCC | 
+DCC035 | Pesquisa Operacional | CC | 3a e 5a – 17:00/18:40 | Gabriel | 2008-DCC | 
+DCC001 | Programação de Computadores | Ciclo Básico | 2a e 4a – 09:25/11:05 | J. Guilherme | 2ª LAICO-CAD3
+4ª 1012-ICEx | 
+DCC001 | Programação de Computadores | Ciclo Básico | 2a e 4a – 13:00/14:40 | A. César | 2ª B301-CAD3
+4ª LAICO-CAD3 | 
+DCC001 | Programação de Computadores | Ciclo Básico | 2a e 4a – 13:00/14:40 | Jefersson | 1009-ICEx | 
+DCC001 | Programação de Computadores | Ciclo Básico | 2a e 4a – 14:55/16:35 | Jefersson | 1009-ICEx | 
+DCC001/208 | Programação de Computadores (vai ser junto com DCC208 IPC) | Ciclo Básico | 3a – 19:00/20:40 e 5a – 20:55/22:35 | Ítalo | 3ª 209-CAD3
+5ª LAICO-CAD3 | 
+DCC001 | Programação de Computadores (IPC) | Mat | 2a e 4a – 13:00/14:40 | George | 2ª LAICO-CAD3
+4ª 311-CAD3 | 
+DCC001 | Programação de Computadores |  | 2a e 4a – 09:25/11:05 | José Lopes | 2ª LAICO-CAD3
+4ª 1012- ICEx | 
+DCC001 | Programação de Computadores |  | 2a e 4a – 14:55/16:35 | José Lopes | 2ª LAICO-CAD3
+4ª 210-CAD3 | 
+DCC203 | Programação e Desenvolvimento de Software I | ECA(Not)/ES | 3a – 20:55/22:35 e 5a – 19:00/20:40 | Pedro | 3ª 210-CAD3
+5ª-LAICO-CAD3 | 
+DCC203 | Programação e Desenvolvimento de Software I | EE/EST | 3a e 5a – 07:30/09:10 | Heitor | LAICO-CAD3 | 
+DCC203 | Programação e Desenvolvimento de Software I | EP | 3a e 5a – 13:00/14:40 | Anisio | 3ª 1009-ICEx
+5ª 211-CAD3 | 
+DCC203 | Programação e Desenvolvimento de Software I | ECA | 3a e 5a – 13:00/14:40 | F. Benevenuto | 3ª 212-CAD3
+5ª-LAICO-CAD3 | 
+DCC203 | Programação e Desenvolvimento de Software I | MC | 3a e 5a – 13:00/14:40 | Heitor | 3ª LAICO-CAD3
+5ª 2008-DCC | 
+DCC203 | Programação e Desenvolvimento de Software I | CC | 3a e 5a – 14:55/16:35 | Anisio | 3ª 1009-ICEx
+5ª 211-CAD3 | 
+DCC203 | Programação e Desenvolvimento de Software I | SI | 3a e 5a – 19:00/20:40 | A. Veloso | 3ª 307-CAD3
+5ª LAICO-CAD3 | 
+DCC204 | Programação e Desenvolvimento de Software II | ECA(Not) | 3a – 20:55/22:35 e 5a – 19:00/20:40 | Flávio | 211-CAD1
+ | 
+DCC204 | Programação e Desenvolvimento de Software II | EE/EST/EAER | 3a e 5a – 07:30/09:10 | Douglas | 1012-ICEx | 
+DCC204 | Programação e Desenvolvimento de Software II | EP | 3a e 5a – 13:00/14:40 | Fernando | 2013-DCC | 
+DCC204 | Programação e Desenvolvimento de Software II | ECA | 3a e 5a – 13:00/14:40 | Thiago | 307-CAD3 | 
+DCC204 | Programação e Desenvolvimento de Software II | CC/MC | 3a e 5a – 14:55/16:35 | Douglas | 2013-DCC | 
+DCC204 | Programação e Desenvolvimento de Software II | SI | 3a e 5a – 19:00/20:40 | Thiago | 311-CAD3 | 
+DCC604 | Projeto Orientado I | CC |  | L. Filipe |  | 
+DCC009 | Projeto Orientado II | CC |  | L. Filipe |  | 
+DCC023 | Redes de Computadores | ECA(Not)/ES | 2a – 19:00/20:40 e 4a – 20:55/22:35 | Aldri | 307-CAD3 | 
+DCC023 | Redes de Computadores | ECA | 2a e 4a – 13:00/14:40 | Aldri | B107-CAD3 | 
+DCC023 | Redes de Computadores | CC/MC | 2a e 4a – 14:55/16:35 | Daniel | 1015-ICEx | 
+DCC023 | Redes de Computadores | SI | 2a e 4a – 19:00/20:40 | M.A. Vieira | 2010-DCC | 
+DCC605 | Sistemas Operacionais | CC/ECA/EE/MC | 2a e 4a – 13:00/14:40 | Sérgio | 2009-DCC | 
+DCC605 | Sistemas Operacionais | SI/ES(Not) | 2a e 4a – 19:00/20:40 | George | 2014-DCC | 
+DCC909 | Ambientes de Computação | PGBio | 2a e 4a – 14:55/16:35 | R. Minardi | 2008-DCC | 
+DCC904 | Estágio em Docência I | PG |  | R. Prates |  | 
+DCC905 | Estágio em Docência II | PG |  | R. Prates |  | 
+DCC865 | Projeto e Análise de Algoritmos | PG | 2a e 4a – 13:00/14:40 | Phablo e Vinicius | 2008-DCC | 
+DCC831 | TECC: Métodos Quantitativos de Pesquisa Experimental em Ciência da Computação | PG | 3a e 5a – 14:55/16:35 | Jussara | 2016-DCC | 
+DCC831 | TECC: Programação Não Linear Inteira Mista | PG | 3a e 5a – 17:00/18:40 | Alexandre | 2016-DCC | 
+DCC831 | TECC: Teoria dos Jogos em Computação | PG3 | 3a e 5a – 14:55/16:35 | Pedro | 2010-DCC | 
+DCC831 | TECC: Divulgação de Resultados de Pesquisa | PG | 1, 4, 6, 8 e 11 de abril
+14:55/16:35 | José Nelson e Fernando | 2016-DCC | 
+DCC890 | TES: Engenharia de Software Experimental | PG | 2a e 4a – 14:55/16:35 | Eduardo | 2013-DCC | 
+DCC007/819 | Organização de Computadores II / Arq. Computadores | CC/SI/POS | 2a e 4a – 09:25/11:05 | Omar | 2014-DCC | 
+DCC030/ 049/831 | TCC/TSI/TECC: Aprendizado de Máquina | CC/SI/MC/PG | 3a e 5a – 17:00/18:40 | A. Veloso | 307-CAD3 | 
+DCC030/ 049/831 | TCC/TSI/TECC: Computação Natural | CC/SI/MC/PG | 3a e 5a – 17:00/18:40 | Gisele | 2014-DCC | 
+DCC030/ 049/831 | TCC/TSI/TECC: Information Theory (em inglês) | CC/SI/MC/PG | 2a e 4a – 14:55/16:35 | M. Sérgio | A411-CAD3 | 
+DCC030/ 049/831 | TCC/TSI/TECC: Internet das Coisas – Aspectos Computacionais e Jurídicos  | CC/SI/MC/PG | 6a 13:00/16:20 | Michele | 2009-DCC | 
+DCC030/ 049/831 | TCC/TSI/TECC: Programação Competitiva | CC/SI/MC/PG | 3a e 5a – 17:00/18:40 | Vinícius | 311-CAD3 | 
+DCC030/ 049/831 | TCC/TSI/TECC: Programação Inteira e Técnicas de Aproximação | CC/SI/MC/PG | 2a e 4a – 17:00/18:40 | Phablo | 2006-ICEx | 
+DCC030/ 049/831 | TCC/TSI/TECC: Recuperação de Informação | CC/SI/MC/PG | 3a e 5a – 13:00/14:40 | Rodrygo | 2014-DCC | 
+DCC030/ 049/831 | TCC/TSI/TECC: Sistemas de Tempo Real | CC/SI/MC/PG | 2a e 4a – 14:55/16:35 | Sérgio | 2009-DCC | 
+DCC030/ 049/831 | TCC/TSI/TECC: Static Program Analysis (em inglês) | CC/SI/MC/PG | 3a e 5a – 19:00/20:40 | Fernando | 2010-DCC | 
+DCC030/ 049/829 | TCC/TSI/TECC: Visualização de Dados | CC/SI/MC/PG | 2a e 4a – 13:00/14:40 | R. Minardi | 211-CAD3 | 
+DCC043/831 | TECC: Visão Computacional | CC/SI/MC/PG | 2a e 4a – 14:55/16:35 | Erickson | 2014-DCC | 
+DCC186/ 049/906 | Algoritmos para Bioinformática I | CC/SI/MC/PGBio | 3a e 5a – 11:10/12:50 | M.A. Santos | 2014-DCC | 
+DCC189/049 | Armazém de Dados | CC/SI/MC | 2a e 4a – 17:00/18:40 | M. André | 206-CAD3 | 
+DCC030/049 | Cloud Computing (em inglês) | CC/SI/MC | 3a e 5a – 14:55/16:35 | Ítalo | 2015-DCC | 
+DCC055 | Empreendimentos em Informática | CC/SI/MC | 3a e 5a – 17:00/18:40 | A. César | 3ª 2013-DCC
+5ª B306-CAD3 | 
+DCC169 | Monitoria de Graduação | CC/SI/MC |  | R. Prates |  | 
+DCC030/049 | TCC/TSI: Computação Ubíqua | CC/SI/MC | 2a e 4a – 17:00/18:40 | A. Loureiro | 207-CAD1 | 
+DCC030/049 | TCC/TSI: Criptografia | CC/SI/MC | 3a e 5a – 17:00/18:40 | Jeroen | 2015-DCC | 
+DCC030/049 | TCC/TSI: Introdução à Ciência de Dados | CC/SI/MC | 2a e 4a – 19:00/20:40 | Flávio | 2006-ICEx | 
+DCC030/049 | TCC/TSI: Introdução à Computação Visual | CC/SI/MC | 2a e 4a – 17:00/18:40 | William | 2015-DCC | 
+DCC030/049 | TCC/TSI:Prática de Desenvolvimento de Software | CC/SI | 2a e 4a – 17:00/18:40 | M. Túlio | 1024-ICEx | 
+DCC030/049 | TCC/TSI:Teste de Software | CC/SI | 2a e 4a – 19:00/20:40 | André | 213-CAD3 | 
+   ← Post anterior
+Post seguinte →
+   Outras notícias 
+   Oferta De Disciplinas – 1º Semestre de 2026 
+   Oferta de disciplinas – 2º semestre de 2025 
+   Oferta de disciplinas – 1º semestre de 2025 
+   Oferta de disciplinas – 2º semestre de 2024 
+   Oferta de disciplinas – 1º semestre de 2024 
+   Oferta De Disciplinas – 2º Semestre de 2023 
+   Oferta De Disciplinas – 1º Semestre de 2023 
+   Oferta de disciplinas – 2º semestre de 2022 
+   Oferta de disciplinas – 2º semestre de 2021 
+        O Departamento

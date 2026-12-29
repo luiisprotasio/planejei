@@ -1,0 +1,710 @@
+                              UNIVERSIDADE FEDERAL DE MINAS GERAIS
+                              Configuração Curricular
+                              Pró-reitoria de Graduação
+
+                                                                                       Relatório de versão curricular
+
+
+Curso:         02011 - CIÊNCIA DE DADOS                                                                                 Versão curricular:        V-20261
+
+
+Situação:      Em análise
+
+
+Carga horária mínima para mudança de opção de vinculação:                         -                                     Período mínimo para mudança de opção de vinculação:   5
+
+
+
+
+Disponibilidade nas subdivisões do curso:
+
+
+                                                                       É versão para                                                         Percurso padrão
+                                                                                        Modalidade
+                            Subdivisão de Curso                        vinculação de
+                                                                                       Educacional
+                                                                       ingressantes
+                                                                                                        Identificador                                          Nome
+
+    02011PV001/Presencial/VESPERTINO/Bacharelado                            Sim         Presencial          01-01       BACHARELADO/NÚCLEO AVANÇADO/NÚCLEO GERAL
+
+Observações:
+
+-
+
+
+
+
+Percursos curriculares que compõem a versão:
+
+                  Identificador                                                                                              Nome
+
+    01                                            BACHARELADO - (M)
+    01-02                                         ---BACHARELADO / N. AVANÇADO / N. COMPLEMENTAR
+    01-01                                         ---BACHARELADO / N. AVANÇADO / N. GERAL
+
+
+
+
+Atividades acadêmicas:
+                                                                                               RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                                               Página 1 de 13
+Pró-reitoria de Graduação
+Tabela organizada por sugestão de período definido na versão curricular
+
+
+
+  1º PERÍODO
+
+                                                                                                                            Sugestão
+                                                                          Créditos       Carga Horária
+                                                                                                                           de período           Natureza Natureza
+                                 Atividade Acadêmica                                                            Percurso   específica   Grupo      no       no      Pré-requisitos
+                                                                                                                               do                grupo   percurso
+                                                                          Mín. Máx.   Total   Teórica Prática
+                                                                                                                            percurso
+   DIG - DCC203 - PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE I              4    4      60       60       0       01-01         -          2        OB       OB             -
+                                                                                                                 01-02         -          2        OB       OB             -
+   DIG - DCC638 - INTRODUÇÃO À LÓGICA COMPUTACIONAL                        4    4      60       60       0       01-01         -          2        OB       OB             -
+                                                                                                                 01-02         -          2        OB       OB             -
+   DIG - ICE071 - FUNDAMENTOS DE CIÊNCIA DE DADOS                          4    4      60       45      15       01-01         -          2        OB       OB             -
+                                                                                                                 01-02         -          2        OB       OB             -
+   DIG - MAT001 - CALCULO DIFERENCIAL E INTEGRAL I                         6    6      90       90       0       01-01         -          2        OB       OB             -
+                                                                                                                 01-02         -          2        OB       OB             -
+   DIG - MAT038 - GEOMETRIA ANALITICA E ALGEBRA LINEAR                     4    4      60       60       0       01-01         -          2        OB       OB             -
+                                                                                                                 01-02         -          2        OB       OB             -
+
+
+
+  2º PERÍODO
+
+                                                                                                                            Sugestão
+                                                                          Créditos       Carga Horária
+                                                                                                                           de período           Natureza Natureza
+                                 Atividade Acadêmica                                                            Percurso   específica   Grupo      no       no      Pré-requisitos
+                                                                                                                               do                grupo   percurso
+                                                                          Mín. Máx.   Total   Teórica Prática
+                                                                                                                            percurso
+   DIG - CAD103 - ADMINISTRAÇÃO TGA                                        4    4      60       60       0       01-01         -          2        OB       OB             -
+                                                                                                                 01-02         -          2        OB       OB             -
+   DIG - DCC216 - MATEMÁTICA DISCRETA                                      4    4      60       60       0       01-01         -          2        OB       OB         DCC638
+                                                                                                                 01-02         -          2        OB       OB         DCC638
+   DIG - DCC219 - PROGRAMAÇÃO E DESENVOLVIMENTO DE SOFTWARE II             4    4      60       45      15       01-01         -          2        OB       OB         DCC203
+                                                                                                                 01-02         -          2        OB       OB         DCC203
+   DIG - ECN140 - INTRODUÇÃO À ECONOMIA                                    4    4      60       60       0       01-01         -          2        OB       OB             -
+                                                                                                                 01-02         -          2        OB       OB             -
+   DIG - EST229 - ESTATÍSTICA BÁSICA                                       4    4      60       60       0       01-01         -          2        OB       OB         ICE071
+                                                                                                                 01-02         -          2        OB       OB         ICE071
+   DIG - MAT039 - CÁLCULO DIFERENCIAL E INTEGRAL II                        4    4      60       60       0       01-01         -          2        OB       OB         MAT001
+                                                                                                                 01-02         -          2        OB       OB         MAT001
+
+
+
+
+                                                                                    RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                                  Página 2 de 13
+Pró-reitoria de Graduação
+  3º PERÍODO
+
+                                                                                                          Sugestão
+                                                        Créditos       Carga Horária
+                                                                                                         de período           Natureza Natureza
+                                  Atividade Acadêmica                                         Percurso   específica   Grupo      no       no      Pré-requisitos
+                                                                                                             do                grupo   percurso
+                                                        Mín. Máx.   Total   Teórica Prática
+                                                                                                          percurso
+   DIG - DCC221 - ESTRUTURAS DE DADOS                    4    4      60       45      15       01-01         -          2        OB       OB         DCC219
+                                                                                               01-02         -          2        OB       OB         DCC219
+   DIG - DCC222 - INTRODUÇÃO A BANCOS DE DADOS           4    4      60       45      15       01-01         -          2        OB       OB      DCC219, DCC638
+                                                                                               01-02         -          2        OB       OB      DCC219, DCC638
+   DIG - DCC639 - ÁLGEBRA LINEAR COMPUTACIONAL           4    4      60       60       0       01-01         -          2        OB       OB      MAT001, MAT038
+                                                                                               01-02         -          2        OB       OB      MAT001, MAT038
+   DIG - EST241 - PROBABILIDADE                          4    4      60       60       0       01-01         -          2        OB       OB         EST229
+                                                                                               01-02         -          2        OB       OB         EST229
+   DIG - MAT002 - CALCULO DIFERENCIAL E INTEGRAL III     4    4      60       60       0       01-01         -          2        OB       OB         MAT039
+                                                                                               01-02         -          2        OB       OB         MAT039
+
+
+
+  4º PERÍODO
+
+                                                                                                          Sugestão
+                                                        Créditos       Carga Horária
+                                                                                                         de período           Natureza Natureza
+                                  Atividade Acadêmica                                         Percurso   específica   Grupo      no       no      Pré-requisitos
+                                                                                                             do                grupo   percurso
+                                                        Mín. Máx.   Total   Teórica Prática
+                                                                                                          percurso
+   DIG - DCC194 - INTERAÇÃO HUMANO-COMPUTADOR            4    4      60       60       0       01-01         -          2        OB       OB             -
+                                                                                               01-02         -          2        OB       OB             -
+   DIG - DCC206 - ALGORITMOS I                           4    4      60       60       0       01-01         -          2        OB       OB         DCC221
+                                                                                               01-02         -          2        OB       OB         DCC221
+   DIG - EST035 - ANÁLISE DE REGRESSÃO                   4    4      60       60       0       01-01         -          2        OB       OB         EST229
+                                                                                               01-02         -          2        OB       OB         EST229
+   DIG - EST231 - INFERÊNCIA CLÁSSICA                    4    4      60       60       0       01-01         -          2        OB       OB         EST241
+                                                                                               01-02         -          2        OB       OB         EST241
+   DIG - ICE072 - INTRODUÇÃO À CIÊNCIA DE DADOS          4    4      60       45      15       01-01         -          2        OB       OB      DCC639, EST241
+                                                                                               01-02         -          2        OB       OB      DCC639, EST241
+
+
+
+
+                                                                  RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                 Página 3 de 13
+Pró-reitoria de Graduação
+  5º PERÍODO
+
+                                                                                                                     Sugestão
+                                                                   Créditos       Carga Horária
+                                                                                                                    de período           Natureza Natureza
+                                 Atividade Acadêmica                                                     Percurso   específica   Grupo      no       no      Pré-requisitos
+                                                                                                                        do                grupo   percurso
+                                                                   Mín. Máx.   Total   Teórica Prática
+                                                                                                                     percurso
+   DIG - DCC074 - FUNDAMENTOS DE ARQUITETURA DE COMPUTADORES        4    4      60       60       0       01-01         -          2        OB       OB             -
+                                                                                                          01-02         -          2        OB       OB             -
+   DIG - DCC094 - ENGENHARIA DE SOFTWARE                            4    4      60       45      15       01-01         -          2        OB       OB          DCC221
+                                                                                                          01-02         -          2        OB       OB          DCC221
+   DIG - DCC642 - INTRODUÇÃO À INTELIGÊNCIA ARTIFICIAL              2    2      30       30       0       01-01         -          2        OB       OB             -
+                                                                                                          01-02         -          2        OB       OB             -
+   DIG - EST079 - MODELOS LINEARES GENERALIZADOS                    4    4      60       60       0       01-01         -          2        OB       OB      EST035, EST231
+                                                                                                          01-02         -          2        OB       OB      EST035, EST231
+   DIG - EST088 - INFERÊNCIA ESTATÍSTICA COM ABORDAGEM BAYESIANA    4    4      60       60       0       01-01         -          2        OB       OB          EST231
+                                                                                                          01-02         -          2        OB       OB          EST231
+   DIG - ICE144 - MINERAÇÃO DE DADOS                                4    4      60       45      15       01-01         -          2        OB       OB          ICE072
+                                                                                                          01-02         -          2        OB       OB          ICE072
+
+
+
+  6º PERÍODO
+
+                                                                                                                     Sugestão
+                                                                   Créditos       Carga Horária
+                                                                                                                    de período           Natureza Natureza
+                                 Atividade Acadêmica                                                     Percurso   específica   Grupo      no       no      Pré-requisitos
+                                                                                                                        do                grupo   percurso
+                                                                   Mín. Máx.   Total   Teórica Prática
+                                                                                                                     percurso
+   DIG - DCC075 - FUNDAMENTOS DE SISTEMAS COMPUTACIONAIS            4    4      60       60       0       01-01         -          2        OB       OB          DCC074
+                                                                                                          01-02         -          2        OB       OB          DCC074
+   DIG - EST011 - ESTATÍSTICA MULTIVARIADA                          4    4      60       60       0       01-01         -          2        OB       OB      EST035, MAT038,
+                                                                                                                                                                EST231
+                                                                                                          01-02         -          2        OB       OB      EST035, MAT038,
+                                                                                                                                                                EST231
+   DIG - EST080 - ESTATÍSTICA NÃO PARAMÉTRICA                       4    4      60       60       0       01-01         -          2        OB       OB          EST231
+                                                                                                          01-02         -          2        OB       OB          EST231
+   DIG - ICE145 - CIÊNCIA DE DADOS E SOCIEDADE                      2    2      30       30       0       01-01         -          2        OB       OB          ICE072
+                                                                                                          01-02         -          2        OB       OB          ICE072
+   DIG - ICE146 - ÉTICA E CIÊNCIA DE DADOS                          2    2      30       30       0       01-01         -          2        OB       OB          ICE072
+                                                                                                          01-02         -          2        OB       OB          ICE072
+   DIG - ICE181 - APRENDIZADO DE MÁQUINA A                          4    4      60       45      15       01-01         -          2        OB       OB          ICE072
+                                                                                                          01-02         -          2        OB       OB          ICE072
+
+
+
+
+                                                                             RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                            Página 4 de 13
+Pró-reitoria de Graduação
+  7º PERÍODO
+
+                                                                                                                            Sugestão
+                                                                         Créditos        Carga Horária
+                                                                                                                           de período           Natureza Natureza
+                                   Atividade Acadêmica                                                          Percurso   específica   Grupo      no       no            Pré-requisitos
+                                                                                                                               do                grupo   percurso
+                                                                         Mín. Máx.    Total   Teórica Prática
+                                                                                                                            percurso
+   DIG - DCC076 - RECUPERAÇÃO DE INFORMAÇÃO                               4    4        60      60       0       01-01         -          2        OB       OB               DCC206
+                                                                                                                 01-02         -          2        OB       OB               DCC206
+   DIG - DCC077 - INTRODUÇÃO À COMPUTAÇÃO VISUAL                          4    4        60      60       0       01-01         -          2        OB       OB               MAT038
+                                                                                                                 01-02         -          2        OB       OB               MAT038
+   DIG - EST038 - MÉTODOS ESTATÍSTICOS DE PREVISÃO                        4    4        60      60       0       01-01         -          2        OB       OB               EST231
+                                                                                                                 01-02         -          2        OB       OB               EST231
+   DIG - EST090 - ANÁLISE DE SOBREVIVÊNCIA                                4    4        60      60       0       01-01         -          2        OB       OB            EST035, EST231
+                                                                                                                 01-02         -          2        OB       OB            EST035, EST231
+   DIG - ICE182 - APRENDIZADO DE MÁQUINA B                                4    4        60      45      15       01-01         -          2        OB       OB               ICE072
+                                                                                                                 01-02         -          2        OB       OB               ICE072
+
+
+
+                                                                                Carga horária adicional do período
+
+             Percurso                                                                Grupo de atividades                                                     Carga Horária
+   01-01                         02011-V-20261-3 - Optativas                                                                                                        60
+   01-02                         02011-V-20261-10 - Optativas                                                                                                       60
+
+
+
+  8º PERÍODO
+
+                                                                                                                            Sugestão
+                                                                         Créditos        Carga Horária
+                                                                                                                           de período           Natureza Natureza
+                                   Atividade Acadêmica                                                          Percurso   específica   Grupo      no       no            Pré-requisitos
+                                                                                                                               do                grupo   percurso
+                                                                         Mín. Máx.    Total   Teórica Prática
+                                                                                                                            percurso
+   DIG - ICE149 - MONOGRAFIA I                                            4    4        60      30      30       01-01         -          2        OB       OB                   -
+                                                                                                                 01-02         -          2        OB       OB                   -
+
+
+
+                                                                                Carga horária adicional do período
+
+             Percurso                                                                Grupo de atividades                                                     Carga Horária
+   01-01                         02011-V-20261-3 - Optativas                                                                                                        300
+                                 02011-V-20261-8 - Núcleo Complementar                                                                                              180
+   01-02
+                                 02011-V-20261-10 - Optativas                                                                                                       120
+
+
+
+
+                                                                                   RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                                         Página 5 de 13
+Pró-reitoria de Graduação
+  9º PERÍODO
+
+                                                                                                                                  Sugestão
+                                                                             Créditos        Carga Horária
+                                                                                                                                 de período                        Natureza Natureza
+                                    Atividade Acadêmica                                                               Percurso   específica         Grupo             no       no            Pré-requisitos
+                                                                                                                                     do                             grupo   percurso
+                                                                            Mín. Máx.     Total   Teórica Prática
+                                                                                                                                  percurso
+   DIG - ICE150 - MONOGRAFIA II                                                 4   4       60      30      30          01-01        -                2                OB         OB            ICE149
+                                                                                                                        01-02        -                2                OB         OB            ICE149
+
+
+
+                                                                                     Carga horária adicional do período
+
+             Percurso                                                                    Grupo de atividades                                                                      Carga Horária
+                                  02011-V-20261-7 - Núcleo Geral                                                                                                                       60
+   01-01
+                                  02011-V-20261-3 - Optativas                                                                                                                          240
+                                  02011-V-20261-8 - Núcleo Complementar                                                                                                                120
+   01-02
+                                  02011-V-20261-10 - Optativas                                                                                                                         180
+
+
+
+
+ATIVIDADES DE ESTÁGIO CURRICULAR OBRIGATÓRIO:
+ Não existem atividades acadêmicas de estágio curricular obrigatório.
+
+
+
+
+ATIVIDADES SEM PERÍODO SUGERIDO:
+
+                                                                            Carga Horária                                                                              Natureza
+                                                                                                                                                            Natureza
+                                  Atividade Acadêmica                                                               Percurso                  Grupo                       no            Pré-requisito
+                                                                                                                                                            no Grupo
+                                                                                                                                                                       Percurso
+                                                                          Total Teórica Prática
+
+  DIG - CAD004 - ADMINISTRAÇÃO DA PRODUÇÃO                                 60       60      0                        01-01                      6             OP            OP                  -
+                                                                                                                     01-02                     12             OP            OP                  -
+  DIG - CAD153 - ADMINISTRAÇÃO DE CUSTOS                                   60       60      0                        01-01                      6             OP            OP                  -
+                                                                                                                     01-02                     12             OP            OP                  -
+  DIG - CAD163 - ADMINISTRAÇÃO DE RECURSOS HUMANOS                         60       60      0                        01-01                      6             OP            OP                  -
+                                                                                                                     01-02                     12             OP            OP                  -
+  DIG - CAD164 - ADMINISTRAÇÃO MERCADOLÓGICA                               60       60      0                        01-01                      6             OP            OP                  -
+                                                                                                                     01-02                     12             OP            OP                  -
+  DIG - CAD167 - ADMINISTRAÇÃO FINANCEIRA                                  60       60      0                        01-01                      6             OP            OP                  -
+                                                                                                                     01-02                     12             OP            OP                  -
+
+
+
+
+                                                                                        RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                                                           Página 6 de 13
+Pró-reitoria de Graduação
+                                                                    Carga Horária                                                Natureza
+                                                                                                                      Natureza
+                             Atividade Acadêmica                                                Percurso      Grupo                 no      Pré-requisito
+                                                                                                                      no Grupo
+                                                                                                                                 Percurso
+                                                                  Total Teórica Prática
+
+ DIG - CIC010 - INTRODUÇÃO À CONTABILIDADE                         60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC006 - ORGANIZAÇÃO DE COMPUTADORES I                      60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC007 - ORGANIZAÇÃO DE COMPUTADORES II                     60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC023 - REDES DE COMPUTADORES                              60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC027 - COMPUTAÇÃO GRÁFICA                                 60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC035 - PESQUISA OPERACIONAL                               60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC041 - INTRODUÇÃO À ROBÓTICA                              60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC042 - ROBÓTICA MÓVEL                                     60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC053 - COMPILADORES I                                     60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC055 - EMPREENDIMENTOS EM INFORMÁTICA                     60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC068 - TÓPICOS ESPECIAIS EM INFORMÁTICA I                 15      15      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC069 - TÓPICOS ESPECIAIS EM INFORMÁTICA II                30      30      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC070 - TÓPICOS ESPECIAIS EM INFORMÁTICA III               45      45      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC071 - TÓPICOS ESPECIAIS EM INFORMÁTICA IV                60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC078 - BANCOS DE DADOS GEOGRÁFICOS                        60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC079 - BIOINFORMÁTICA                                     60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC080 - CIBERSEGURANÇA                                     60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC081 - FUNDAMENTOS ESTATÍSTICOS DE CIÊNCIA DOS DADOS A    60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC082 - FUNDAMENTOS ESTATÍSTICOS DE CIÊNCIA DOS DADOS B    60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+ DIG - DCC083 - GESTÃO DE EQUIPES                                  60      60      0              01-01         6       OP          OP            -
+                                                                                                  01-02        12       OP          OP            -
+
+
+
+                                                                             RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                              Página 7 de 13
+Pró-reitoria de Graduação
+                                                                      Carga Horária                                                Natureza
+                                                                                                                        Natureza
+                              Atividade Acadêmica                                                 Percurso      Grupo                 no      Pré-requisito
+                                                                                                                        no Grupo
+                                                                                                                                   Percurso
+                                                                    Total Teórica Prática
+
+ DIG - DCC084 - PROGRAMAÇÃO COMPETITIVA                              60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC085 - PRÁTICA DE DESENVOLVIMENTO DE SOFTWARE               60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC086 - REDES COMPLEXAS                                      60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC087 - MÉTODOS QUALITATIVOS APLICADOS EM COMPUTAÇÃO         60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC088 - SISTEMAS EM REDES                                    60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC089 - TESTE DE SOFTWARE                                    60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC090 - TEORIA DA INFORMAÇÃO                                 60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC091 - FLUXO DE INFORMAÇÃO QUANTITATIVO                     60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC092 - MÉTODOS FORMAIS                                      60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC093 - SISTEMAS DE RECOMENDAÇÃO                             60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC114 - INTRODUÇÃO AOS SISTEMAS LÓGICOS                      60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC129 - FUNDAMENTOS DA TEORIA DA COMPUTAÇÃO                  60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC186 - ALGORITMOS PARA BIOINFORMÁTICA I                     60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC189 - ARMAZÉNS DE DADOS                                    60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC190 - BIBLIOTECAS DIGITAIS                                 60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC191 - COMPUTAÇÃO NATURAL                                   60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC192 - DESENVOLVIMENTO DE JOGOS DIGITAIS                    60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC193 - ENGENHARIA DE USABILIDADE                            60      60      0              01-01         6       OP          OP            -
+                                                                                                    01-02        12       OP          OP            -
+ DIG - DCC195 - MÉTODOS QUANTIT. DE PESQ. EXPERIMENTAL EM CIÊNCIA    60      60      0              01-01         6       OP          OP            -
+ COMPUTAÇÃO                                                                                         01-02        12       OP          OP            -
+ DIG - DCC198 - REDES COMPLEXAS EM COMP.: MODELAGEM, ALGORITMOS E    60      60      0              01-01         6       OP          OP            -
+ APLICAÇÕES                                                                                         01-02        12       OP          OP            -
+
+
+
+                                                                               RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                Página 8 de 13
+Pró-reitoria de Graduação
+                                                                      Carga Horária                                                Natureza
+                                                                                                                        Natureza
+                                Atividade Acadêmica                                               Percurso      Grupo                 no       Pré-requisito
+                                                                                                                        no Grupo
+                                                                                                                                   Percurso
+                                                                    Total Teórica Prática
+
+ DIG - DCC199 - TEORIA DOS GRAFOS                                    60      60      0              01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - DCC207 - ALGORITMOS II                                        60      60      0              01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - DCC215 - HEURÍSTICAS E METAHEURÍSTICAS                        60      60      0              01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - DCC605 - SISTEMAS OPERACIONAIS                                60      60      0              01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - DCC641 - FUNDAMENTOS DE SISTEMAS PARALELOS E DISTRIBUÍDOS     30      30      0              01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - EST010 - CONTROLE DE QUALIDADE                                60      60      0              01-01         6       OP          OP      EST035, EST231
+                                                                                                    01-02        12       OP          OP      EST035, EST231
+ DIG - EST014 - ASPECTOS ESTATÍSTICOS DA ECONOMIA                    60      60      0              01-01         6       OP          OP      EST035, EST231
+                                                                                                    01-02        12       OP          OP      EST035, EST231
+ DIG - EST017 - PLANEJAMENTO DE EXPERIMENTOS INDUSTRIAIS             60      30     30              01-01         6       OP          OP      EST035, EST231
+                                                                                                    01-02        12       OP          OP      EST035, EST231
+ DIG - EST019 - APLICAÇÕES DE AMOSTRAGEM                             60      30     30              01-01         6       OP          OP      EST037, EST231
+                                                                                                    01-02        12       OP          OP      EST037, EST231
+ DIG - EST028 - PROBABILIDADE II                                     90      90      0              01-01         6       OP          OP      EST232, MAT039
+                                                                                                    01-02        12       OP          OP      EST232, MAT039
+ DIG - EST036 - PLANEJAMENTO DE EXPERIMENTOS                         60      60      0              01-01         6       OP          OP      EST035, EST231
+                                                                                                    01-02        12       OP          OP      EST035, EST231
+ DIG - EST037 - AMOSTRAGEM                                           60      60      0              01-01         6       OP          OP         EST231
+                                                                                                    01-02        12       OP          OP         EST231
+ DIG - EST039 - PROCESSOS ESTOCÁSTICOS                               60      60      0              01-01         6       OP          OP         EST241
+                                                                                                    01-02        12       OP          OP         EST241
+ DIG - EST046 - INTRODUÇÃO AO SEGURO E PREVIDÊNCIA                   60      60      0              01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - EST047 - TÉCNICAS ATUARIAIS I                                 60      60      0              01-01         6       OP          OP         EST241
+                                                                                                    01-02        12       OP          OP         EST241
+ DIG - EST049 - TÉCNICAS ATUARIAIS II                                60      60      0              01-01         6       OP          OP         EST241
+                                                                                                    01-02        12       OP          OP         EST241
+ DIG - EST050 - TEORIA DO RISCO                                      60      60      0              01-01         6       OP          OP         EST241
+                                                                                                    01-02        12       OP          OP         EST241
+ DIG - EST060 - PESQUISA DE OPINIÃO E MERCADO                        60      60      0              01-01         6       OP          OP      EST037, EST231
+                                                                                                    01-02        12       OP          OP      EST037, EST231
+ DIG - EST061 - AMOSTRAGEM INDUSTRIAL                                60      60      0              01-01         6       OP          OP      EST037, EST231
+                                                                                                    01-02        12       OP          OP      EST037, EST231
+ DIG - EST067 - ANÁLISE DE DADOS LONGITUDINAIS E EM CONGLOMERADOS    60      60      0              01-01         6       OP          OP      EST035, EST231
+                                                                                                    01-02        12       OP          OP      EST035, EST231
+
+
+
+                                                                               RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                 Página 9 de 13
+Pró-reitoria de Graduação
+                                                                    Carga Horária                                                  Natureza
+                                                                                                                        Natureza
+                                Atividade Acadêmica                                               Percurso      Grupo                 no       Pré-requisito
+                                                                                                                        no Grupo
+                                                                                                                                   Percurso
+                                                                  Total Teórica Prática
+
+ DIG - EST089 - ANÁLISE DE DADOS CATEGÓRICOS                       60      60      0                01-01         6       OP          OP      EST035, EST231
+                                                                                                    01-02        12       OP          OP      EST035, EST231
+ DIG - EST093 - ESTATÍSTICA E SOCIEDADE                            60      60      0                01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - EST169 - ANÁLISE DE DADOS DISCRETOS                         60      60      0                01-01         6       OP          OP      EST035, EST231
+                                                                                                    01-02        12       OP          OP      EST035, EST231
+ DIG - EST232 - PROBABILIDADE I                                    90      90      0                01-01         6       OP          OP      MAT001, EST241
+                                                                                                    01-02        12       OP          OP      MAT001, EST241
+ DIG - EST233 - MÉTODOS COMPUTACIONAIS PARA CIÊNCIA DE DADOS I     60      30     30                01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - EST234 - INTRODUÇÃO À INFERÊNCIA ESTATÍSTICA                90      90      0                01-01         6       OP          OP         EST232
+                                                                                                    01-02        12       OP          OP         EST232
+ DIG - EST235 - INFERÊNCIA I                                       60      60      0                01-01         6       OP          OP      EST241, EST231
+                                                                                                    01-02        12       OP          OP      EST241, EST231
+ DIG - EST236 - INFERÊNCIA II                                      60      60      0                01-01         6       OP          OP         EST235
+                                                                                                    01-02        12       OP          OP         EST235
+ DIG - EST238 - MÉTODOS COMPUTACIONAIS PARA CIÊNCIA DE DADOS II    60      30     30                01-01         6       OP          OP         EST231
+                                                                                                    01-02        12       OP          OP         EST231
+ DIG - EST239 - LABORATÓRIO DE ESTATÍSTICA I                       90      90      0                01-01         6       OP          OP         EST079
+                                                                                                    01-02        12       OP          OP         EST079
+ DIG - EST240 - ESTATÍSTICA ESPACIAL                               60      60      0                01-01         6       OP          OP      EST035, EST231
+                                                                                                    01-02        12       OP          OP      EST035, EST231
+ DIG - ICE160 - FORMAÇÃO AVANÇADA I                                15      15      0                01-01         4       OP          OP             -
+                                                                                                    01-02        11       OP          OP             -
+ DIG - ICE161 - FORMAÇÃO AVANÇADA II                               30      30      0                01-01         4       OP          OP             -
+                                                                                                    01-02        11       OP          OP             -
+ DIG - ICE162 - FORMAÇÃO AVANÇADA III                              45      45      0                01-01         4       OP          OP             -
+                                                                                                    01-02        11       OP          OP             -
+ DIG - ICE163 - FORMAÇÃO AVANÇADA IV                               60      60      0                01-01         4       OP          OP             -
+                                                                                                    01-02        11       OP          OP             -
+ DIG - ICE169 - TÓPICOS EM CIÊNCIA DE DADOS I                      15      15      0                01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - ICE170 - TÓPICOS EM CIÊNCIA DE DADOS II                     30      30      0                01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - ICE171 - TÓPICOS EM CIÊNCIA DE DADOS III                    45      45      0                01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ DIG - ICE172 - TÓPICOS EM CIÊNCIA DE DADOS IV                     60      60      0                01-01         6       OP          OP             -
+                                                                                                    01-02        12       OP          OP             -
+ PGG - ICE184 - PARTICIPAÇÃO EM EMPRESA JÚNIOR I                   15      0      15                01-01         5       OP          OP             -
+                                                                                                    01-02         5       OP          OP             -
+
+
+
+                                                                               RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                               Página 10 de 13
+Pró-reitoria de Graduação
+                                                               Carga Horária                                                  Natureza
+                                                                                                                   Natureza
+                               Atividade Acadêmica                                           Percurso      Grupo                 no      Pré-requisito
+                                                                                                                   no Grupo
+                                                                                                                              Percurso
+                                                             Total Teórica Prática
+
+ PGG - ICE185 - PARTICIPAÇÃO EM EMPRESA JÚNIOR II             30      0      30                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE186 - PARTICIPAÇÃO EM EMPRESA JÚNIOR III            45      0      45                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE187 - PARTICIPAÇÃO EM EMPRESA JÚNIOR IV             60      0      60                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE188 - MONITORIA I                                   30      0      30                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE189 - MONITORIA II                                  60      0      60                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE190 - REPRESENTAÇÃO EM ÓRGÃOS COLEGIADOS            15      0      15                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ EVG - ICE191 - PARTICIPAÇÃO EM EVENTOS I                     15      0      15                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PJG - ICE192 - INICIAÇÃO CIENTÍFICA                          60      0      60                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE193 - CURSOS DE CAPACITAÇÃO                         15      0      15                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE194 - PARTICIPAÇÃO EM ATIVIDADES DE EXTENSÃO I      15      0      15                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE195 - PARTICIPAÇÃO EM ATIVIDADES DE EXTENSÃO II     30      0      30                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE196 - PARTICIPAÇÃO EM ATIVIDADES DE EXTENSÃO III    45      0      45                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE197 - PARTICIPAÇÃO EM ATIVIDADES DE EXTENSÃO IV     60      0      60                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE198 - DIVULGAÇÃO DO CONHECIMENTO                    60      0      60                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ ETG - ICE199 - ESTÁGIO                                       60      0      60                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ PGG - ICE200 - DISCUSSÕES TEMÁTICAS                          15      0      15                01-01         5       OP          OP            -
+                                                                                               01-02         5       OP          OP            -
+ DIG - LET223 - FUNDAMENTOS DE LIBRAS                         60      60      0                01-01         6       OP          OP            -
+                                                                                               01-02        12       OP          OP            -
+ DIG - MAT015 - EQUAÇÕES DIFERENCIAIS A                       60      60      0                01-01         6       OP          OP        MAT039
+                                                                                               01-02        12       OP          OP        MAT039
+ DIG - MAT034 - ÁLGEBRA A                                     60      60      0                01-01         6       OP          OP            -
+                                                                                               01-02        12       OP          OP            -
+ DIG - MAT047 - ANÁLISE COMBINATÓRIA                          60      60      0                01-01         6       OP          OP            -
+                                                                                               01-02        12       OP          OP            -
+
+
+
+                                                                          RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                         Página 11 de 13
+Pró-reitoria de Graduação
+                                                                                              Carga Horária                                                                                                 Natureza
+                                                                                                                                                                                               Natureza
+                              Atividade Acadêmica                                                                                 Percurso                                  Grupo                              no                 Pré-requisito
+                                                                                                                                                                                               no Grupo
+                                                                                                                                                                                                            Percurso
+                                                                                         Total Teórica Prática
+
+ DIG - MAT048 - ÁLGEBRA LINEAR I                                                           60      60       0                       01-01                                     6                      OP           OP                   MAT038
+                                                                                                                                    01-02                                    12                      OP           OP                   MAT038
+ DIG - OTI071 - ORGANIZAÇÃO E TRATAMENTO DA INFORMAÇÃO                                     60      60       0                       01-01                                     6                      OP           OP                     -
+                                                                                                                                    01-02                                    12                      OP           OP                     -
+ DIG - TGI004 - USUÁRIOS DA INFORMAÇÃO                                                     60      30      30                       01-01                                     6                      OP           OP                     -
+                                                                                                                                    01-02                                    12                      OP           OP                     -
+
+
+
+
+Quadro de integralização
+
+                                                                                                                                               Carga horária em   Carga horária em
+                                                                 Carga horária de     Carga horária em Carga horária em Carga horária em atividades de formação    atividades de    Carga horária em
+                                            Semestres             matrícula por          atividades    atividades optativa estágio obrigatório  complementar         formação         atividades de                               Total (Carga horária
+              Percurso                                              semestre             obrigatória                                           preestabelecida  complementar aberta  formação livre                                  mínima para
+                                                                                                                                                                                                                                    integralização)
+
+                                   Mínimo     Padrão    Máximo   Mínima   Máxima      Mínima     Máxima       Mínima   Máxima     Mínima     Máxima   Mínima          Máxima        Mínima     Máxima      Mínima      Máxima
+               01-01                 9           9        15      210       360        2340       2340          600     600         0          0           0            0             0              0       60          60                  3000
+               01-02                 9           9        15      210       360        2340       2340          360     360         0          0           0            0            300            300       0          0                   3000
+
+
+
+
+Grupos de atividades:
+
+                                                                                                                                                                                          Carga
+                                                                                                                                     Propriedades do grupo não predefinido                                                    Regras
+                                                                                                                                                                                          Horária
+                             Grupo                                                  Percursos
+
+                                                                                                         Natureza do                                           Permite atividades
+                                                                                                                        Predef.
+                                                                                                           Grupo
+                                                                                              Natureza                                  Tipo de formação                        Mín.          Máx.        Pré-requisitos               Integralização
+   Identificador                            Nome                           Identificador         no                                                              Do Do próprio
+                                                                                              percurso                                                         próprio percurso
+                                                                                                                                                                curso
+         8                     Núcleo Complementar                             01-02             OB             OB       Não         Complementar aberta         Não      Não   300            300                 -                            -
+         1                          Núcleo Específico                          01-01             OB             OB        Sim                   -                 -            -      2940    2940                 -                            -
+         2                               Obrigatórias                          01-01             OB             OB        Sim                   -                 -            -      2340    2340                 -                            -
+                                                                               01-02             OB
+         3                                Optativas                            01-01             OB             OB        Sim                   -                 -            -       600     600                 -                            -
+         5                   Atividades Complementares                         01-01             OP             OP        Sim                   -                 -            -          0    120                 -                            -
+                                                                               01-02             OP
+         4                          Núcleo Avançado                            01-01             OP             OP        Sim                   -                 -            -          0    240                 -                            -
+         6                           Optativas Gerais                          01-01             OB             OB        Sim                   -                 -            -       360     600                 -                            -
+         9                          Núcleo Específico                          01-02             OB             OB        Sim                   -                 -            -      2700    2700                 -                            -
+
+                                                                                                      RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                                                                                                    Página 12 de 13
+Pró-reitoria de Graduação
+                                                                                                                                                                          Carga
+                                                                                                                             Propriedades do grupo não predefinido                                    Regras
+                                                                                                                                                                          Horária
+                                 Grupo                                          Percursos
+
+                                                                                                     Natureza do                                    Permite atividades
+                                                                                                                   Predef.
+                                                                                                       Grupo
+                                                                                          Natureza                            Tipo de formação                       Mín. Máx.       Pré-requisitos            Integralização
+   Identificador                          Nome                            Identificador      no                                                       Do Do próprio
+                                                                                          percurso                                                  próprio percurso
+                                                                                                                                                     curso
+         2                              Obrigatórias                          01-01         OB           OB          Sim              -                -        -    2340 2340             -                          -
+                                                                              01-02         OB
+        10                               Optativas                            01-02         OB           OB          Sim              -                  -       -       360   360         -                          -
+         5                       Atividades Complementares                    01-01         OP           OP          Sim              -                  -       -       0     120         -                          -
+                                                                              01-02         OP
+        11                           Núcleo Avançado                          01-02         OP           OP          Sim              -                  -       -       0     120         -                          -
+        12                            Optativas Gerais                        01-02         OB           OB          Sim              -                  -       -       240   360         -                          -
+         7                             Núcleo Geral                           01-01         OB           OB         Não             Livre               Não    Não       60    60          -                          -
+
+
+
+
+Tipos de atividades
+
+                            Código                                                                                                          Descrição
+
+  DIG                                                        DISCIPLINA GRADUAÇÃO
+  PGG                                                        PROGRAMA
+  EVG                                                        EVENTO
+  PJG                                                        PROJETO
+  ETG                                                        ESTÁGIO
+
+
+
+
+Regras curriculares
+ Não há regras curriculares.
+
+
+
+
+                                                                                                 RELATÓRIO DE VERSÃO CURRICULAR
+
+02/12/2025 17.44.11                                                                                                                                                                                            Página 13 de 13
+Pró-reitoria de Graduação
+
