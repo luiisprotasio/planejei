@@ -8,7 +8,11 @@ const MINIMUM_OPTIONS = 5;
 
 // Cases where the catalog really lacks subjects, keyed as "course version pathway profile[,profile]".
 // Never force a classification to empty this list.
-const EXCEPTIONS: string[] = [];
+const EXCEPTIONS: string[] = [
+  // Engenharia de Computação 2025 has only 4 math electives scored >= 7 (MAT034, MAT047, MAT048, DCC199).
+  "bec 2025 01-01 math",
+  "bec 2025 01-02 math",
+];
 
 // Courses with only required subjects (e.g. computing core) have no electives to cover.
 const COURSES_WITHOUT_ELECTIVES = new Set(["computacao"]);
@@ -40,7 +44,7 @@ function measureCoverage(selections: string[][]): Coverage[] {
               completed: [],
               planned: [],
             });
-            const options = [...result.available, ...result.blocked].filter(
+            const options = [...result.available, ...result.blocked, ...result.topics].filter(
               (item) => item.level !== "low",
             ).length;
             return { key: `${course.id} ${version.id} ${pathway.id} ${selected.join(",")}`, options };

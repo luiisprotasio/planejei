@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { recommend } from "./recommend.ts";
 import type { Catalog, Fit, Profile, Student } from "./types.ts";
@@ -573,4 +574,32 @@ test("required list ignores profile and lists missing prerequisites", () => {
   assert.deepEqual(r1.required, r2.required);
   assert.deepEqual(r1.required.map((r) => r.code), ["REQ001", "REQ002", "REQ003"]);
   assert.deepEqual(r1.required.find((r) => r.code === "REQ002")?.missing, ["REQ001"]);
+});
+
+test("real catalog: BCC data-ai highlights Mineração de Dados and IA with no topics in main lists", () => {
+  const catalog = JSON.parse(readFileSync(new URL("../data/catalog.json", import.meta.url), "utf8")) as Catalog;
+  const fit = JSON.parse(readFileSync(new URL("../data/fit.json", import.meta.url), "utf8")) as Fit;
+  const profiles = JSON.parse(readFileSync(new URL("../data/profiles.json", import.meta.url), "utf8")) as Profile[];
+  const bccVersion = catalog.courses.find((c) => c.id === "bcc")!.versions.find((v) => v.current)!;
+  const pathway = bccVersion.pathways[0]!;
+  const completed = Object.entries(pathway.subjects)
+    .filter(([, entry]) => entry.period !== null && entry.period <= 5)
+    .map(([code]) => code);
+
+  const result = recommend(catalog, fit, profiles, {
+    course: "bcc",
+    version: bccVersion.id,
+    pathway: pathway.id,
+    profiles: ["data-ai"],
+    completed,
+    planned: [],
+  });
+
+  const mineracao = result.available.find((item) => item.code === "DCC057");
+  const ia = result.available.find((item) => item.code === "DCC028");
+  assert.equal(mineracao?.level, "high");
+  assert.equal(ia?.level, "high");
+  assert.ok(result.available.every((item) => !catalog.subjects[item.code]?.isTopic));
+  assert.ok(result.blocked.every((item) => !catalog.subjects[item.code]?.isTopic));
+  assert.ok(result.topics.every((item) => catalog.subjects[item.code]?.isTopic));
 });
