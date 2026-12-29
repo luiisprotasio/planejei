@@ -43,7 +43,7 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 **3. Quadro,** "Meu plano": uma coluna por período, do 1º ao último, com o atual marcado "agora". O campo "Período atual", no resumo do plano, é onde a pessoa escolhe em que período está; a coluna só mostra (pedido do usuário).
 
 - Os períodos futuros começam com a grade regular (decisão do usuário).
-- Setas vão do pré-requisito para a matéria que ele libera. Seta fora de ordem fica tracejada, e a matéria diz o que falta. Tocar numa matéria destaca as setas dela.
+- Setas vão do pré-requisito para a matéria que ele libera. Seta fora de ordem fica tracejada, e a matéria diz o que falta. Em repouso elas são bem apagadas. Passar o mouse, focar ou tocar numa matéria destaca todo o caminho até ela. Pré-requisito que falta no plano aparece flutuando e tracejado no período em que caberia, com a seta dele, e a cadeia inteira vem junto: Cálculo III sozinho mostra os Cálculos I e II (pedido do usuário). Entra e sai suavemente, não muda o plano e não empurra nada. Se só outro currículo informa o pré-requisito, o cartão diz isso.
 - Cada coluna tem "Adicionar". O X para excluir só existe nos períodos acima do mínimo do curso, e no celular ele sai do cabeçalho, porque não cabe ao lado do nome: lá, excluir fica no menu da alça. O botão "+" vermelho oferece "Matéria" e "Período". O período novo entra vazio no fim, e dá para arrastar qualquer período para outra posição (decisão do usuário).
 - Tirar matéria ou período não pede confirmação: a mensagem traz "Desfazer".
 - Com mouse, a matéria pode ser arrastada entre colunas. Por toque e teclado, a troca é pelo card.
