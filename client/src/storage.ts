@@ -3,7 +3,7 @@ import type { Plan } from "../../shared/types.ts";
 const PLAN_KEY = "planejei.plan";
 const BACKUP_KEY = "planejei.plan.backup";
 
-export type Loaded = { plan: Plan | null; recovered: boolean };
+export type Loaded = { plan: Plan | null; recovered: boolean; backedUp?: boolean };
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -75,20 +75,22 @@ export function loadPlan(storage: Storage): Loaded {
   try {
     raw = storage.getItem(PLAN_KEY);
   } catch {
-    return { plan: null, recovered: false };
+    return { plan: null, recovered: false, backedUp: false };
   }
 
   if (raw === null) {
-    return { plan: null, recovered: false };
+    return { plan: null, recovered: false, backedUp: false };
   }
 
   const plan = parsePlan(raw);
   if (plan) {
-    return { plan, recovered: false };
+    return { plan, recovered: false, backedUp: false };
   }
 
+  let backedUp = false;
   try {
     storage.setItem(BACKUP_KEY, raw);
+    backedUp = true;
     try {
       storage.removeItem(PLAN_KEY);
     } catch {
@@ -98,7 +100,7 @@ export function loadPlan(storage: Storage): Loaded {
     // Keep the original entry intact so unreadable data is never lost without a backup.
   }
 
-  return { plan: null, recovered: true };
+  return { plan: null, recovered: true, backedUp };
 }
 
 export function savePlan(storage: Storage, plan: Plan | null): boolean {
