@@ -1,8 +1,18 @@
+import copy
 import re
 import unittest
 from unittest.mock import patch
 
-from build import ROW, build, max_semesters, parse_syllabi, parse_version_report, read
+from build import (
+    COMPUTING_CORE_VERSION,
+    ROW,
+    build,
+    build_computing_core,
+    max_semesters,
+    parse_syllabi,
+    parse_version_report,
+    read,
+)
 
 DATA = build()
 REPORTS = {("bcc", "2019"): ["bcc-2019"], ("bsi", "2019"): ["bsi-2019"], ("bcd", "2026"): ["bcd-2026"], ("bec", "2025"): ["bec-2025"],
@@ -59,6 +69,7 @@ class CatalogTest(unittest.TestCase):
             ("bcc", "2019"): 17,
             ("bcc", "2024"): 17,
             ("bcd", "2026"): 15,
+            ("computacao", COMPUTING_CORE_VERSION): None,
         }
         found = {
             (course["id"], version["id"]): version["maxSemesters"]
@@ -140,6 +151,75 @@ class CatalogTest(unittest.TestCase):
         by_id = {p["id"]: p["subjects"]["FIS155"] for p in version_pathways}
         self.assertEqual(by_id["01-01"], {"group": "5", "period": None, "prerequisites": ["FIS151", "FIS065"]})
         self.assertEqual(by_id["01-02"], {"group": "11", "period": None, "prerequisites": ["FIS151", "FIS065"]})
+
+    def test_computing_core_has_15_required_subjects_and_900_hours(self):
+        course = next((c for c in DATA["courses"] if c["id"] == "computacao"), None)
+        self.assertIsNotNone(course)
+        self.assertEqual(course["name"], "Computação")
+        self.assertEqual(len(course["versions"]), 1)
+
+        version = course["versions"][0]
+        self.assertEqual(version["id"], COMPUTING_CORE_VERSION)
+        self.assertTrue(version["current"])
+        self.assertEqual(version["totalHours"], 900)
+        self.assertIsNone(version["maxSemesters"])
+        self.assertEqual(len(version["pathways"]), 1)
+
+        pathway = version["pathways"][0]
+        self.assertEqual(len(pathway["subjects"]), 15)
+        self.assertTrue(all(e["period"] in (1, 2, 3) for e in pathway["subjects"].values()))
+        total_hours = sum(DATA["subjects"][code]["hours"] for code in pathway["subjects"])
+        self.assertEqual(total_hours, 900)
+        self.assertEqual(
+            pathway["groups"],
+            [{"id": "OB", "name": "Obrigatórias", "minHours": 900, "maxHours": 900, "kind": "list"}],
+        )
+
+        for ref_id in ("bcc", "bsi"):
+            ref_course = next(c for c in DATA["courses"] if c["id"] == ref_id)
+            ref_version = next(v for v in ref_course["versions"] if v["id"] == COMPUTING_CORE_VERSION)
+            ref_core = {
+                code: entry
+                for code, entry in ref_version["pathways"][0]["subjects"].items()
+                if entry["period"] in (1, 2, 3)
+            }
+            self.assertEqual(pathway["subjects"], ref_core, ref_id)
+
+    def test_computing_core_fails_when_bcc_and_bsi_diverge(self):
+        base_courses = {c["id"]: c for c in DATA["courses"] if c["id"] in ("bcc", "bsi")}
+
+        # Different prerequisite
+        divergent_prereq = copy.deepcopy(base_courses)
+        for pathway in divergent_prereq["bsi"]["versions"][0]["pathways"]:
+            pathway["subjects"]["DCC219"]["prerequisites"] = []
+        with self.assertRaises(ValueError):
+            build_computing_core(divergent_prereq, DATA["subjects"])
+
+        # Extra subject in period 3
+        divergent_subject = copy.deepcopy(base_courses)
+        for pathway in divergent_subject["bsi"]["versions"][0]["pathways"]:
+            pathway["subjects"]["DCC206"]["period"] = 3
+        with self.assertRaises(ValueError):
+            build_computing_core(divergent_subject, DATA["subjects"])
+
+        # Divergent pathways within a course
+        divergent_pathway = copy.deepcopy(base_courses)
+        divergent_pathway["bcc"]["versions"][0]["pathways"][1]["subjects"]["DCC219"]["prerequisites"] = []
+        with self.assertRaises(ValueError):
+            build_computing_core(divergent_pathway, DATA["subjects"])
+
+    def test_computing_core_fails_when_total_hours_is_not_900(self):
+        base_courses = {c["id"]: c for c in DATA["courses"] if c["id"] in ("bcc", "bsi")}
+
+        wrong_hours = copy.deepcopy(DATA["subjects"])
+        wrong_hours["DCC203"]["hours"] = 30
+        with self.assertRaises(ValueError):
+            build_computing_core(base_courses, wrong_hours)
+
+        missing_hours = copy.deepcopy(DATA["subjects"])
+        missing_hours["DCC203"]["hours"] = None
+        with self.assertRaises(ValueError):
+            build_computing_core(base_courses, missing_hours)
 
 
 if __name__ == "__main__":

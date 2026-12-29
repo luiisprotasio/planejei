@@ -2,6 +2,9 @@ import type { Catalog, Issue, Pathway, Plan, Setup, Student, Version } from "./t
 
 export type { Issue, Plan, Setup } from "./types.ts";
 
+const COMPUTING_CORE_VERSION = "2024";
+const INTENDED_COURSES = new Set<string>(["computacao", "bcc", "bsi"]);
+
 function findVersion(catalog: Catalog, courseId: string, versionId: string): Version | undefined {
   return catalog.courses
     .find((course) => course.id === courseId)
@@ -41,6 +44,14 @@ export function createPlan(catalog: Catalog, setup: Setup): Plan {
     throw new Error(`Unknown pathway: ${setup.pathway}`);
   }
 
+  if (setup.entry !== undefined && setup.entry !== "computacao") {
+    throw new Error(`Invalid entry: ${String(setup.entry)}`);
+  }
+  const entry = setup.entry ?? (setup.course === "computacao" ? "computacao" : undefined);
+  if (entry === "computacao" && !INTENDED_COURSES.has(setup.course)) {
+    throw new Error(`Invalid entry for course: ${setup.course}`);
+  }
+
   if (
     !Array.isArray(setup.profiles) ||
     setup.profiles.length > 2 ||
@@ -71,10 +82,51 @@ export function createPlan(catalog: Catalog, setup: Setup): Plan {
     course: setup.course,
     version: setup.version,
     pathway: setup.pathway,
+    ...(entry ? { entry } : {}),
     profiles: [...setup.profiles],
     currentPeriod: setup.currentPeriod,
     completed,
     semesters: [[]],
+  };
+}
+
+export function changeIntendedCourse(
+  catalog: Catalog,
+  plan: Plan,
+  course: "computacao" | "bcc" | "bsi",
+): Plan {
+  if (plan.entry !== "computacao") {
+    throw new Error("Plan has no computing core entry");
+  }
+  if (!INTENDED_COURSES.has(course)) {
+    throw new Error(`Invalid intended course: ${String(course)}`);
+  }
+
+  const targetCourse = catalog.courses.find((c) => c.id === course);
+  if (!targetCourse) {
+    throw new Error(`Unknown course: ${course}`);
+  }
+
+  const version = targetCourse.versions.find((v) => v.id === COMPUTING_CORE_VERSION);
+  if (!version) {
+    throw new Error(`Unknown version: ${COMPUTING_CORE_VERSION}`);
+  }
+
+  const pathway = version.pathways[0];
+  if (!pathway) {
+    throw new Error(`Unknown pathway for ${course}/${version.id}`);
+  }
+
+  return {
+    schema: plan.schema,
+    course: targetCourse.id,
+    version: version.id,
+    pathway: pathway.id,
+    entry: plan.entry,
+    profiles: [...plan.profiles],
+    currentPeriod: plan.currentPeriod,
+    completed: [...plan.completed],
+    semesters: plan.semesters.map((semester) => [...semester]),
   };
 }
 

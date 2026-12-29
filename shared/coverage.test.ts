@@ -10,6 +10,9 @@ const MINIMUM_OPTIONS = 5;
 // Never force a classification to empty this list.
 const EXCEPTIONS: string[] = [];
 
+// Courses with only required subjects (e.g. computing core) have no electives to cover.
+const COURSES_WITHOUT_ELECTIVES = new Set(["computacao"]);
+
 type Coverage = { key: string; options: number };
 
 function readJson<T>(relativePath: string): T {
@@ -21,7 +24,9 @@ const areas = readJson<Areas>("../data/areas.json");
 const profiles = readJson<Profile[]>("../data/profiles.json");
 
 function measureCoverage(selections: string[][]): Coverage[] {
-  return catalog.courses.flatMap((course) =>
+  return catalog.courses
+    .filter((course) => !COURSES_WITHOUT_ELECTIVES.has(course.id))
+    .flatMap((course) =>
     course.versions
       .filter((version) => version.current)
       .flatMap((version) =>
@@ -87,4 +92,28 @@ test("coverage check rejects an exception that matches no case", () => {
 test("every profile has options", () => {
   assert.ok(singles.length > 0);
   assert.deepEqual(findProblems(measureCoverage([...singles, ...pairs]), EXCEPTIONS), []);
+});
+
+test("computing core has no electives and stays outside elective coverage", () => {
+  const core = catalog.courses.find((course) => course.id === "computacao");
+  assert.ok(core, "expected computacao course in catalog");
+  const currentVersions = core.versions.filter((version) => version.current);
+  assert.ok(currentVersions.length > 0);
+
+  for (const version of currentVersions) {
+    for (const pathway of version.pathways) {
+      const electives = Object.values(pathway.subjects).filter((entry) => entry.period === null);
+      assert.deepEqual(electives, []);
+      const result = recommend(catalog, areas, profiles, {
+        course: core.id,
+        version: version.id,
+        pathway: pathway.id,
+        profiles: [profiles[0].id],
+        completed: [],
+        planned: [],
+      });
+      assert.deepEqual(result.available, []);
+      assert.deepEqual(result.blocked, []);
+    }
+  }
 });
