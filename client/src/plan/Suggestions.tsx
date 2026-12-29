@@ -79,6 +79,7 @@ export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Elem
   useLayoutEffect(() => {
     if (!chose.current || !root.current) return;
     chose.current = false;
+    moving.current.forEach((animation) => animation.cancel());
     moving.current = enterInTurn(root.current);
   }, [semester]);
 
