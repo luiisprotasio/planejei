@@ -19,7 +19,9 @@
 | 4 | #10 | S2-REC-03: recomendação com os dados reais | Linus | #5, #8 |
 | 4 | #11 | S3-UI-04: semestres e cursadas | Chaimo | #9 |
 | 4 | #12 | S3-UI-05: sugestões por semestre | Zabe | #9, #10 |
-| 5 | #13 | S4-QA-01: percurso completo, celular e acessibilidade | Zabe | #3, #7, #11, #12 |
+| 4 | #29 | S1-DAT-03: tronco comum em Computação na base e no plano | Hector | #10, #23, #27 |
+| 4 | #30 | S3-UI-06: curso pretendido | Chaimo | #11, #29 |
+| 5 | #13 | S4-QA-01: percurso completo, celular e acessibilidade | Zabe | #3, #7, #11, #12, #30 |
 | 5 | #14 | S4-REL-01: publicação no GitHub Pages | Ed | #13, #15 |
 | | #15 | Revisar a classificação das optativas | pessoa do curso | #5 |
 

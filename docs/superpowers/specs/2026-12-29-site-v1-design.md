@@ -34,8 +34,20 @@ O estudante vê as matérias do curso, simula os próximos semestres e recebe su
 - Carga do semestre: soma das horas conhecidas, com aviso se alguma for desconhecida.
 - Sugestões para um semestre consideram os anteriores como cumpridos (proposta).
 - Os semestres são identificados pelo período ("5º período"), sem data (proposta).
-- Trocar curso, versão ou percurso, ou recomeçar, pede confirmação antes de apagar o plano.
+- Trocar curso, versão ou percurso, ou recomeçar, pede confirmação antes de apagar o plano A exceção é o curso pretendido de quem está no tronco comum.
 - Plano salvo ilegível ou de versão desconhecida: o site guarda uma cópia, avisa e começa outro.
+
+## Tronco comum em Computação
+
+Decidido em 29/12/2026. Desde o SiSU 2025, Ciência da Computação e Sistemas de Informação têm entrada única. O tronco comum dura três períodos, com 900 h obrigatórias, e a escolha entre os dois cursos é livre ([regulamento](https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegTroncoCom_SI_CC.pdf), arts. 3º, 19 e 20). Na base, os três primeiros períodos dos currículos 2024 são idênticos: 15 matérias, 900 h e os mesmos pré-requisitos.
+
+- A lista de cursos ganha "Computação". Só nela aparece o seletor "Curso pretendido": "Nenhum ainda" (padrão), "Ciência da Computação" e "Sistemas de Informação".
+- "Nenhum ainda": o plano cobre só as 15 matérias do tronco. No lugar das sugestões, a tela convida a escolher um curso pretendido para simular o resto.
+- Com um curso pretendido, o plano usa o currículo 2024 dele, com percurso e sugestões.
+- Trocar o curso pretendido não pede confirmação nem apaga nada: matérias cursadas, semestres, período e áreas continuam. Matéria que não faz parte do novo currículo fica no plano, com aviso.
+- Se o plano tiver mais semestres que o limite do novo curso, nenhum é apagado; a tela avisa e não deixa acrescentar outros.
+- Quem escolhe direto Ciência da Computação ou Sistemas de Informação segue como antes, sem o seletor.
+- O site não recomenda um dos cursos e não explica o pedido oficial de opção: indica o colegiado.
 
 ## Visual
 
