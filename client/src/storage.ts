@@ -49,11 +49,23 @@ function parsePlan(raw: string): Plan | null {
     !has("currentPeriod") ||
     typeof record.currentPeriod !== "number" ||
     !Number.isSafeInteger(record.currentPeriod) ||
-    record.currentPeriod < 1
+    record.currentPeriod < 1 ||
+    record.currentPeriod > 99
   ) {
     return null;
   }
   if (!has("completed") || !isNonEmptyStringArray(record.completed)) return null;
+  let past: string[][] | undefined;
+  if (has("past")) {
+    if (
+      !Array.isArray(record.past) ||
+      record.past.length !== record.currentPeriod - 1 ||
+      !record.past.every(isNonEmptyStringArray)
+    ) {
+      return null;
+    }
+    past = record.past.map((period) => [...period]);
+  }
   if (
     !has("semesters") ||
     !Array.isArray(record.semesters) ||
@@ -72,6 +84,7 @@ function parsePlan(raw: string): Plan | null {
     profiles: [...record.profiles],
     currentPeriod: record.currentPeriod,
     completed: [...record.completed],
+    ...(past !== undefined ? { past } : {}),
     semesters: record.semesters.map((semester) => [...semester]),
   };
 }

@@ -105,6 +105,7 @@ export type Plan = {
   profiles: string[];
   currentPeriod: number;
   completed: string[];
+  past?: string[][];
   semesters: string[][];
 };
 

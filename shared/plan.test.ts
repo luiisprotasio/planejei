@@ -2,17 +2,27 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
+  addNextPeriod,
+  addPastPeriod,
   addSemester,
   addSubject,
   changeIntendedCourse,
   checkPlan,
   createPlan,
+  isDone,
+  placeSubject,
+  regularPast,
   removeLastSemester,
+  removePeriod,
   removeSubject,
   semesterHours,
   semesterLimit,
+  setCompleted,
+  startPlan,
   studentAt,
+  takeSubject,
   toggleCompleted,
+  withPast,
 } from "./plan.ts";
 import type { Catalog, Plan, Setup } from "./types.ts";
 
@@ -680,6 +690,574 @@ test("changeIntendedCourse does not mutate the received plan and isolates return
   changed.completed.push("FAKE");
   changed.semesters[0].push("FAKE");
   changed.semesters.push([]);
+
+  assert.deepEqual(base, snapshot);
+});
+
+test("withPast returns the same object when past already exists", () => {
+  const plan = startPlan(catalog, bccSetup(4), regularPast(catalog, bccSetup(4)));
+  assert.equal(withPast(catalog, plan), plan);
+
+  const firstPeriod = startPlan(catalog, bccSetup(1), []);
+  assert.equal(withPast(catalog, firstPeriod), firstPeriod);
+});
+
+test("withPast migrates legacy 4th-period plan distributing completed subjects and keeping electives and unknown codes", () => {
+  const legacyBase = createPlan(catalog, bccSetup(4));
+  const legacy: Plan = deepFreeze({
+    ...legacyBase,
+    // DCC072: elective (period null); DCC206: period 4 (= current); DCC207: period 5 (> current); OLD001 & toString: unknown
+    completed: [...legacyBase.completed, "DCC072", "DCC206", "DCC207", "OLD001", "toString"],
+    semesters: [["DCC006"]],
+  });
+
+  const migrated = withPast(catalog, legacy);
+  assert.notEqual(migrated, legacy);
+  assert.equal(migrated.past?.length, 3);
+
+  const bcc01 = catalog.courses
+    .find((c) => c.id === "bcc")!
+    .versions.find((v) => v.id === "2024")!
+    .pathways.find((p) => p.id === "01")!;
+  for (const period of [1, 2, 3]) {
+    const expected = Object.entries(bcc01.subjects)
+      .filter(([, entry]) => entry.period === period)
+      .map(([code]) => code)
+      .sort();
+    for (const code of expected) {
+      assert.ok(migrated.past![period - 1].includes(code), `${code} should be in period ${period}`);
+    }
+  }
+
+  for (const code of ["DCC072", "DCC206", "DCC207", "OLD001", "toString"]) {
+    assert.ok(migrated.past![2].includes(code), `${code} should fall into last past period`);
+  }
+  assert.equal(migrated.past!.flat().length, legacy.completed.length);
+  assert.deepEqual(migrated.completed, legacy.completed);
+  assert.deepEqual(migrated.semesters, [["DCC006"]]);
+});
+
+test("withPast migrates legacy 1st-period plan placing completed subjects at the start of current column without duplicates", () => {
+  const legacy: Plan = deepFreeze({
+    schema: 1,
+    course: "bcc",
+    version: "2024",
+    pathway: "01",
+    profiles: ["software"],
+    currentPeriod: 1,
+    completed: ["DCC072", "DCC203", "OLD001"],
+    semesters: [["DCC203", "DCC638"]],
+  });
+
+  const migrated = withPast(catalog, legacy);
+  assert.deepEqual(migrated.past, []);
+  assert.deepEqual(migrated.semesters, [["DCC072", "OLD001", "DCC203", "DCC638"]]);
+  assert.deepEqual(migrated.completed, ["DCC072", "DCC203", "OLD001"]);
+  assert.equal(withPast(catalog, migrated), migrated);
+});
+
+test("regularPast builds one column per past period without enforcing maxSemesters", () => {
+  assert.deepEqual(regularPast(catalog, bccSetup(1)), []);
+
+  const bcc4 = regularPast(catalog, bccSetup(4));
+  assert.equal(bcc4.length, 3);
+  assert.equal(bcc4[0].length, 5);
+  assert.equal(bcc4[1].length, 5);
+  assert.equal(bcc4[2].length, 5);
+
+  const core12 = regularPast(catalog, {
+    course: "computacao",
+    version: "2024",
+    pathway: "01",
+    profiles: [],
+    currentPeriod: 12,
+  });
+  assert.equal(core12.length, 11);
+  assert.equal(core12.slice(0, 3).flat().length, 15);
+  assert.deepEqual(core12.slice(3), Array.from({ length: 8 }, () => []));
+
+  const bcc30 = regularPast(catalog, bccSetup(30));
+  assert.equal(bcc30.length, 29);
+  assert.equal(bcc30.flat().length, 34);
+  assert.deepEqual(bcc30.slice(10), Array.from({ length: 19 }, () => []));
+
+  assert.throws(() => regularPast(catalog, bccSetup(0)), /currentPeriod/);
+  assert.throws(() => regularPast(catalog, bccSetup(2.5)), /currentPeriod/);
+});
+
+test("startPlan puts every required subject once and in order across all courses, versions and pathways", () => {
+  assert.equal(catalog.courses.length, 6);
+
+  for (const course of catalog.courses) {
+    for (const version of course.versions) {
+      for (const pathway of version.pathways) {
+        const required = Object.entries(pathway.subjects).filter(
+          ([, entry]) => entry.period !== null,
+        );
+        const expectedCodes = required.map(([code]) => code).sort();
+
+        for (const period of [1, 4, 30]) {
+          const setup: Setup = {
+            course: course.id,
+            version: version.id,
+            pathway: pathway.id,
+            profiles: [],
+            currentPeriod: period,
+          };
+          const past = regularPast(catalog, setup);
+          const plan = startPlan(catalog, setup, past);
+
+          assert.equal(plan.currentPeriod, period);
+          assert.equal(plan.past?.length, period - 1);
+          assert.ok(plan.semesters.length >= 1);
+
+          const columns = [...plan.past!, ...plan.semesters];
+          const placed = columns.flat();
+          assert.equal(
+            new Set(placed).size,
+            placed.length,
+            `duplicate subject in ${course.id}/${version.id}/${pathway.id} period ${period}`,
+          );
+          assert.deepEqual(
+            [...placed].sort(),
+            expectedCodes,
+            `mismatch in ${course.id}/${version.id}/${pathway.id} period ${period}`,
+          );
+
+          for (let col = 0; col < columns.length; col++) {
+            for (const code of columns[col]) {
+              assert.equal(
+                pathway.subjects[code].period,
+                col + 1,
+                `${code} in wrong column for ${course.id}/${version.id}/${pathway.id} period ${period}`,
+              );
+            }
+          }
+        }
+      }
+    }
+  }
+});
+
+test("startPlan handles period 12 in computacao, period 30, extra past periods, skipped requireds, explicit completed, and unknown codes", () => {
+  // Period 12 in computacao -> 11 past periods, single empty current semester
+  const coreSetup: Setup = {
+    course: "computacao",
+    version: "2024",
+    pathway: "01",
+    profiles: [],
+    currentPeriod: 12,
+  };
+  const core12 = startPlan(catalog, coreSetup, regularPast(catalog, coreSetup));
+  assert.equal(core12.entry, "computacao");
+  assert.equal(core12.currentPeriod, 12);
+  assert.equal(core12.past?.length, 11);
+  assert.deepEqual(core12.semesters, [[]]);
+  assert.equal(core12.completed.length, 15);
+
+  // Extra past period pushes the remaining regular grid ahead; omitted earlier required is not auto-inserted
+  const setup4 = bccSetup(4);
+  const basePast = regularPast(catalog, setup4);
+  const withoutDcc219 = basePast.map((col, idx) =>
+    idx === 1 ? col.filter((code) => code !== "DCC219") : [...col],
+  );
+  const pushedPast = [...withoutDcc219, ["OLD999", "toString"]];
+  const pushed = startPlan(catalog, setup4, pushedPast);
+
+  assert.equal(pushed.currentPeriod, 5);
+  assert.equal(pushed.past?.length, 4);
+  assert.deepEqual(pushed.past![3], ["OLD999", "toString"]);
+  assert.ok(pushed.completed.includes("OLD999"));
+  assert.ok(pushed.completed.includes("toString"));
+  // Grid resumes at min(4, 5) = 4, so semesters[0] (5th period) gets 4th-period requireds
+  assert.ok(pushed.semesters[0].includes("DCC206"));
+  assert.equal(pushed.semesters.length, 7);
+  // Missing 2nd-period required DCC219 is NOT auto-inserted into semesters
+  assert.ok(!pushed.semesters.flat().includes("DCC219"));
+  assert.ok(!pushed.completed.includes("DCC219"));
+
+  // Removing a past period resumes at past.length + 1
+  const shorter = startPlan(catalog, setup4, basePast.slice(0, 2));
+  assert.equal(shorter.currentPeriod, 3);
+  assert.ok(shorter.semesters[0].includes("DCC221"));
+
+  // Removing all past periods resumes at 1st period
+  const emptyPast = startPlan(catalog, setup4, []);
+  assert.equal(emptyPast.currentPeriod, 1);
+  assert.deepEqual(emptyPast.past, []);
+  assert.ok(emptyPast.semesters[0].includes("DCC203"));
+  assert.equal(emptyPast.semesters.length, 10);
+
+  // Explicit completed omits a failed subject in past, yet that subject is not duplicated into semesters
+  const pastWithPeriod4 = [...basePast, ["DCC206"]];
+  const failedDcc206 = startPlan(
+    catalog,
+    setup4,
+    pastWithPeriod4,
+    basePast.flat(),
+  );
+  assert.ok(!failedDcc206.completed.includes("DCC206"));
+  assert.ok(failedDcc206.past![3].includes("DCC206"));
+  assert.ok(!failedDcc206.semesters.flat().includes("DCC206"));
+});
+
+test("placeSubject moves regular subjects, toggles completed by column, repeats topics, and normalizes legacy plans", () => {
+  let plan = startPlan(catalog, bccSetup(4), regularPast(catalog, bccSetup(4)));
+  // Move DCC206 from current column (3) to past column (2) -> becomes completed
+  assert.ok(plan.semesters[0].includes("DCC206"));
+  assert.ok(!plan.completed.includes("DCC206"));
+  plan = placeSubject(catalog, plan, "DCC206", 2);
+  assert.ok(plan.past![2].includes("DCC206"));
+  assert.ok(!plan.semesters[0].includes("DCC206"));
+  assert.ok(plan.completed.includes("DCC206"));
+
+  // Move DCC206 from past column (2) to future column (4) -> leaves past and completed
+  plan = placeSubject(catalog, plan, "DCC206", 4);
+  assert.ok(!plan.past![2].includes("DCC206"));
+  assert.ok(plan.semesters[1].includes("DCC206"));
+  assert.ok(!plan.completed.includes("DCC206"));
+
+  // Topics repeat across past and future columns; past marks completed and future keeps completed
+  plan = placeSubject(catalog, plan, "DCC030", 1);
+  assert.ok(plan.past![1].includes("DCC030"));
+  assert.ok(plan.completed.includes("DCC030"));
+  plan = placeSubject(catalog, plan, "DCC030", 3);
+  plan = placeSubject(catalog, plan, "DCC030", 3);
+  assert.equal(plan.past![1].filter((c) => c === "DCC030").length, 1);
+  assert.equal(plan.semesters[0].filter((c) => c === "DCC030").length, 2);
+  assert.ok(plan.completed.includes("DCC030"));
+
+  // Legacy plan without past is normalized automatically
+  const legacy = createPlan(catalog, bccSetup(3));
+  const placed = placeSubject(catalog, legacy, "DCC221", 2);
+  assert.equal(placed.past?.length, 2);
+  assert.deepEqual(placed.semesters, [["DCC221"]]);
+
+  assert.throws(() => placeSubject(catalog, plan, "DCC206", -1), /column/);
+  assert.throws(() => placeSubject(catalog, plan, "DCC206", 99), /column/);
+  assert.throws(() => placeSubject(catalog, plan, "   ", 0), /code/);
+});
+
+test("takeSubject removes one instance and updates completed cleanly for regular subjects and topics", () => {
+  let plan = startPlan(catalog, bccSetup(4), regularPast(catalog, bccSetup(4)));
+  // Taking from past column removes from past and completed
+  plan = takeSubject(catalog, plan, "DCC203", 0);
+  assert.ok(!plan.past![0].includes("DCC203"));
+  assert.ok(!plan.completed.includes("DCC203"));
+
+  // Taking a completed subject from current column also removes from completed
+  plan = setCompleted(catalog, plan, "DCC206", true);
+  plan = takeSubject(catalog, plan, "DCC206", 3);
+  assert.ok(!plan.semesters[0].includes("DCC206"));
+  assert.ok(!plan.completed.includes("DCC206"));
+
+  // Topic in past and future: taking future one keeps completed; taking past one clears completed
+  plan = placeSubject(catalog, plan, "DCC030", 0);
+  plan = placeSubject(catalog, plan, "DCC030", 3);
+  plan = placeSubject(catalog, plan, "DCC030", 3);
+  plan = takeSubject(catalog, plan, "DCC030", 3);
+  assert.equal(plan.semesters[0].filter((c) => c === "DCC030").length, 1);
+  assert.ok(plan.completed.includes("DCC030"));
+
+  plan = takeSubject(catalog, plan, "DCC030", 0);
+  assert.ok(!plan.past![0].includes("DCC030"));
+  assert.ok(!plan.completed.includes("DCC030"));
+  assert.equal(plan.semesters[0].filter((c) => c === "DCC030").length, 1);
+
+  // Taking missing code is a no-op
+  assert.equal(takeSubject(catalog, plan, "ZZZ999", 0), plan);
+  assert.throws(() => takeSubject(catalog, plan, "DCC203", -1), /column/);
+});
+
+test("setCompleted toggles only completed without moving columns, including on legacy plans", () => {
+  const plan = startPlan(catalog, bccSetup(4), regularPast(catalog, bccSetup(4)));
+  const unchecked = setCompleted(catalog, plan, "DCC221", false);
+  assert.ok(!unchecked.completed.includes("DCC221"));
+  assert.deepEqual(unchecked.past, plan.past);
+  assert.deepEqual(unchecked.semesters, plan.semesters);
+
+  const checkedFuture = setCompleted(catalog, unchecked, "DCC206", true);
+  assert.ok(checkedFuture.completed.includes("DCC206"));
+  assert.deepEqual(checkedFuture.past, plan.past);
+  assert.deepEqual(checkedFuture.semesters, plan.semesters);
+
+  // On legacy plan without past, unchecking a past subject keeps it in its past column
+  const legacy = createPlan(catalog, bccSetup(4));
+  const legacyUnchecked = setCompleted(catalog, legacy, "DCC221", false);
+  assert.ok(!legacyUnchecked.completed.includes("DCC221"));
+  assert.ok(legacyUnchecked.past![2].includes("DCC221"));
+});
+
+test("addPastPeriod has no limit and addNextPeriod respects semesterLimit", () => {
+  let bsi = startPlan(catalog, bsiSetup(4), regularPast(catalog, bsiSetup(4)));
+  // Add 20 past periods with no cap
+  for (let i = 0; i < 20; i++) {
+    bsi = addPastPeriod(catalog, bsi);
+  }
+  assert.equal(bsi.past?.length, 23);
+  assert.equal(bsi.currentPeriod, 24);
+  assert.deepEqual(bsi.past![22], []);
+
+  // Already past BSI limit (15): addNextPeriod does not add
+  assert.equal(addNextPeriod(catalog, bsi), bsi);
+
+  // Normal BSI plan at period 4 starts with periods 4..9 (6 semesters); limit is 12
+  let freshBsi = startPlan(catalog, bsiSetup(4), regularPast(catalog, bsiSetup(4)));
+  for (let i = 0; i < 20; i++) {
+    freshBsi = addNextPeriod(catalog, freshBsi);
+  }
+  assert.equal(freshBsi.semesters.length, 12);
+  assert.equal(addNextPeriod(catalog, freshBsi), freshBsi);
+
+  // Course with null maxSemesters (computacao) keeps adding
+  let core = startPlan(
+    catalog,
+    { course: "computacao", version: "2024", pathway: "01", profiles: [], currentPeriod: 4 },
+    regularPast(catalog, {
+      course: "computacao",
+      version: "2024",
+      pathway: "01",
+      profiles: [],
+      currentPeriod: 4,
+    }),
+  );
+  for (let i = 0; i < 20; i++) {
+    core = addNextPeriod(catalog, core);
+  }
+  assert.equal(core.semesters.length, 21);
+});
+
+test("removePeriod drops subjects, shifts currentPeriod on past removal, promotes next on current removal, and keeps one empty column", () => {
+  const base = startPlan(catalog, bccSetup(4), regularPast(catalog, bccSetup(4)));
+
+  // Remove past period 0 -> drops period 1 subjects and decreases currentPeriod to 3
+  const dropPast = removePeriod(catalog, base, 0);
+  assert.equal(dropPast.currentPeriod, 3);
+  assert.equal(dropPast.past?.length, 2);
+  for (const code of base.past![0]) {
+    assert.ok(!dropPast.completed.includes(code));
+  }
+  assert.deepEqual(dropPast.semesters, base.semesters);
+
+  // Remove current period (column 3) -> next period becomes current, currentPeriod stays 4
+  const dropCurrent = removePeriod(catalog, base, 3);
+  assert.equal(dropCurrent.currentPeriod, 4);
+  assert.deepEqual(dropCurrent.past, base.past);
+  assert.deepEqual(dropCurrent.semesters, base.semesters.slice(1));
+
+  // Remove the ONLY column in the plan -> leaves one empty current column
+  const single: Plan = {
+    schema: 1,
+    course: "bcc",
+    version: "2024",
+    pathway: "01",
+    profiles: [],
+    currentPeriod: 1,
+    completed: ["DCC203"],
+    past: [],
+    semesters: [["DCC203", "DCC638"]],
+  };
+  const cleared = removePeriod(catalog, single, 0);
+  assert.equal(cleared.currentPeriod, 1);
+  assert.deepEqual(cleared.past, []);
+  assert.deepEqual(cleared.semesters, [[]]);
+  assert.deepEqual(cleared.completed, []);
+
+  // Remove current column when semesters has length 1 and past is non-empty -> leaves empty current column
+  const onlyCurrentSem: Plan = {
+    ...base,
+    semesters: [["DCC206"]],
+  };
+  const afterCurrentDrop = removePeriod(catalog, onlyCurrentSem, 3);
+  assert.equal(afterCurrentDrop.currentPeriod, 4);
+  assert.deepEqual(afterCurrentDrop.past, base.past);
+  assert.deepEqual(afterCurrentDrop.semesters, [[]]);
+
+  assert.throws(() => removePeriod(catalog, base, -1), /column/);
+  assert.throws(() => removePeriod(catalog, base, 10), /column/);
+});
+
+test("checkPlan and studentAt respect completed subjects in current/future columns and unchecked subjects in past columns", () => {
+  let plan = startPlan(catalog, bccSetup(4), regularPast(catalog, bccSetup(4)));
+  // Uncheck DCC221 (in past column 2): it must stop unlocking DCC206 (in current column 3 / semester 0)
+  plan = setCompleted(catalog, plan, "DCC221", false);
+  const issuesAfterUncheck = checkPlan(catalog, plan);
+  assert.ok(
+    issuesAfterUncheck.some(
+      (issue) =>
+        issue.code === "DCC206" &&
+        issue.semester === 0 &&
+        issue.kind === "missing_prerequisite" &&
+        issue.missing.includes("DCC221"),
+    ),
+  );
+  assert.ok(!studentAt(plan, 0).completed.includes("DCC221"));
+
+  // Mark DCC206 (in current column / semester 0) as completed: no warning for DCC206 and excluded from planned
+  const doneInCurrent = setCompleted(catalog, plan, "DCC206", true);
+  assert.ok(!checkPlan(catalog, doneInCurrent).some((issue) => issue.code === "DCC206"));
+  assert.ok(!studentAt(doneInCurrent, 0).planned.includes("DCC206"));
+  assert.ok(studentAt(doneInCurrent, 0).completed.includes("DCC206"));
+  assert.equal(
+    studentAt(doneInCurrent, 1).completed.filter((c) => c === "DCC206").length,
+    1,
+  );
+
+  // Completed unknown code in current semester also produces no warning
+  const unknownDone = setCompleted(
+    catalog,
+    placeSubject(catalog, plan, "ZZZ999", 3),
+    "ZZZ999",
+    true,
+  );
+  assert.ok(!checkPlan(catalog, unknownDone).some((issue) => issue.code === "ZZZ999"));
+
+  // Repeated topic completed in past and placed again in current column stays planned and checked
+  let withTopic = placeSubject(catalog, plan, "DCC030", 0);
+  withTopic = placeSubject(catalog, withTopic, "DCC030", 3);
+  assert.equal(isDone(withTopic, "DCC030", 0), true);
+  assert.equal(isDone(withTopic, "DCC030", 3), false);
+  assert.equal(isDone(doneInCurrent, "DCC206", 3), true);
+  assert.equal(isDone(plan, "DCC221", 2), false);
+  assert.ok(studentAt(withTopic, 0).planned.includes("DCC030"));
+  assert.ok(studentAt(withTopic, 0).completed.includes("DCC030"));
+  assert.ok(
+    checkPlan(catalog, withTopic).some(
+      (issue) =>
+        issue.code === "DCC030" &&
+        issue.semester === 0 &&
+        issue.kind === "unknown_prerequisite",
+    ),
+  );
+
+  // Plan without past: nothing in semesters counts as done, matching legacy behavior
+  let legacyTopic = createPlan(catalog, bccSetup(4));
+  legacyTopic = toggleCompleted(legacyTopic, "DCC030");
+  legacyTopic = addSubject(catalog, legacyTopic, "DCC030", 0);
+  assert.equal(isDone(legacyTopic, "DCC030", 0), false);
+  assert.ok(studentAt(legacyTopic, 0).planned.includes("DCC030"));
+  assert.ok(
+    checkPlan(catalog, legacyTopic).some(
+      (issue) =>
+        issue.code === "DCC030" &&
+        issue.semester === 0 &&
+        issue.kind === "unknown_prerequisite",
+    ),
+  );
+
+  assert.throws(() => isDone(withTopic, "DCC030", -1), /column/);
+  assert.throws(() => isDone(withTopic, "DCC030", 99), /column/);
+});
+
+test("changeIntendedCourse fills missing 4th+ period requireds when plan has past, preserves past, and leaves legacy plans unchanged", () => {
+  // Without past (legacy): does not auto-fill
+  const legacyCore = createPlan(catalog, {
+    course: "computacao",
+    version: "2024",
+    pathway: "01",
+    profiles: ["software"],
+    currentPeriod: 4,
+  });
+  const legacyToBcc = changeIntendedCourse(catalog, legacyCore, "bcc");
+  assert.equal("past" in legacyToBcc, false);
+  assert.deepEqual(legacyToBcc.semesters, [[]]);
+
+  // With past at 4th period: fills BCC periods 4..10 into semesters[0..6]
+  const core4Setup: Setup = {
+    course: "computacao",
+    version: "2024",
+    pathway: "01",
+    profiles: ["software"],
+    currentPeriod: 4,
+  };
+  let core4 = startPlan(catalog, core4Setup, regularPast(catalog, core4Setup));
+  // Pre-place DCC206 in current column so it must not be duplicated
+  core4 = placeSubject(catalog, core4, "DCC206", 3);
+  const bcc4 = changeIntendedCourse(catalog, core4, "bcc");
+  assert.deepEqual(bcc4.past, core4.past);
+  assert.equal(bcc4.semesters.length, 7);
+  assert.equal(bcc4.semesters.flat().filter((c) => c === "DCC206").length, 1);
+  // 10th period of BCC (DCC009) lands in column 9 (semesters[6])
+  assert.ok(bcc4.semesters[6].includes("DCC009"));
+
+  // Switching between BCC and BSI fills nothing and preserves past
+  const bccToBsi = changeIntendedCourse(catalog, bcc4, "bsi");
+  assert.deepEqual(bccToBsi.past, bcc4.past);
+  assert.deepEqual(bccToBsi.semesters, bcc4.semesters);
+
+  // With past at 2nd period: semesters[0]=2nd, [1]=3rd, fills BCC 4th..10th into semesters[2..8]
+  const core2Setup: Setup = { ...core4Setup, currentPeriod: 2 };
+  const core2 = startPlan(catalog, core2Setup, regularPast(catalog, core2Setup));
+  const bcc2 = changeIntendedCourse(catalog, core2, "bcc");
+  assert.equal(bcc2.past?.length, 1);
+  assert.equal(bcc2.semesters.length, 9);
+  assert.ok(bcc2.semesters[2].includes("DCC206"));
+  assert.ok(bcc2.semesters[8].includes("DCC009"));
+
+  // With past at 5th period: continues one period per column from current (semesters[0]..semesters[6])
+  const core5Setup: Setup = { ...core4Setup, currentPeriod: 5 };
+  const core5 = startPlan(catalog, core5Setup, regularPast(catalog, core5Setup));
+  const bcc5 = changeIntendedCourse(catalog, core5, "bcc");
+  assert.equal(bcc5.past?.length, 4);
+  assert.equal(bcc5.semesters.length, 7); // periods 4..10 -> 5th..11th
+  assert.ok(bcc5.semesters[0].includes("DCC206")); // period 4 -> current (5th)
+  assert.ok(!bcc5.semesters[0].includes("DCC207")); // period 5 does not pile into current
+  assert.ok(bcc5.semesters[1].includes("DCC207")); // period 5 -> 6th
+  assert.ok(bcc5.semesters[2].includes("DCC094")); // period 6 -> 7th
+  assert.ok(bcc5.semesters[6].includes("DCC009")); // period 10 -> 11th
+
+  // With past at 12th period: continues one period per column from current without piling all 19 into current
+  const core12Setup: Setup = { ...core4Setup, currentPeriod: 12 };
+  const core12 = startPlan(catalog, core12Setup, regularPast(catalog, core12Setup));
+  const bcc12 = changeIntendedCourse(catalog, core12, "bcc");
+  assert.equal(bcc12.past?.length, 11);
+  assert.equal(bcc12.semesters.length, 7); // periods 4..10 -> 12th..18th
+  assert.ok(bcc12.semesters[0].includes("DCC206"));
+  assert.ok(!bcc12.semesters[0].includes("DCC207"));
+  assert.ok(bcc12.semesters[1].includes("DCC207"));
+  assert.ok(bcc12.semesters[6].includes("DCC009"));
+  assert.equal(new Set(bcc12.semesters.flat()).size, bcc12.semesters.flat().length);
+
+  const bsi12 = changeIntendedCourse(catalog, core12, "bsi");
+  assert.equal(bsi12.past?.length, 11);
+  assert.equal(bsi12.semesters.length, 6); // periods 4..9 -> 12th..17th
+  assert.ok(bsi12.semesters[0].includes("DCC206"));
+  assert.ok(bsi12.semesters[0].includes("TGI004"));
+  assert.equal(new Set(bsi12.semesters.flat()).size, bsi12.semesters.flat().length);
+});
+
+test("legacy plan mutators preserve past without losing or mutating it", () => {
+  const base = deepFreeze(
+    startPlan(catalog, bccSetup(4), regularPast(catalog, bccSetup(4))),
+  );
+  const snapshot = structuredClone(base);
+
+  const s1 = addSemester(catalog, base);
+  assert.deepEqual(s1.past, base.past);
+
+  const s2 = removeLastSemester(base);
+  assert.deepEqual(s2.past, base.past);
+
+  const s3 = addSubject(catalog, base, "DCC072", 0);
+  assert.deepEqual(s3.past, base.past);
+
+  const s4 = removeSubject(base, "DCC206", 0);
+  assert.deepEqual(s4.past, base.past);
+
+  const s5 = toggleCompleted(base, "DCC072");
+  assert.deepEqual(s5.past, base.past);
+
+  // Also ensure none of the new functions mutate the received plan
+  withPast(catalog, base);
+  placeSubject(catalog, base, "DCC072", 0);
+  placeSubject(catalog, base, "DCC206", 2);
+  takeSubject(catalog, base, "DCC203", 0);
+  isDone(base, "DCC203", 0);
+  setCompleted(catalog, base, "DCC203", false);
+  addPastPeriod(catalog, base);
+  addNextPeriod(catalog, base);
+  removePeriod(catalog, base, 0);
+  removePeriod(catalog, base, 3);
 
   assert.deepEqual(base, snapshot);
 });
