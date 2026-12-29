@@ -32,6 +32,7 @@ const version = (id: string, current: boolean, subjects: Record<string, Entry>) 
   id,
   current,
   totalHours: 0,
+  minSemesters: null,
   maxSemesters: null,
   sources: [],
   pathways: [{ id: "01", name: `Percurso ${id}`, groups, subjects }],

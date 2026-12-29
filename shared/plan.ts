@@ -119,6 +119,16 @@ function validateSetup(
   return { version, pathway, entry };
 }
 
+/** The board always shows from the 1st period to the minimum of the curriculum: the missing ones are empty. */
+function fillMinimum(catalog: Catalog, plan: Plan): Plan {
+  const minimum = findVersion(catalog, plan.course, plan.version)?.minSemesters ?? 0;
+  const missing = minimum - (plan.past?.length ?? plan.currentPeriod - 1) - plan.semesters.length;
+  if (missing <= 0) {
+    return plan;
+  }
+  return clonePlan(plan, { semesters: [...plan.semesters, ...Array.from({ length: missing }, () => [])] });
+}
+
 export function createPlan(catalog: Catalog, setup: Setup): Plan {
   const { pathway, entry } = validateSetup(catalog, setup, true);
 
@@ -130,7 +140,7 @@ export function createPlan(catalog: Catalog, setup: Setup): Plan {
     )
     .map(([code]) => code);
 
-  return {
+  return fillMinimum(catalog, {
     schema: 1,
     course: setup.course,
     version: setup.version,
@@ -140,10 +150,15 @@ export function createPlan(catalog: Catalog, setup: Setup): Plan {
     currentPeriod: setup.currentPeriod,
     completed,
     semesters: [[]],
-  };
+  });
 }
 
+/** The plan as the board shows it: with its past columns and every period up to the minimum. */
 export function withPast(catalog: Catalog, plan: Plan): Plan {
+  return fillMinimum(catalog, addPast(catalog, plan));
+}
+
+function addPast(catalog: Catalog, plan: Plan): Plan {
   if (plan.past !== undefined) {
     return plan;
   }
@@ -245,7 +260,7 @@ export function startPlan(
     }
   }
 
-  return {
+  return fillMinimum(catalog, {
     schema: 1,
     course: setup.course,
     version: setup.version,
@@ -256,7 +271,7 @@ export function startPlan(
     completed: finalCompleted,
     past: copiedPast,
     semesters,
-  };
+  });
 }
 
 export function placeSubject(
@@ -503,50 +518,66 @@ export function addNextPeriod(catalog: Catalog, plan: Plan): Plan {
   });
 }
 
+/** A subject that leaves a past period stays done only while in another past one; the others, while anywhere. */
+function completedWithout(
+  completed: string[],
+  removed: string[],
+  fromPast: boolean,
+  past: string[][],
+  semesters: string[][],
+): string[] {
+  const leaving = new Set(removed);
+  const still = new Set((fromPast ? past : [...past, ...semesters]).flat());
+  return completed.filter((code) => !leaving.has(code) || still.has(code));
+}
+
+/**
+ * Only periods after the minimum of the curriculum can be removed. It is about the position, not the period.
+ * The only current or future period also stays, since the plan needs a current column.
+ */
+export function canRemovePeriod(catalog: Catalog, plan: Plan, column: number): boolean {
+  const minimum = findVersion(catalog, plan.course, plan.version)?.minSemesters ?? 0;
+  const pastCount = plan.past?.length ?? plan.currentPeriod - 1;
+  return column >= minimum && (column < pastCount || plan.semesters.length > 1);
+}
+
 export function removePeriod(catalog: Catalog, plan: Plan, column: number): Plan {
+  const normalized = withPast(catalog, plan);
+  assertColumnIndex(normalized, column);
+  if (!canRemovePeriod(catalog, normalized, column)) {
+    return plan;
+  }
+
+  const past = normalized.past!;
+  const isPast = column < past.length;
+  const removed = isPast ? past[column] : normalized.semesters[column - past.length];
+  const nextPast = cloneGrid(past.filter((_, i) => i !== column));
+  const nextSemesters = cloneGrid(normalized.semesters.filter((_, i) => i !== column - past.length));
+
+  return clonePlan(normalized, {
+    currentPeriod: nextPast.length + 1,
+    completed: completedWithout(normalized.completed, removed, isPast, nextPast, nextSemesters),
+    past: nextPast,
+    semesters: nextSemesters,
+  });
+}
+
+/** Takes every subject out of a period and keeps the column. */
+export function emptyPeriod(catalog: Catalog, plan: Plan, column: number): Plan {
   const normalized = withPast(catalog, plan);
   assertColumnIndex(normalized, column);
 
   const past = normalized.past!;
-  const pastCount = past.length;
-  const isPast = column < pastCount;
-  const removedCodes = isPast ? past[column] : normalized.semesters[column - pastCount];
-
-  let nextPast: string[][];
-  let nextSemesters: string[][];
-  let nextCurrentPeriod: number;
-
-  if (isPast) {
-    nextPast = past.filter((_, i) => i !== column).map((col) => [...col]);
-    nextSemesters = cloneGrid(normalized.semesters);
-    nextCurrentPeriod = nextPast.length + 1;
-  } else {
-    const semIndex = column - pastCount;
-    nextPast = cloneGrid(past);
-    const remaining = normalized.semesters
-      .filter((_, i) => i !== semIndex)
-      .map((col) => [...col]);
-    nextSemesters = remaining.length > 0 ? remaining : [[]];
-    nextCurrentPeriod = normalized.currentPeriod;
+  const isPast = column < past.length;
+  const removed = isPast ? past[column] : normalized.semesters[column - past.length];
+  if (removed.length === 0) {
+    return plan;
   }
-
-  const removedSet = new Set(removedCodes);
-  const nextCompleted = normalized.completed.filter((code) => {
-    if (!removedSet.has(code)) {
-      return true;
-    }
-    if (isPast) {
-      return nextPast.some((col) => col.includes(code));
-    }
-    return (
-      nextPast.some((col) => col.includes(code)) ||
-      nextSemesters.some((col) => col.includes(code))
-    );
-  });
+  const nextPast = past.map((codes, i) => (i === column ? [] : [...codes]));
+  const nextSemesters = normalized.semesters.map((codes, i) => (i === column - past.length ? [] : [...codes]));
 
   return clonePlan(normalized, {
-    currentPeriod: nextCurrentPeriod,
-    completed: nextCompleted,
+    completed: completedWithout(normalized.completed, removed, isPast, nextPast, nextSemesters),
     past: nextPast,
     semesters: nextSemesters,
   });
@@ -601,13 +632,16 @@ export function changeIntendedCourse(
     }
   }
 
-  return clonePlan(plan, {
-    course: targetCourse.id,
-    version: version.id,
-    pathway: pathway.id,
-    entry: plan.entry,
-    semesters,
-  });
+  return fillMinimum(
+    catalog,
+    clonePlan(plan, {
+      course: targetCourse.id,
+      version: version.id,
+      pathway: pathway.id,
+      entry: plan.entry,
+      semesters,
+    }),
+  );
 }
 
 export function semesterLimit(catalog: Catalog, plan: Plan): number | null {

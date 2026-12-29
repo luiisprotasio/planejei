@@ -43,7 +43,7 @@ test("opening a plan animates nothing, not even a finished one", () => {
 test("a new period fades in", () => {
   open();
   nextPeriod();
-  expect(of(document.querySelector('[data-column="4"]')).map(({ keyframes }) => keyframes)).toEqual([fade]);
+  expect(of(document.querySelector('[data-column="9"]')).map(({ keyframes }) => keyframes)).toEqual([fade]);
 });
 
 test("the hours fade only where they changed", () => {

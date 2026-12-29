@@ -14,6 +14,7 @@ export const fake: Catalog = {
           id: "v",
           current: true,
           totalHours: 3000,
+          minSemesters: null,
           maxSemesters: null,
           sources: [],
           pathways: [

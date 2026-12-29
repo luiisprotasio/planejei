@@ -32,6 +32,7 @@ function makeFixture(): { catalog: Catalog; fit: Fit; student: Student } {
             id: "2024",
             current: true,
             totalHours: 3000,
+            minSemesters: null,
             maxSemesters: 17,
             sources: ["test"],
             pathways: [
@@ -285,6 +286,7 @@ function makeBandCatalog(codes: string[]): Catalog {
             id: "2024",
             current: true,
             totalHours: 3000,
+            minSemesters: null,
             maxSemesters: 17,
             sources: ["test"],
             pathways: [

@@ -36,6 +36,7 @@ export type Version = {
   id: string;
   current: boolean;
   totalHours: number;
+  minSemesters: number | null;
   maxSemesters: number | null;
   sources: string[];
   pathways: Pathway[];
