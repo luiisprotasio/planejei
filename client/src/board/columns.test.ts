@@ -53,3 +53,10 @@ describe("moveSubject", () => {
     expect(isDone(moveSubject(fake, plan, "DCC030", 2, 3), "DCC030", 3)).toBe(true);
   });
 });
+
+describe("moveSubject to the same column", () => {
+  it("returns the plan as it is, without reordering", () => {
+    const plan = fakePlan({ semesters: [["DCC002", "DCC005"], []] });
+    expect(moveSubject(fake, plan, "DCC002", 2, 2)).toBe(plan);
+  });
+});

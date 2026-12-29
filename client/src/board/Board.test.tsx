@@ -1,0 +1,443 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { createPlan, startPlan, regularPast } from "../../../shared/plan.ts";
+import type { Catalog, Plan } from "../../../shared/types.ts";
+import { App } from "../App.tsx";
+import { catalog, profiles } from "../data.ts";
+import { fakeAnimations, preferReducedMotion, removeFakeAnimations } from "../subjects/motionFake.ts";
+import { Board } from "./Board.tsx";
+import { fake, fakePlan } from "./sheetsFake.tsx";
+
+const KEY = "planejei.plan";
+const setup = { course: "bsi", version: "2024", pathway: "01", profiles: [], currentPeriod: 4 };
+/** As the version on the air saved it: no past columns. */
+const old = createPlan(catalog, setup);
+const saved = () => JSON.parse(localStorage.getItem(KEY)!) as Plan;
+
+/** The page alone, with a small catalog. */
+function Page({ start, from = fake, onSave }: { start: Plan; from?: Catalog; onSave?(plan: Plan): void }) {
+  const [plan, setPlan] = useState(start);
+  return (
+    <Board
+      catalog={from}
+      profiles={profiles}
+      theme="light"
+      plan={plan}
+      onPlanChange={(next) => {
+        onSave?.(next);
+        setPlan(next);
+      }}
+    />
+  );
+}
+
+function show(start: Plan = fakePlan({ semesters: [["DCC002"], []] }), from?: Catalog) {
+  const log = { plan: start, saves: 0 };
+  render(
+    <Page
+      start={start}
+      from={from}
+      onSave={(plan) => {
+        log.plan = plan;
+        log.saves += 1;
+      }}
+    />,
+  );
+  return log;
+}
+
+function openApp(plan: object = old) {
+  localStorage.setItem(KEY, JSON.stringify(plan));
+  location.hash = "#/plano";
+  return render(<App />);
+}
+
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const absent = (name: string | RegExp) => screen.queryByRole("button", { name }) === null;
+const column = (period: number) => screen.getByRole("region", { name: `${period}º período` });
+const periods = () => [...document.querySelectorAll("[data-column]")];
+const card = (code: string, period?: number) =>
+  (period === undefined ? document : column(period)).querySelector<HTMLButtonElement>(`[data-subject="${code}"]`)!;
+const codesIn = (period: number) =>
+  [...column(period).querySelectorAll<HTMLElement>("[data-subject]")].map((item) => item.dataset.subject);
+const announced = () => [...document.querySelectorAll("[data-announcer]")].map((item) => item.textContent).join("");
+const summary = (term: string) => screen.getByText(term, { selector: "dt" }).nextElementSibling!.textContent;
+const scenes = () => [...document.querySelectorAll("img")].map((img) => img.getAttribute("src"));
+const fromMenu = (item: string) => {
+  fireEvent.click(button("Adicionar"));
+  fireEvent.click(button(item));
+};
+const undo = () => fireEvent.click(button("Desfazer"));
+const sheet = () => screen.getByRole("dialog");
+const choosePeriod = (period: number) =>
+  fireEvent.change(within(sheet()).getByRole("combobox", { name: "Período" }), { target: { value: String(period - 1) } });
+
+afterEach(removeFakeAnimations);
+
+describe("opening", () => {
+  test("a plan saved by the version on the air shows every completed subject and semester, and writes nothing", () => {
+    const plan = { ...old, semesters: [["DCC206"], ["DCC042"]] };
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    openApp(plan);
+    // Only the write of the test itself.
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(periods()).toHaveLength(5);
+    const past = [1, 2, 3].flatMap(codesIn);
+    expect(past.sort()).toEqual([...old.completed].sort());
+    expect(codesIn(4)).toEqual(["DCC206"]);
+    expect(codesIn(5)).toEqual(["DCC042"]);
+    expect(within(column(4)).getByText("agora")).toBeTruthy();
+    expect(summary("Cursadas")).toBe(String(old.completed.length));
+    expect(summary("No plano")).toBe("2");
+  });
+
+  test("shows name, code, hours, what is done and what is missing", () => {
+    show(fakePlan({ semesters: [["DCC003", "DCC004"], []] }));
+    expect(card("DCC001").textContent).toContain("Programação");
+    expect(card("DCC001").textContent).toContain("DCC001 · 60 h");
+    expect(card("DCC001").textContent).toContain("Cursada");
+    expect(card("MAT001").textContent).toContain("carga não publicada");
+    expect(card("DCC003").textContent).toContain("Falta cursar Estruturas de Dados antes.");
+    expect(card("DCC003").textContent).not.toContain("Cursada");
+    expect(card("DCC004").textContent).toContain("Pré-requisito não publicado; confira com o colegiado.");
+    expect(within(column(3)).getByText("60 h, mais 1 matéria sem carga conhecida")).toBeTruthy();
+    expect(summary("Obrigatórias por planejar")).toBe("3");
+  });
+
+  test.each(["XYZ999", "constructor", "__proto__"])("%s, out of the catalog, warns and can be taken out", (code) => {
+    const log = show(fakePlan({ semesters: [[code], []] }));
+    expect(card(code).textContent).toContain("Matéria fora do catálogo atual.");
+    fireEvent.click(card(code));
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Tirar do plano" }));
+    expect(log.plan.semesters).toEqual([[], []]);
+  });
+
+  test("a topic done before and planned again is not shown as done twice", () => {
+    show(fakePlan({ completed: ["DCC030"], past: [["DCC030"], []], semesters: [["DCC030"], []] }));
+    expect(card("DCC030", 1).textContent).toContain("Cursada");
+    expect(card("DCC030", 3).textContent).not.toContain("Cursada");
+  });
+
+  test("an arrow is dashed exactly when the plan says that the prerequisite is missing", () => {
+    // Done in the same column: not missing. Unmarked in the past: missing.
+    const paths = () => [...document.querySelectorAll("svg.arrows g path")].map((path) => path.getAttribute("class"));
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    show(fakePlan({ completed: ["DCC001"], past: [[], []], semesters: [["DCC001", "DCC002"], []] }));
+    expect(paths()).toEqual(["link"]);
+    document.body.innerHTML = "";
+    show(fakePlan({ completed: [], past: [["DCC001"], []], semesters: [["DCC002"], []] }));
+    expect(paths()).toEqual(["link late"]);
+  });
+
+  test("opens with the current column in sight", () => {
+    const scrolled = vi.spyOn(Element.prototype, "scrollLeft", "set");
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(360);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const at = Number((this as HTMLElement).dataset.column ?? 0) * 250;
+      return { left: at, width: this.hasAttribute("data-column") ? 200 : 360 } as DOMRect;
+    });
+    show();
+    expect(scrolled).toHaveBeenLastCalledWith(500 + 200 + 16 - 360);
+  });
+
+  test("17 full columns show every card", () => {
+    const codes = Object.keys(
+      catalog.courses.find(({ id }) => id === "bsi")!.versions.find(({ id }) => id === "2024")!.pathways[0]!.subjects,
+    );
+    const semesters = Array.from({ length: 17 }, (_, i) =>
+      Array.from({ length: 6 }, (_, j) => codes[(i * 6 + j) % codes.length]!),
+    );
+    show({ ...old, currentPeriod: 1, completed: [], past: [], semesters }, catalog);
+    expect(periods()).toHaveLength(17);
+    expect(document.querySelectorAll("[data-subject]")).toHaveLength(102);
+  });
+});
+
+describe("periods", () => {
+  test("the next period is added and saved at once, and gets the focus", () => {
+    openApp();
+    fromMenu("Próximo período");
+    expect(saved().semesters).toEqual([[], []]);
+    expect(periods()).toHaveLength(5);
+    expect(document.activeElement).toBe(button("Adicionar matéria ao 5º período"));
+    expect(announced()).toBe("5º período adicionado.");
+    undo();
+    expect(saved().semesters).toEqual([[]]);
+  });
+
+  test("a period already taken goes before the current one", () => {
+    const log = show();
+    fromMenu("Período já cursado");
+    expect(log.plan.past).toEqual([["DCC001", "MAT001"], [], []]);
+    expect(log.plan.currentPeriod).toBe(4);
+    expect(codesIn(4)).toEqual(["DCC002"]);
+    expect(within(column(4)).getByText("agora")).toBeTruthy();
+    expect(announced()).toBe("3º período adicionado como já cursado.");
+  });
+
+  test("at the limit of the course, the next period says why not", () => {
+    const limited = structuredClone(fake);
+    limited.courses[0]!.versions[0]!.maxSemesters = 4;
+    const log = show(fakePlan(), limited);
+    fromMenu("Próximo período");
+    expect(log.saves).toBe(0);
+    expect(announced()).toBe("O máximo de Ciência da Computação é de 4 períodos. Não dá para acrescentar outro.");
+    expect(absent("Desfazer")).toBe(true);
+  });
+
+  test("without a published limit, warns and lets add", () => {
+    const log = show();
+    expect(screen.getByText(/Não encontrei o máximo de semestres/)).toBeTruthy();
+    fromMenu("Próximo período");
+    expect(log.plan.semesters).toHaveLength(3);
+  });
+
+  test("over the limit, warns and loses nothing", () => {
+    const limited = structuredClone(fake);
+    limited.courses[0]!.versions[0]!.maxSemesters = 3;
+    show(fakePlan(), limited);
+    expect(screen.getByText(/^O plano vai até o 4º período/)).toBeTruthy();
+    expect(periods()).toHaveLength(4);
+  });
+
+  test.each([
+    ["current", 3, "Tirei o 3º período. Os outros foram renumerados.", { past: [["DCC001", "MAT001"], []], semesters: [["DCC006"]], currentPeriod: 3 }],
+    ["last", 4, "Tirei o 4º período.", { past: [["DCC001", "MAT001"], []], semesters: [["DCC002"]], currentPeriod: 3 }],
+    ["past", 1, "Tirei o 1º período. Os outros foram renumerados.", { past: [[]], semesters: [["DCC002"], ["DCC006"]], currentPeriod: 2, completed: [] }],
+  ])("taking out the %s one, and undoing", (_, period, message, expected) => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    const log = show(start);
+    fireEvent.click(button(`Tirar o ${period}º período`));
+    expect(log.plan).toMatchObject(expected);
+    expect(announced()).toContain(message);
+    expect(document.activeElement).toBe(button("Desfazer"));
+    undo();
+    expect(log.plan).toEqual(start);
+    expect(announced()).toBe("Desfeito.");
+    expect(document.activeElement).toBe(button(`Adicionar matéria ao ${period}º período`));
+  });
+
+  test("taking out the only period empties it, and undoing brings it back", () => {
+    const start = fakePlan({ currentPeriod: 1, completed: [], past: [], semesters: [["DCC001"]] });
+    const log = show(start);
+    fireEvent.click(button("Tirar o 1º período"));
+    expect(log.plan.semesters).toEqual([[]]);
+    expect(announced()).toBe("As matérias do 1º período saíram do plano.");
+    // Nothing left to take out.
+    expect(absent("Tirar o 1º período")).toBe(true);
+    undo();
+    expect(log.plan).toEqual(start);
+  });
+});
+
+describe("subjects", () => {
+  test("a card opens its window, stays marked, and moving it takes the focus along", () => {
+    const log = show();
+    card("DCC002").focus();
+    fireEvent.click(card("DCC002"));
+    expect(card("DCC002").classList).toContain("sel");
+    choosePeriod(4);
+    expect(log.plan.semesters).toEqual([[], ["DCC002"]]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(card("DCC002"));
+    expect(announced()).toBe("Estruturas de Dados foi para o 4º período.");
+    undo();
+    expect(log.plan.semesters).toEqual([["DCC002"], []]);
+    expect(document.activeElement).toBe(card("DCC002", 3));
+  });
+
+  test("taking a subject out offers to undo, with the focus there", () => {
+    const start = fakePlan({ semesters: [["DCC002"], []] });
+    const log = show(start);
+    fireEvent.click(card("DCC002"));
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Tirar do plano" }));
+    expect(log.plan.semesters).toEqual([[], []]);
+    expect(document.activeElement).toBe(button("Desfazer"));
+    undo();
+    expect(log.plan).toEqual(start);
+    expect(document.activeElement).toBe(card("DCC002"));
+  });
+
+  test("unmarking in the window can be undone inside it", () => {
+    const start = fakePlan({ semesters: [["DCC002"], []] });
+    const log = show(start);
+    fireEvent.click(card("DCC001"));
+    fireEvent.click(within(sheet()).getByRole("checkbox", { name: "Já cursei" }));
+    expect(log.plan.completed).toEqual(["MAT001"]);
+    expect(card("DCC002").textContent).toContain("Falta cursar Programação antes.");
+    expect(within(sheet()).getByText(/1 aviso novo no plano\./)).toBeTruthy();
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Desfazer" }));
+    expect(log.plan).toEqual(start);
+    expect(sheet()).toBeTruthy();
+  });
+
+  test("adding in the window can be undone inside it", () => {
+    const start = fakePlan();
+    const log = show(start);
+    fireEvent.click(button("Adicionar matéria ao 3º período"));
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Redes" }));
+    expect(log.plan.semesters[0]).toEqual(["DCC005"]);
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Desfazer" }));
+    expect(log.plan).toEqual(start);
+    expect(sheet()).toBeTruthy();
+  });
+
+  test("the menu adds a subject to a chosen period, and the focus goes back to the button", () => {
+    const log = show();
+    fromMenu("Matéria");
+    choosePeriod(4);
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Redes" }));
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
+    expect(log.plan.semesters[1]).toEqual(["DCC005"]);
+    expect(document.activeElement).toBe(button("Adicionar"));
+    expect(button("Desfazer")).toBeTruthy();
+  });
+
+  test("Escape and a press outside close the menu", () => {
+    show();
+    fireEvent.click(button("Adicionar"));
+    expect(button("Adicionar").getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(button("Matéria"), { key: "Escape" });
+    expect(absent("Matéria")).toBe(true);
+    expect(document.activeElement).toBe(button("Adicionar"));
+    fireEvent.click(button("Adicionar"));
+    fireEvent.pointerDown(document.body);
+    expect(absent("Matéria")).toBe(true);
+  });
+
+  test("Desfazer stays for at least 6 seconds, and longer under the pointer", () => {
+    vi.useFakeTimers();
+    try {
+      show();
+      fireEvent.click(button("Tirar o 4º período"));
+      button("Desfazer").blur();
+      act(() => vi.advanceTimersByTime(6000));
+      expect(button("Desfazer")).toBeTruthy();
+      act(() => vi.advanceTimersByTime(10000));
+      expect(absent("Desfazer")).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("dragging with the mouse", () => {
+  const drag = (from: Element, to: Element, pointerType = "mouse") => {
+    document.elementFromPoint = () => to;
+    fireEvent.pointerDown(from, { pointerType, button: 0, clientX: 10, clientY: 10, isPrimary: true });
+    fireEvent.pointerMove(window, { pointerType, clientX: 90, clientY: 40 });
+    fireEvent.pointerUp(window, { pointerType, clientX: 90, clientY: 40 });
+    fireEvent.click(from, { detail: 1 });
+  };
+  afterEach(() => {
+    delete (document as Partial<Document>).elementFromPoint;
+  });
+
+  test("moves between columns, saves, and does not open the card", () => {
+    const log = show();
+    drag(card("DCC002"), column(4));
+    expect(log.plan.semesters).toEqual([[], ["DCC002"]]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(announced()).toBe("Estruturas de Dados foi para o 4º período.");
+    expect(button("Desfazer")).toBeTruthy();
+    expect(document.activeElement).toBe(card("DCC002", 4));
+  });
+
+  test("in the same column changes nothing", () => {
+    const log = show(fakePlan({ semesters: [["DCC002", "DCC005"], []] }));
+    drag(card("DCC002"), column(3));
+    expect(log.saves).toBe(0);
+  });
+
+  test("a touch does not drag, it scrolls", () => {
+    const log = show();
+    drag(card("DCC002"), column(4), "touch");
+    expect(log.saves).toBe(0);
+    expect(sheet()).toBeTruthy();
+  });
+});
+
+describe("the computing core", () => {
+  const core = createPlan(catalog, { ...setup, course: "computacao" });
+
+  test("invites to choose after the last column, and choosing saves at once", () => {
+    const start = startPlan(catalog, { ...setup, course: "computacao" }, regularPast(catalog, { ...setup, course: "computacao" }));
+    openApp(start);
+    const select = screen.getByRole<HTMLSelectElement>("combobox", { name: "Curso pretendido" });
+    fireEvent.click(button("Escolher curso pretendido"));
+    expect(document.activeElement).toBe(select);
+    fireEvent.change(select, { target: { value: "bsi" } });
+    expect(saved().course).toBe("bsi");
+    expect(saved().semesters.flat().length).toBeGreaterThan(start.semesters.flat().length);
+    expect(absent("Escolher curso pretendido")).toBe(true);
+    undo();
+    expect(saved()).toEqual(start);
+  });
+
+  test("an old plan gets the later periods too", () => {
+    openApp(core);
+    fireEvent.change(screen.getByRole("combobox", { name: "Curso pretendido" }), { target: { value: "bsi" } });
+    expect(periods().length).toBeGreaterThan(4);
+  });
+});
+
+describe("finished plan", () => {
+  const version = catalog.courses.find(({ id }) => id === "bsi")!.versions.find(({ id }) => id === "2019")!;
+  const entries = Object.entries(version.pathways[0]!.subjects);
+  const every = entries.map(([code]) => code);
+  const base = { ...old, version: "2019", pathway: "01-01", currentPeriod: 2, past: [[] as string[]] };
+
+  test("shows the scene only when every required subject is done", () => {
+    const planned = entries.filter(([, { period }]) => period !== null).map(([code]) => code);
+    openApp({ ...base, completed: every.filter((code) => !planned.includes(code)), semesters: [planned] });
+    expect(scenes().join()).not.toContain("no-concluido");
+    document.body.innerHTML = "";
+    openApp({ ...base, completed: every, past: [every], semesters: [[]] });
+    expect(scenes().join()).toContain("no-concluido-light");
+    expect(screen.getByText("Obrigatórias e optativas distribuídas.")).toBeTruthy();
+  });
+});
+
+describe("motion", () => {
+  test("a moved card slides for at most 480 ms, after the plan is saved, and the arrows come back later", () => {
+    const calls = fakeAnimations();
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const at = Number(this.closest<HTMLElement>("[data-column]")?.dataset.column ?? 0) * 250;
+      return { left: at, top: 0, bottom: 100, width: 200 } as DOMRect;
+    });
+    const log = show();
+    fireEvent.click(card("DCC002"));
+    calls.length = 0;
+    choosePeriod(4);
+    expect(log.plan.semesters).toEqual([[], ["DCC002"]]);
+    const slide = calls.find(({ target }) => target === card("DCC002"))!;
+    expect(slide.keyframes[0]!.translate).toBe("-250px 0px");
+    expect(Number(slide.options.duration)).toBeLessThanOrEqual(480);
+    const arrows = calls.find(({ target }) => target === document.querySelector("svg.arrows"))!;
+    expect(arrows.keyframes[0]).toMatchObject({ opacity: 0 });
+    expect(document.activeElement).toBe(card("DCC002"));
+  });
+
+  test("with reduced motion nothing slides or grows", () => {
+    const calls = fakeAnimations();
+    preferReducedMotion();
+    show();
+    fireEvent.click(card("DCC002"));
+    choosePeriod(4);
+    expect(calls.flatMap(({ keyframes }) => keyframes).filter((frame) => "translate" in frame || "scale" in frame)).toEqual([]);
+  });
+
+  test.each(["getBoundingClientRect", "animate"] as const)("a failure in %s does not stop saving or the focus", (broken) => {
+    fakeAnimations();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const log = show();
+    vi.spyOn(Element.prototype, broken).mockImplementation(() => {
+      throw new Error("no motion");
+    });
+    fireEvent.click(card("DCC002"));
+    choosePeriod(4);
+    expect(log.plan.semesters).toEqual([[], ["DCC002"]]);
+    expect(document.activeElement).toBe(card("DCC002"));
+  });
+});

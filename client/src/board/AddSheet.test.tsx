@@ -192,3 +192,17 @@ describe("AddSheet", () => {
     expect(document.activeElement).toBe(opener);
   });
 });
+
+describe("a required subject that was not passed", () => {
+  it("can be planned again, but not added twice to the past", () => {
+    const plan = fakePlan({ completed: ["MAT001"] });
+    const { log } = open(2, plan);
+    add("Programação");
+    expect(log.plan.semesters[0]).toEqual(["DCC001"]);
+  });
+
+  it("is not offered to a past period, where it already is", () => {
+    open(1, fakePlan({ completed: ["MAT001"] }));
+    expect(screen.queryByRole("button", { name: "Adicionar Programação" })).toBeNull();
+  });
+});

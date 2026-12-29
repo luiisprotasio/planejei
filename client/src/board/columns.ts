@@ -33,6 +33,8 @@ export function missingFor(entry: Entry | undefined, done: Set<string> | null) {
  * as it was. From one side to the other, placing decides.
  */
 export function moveSubject(catalog: Catalog, plan: Plan, code: string, from: number, to: number): Plan {
+  // Nothing changes, not even the order of the column.
+  if (from === to) return plan;
   const before = withPast(catalog, plan);
   // Taken first: placing a topic does not take the other one out, since it can repeat.
   const next = placeSubject(catalog, takeSubject(catalog, before, code, from), code, to);

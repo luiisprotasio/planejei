@@ -1,0 +1,486 @@
+import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import {
+  addNextPeriod,
+  addPastPeriod,
+  changeIntendedCourse,
+  isDone,
+  removePeriod,
+  semesterHours,
+  semesterLimit,
+  withPast,
+} from "../../../shared/plan.ts";
+import type { Catalog, Pathway, Plan, Profile, Version } from "../../../shared/types.ts";
+import { nameOf, readableName } from "../home/facade.ts";
+import { CORE, startedInCore, type Intended } from "../plan/core.ts";
+import { IntendedCourse, IntendedCourseInvite, intendedName } from "../plan/IntendedCourse.tsx";
+import { issueText, outsideText, planIssues, type PlanIssue } from "../plan/issues.ts";
+import { count, hoursText } from "../plan/labels.ts";
+import { Notice, UnknownLimit } from "../plan/Notice.tsx";
+import { PlanStatus } from "../plan/PlanStatus.tsx";
+import { Warning } from "../plan/Warning.tsx";
+import { reducedMotion } from "../subjects/motion.ts";
+import type { Theme } from "../theme.ts";
+import { AddSheet } from "./AddSheet.tsx";
+import { Arrows } from "./Arrows.tsx";
+import { prerequisiteLinks } from "./arrows.ts";
+import { watchPlan } from "./boardMotion.ts";
+import { columnCount, moveSubject, periodLabel } from "./columns.ts";
+import { startDrag } from "./drag.ts";
+import { SubjectSheet } from "./SubjectSheet.tsx";
+import { type Note, Undo, useUndoNote } from "./Undo.tsx";
+import "./board.css";
+
+type Props = {
+  catalog: Catalog;
+  profiles: Profile[];
+  theme: Theme;
+  plan: Plan;
+  /** Saves at once. */
+  onPlanChange(plan: Plan): void;
+};
+
+export function Board(props: Props) {
+  const { catalog, plan } = props;
+  const course = catalog.courses.find(({ id }) => id === plan.course);
+  const version = course?.versions.find(({ id }) => id === plan.version);
+  const pathway = version?.pathways.find(({ id }) => id === plan.pathway);
+  if (!course || !version || !pathway) {
+    return (
+      <Notice>O currículo deste plano não está mais no catálogo. Não apaguei nada: o plano continua guardado.</Notice>
+    );
+  }
+  return <Columns {...props} courseName={course.name} version={version} pathway={pathway} />;
+}
+
+type ColumnsProps = Props & { courseName: string; version: Version; pathway: Pathway };
+type Open = { code: string; column: number };
+
+function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseName, version, pathway }: ColumnsProps) {
+  // Plans of the version on the air have no past columns. Nothing is written until a change.
+  const plan = withPast(catalog, stored);
+  const past = plan.past!;
+  const columns = [...past, ...plan.semesters];
+  const current = past.length;
+
+  const root = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const board = useRef<HTMLDivElement>(null);
+  const fab = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const intended = useRef<HTMLSelectElement>(null);
+  const dragged = useRef(false);
+  /** The column that got the subject in the last change. The handlers that ask may hold the plan of before it. */
+  const landed = useRef<number | undefined>(undefined);
+
+  const [card, setCard] = useState<Open | null>(null);
+  const [adding, setAdding] = useState<{ column: number | null } | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { note, say, dismiss } = useUndoNote();
+
+  const issues = planIssues(catalog, pathway, plan);
+  const links = prerequisiteLinks(pathway, columns).map((link) => ({
+    ...link,
+    // Dashed exactly when the plan says that it is missing, wherever the two cards are.
+    late: issues.some(
+      (issue) => issue.code === link.to && issue.kind === "missing_prerequisite" && issue.missing.includes(link.from),
+    ),
+  }));
+
+  const limit = semesterLimit(catalog, plan);
+  const overLimit = version.maxSemesters !== null && columns.length > version.maxSemesters;
+  const inCore = startedInCore(plan);
+  // Who started in the core stays there: the intended course is in its own field.
+  const title = inCore ? (catalog.courses.find(({ id }) => id === CORE)?.name ?? courseName) : courseName;
+  const planned = plan.semesters.reduce(
+    (total, codes, semester) => total + codes.filter((code) => !isDone(plan, code, current + semester)).length,
+    0,
+  );
+  const inSemesters = new Set(plan.semesters.flat());
+  const toPlan = Object.entries(pathway.subjects).filter(
+    ([code, { period }]) => period !== null && !plan.completed.includes(code) && !inSemesters.has(code),
+  ).length;
+
+  const columnElement = (column: number) => board.current?.querySelector<HTMLElement>(`[data-column="${column}"]`);
+  const cardIn = (column: number, code: string) =>
+    [...(columnElement(column)?.querySelectorAll<HTMLElement>("[data-subject]") ?? [])].find(
+      (element) => element.dataset.subject === code,
+    );
+  const addButton = (column: number) => columnElement(column)?.querySelector<HTMLElement>(".kol-add");
+  const undoButton = () => root.current?.querySelector<HTMLElement>(".undo button");
+
+  function reveal(element: HTMLElement | null | undefined) {
+    element?.scrollIntoView?.({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest", inline: "nearest" });
+  }
+
+  function focusOn(element: HTMLElement | null | undefined) {
+    element?.focus({ preventScroll: true });
+    reveal(element);
+  }
+
+  // Before the first paint: the current period must be in sight, whole.
+  useLayoutEffect(() => {
+    const box = scroller.current!;
+    const column = columnElement(current);
+    if (!column) return;
+    const at = column.getBoundingClientRect();
+    const left = at.left - box.getBoundingClientRect().left + box.scrollLeft;
+    box.scrollLeft = Math.max(0, Math.min(left - 16, left + at.width + 16 - box.clientWidth));
+    // Only when the board opens.
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const outside = (event: Event) => {
+      const target = event.target as Node;
+      if (!menu.current?.contains(target) && !fab.current?.contains(target)) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [menuOpen]);
+
+  /** Saves, redraws and announces before it returns: whoever calls may move the focus right after. */
+  function change(next: Plan, message: string, focus?: Note["focus"]) {
+    const nextPathway = catalog.courses
+      .find(({ id }) => id === next.course)
+      ?.versions.find(({ id }) => id === next.version)
+      ?.pathways.find(({ id }) => id === next.pathway);
+    const warnings = newWarnings(issues, planIssues(catalog, nextPathway, next));
+    // Another course may change warnings everywhere. They only fade, and nothing slides.
+    const settle = root.current && watchPlan(root.current, next.course === plan.course);
+    const suffix = warnings === 0 ? "" : ` ${count(warnings, "aviso novo", "avisos novos")} no plano.`;
+    landed.current = undefined;
+    if (typeof focus === "object" && focus.code !== undefined) {
+      const times = (codes: string[] = []) => codes.filter((code) => code === focus.code).length;
+      const after = withPast(catalog, next);
+      const index = [...after.past!, ...after.semesters].findIndex((codes, i) => times(codes) > times(columns[i]));
+      if (index >= 0) landed.current = index;
+    }
+    flushSync(() => {
+      onPlanChange(next);
+      say(message + suffix, stored, focus);
+    });
+    settle?.();
+  }
+
+  function undo({ before, focus }: Note) {
+    const settle = root.current && watchPlan(root.current, before!.course === plan.course);
+    const inSheet = root.current?.querySelector<HTMLElement>("dialog[open]");
+    const restored = withPast(catalog, before!);
+    flushSync(() => {
+      onPlanChange(before!);
+      say("Desfeito.");
+      // The window may be about something that the undone change brought.
+      if (card && !restored.past!.concat(restored.semesters)[card.column]?.includes(card.code)) setCard(null);
+      if (adding?.column != null && adding.column >= columnCount(restored)) setAdding(null);
+    });
+    settle?.();
+    if (inSheet?.isConnected) return inSheet.querySelector<HTMLElement>("input, button")?.focus();
+    if (focus === "course") return intended.current?.focus();
+    if (!focus) return fab.current?.focus();
+    const item = focus.code === undefined ? undefined : cardIn(focus.column, focus.code);
+    focusOn(item ?? addButton(focus.column) ?? fab.current);
+  }
+
+  function changeCourse(id: Intended) {
+    const next = changeIntendedCourse(catalog, { ...plan, entry: CORE }, id);
+    const name = id === CORE ? "nenhum ainda" : intendedName(catalog, id);
+    const max = catalog.courses.find((each) => each.id === next.course)?.versions.find((each) => each.id === next.version)
+      ?.maxSemesters;
+    const over = max != null && columnCount(next) > max ? " O plano passa do máximo de semestres do curso." : "";
+    change(next, `Curso pretendido: ${name}.${over}`, "course");
+  }
+
+  function addPast() {
+    closeMenu();
+    change(addPastPeriod(catalog, plan), `${periodLabel(current)} adicionado como já cursado.`);
+    focusOn(addButton(current));
+  }
+
+  function addNext() {
+    closeMenu();
+    if (limit !== null && plan.semesters.length >= limit) {
+      say(`O máximo de ${courseName} é de ${version.maxSemesters} períodos. Não dá para acrescentar outro.`);
+      return;
+    }
+    change(addNextPeriod(catalog, plan), `${periodLabel(columns.length)} adicionado.`);
+    focusOn(addButton(columns.length));
+  }
+
+  function remove(column: number) {
+    const name = periodLabel(column);
+    // The only current or future period is emptied, not taken out.
+    const emptied = column >= current && plan.semesters.length === 1;
+    const renumbered = column < columns.length - 1 ? " Os outros foram renumerados." : "";
+    setSelected(null);
+    change(
+      removePeriod(catalog, plan, column),
+      emptied ? `As matérias do ${name} saíram do plano.` : `Tirei o ${name}.${renumbered}`,
+      { column },
+    );
+    undoButton()?.focus();
+  }
+
+  function drop(code: string, from: number, to: number) {
+    change(moveSubject(catalog, plan, code, from, to), `${nameOf(catalog, code)} foi para o ${periodLabel(to)}.`, {
+      column: from,
+      code,
+    });
+    cardIn(to, code)?.focus({ preventScroll: true });
+  }
+
+  /** The card that opened the window may have moved or left the plan. */
+  function closeCard() {
+    if (!card) return;
+    const { code, column } = card;
+    // The window gives the focus back as it leaves, so it has to be gone first.
+    flushSync(() => setCard(null));
+    if (cardIn(column, code)) return;
+    focusOn(landed.current === undefined ? undoButton() : cardIn(landed.current, code));
+  }
+
+  function press(event: ReactPointerEvent<HTMLElement>, code: string, column: number) {
+    startDrag(event.nativeEvent, event.currentTarget, scroller.current!, {
+      dragged: () => {
+        dragged.current = true;
+        setTimeout(() => (dragged.current = false));
+      },
+      drop: (to) => {
+        if (to !== column) drop(code, column, to);
+      },
+    });
+  }
+
+  function open(code: string, column: number) {
+    if (dragged.current) return;
+    dismiss();
+    setSelected(code);
+    setCard({ code, column });
+  }
+
+  function openAdd(column: number | null) {
+    dismiss();
+    setAdding({ column });
+  }
+
+  function closeMenu() {
+    setMenuOpen(false);
+    fab.current?.focus();
+  }
+
+  function warningOf(code: string, column: number) {
+    const issue = issues.find((each) => each.semester === column - current && each.code === code);
+    if (issue) return issueText(catalog, plan, issue);
+    if (!Object.hasOwn(catalog.subjects, code)) return "Matéria fora do catálogo atual.";
+    return Object.hasOwn(pathway.subjects, code) ? null : outsideText(catalog, plan);
+  }
+
+  const sheetOpen = card !== null || adding !== null;
+  const toast = <Undo note={note} onUndo={undo} />;
+
+  return (
+    <div ref={root} className="board-view">
+      <h2 className="board-course">{title}</h2>
+      {inCore && (
+        <div className="plan-intended">
+          <IntendedCourse
+            ref={intended}
+            id="plan-intended"
+            hint="Você pode trocar quando quiser. Nada sai do plano."
+            catalog={catalog}
+            value={plan.course}
+            onChange={changeCourse}
+          />
+        </div>
+      )}
+      <dl className="board-summary">
+        <div>
+          <dt>Currículo</dt>
+          <dd>
+            {version.id}, {readableName(pathway.name)}
+          </dd>
+        </div>
+        <div>
+          <dt>Cursadas</dt>
+          <dd data-number>{plan.completed.length}</dd>
+        </div>
+        <div>
+          <dt>No plano</dt>
+          <dd data-number>{planned}</dd>
+        </div>
+        <div>
+          <dt>Obrigatórias por planejar</dt>
+          <dd data-number>{toPlan}</dd>
+        </div>
+      </dl>
+      {overLimit && (
+        <Notice>
+          O plano vai até o {periodLabel(columns.length - 1)}, e o máximo de {courseName} é {version.maxSemesters}. Não
+          apaguei nada, mas não dá para acrescentar outro semestre.
+        </Notice>
+      )}
+      {version.maxSemesters === null && <UnknownLimit />}
+      <PlanStatus catalog={catalog} pathway={pathway} plan={plan} theme={theme} />
+
+      <div
+        ref={scroller}
+        className="board-scroll"
+        onClick={(event) => {
+          if (!(event.target as Element).closest("button")) setSelected(null);
+        }}
+      >
+        <div ref={board} className="board">
+          <Arrows board={board} links={links} selected={selected} />
+          {columns.map((codes, column) => {
+            const name = periodLabel(column);
+            const removable = past.length > 0 || plan.semesters.length > 1 || codes.length > 0;
+            return (
+              <section key={column} className="kol" data-column={column} aria-label={name}>
+                <div className="kol-head">
+                  <div>
+                    {column === current && <span className="kol-now">agora</span>}
+                    <h3>{name}</h3>
+                    <p data-number>{hoursText(semesterHours(catalog, codes))}</p>
+                  </div>
+                  {removable && (
+                    <button type="button" className="kol-remove" aria-label={`Tirar o ${name}`} onClick={() => remove(column)}>
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+                <ul>
+                  {codes.map((code, position) => {
+                    const done = isDone(plan, code, column);
+                    const warning = warningOf(code, column);
+                    const inCatalog = Object.hasOwn(catalog.subjects, code);
+                    const hours = inCatalog ? catalog.subjects[code]!.hours : null;
+                    return (
+                      <li key={`${code}/${codes.slice(0, position).filter((other) => other === code).length}`}>
+                        <button
+                          type="button"
+                          className={`kard${done ? " done" : ""}${selected === code ? " sel" : ""}`}
+                          data-subject={code}
+                          onPointerDown={(event) => press(event, code, column)}
+                          onClick={() => open(code, column)}
+                        >
+                          <span className="kard-name">{nameOf(catalog, code)}</span>
+                          {warning && <Warning>{warning}</Warning>}
+                          <span className="kard-meta">
+                            {code} · {hours === null ? "carga não publicada" : `${hours} h`}
+                          </span>
+                          {done ? (
+                            <span className="kard-state">
+                              <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M4 12.5l5.5 5.5L20 7" />
+                              </svg>
+                              Cursada
+                            </span>
+                          ) : (
+                            column < current && <span className="kard-state">Não cursada</span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <button
+                  type="button"
+                  className="kol-add"
+                  aria-label={`Adicionar matéria ao ${name}`}
+                  onClick={() => openAdd(column)}
+                >
+                  Adicionar
+                </button>
+              </section>
+            );
+          })}
+          {plan.course === CORE && <IntendedCourseInvite onChoose={() => intended.current?.focus()} />}
+        </div>
+      </div>
+      <p className="board-note">
+        A seta sai do pré-requisito e chega na matéria que ele libera. Toque numa matéria para ver os detalhes.
+      </p>
+
+      <div
+        className="board-fab"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && menuOpen) closeMenu();
+        }}
+      >
+        <button
+          ref={fab}
+          type="button"
+          className="fab"
+          aria-label="Adicionar"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </button>
+        {menuOpen && (
+          <div ref={menu} className="fab-menu">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                closeMenu();
+                openAdd(null);
+              }}
+            >
+              Matéria
+            </button>
+            <button type="button" className="secondary" onClick={addPast}>
+              Período já cursado
+            </button>
+            <button type="button" className="secondary" onClick={addNext}>
+              Próximo período
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Always here, so that what it says is read. An open window makes it inert, so the window has its own. */}
+      <div className="board-toast">
+        <Undo note={sheetOpen ? { ...note, text: "", visible: false } : note} onUndo={undo} />
+      </div>
+
+      {card && (
+        <SubjectSheet
+          catalog={catalog}
+          pathway={pathway}
+          plan={plan}
+          code={card.code}
+          column={card.column}
+          onChange={(next, message) => change(next, message, { column: card.column, code: card.code })}
+          onClose={closeCard}
+          notice={toast}
+        />
+      )}
+      {adding && (
+        <AddSheet
+          catalog={catalog}
+          pathway={pathway}
+          plan={plan}
+          profiles={profiles}
+          column={adding.column}
+          onChange={change}
+          onClose={() => setAdding(null)}
+          notice={toast}
+        />
+      )}
+    </div>
+  );
+}
+
+/** How many warnings the change brought, on the changed subject or on the others. */
+function newWarnings(before: PlanIssue[], after: PlanIssue[]) {
+  // Without the semester: a subject that moves takes its old warning along.
+  const key = ({ code, kind, missing }: PlanIssue) => JSON.stringify([code, kind, missing]);
+  const known = new Set(before.map(key));
+  return after.filter((issue) => !known.has(key(issue))).length;
+}

@@ -153,9 +153,15 @@ describe("SubjectSheet", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("says that a code is not in the catalog, without talking about offers of the DCC", () => {
+    open("XYZ999", 2, fakePlan({ semesters: [["XYZ999"], []] }));
+    expect(screen.getAllByText("Esta matéria não está no catálogo atual.").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/ofertas/)).toBeNull();
+  });
+
   it("opens for a code of the saved plan that the catalog does not have", () => {
     open("__proto__", 2, fakePlan({ semesters: [["__proto__"]] }));
-    expect(dialog().textContent).toContain("Fora deste curso.");
+    expect(dialog().textContent).toContain("Esta matéria não está no catálogo atual.");
   });
 
   it.each([

@@ -1,0 +1,429 @@
+/* The board: one column for each period. Only the board scrolls sideways, never the page. */
+.board-view {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.plan:has(.board-view) {
+  gap: 16px;
+  /* The "+" button never covers the end of the page. */
+  padding-bottom: 112px;
+}
+
+.plan:has(.board-view) > h1 {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+}
+
+.board-view .board-course {
+  font-size: 1.375rem;
+  letter-spacing: 0;
+}
+
+.board-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin: 0;
+}
+
+.board-summary dt {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.board-summary dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Up to the edges of the page, with room inside for the focus outline. */
+.board-scroll {
+  align-self: stretch;
+  min-width: 0;
+  margin-inline: -24px;
+  padding: 6px 24px 14px;
+  overflow-x: auto;
+}
+
+.board {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 52px;
+  width: max-content;
+}
+
+.kol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(13.375rem, calc(100vw - 64px));
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+/* Where the card is about to be dropped. */
+.kol.over {
+  outline: 3px solid var(--brand);
+}
+
+.kol-head {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.kol-head > div {
+  min-width: 0;
+}
+
+.kol-head h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.kol-head p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.kol-now {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.kol-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+}
+
+.kol ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kol li {
+  display: grid;
+}
+
+.kard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 84px;
+  padding: 12px;
+  border: 1.5px solid var(--control);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.kard.done {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.kard.sel {
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+/* Follows the pointer: nothing on the way may delay it. */
+.board .kard.dragging {
+  z-index: 4;
+  cursor: grabbing;
+  pointer-events: none;
+  transition: none;
+}
+
+.kard-name {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kard-meta,
+.kard-state {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.kard-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.kard .warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--check-bg);
+  color: var(--check);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.kard svg,
+.kol-remove svg,
+.fab svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kard .warning svg {
+  margin-top: 0.15em;
+}
+
+.kol-add {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1.5px dashed var(--control);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.board .intended-invite {
+  width: min(13.375rem, calc(100vw - 64px));
+  gap: 12px;
+  padding: 10px;
+}
+
+.board .intended-invite h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.board-note {
+  margin: 0;
+  max-width: 640px;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.board-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  /* The menu goes over the notice. */
+  z-index: 6;
+}
+
+.fab {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 4px 14px #0005;
+}
+
+.board-fab .fab svg {
+  width: 28px;
+  height: 28px;
+}
+
+.fab-menu {
+  position: absolute;
+  right: 0;
+  bottom: 74px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+}
+
+.fab-menu button {
+  box-shadow: 0 4px 14px #0003;
+}
+
+/* Beside the "+" button, never under it. */
+.board-toast {
+  position: fixed;
+  left: 20px;
+  right: 98px;
+  bottom: 24px;
+  z-index: 5;
+  max-width: 420px;
+}
+
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 52px;
+  padding: 4px 8px 4px 16px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.undo p,
+.sheet .undo p {
+  flex: 1 1 8rem;
+  margin: 0;
+}
+
+.undo button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+
+.undo :focus-visible {
+  outline-color: var(--bg);
+  outline-offset: -6px;
+}
+
+/* Gone from the eyes, not from the screen readers, which only read what is already there. */
+.undo.undo-quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sheet-notice {
+  position: sticky;
+  bottom: -8px;
+  margin-top: 16px;
+}
+
+.sheet-notice:has(.undo-quiet) {
+  margin-top: 0;
+}
+
+.plan-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  max-width: 720px;
+}
+
+.plan-status img {
+  flex: none;
+  width: 120px;
+  height: auto;
+}
+
+/* Goes below the scene when the space beside it gets too narrow for the text. */
+.plan-status > div {
+  flex: 1 1 9rem;
+}
+
+.plan-status p {
+  margin: 4px 0 0;
+}
+
+.plan-status .plan-status-title {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+@media (max-width: 600px) {
+  .kol,
+  .board .intended-invite {
+    width: min(11rem, calc(100vw - 64px));
+  }
+
+  .board {
+    gap: 38px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kard {
+    cursor: grab;
+  }
+
+  .kard:hover {
+    border-color: var(--text);
+  }
+
+  .kol-remove:hover,
+  .kol-add:hover {
+    background: var(--bg);
+  }
+
+  .fab:hover {
+    background: var(--brand-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fab svg {
+    transition: rotate var(--fast) var(--ease-out);
+  }
+
+  .fab[aria-expanded="true"] svg {
+    rotate: 45deg;
+  }
+
+  .undo:not(.undo-quiet) {
+    animation: enter var(--base) var(--ease-out);
+  }
+}
