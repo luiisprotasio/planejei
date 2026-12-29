@@ -81,6 +81,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const fab = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const intended = useRef<HTMLSelectElement>(null);
+  const period = useRef<HTMLSelectElement>(null);
   const dragged = useRef(false);
   /** When the last change happened: blocks the second tap of an accidental double tap. */
   const guarded = useRef(-Infinity);
@@ -334,11 +335,13 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     const target =
       focus === "course"
         ? intended.current
-        : !focus
-          ? fab.current
-          : focus.handle
-            ? (handleOf(focus.column) ?? addButton(focus.column) ?? fab.current)
-            : ((focus.code === undefined ? undefined : cardIn(focus.column, focus.code)) ??
+        : focus === "period"
+          ? period.current
+          : !focus
+            ? fab.current
+            : focus.handle
+              ? (handleOf(focus.column) ?? addButton(focus.column) ?? fab.current)
+              : ((focus.code === undefined ? undefined : cardIn(focus.column, focus.code)) ??
               addButton(focus.column) ??
               addButton(Math.max(0, focus.column - 1)) ??
               fab.current);
@@ -362,6 +365,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     settle?.();
     if (inSheet?.isConnected) return inSheet.querySelector<HTMLElement>("input, button")?.focus();
     if (focus === "course") return intended.current?.focus();
+    if (focus === "period") return period.current?.focus();
     if (!focus) return fab.current?.focus();
     if (focus.handle) return focusOn(handleOf(focus.column) ?? addButton(focus.column) ?? fab.current);
     const item = focus.code === undefined ? undefined : cardIn(focus.column, focus.code);
@@ -390,7 +394,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   function changeCurrentPeriod(period: number) {
     const next = setCurrentPeriod(catalog, plan, period);
     if (next === plan) return;
-    change(next, currentPeriodMessage(plan, next), { column: period - 1 });
+    change(next, currentPeriodMessage(plan, next), "period");
     reveal(columnElement(period - 1), true);
   }
 
@@ -467,8 +471,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }
 
   function point(code: string | null) {
-    // drag.ts marks the card by itself: redrawing it would erase the mark and end the drag.
-    if (!board.current?.querySelector(".dragging, .kol-dragging")) setPointed(code);
+    // What a drag passes over is not being pointed at.
+    if (!board.current?.querySelector("[data-dragging], .kol-dragging")) setPointed(code);
   }
 
   function open(code: string, column: number) {
@@ -520,6 +524,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
           </dt>
           <dd>
             <select
+              ref={period}
               id="board-current-period"
               value={plan.currentPeriod}
               // On a closed list the arrows choose at once, and here choosing changes the current period.
@@ -705,7 +710,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                           type="button"
                           className={`kard${done ? " done" : ""}${onPath.has(code) ? " path" : ""}${selected === code ? " sel" : ""}`}
                           data-subject={code}
-                          onPointerEnter={(event) => event.pointerType === "mouse" && point(code)}
+                          onPointerEnter={(event) => event.pointerType === "mouse" && event.buttons === 0 && point(code)}
                           onPointerLeave={() => point(null)}
                           onFocus={(event) => event.currentTarget.matches(":focus-visible") && point(code)}
                           onBlur={() => point(null)}

@@ -60,6 +60,15 @@ function tieBreakScore(values: number[]): number {
   return max + min / 2;
 }
 
+/** Orders two sets of scores in the chosen areas as subjects are ordered: by level, then by the best score. */
+export function compareScores(a: number[], b: number[]): number {
+  const rank = (values: number[]) => {
+    const level = scoresToLevel(values);
+    return level === null ? 0 : LEVEL_RANK[level];
+  };
+  return rank(b) - rank(a) || tieBreakScore(b) - tieBreakScore(a);
+}
+
 function computeOffer(
   offers: string[],
   offerTerms: string[],

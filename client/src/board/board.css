@@ -297,7 +297,7 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
 }
 
 /* Follows the pointer: nothing on the way may delay it. */
-.board .kard.dragging {
+.board .kard[data-dragging] {
   z-index: 4;
   cursor: grabbing;
   pointer-events: none;

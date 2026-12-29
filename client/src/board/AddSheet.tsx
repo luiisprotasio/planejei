@@ -128,7 +128,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
               {suggestion.reasons.map((reason) => (
                 <small key={reason}>{reason}</small>
               ))}
-              {suggestion.topics.length > 0 && <Themes titles={suggestion.topics} term={suggestion.topicTerm} />}
+              {suggestion.topics.length > 0 && <Themes titles={suggestion.topics} areas={Object.keys(suggestion.scores)} term={suggestion.topicTerm} />}
               {suggestion.warnings.map((warning) => (
                 <Warning key={warning}>{warning}</Warning>
               ))}
@@ -238,8 +238,8 @@ function Section({
   );
 }
 
-function Themes({ titles, term }: { titles: string[]; term?: string }) {
-  const all = themes(titles);
+function Themes({ titles, areas, term }: { titles: string[]; areas: string[]; term?: string }) {
+  const all = themes(titles, areas);
   const when = term ? `de ${term}` : "de semestre anterior";
   return (
     <small>
