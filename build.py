@@ -34,9 +34,11 @@ def read(name):
     return (SRC / f"{name}.txt").read_text().replace("\f", "\n")
 
 
-def extract_max_semesters(text: str) -> set[int]:
+def extract_semesters(text: str) -> tuple[set[int], set[int]]:
+    """Every minimum and maximum number of semesters that a source states. The reports order the columns differently."""
     text = unicodedata.normalize("NFC", text)
-    found: set[int] = set()
+    minimums: set[int] = set()
+    maximums: set[int] = set()
     if "Quadro de integralização" in text:
         section = text.split("Quadro de integralização", 1)[1].split("Grupos de atividades", 1)[0]
         in_rows = False
@@ -46,22 +48,33 @@ def extract_max_semesters(text: str) -> set[int]:
             elif NOISE.search(line):
                 in_rows = False
             elif in_rows and (m := re.match(r"^\s*(?:01-\d\d\s+)?(\d+)\s+(\d+)\s+(\d+)\b", line)):
-                found.add(int(m[3]))
-    for m in re.finditer(r"Padrão\s+Mínimo\s+Máximo[^\n]*\n+\s*\d+\s+\d+\s+(\d+)", text):
-        found.add(int(m[1]))
-    for pattern in (r"Tempo máximo de integralização:\s*(\d+)", r"Máximo:\s*(\d+)"):
-        for m in re.finditer(pattern, text):
-            found.add(int(m[1]))
-    return found
+                minimums.add(int(m[1]))
+                maximums.add(int(m[3]))
+    for m in re.finditer(r"Padrão\s+Mínimo\s+Máximo[^\n]*\n+\s*\d+\s+(\d+)\s+(\d+)", text):
+        minimums.add(int(m[1]))
+        maximums.add(int(m[2]))
+    for found, pattern in (
+        (minimums, r"Mínimo:\s*(\d+)"),
+        (maximums, r"Tempo máximo de integralização:\s*(\d+)"),
+        (maximums, r"Máximo:\s*(\d+)"),
+    ):
+        found.update(int(m[1]) for m in re.finditer(pattern, text))
+    return minimums, maximums
+
+
+def only_value(field: str, sources: list[str], values: list[set[int]]) -> int | None:
+    found = set().union(*values)
+    if len(found) > 1:
+        raise ValueError(f"Conflicting {field} in {sources}: {sorted(found)}")
+    return next(iter(found), None)
+
+
+def min_semesters(sources: list[str]) -> int | None:
+    return only_value("minSemesters", sources, [extract_semesters(read(name))[0] for name in sources])
 
 
 def max_semesters(sources: list[str]) -> int | None:
-    found: set[int] = set()
-    for name in sources:
-        found |= extract_max_semesters(read(name))
-    if len(found) > 1:
-        raise ValueError(f"Conflicting maxSemesters in {sources}: {sorted(found)}")
-    return next(iter(found), None)
+    return only_value("maxSemesters", sources, [extract_semesters(read(name))[1] for name in sources])
 
 
 def codes(text):
@@ -305,6 +318,7 @@ def build_computing_core(courses, catalog, version_id=COMPUTING_CORE_VERSION, ex
                 "id": version_id,
                 "current": True,
                 "totalHours": total_hours,
+                "minSemesters": None,
                 "maxSemesters": None,
                 "sources": sources,
                 "pathways": [pathway],
@@ -373,6 +387,7 @@ def build():
             "id": version,
             "current": current,
             "totalHours": total,
+            "minSemesters": min_semesters(text_sources),
             "maxSemesters": max_semesters(text_sources),
             "sources": sources,
             "pathways": pathways,

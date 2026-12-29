@@ -9,6 +9,7 @@ from build import (
     build,
     build_computing_core,
     max_semesters,
+    min_semesters,
     parse_syllabi,
     parse_version_report,
     read,
@@ -102,6 +103,47 @@ class CatalogTest(unittest.TestCase):
         with patch("build.read", return_value="Projeto sem tempo máximo publicado.\n"):
             self.assertIsNone(max_semesters(["fake-ppc"]))
 
+    def test_min_semesters_come_from_the_sources(self):
+        expected = {
+            ("bsi", "2019"): 8,
+            ("bsi", "2024"): 9,
+            ("bmc", "2025"): 6,
+            ("bec", "2025"): 10,
+            ("bcc", "2019"): 8,
+            ("bcc", "2024"): 10,
+            ("bcd", "2026"): 9,
+            ("computacao", COMPUTING_CORE_VERSION): None,
+        }
+        found = {
+            (course["id"], version["id"]): version["minSemesters"]
+            for course in DATA["courses"]
+            for version in course["versions"]
+        }
+        self.assertEqual(found, expected)
+
+    def test_min_semesters_reads_both_column_orders(self):
+        standard_first = (
+            "Padrão             Mínimo            Máximo        Carga horária mínima\n\n"
+            "   8                  6                14                 2400\n"
+        )
+        minimum_first = (
+            "Quadro de integralização\n"
+            "Percurso Mínimo Padrão Máximo Mínima Máxima\n"
+            "  01-01    6       8     14     195    360\n"
+            "Grupos de atividades:\n"
+        )
+        for report in (standard_first, minimum_first):
+            with patch("build.read", return_value=report):
+                self.assertEqual((min_semesters(["fake-report"]), max_semesters(["fake-report"])), (6, 14))
+
+    def test_min_semesters_rejects_conflicting_sources(self):
+        with self.assertRaises(ValueError):
+            min_semesters(["bsi-2019", "bmc-2025-geral"])
+
+    def test_min_semesters_returns_none_when_unpublished(self):
+        with patch("build.read", return_value="Projeto sem tempo mínimo publicado.\n"):
+            self.assertIsNone(min_semesters(["fake-ppc"]))
+
     def test_ele064_keeps_first_ppc_entry_and_matches_circuitos_i(self):
         subject = DATA["subjects"]["ELE064"]
         self.assertEqual(subject["name"], "Análise de Circuitos Elétricos I")
@@ -163,6 +205,7 @@ class CatalogTest(unittest.TestCase):
         self.assertTrue(version["current"])
         self.assertEqual(version["totalHours"], 900)
         self.assertIsNone(version["maxSemesters"])
+        self.assertIsNone(version["minSemesters"])
         self.assertEqual(len(version["pathways"]), 1)
 
         pathway = version["pathways"][0]
