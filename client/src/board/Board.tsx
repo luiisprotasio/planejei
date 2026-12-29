@@ -15,6 +15,7 @@ import {
   removePeriod,
   semesterHours,
   semesterLimit,
+  setCurrentPeriod,
   withPast,
 } from "../../../shared/plan.ts";
 import type { Catalog, Pathway, Plan, Profile, Version } from "../../../shared/types.ts";
@@ -320,16 +321,18 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     focusOn(addButton(columns.length));
   }
 
+  function changeCurrentPeriod(period: number) {
+    const next = setCurrentPeriod(catalog, plan, period);
+    if (next === plan) return;
+    change(next, currentPeriodMessage(plan, next), { column: period - 1 });
+    reveal(columnElement(period - 1));
+  }
+
   function moveCol(from: number, to: number) {
     if (from === to) return;
     setMoveMenu(null);
     const next = movePeriod(catalog, plan, from, to);
-    if (next === plan) {
-      if (version.maxSemesters !== null && columns.length >= version.maxSemesters) {
-        say(`O máximo de ${courseName} é de ${version.maxSemesters} períodos. Não dá para acrescentar outro.`);
-      }
-      return;
-    }
+    if (next === plan) return;
     change(next, movePeriodMessage(plan, next, from, to), { column: from, handle: true });
     focusOn(handleOf(to) ?? addButton(to));
   }
@@ -356,9 +359,11 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     const renumbered = column < columns.length - 1 ? " Os outros foram renumerados." : "";
     setMoveMenu(null);
     setSelected(null);
+    const next = removePeriod(catalog, plan, column);
+    const shifted = column < current ? ` Agora você está no ${periodLabel(next.currentPeriod - 1)}.` : "";
     change(
-      removePeriod(catalog, plan, column),
-      emptied ? `As matérias do ${name} saíram do plano.` : `Tirei o ${name}.${renumbered}`,
+      next,
+      emptied ? `As matérias do ${name} saíram do plano.` : `Tirei o ${name}.${renumbered}${shifted}`,
       { column },
     );
     undoButton()?.focus();
@@ -437,6 +442,31 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
         </div>
       )}
       <dl className="board-summary">
+        <div className="board-period">
+          <dt>
+            <label htmlFor="board-current-period">Período atual</label>
+          </dt>
+          <dd>
+            <select
+              id="board-current-period"
+              value={plan.currentPeriod}
+              // On a closed list the arrows choose at once, and here choosing changes the current period.
+              onKeyDown={(event) => {
+                const select = event.currentTarget;
+                if (!event.key.startsWith("Arrow") || event.altKey || !select.showPicker) return;
+                event.preventDefault();
+                select.showPicker();
+              }}
+              onChange={(event) => changeCurrentPeriod(Number(event.target.value))}
+            >
+              {columns.map((_, index) => (
+                <option key={index} value={index + 1}>
+                  {periodLabel(index)}
+                </option>
+              ))}
+            </select>
+          </dd>
+        </div>
         <div>
           <dt>Currículo</dt>
           <dd>
@@ -767,19 +797,26 @@ function usePresenceValue<T>(value: T | null) {
   return { value: leaving, leaving: leaving !== null };
 }
 
+function completedChangeMessage(before: Plan, after: Plan) {
+  const marked = after.completed.filter((code) => !before.completed.includes(code)).length;
+  const unmarked = before.completed.filter((code) => !after.completed.includes(code)).length;
+  const parts: string[] = [];
+  if (marked > 0) parts.push(count(marked, "matéria marcada como cursada", "matérias marcadas como cursadas"));
+  if (unmarked > 0) {
+    parts.push(count(unmarked, "matéria deixou de contar como cursada", "matérias deixaram de contar como cursadas"));
+  }
+  return parts.length > 0 ? ` ${parts.join("; ")}.` : "";
+}
+
+function currentPeriodMessage(before: Plan, after: Plan) {
+  return `Período atual: ${periodLabel(after.currentPeriod - 1)}.${completedChangeMessage(before, after)}`;
+}
+
 function movePeriodMessage(before: Plan, after: Plan, from: number, to: number) {
   const wasPast = from < (before.past?.length ?? 0);
   const isPastAfter = to < (after.past?.length ?? 0);
   const side = !wasPast && isPastAfter ? ", já cursado" : wasPast && !isPastAfter ? ", para cursar" : "";
-  const marked = after.completed.filter((code) => !before.completed.includes(code)).length;
-  const unmarked = before.completed.filter((code) => !after.completed.includes(code)).length;
-  const extra =
-    marked > 0
-      ? ` ${count(marked, "matéria marcada como cursada", "matérias marcadas como cursadas")}.`
-      : unmarked > 0
-        ? ` ${count(unmarked, "matéria deixou de contar como cursada", "matérias deixaram de contar como cursadas")}.`
-        : "";
-  return `O ${from + 1}º período virou o ${to + 1}º${side}.${extra}`;
+  return `O ${from + 1}º período virou o ${to + 1}º${side}.${completedChangeMessage(before, after)}`;
 }
 
 /** Layout position, ignoring scrolling and transforms of an active slide animation. */

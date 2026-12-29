@@ -636,14 +636,14 @@ describe("moving periods", () => {
     const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
     const log = show(start);
 
-    // Move 4th period (future) before 3rd (agora): becomes 3rd, já cursado, with DCC006 marked completed.
+    // Move 4th period (future) before 3rd (agora): currentPeriod stays 3, so both stay in future.
     fireEvent.click(button("Mover o 4º período"));
     expect(button("Mover para depois").hasAttribute("disabled")).toBe(true);
     fireEvent.click(button("Mover para antes"));
-    expect(log.plan.past).toEqual([["DCC001", "MAT001"], [], ["DCC006"]]);
-    expect(log.plan.semesters).toEqual([["DCC002"]]);
-    expect(log.plan.completed).toContain("DCC006");
-    expect(announced()).toContain("O 4º período virou o 3º, já cursado. 1 matéria marcada como cursada.");
+    expect(log.plan.past).toEqual([["DCC001", "MAT001"], []]);
+    expect(log.plan.semesters).toEqual([["DCC006"], ["DCC002"]]);
+    expect(log.plan.currentPeriod).toBe(3);
+    expect(announced()).toContain("O 4º período virou o 3º.");
     expect(document.activeElement).toBe(button("Mover o 3º período"));
 
     // Undo restores the exact plan and focus returns to the handle.
@@ -677,8 +677,9 @@ describe("moving periods", () => {
     fireEvent.pointerUp(window, { pointerType, pointerId: 1, clientX: 100, clientY: 20 });
     fireEvent.click(handle, { detail: 1 });
 
-    expect(log.plan.past).toEqual([["DCC006"], ["DCC001", "MAT001"], []]);
-    expect(log.plan.semesters).toEqual([["DCC002"]]);
+    expect(log.plan.past).toEqual([["DCC006"], ["DCC001", "MAT001"]]);
+    expect(log.plan.semesters).toEqual([[], ["DCC002"]]);
+    expect(log.plan.currentPeriod).toBe(3);
     expect(log.plan.completed).toContain("DCC006");
     expect(absent("Mover para antes")).toBe(true);
     expect(document.activeElement).toBe(button("Mover o 1º período"));
@@ -833,7 +834,7 @@ describe("moving periods", () => {
     }
   });
 
-  test("moving agora left at the course limit refuses and announces why", () => {
+  test("moving agora left at the course limit reorders without creating a period", () => {
     const limited = structuredClone(fake);
     limited.courses[0]!.versions[0]!.maxSemesters = 3;
     const start = fakePlan({ semesters: [["DCC002"]] });
@@ -841,8 +842,56 @@ describe("moving periods", () => {
 
     fireEvent.click(button("Mover o 3º período"));
     fireEvent.click(button("Mover para antes"));
-    expect(log.saves).toBe(0);
-    expect(announced()).toBe("O máximo de Ciência da Computação é de 3 períodos. Não dá para acrescentar outro.");
+    expect(log.plan.currentPeriod).toBe(3);
+    expect(log.plan.past!.length + log.plan.semesters.length).toBe(3);
+    expect(log.plan.past![1]).toEqual(["DCC002"]);
+    expect(log.plan.semesters).toEqual([[]]);
+  });
+
+  test("Período atual select advances, rewinds, keeps focus, and undoes preserving unchecked past subjects", () => {
+    const start = fakePlan({
+      currentPeriod: 3,
+      completed: ["MAT001"], // DCC001 in past period 1 is unchecked
+      past: [["DCC001", "MAT001"], []],
+      semesters: [["DCC002"], ["DCC006"]],
+    });
+    const log = show(start);
+    const select = screen.getByLabelText("Período atual") as HTMLSelectElement;
+    expect(select.value).toBe("3");
+
+    // Advance 3 -> 4: DCC002 becomes completed, unchecked DCC001 stays unchecked
+    select.focus();
+    fireEvent.change(select, { target: { value: "4" } });
+    expect(log.plan.currentPeriod).toBe(4);
+    expect(log.plan.completed).toContain("DCC002");
+    expect(log.plan.completed).not.toContain("DCC001");
+    expect(announced()).toContain("Período atual: 4º período.");
+    expect(announced()).toContain("1 matéria marcada como cursada");
+    expect(document.activeElement).toBe(select);
+
+    // Undo restores exact plan including unchecked DCC001
+    undo();
+    expect(log.plan).toEqual(start);
+
+    // Arrow key opens picker instead of immediately changing the plan
+    const showPicker = vi.fn();
+    Object.defineProperty(select, "showPicker", { configurable: true, value: showPicker });
+    fireEvent.keyDown(select, { key: "ArrowDown" });
+    expect(showPicker).toHaveBeenCalledTimes(1);
+    expect(log.plan.currentPeriod).toBe(3);
+  });
+
+  test("removing a past period announces the new current period", () => {
+    const start = fakePlan({
+      currentPeriod: 3,
+      past: [["DCC001"], ["MAT001"]],
+      semesters: [["DCC002"]],
+    });
+    const log = show(start);
+    fireEvent.click(button("Mover o 1º período"));
+    fireEvent.click(button("Excluir período"));
+    expect(log.plan.currentPeriod).toBe(2);
+    expect(announced()).toContain("Agora você está no 2º período.");
   });
 
   test("tabbing out of the handle menu closes it", () => {

@@ -54,6 +54,17 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   overflow-wrap: anywhere;
 }
 
+.board-period select {
+  min-height: max(44px, 2.75rem);
+  padding: 0 12px;
+  border: 1.5px solid var(--control);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+  max-width: 100%;
+}
+
 /* Up to the edges of the page, with room inside for the focus outline. */
 .board-scroll {
   align-self: stretch;

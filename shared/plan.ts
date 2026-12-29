@@ -408,67 +408,16 @@ export function setCompleted(
   return clonePlan(normalized, { completed: nextCompleted });
 }
 
-export function movePeriod(catalog: Catalog, plan: Plan, from: number, to: number): Plan {
-  const normalized = withPast(catalog, plan);
-  assertColumnIndex(normalized, from);
-  assertColumnIndex(normalized, to);
-  if (from === to) {
-    return plan;
-  }
-
-  const past = normalized.past!;
-  const current = past.length;
-  const total = past.length + normalized.semesters.length;
-  const createsPeriod = from === current && to < current && normalized.semesters.length === 1;
-  const version = findVersion(catalog, normalized.course, normalized.version);
-  if (createsPeriod && version && version.maxSemesters !== null && total >= version.maxSemesters) {
-    return plan;
-  }
-
-  const columns = [...cloneGrid(past), ...cloneGrid(normalized.semesters)];
-  const [moved] = columns.splice(from, 1);
-  columns.splice(to, 0, moved);
-
-  let nextPastCount: number;
-  let becamePast: string[] = [];
-  let becameFuture: string[] = [];
-
-  if (from < current) {
-    if (to < current) {
-      nextPastCount = current;
-    } else {
-      nextPastCount = current - 1;
-      becameFuture = moved;
-    }
-  } else if (from > current) {
-    if (to > current) {
-      nextPastCount = current;
-    } else {
-      nextPastCount = current + 1;
-      becamePast = moved;
-    }
-  } else {
-    // Moving the "agora" column itself: the next column is the reference.
-    nextPastCount = current + 1;
-    if (to > current) {
-      // Next column (now at index `current`) becomes past.
-      becamePast = columns[current];
-    } else {
-      // Moved column goes into past; next column (or an empty one) becomes "agora".
-      becamePast = moved;
-    }
-  }
-
-  const nextPast = columns.slice(0, nextPastCount);
-  const trailing = columns.slice(nextPastCount);
-  const nextSemesters = trailing.length > 0 ? trailing : [[]];
-
-  let nextCompleted = [...normalized.completed];
-  if (becamePast.length > 0) {
-    for (const code of becamePast) {
-      if (!nextCompleted.includes(code)) {
-        nextCompleted.push(code);
-      }
+function syncCompleted(
+  completed: string[],
+  nextPast: string[][],
+  becamePast: string[],
+  becameFuture: string[],
+): string[] {
+  let nextCompleted = [...completed];
+  for (const code of becamePast) {
+    if (!nextCompleted.includes(code)) {
+      nextCompleted.push(code);
     }
   }
   if (becameFuture.length > 0) {
@@ -477,10 +426,67 @@ export function movePeriod(catalog: Catalog, plan: Plan, from: number, to: numbe
       (code) => !leaving.has(code) || nextPast.some((col) => col.includes(code)),
     );
   }
+  return nextCompleted;
+}
+
+export function setCurrentPeriod(catalog: Catalog, plan: Plan, period: number): Plan {
+  const normalized = withPast(catalog, plan);
+  const columns = [...cloneGrid(normalized.past!), ...cloneGrid(normalized.semesters)];
+  if (!Number.isInteger(period) || period < 1 || period > columns.length) {
+    throw new RangeError(`Invalid currentPeriod: ${period}`);
+  }
+  if (period === normalized.currentPeriod) {
+    return plan;
+  }
+
+  const oldPastCount = normalized.past!.length;
+  const nextPastCount = period - 1;
+  const nextPast = columns.slice(0, nextPastCount);
+  const nextSemesters = columns.slice(nextPastCount);
+  const becamePast =
+    nextPastCount > oldPastCount ? columns.slice(oldPastCount, nextPastCount).flat() : [];
+  const becameFuture =
+    nextPastCount < oldPastCount ? columns.slice(nextPastCount, oldPastCount).flat() : [];
 
   return clonePlan(normalized, {
-    currentPeriod: nextPast.length + 1,
-    completed: nextCompleted,
+    currentPeriod: period,
+    completed: syncCompleted(normalized.completed, nextPast, becamePast, becameFuture),
+    past: nextPast,
+    semesters: nextSemesters,
+  });
+}
+
+export function movePeriod(catalog: Catalog, plan: Plan, from: number, to: number): Plan {
+  const normalized = withPast(catalog, plan);
+  assertColumnIndex(normalized, from);
+  assertColumnIndex(normalized, to);
+  if (from === to) {
+    return plan;
+  }
+
+  const current = normalized.past!.length;
+  const columns = [...cloneGrid(normalized.past!), ...cloneGrid(normalized.semesters)];
+  const [moved] = columns.splice(from, 1);
+  columns.splice(to, 0, moved);
+
+  const nextPast = columns.slice(0, current);
+  const nextSemesters = columns.slice(current);
+  const becamePast =
+    from >= current && to < current
+      ? moved
+      : from < current && to >= current
+        ? nextPast[current - 1]
+        : [];
+  const becameFuture =
+    from < current && to >= current
+      ? moved
+      : from >= current && to < current
+        ? nextSemesters[0]
+        : [];
+
+  return clonePlan(normalized, {
+    currentPeriod: current + 1,
+    completed: syncCompleted(normalized.completed, nextPast, becamePast, becameFuture),
     past: nextPast,
     semesters: nextSemesters,
   });
