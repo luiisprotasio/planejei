@@ -53,7 +53,7 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 
 **4. Card da matéria:** "Já cursei", pré-requisitos, o que ela libera, ofertas encontradas, ementa com link para o documento de origem, troca de período e "Tirar do plano". Dado que falta aparece como não publicado.
 
-**5. Adicionar matéria:** busca por nome ou código e, sem busca, esta ordem: obrigatórias liberadas, sugestões das áreas com a nota e o motivo, tópicos com tema recente das áreas, outras optativas e as que têm pré-requisito faltando. As sugestões passam a morar aqui.
+**5. Adicionar matéria:** busca por nome ou código e, sem busca, esta ordem: base do curso, outras obrigatórias liberadas, sugestões das áreas com a nota e o motivo, tópicos com tema recente das áreas, outras optativas e as que têm pré-requisito faltando. As sugestões passam a morar aqui.
 
 ## Regras do plano
 
