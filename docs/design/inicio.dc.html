@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Planejei: início</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Ubuntu Sans";src:url(/_blob/2d3757d9729c43da1772c061976714b7);font-weight:100 800}
+body{margin:0}
+[data-theme=light]{--bg:#FFFFFF;--surface:#F5F4F4;--text:#141414;--muted:#625E5E;--line:#E2DFDF;--control:#8C8787;--link:#C8102E}
+[data-theme=dark]{--bg:#141414;--surface:#201F1F;--text:#F5F5F5;--muted:#ABA6A6;--line:#353232;--control:#757070;--link:#FF6B7A}
+a{color:var(--text);text-decoration:none}a:hover{color:var(--link)}
+button,select{font:inherit}
+button{cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+@media (max-width:480px){.top{gap:8px 20px!important;padding-block:16px!important}.top>a,.top>a img{width:146px!important}.top>nav{gap:18px!important}}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="background: var(--bg); color: var(--text); font-family: 'Ubuntu Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.5; min-height: 100vh">
+
+<header class="top" style="max-width: 1160px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="#inicio" aria-label="Planejei, início" style="display: block; width: 176px">
+<sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><img src="/_blob/21d68845112d1535c9d031607f91accc" alt="Planejei" style="display: block; width: 176px; height: auto"></sc-if>
+<sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><img src="/_blob/a6e3d6946bd8f0d8684b917e56573b5a" alt="Planejei" style="display: block; width: 176px; height: auto"></sc-if>
+</a>
+<nav aria-label="Principal" style="display: flex; gap: 28px; font-weight: 500">
+<a href="#curso" style="padding: 10px 0">Matérias</a>
+<a href="#areas" style="padding: 10px 0">Áreas</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<button type="button" onClick="{{toggle}}" aria-label="{{toggleLabel}}" style="width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--text)">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>
+</button>
+<button type="button" style="min-height: 44px; padding: 0 20px; border: 1.5px solid var(--control); border-radius: 8px; background: transparent; color: var(--text); font-weight: 600">Entrar</button>
+<span class="scope" style="order: -1; margin-right: 8px; font-size: 16px; color: var(--muted)">para cursos da UFMG</span>
+</div>
+</header>
+
+<main>
+<section id="inicio" style="max-width: 1160px; margin: 0 auto; padding: 32px 24px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px">
+<div style="flex: 999 1 540px; min-width: 0">
+<h1 style="margin: 0; max-width: 640px; font-size: clamp(42px, 6vw, 72px); line-height: 1.04; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance">O curso inteiro num só plano.</h1>
+<p style="margin: 20px 0 28px; max-width: 540px; font-size: 20px; text-wrap: pretty; color: var(--muted)">Veja as matérias do seu curso, simule os próximos semestres e receba sugestões para a área que você quer seguir.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+<div style="flex: 0 1 330px; min-width: 240px; display: flex; flex-direction: column; gap: 6px">
+<label for="course" style="font-size: 16px; font-weight: 600">Seu curso</label>
+<select id="course" style="height: 52px; padding: 0 14px; border: 1.5px solid var(--control); border-radius: 8px; background: var(--bg); color: var(--text)">
+<option>Ciência da Computação</option><option>Sistemas de Informação</option><option>Ciência de Dados</option><option>Matemática Computacional</option><option>Engenharia de Computação</option>
+</select>
+</div>
+<button type="button" style="height: 52px; padding: 0 26px; border: 0; border-radius: 8px; background: #C8102E; color: #FFFFFF; font-weight: 600">Montar meu plano</button>
+</div>
+</div>
+<div style="flex: 1 1 340px; max-width: 400px; margin: 0 auto">
+<sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><img src="/_blob/4090011f40e9e0349ca94275c6170d01" alt="" style="display: block; width: 100%; height: auto"></sc-if>
+<sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><img src="/_blob/3b480947b1102e92d090c22818534542" alt="" style="display: block; width: 100%; height: auto"></sc-if>
+</div>
+</section>
+
+<section id="curso" style="max-width: 1160px; margin: 0 auto; padding: 48px 24px 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 40px; margin-bottom: 28px">
+<h2 style="margin: 0; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -0.015em">Cada janela é uma matéria</h2>
+<p style="margin: 0; max-width: 460px; text-wrap: balance; color: var(--muted)">Escolha uma e veja o que vem antes dela e o que ela abre depois.</p>
+</div>
+<div tabindex="0" role="region" aria-label="Matérias do 1º ao 6º semestre" style="overflow-x: auto; padding: 4px 0">
+<div style="width: 1160px">
+<div style="height: 12px; background: var(--text)"></div>
+<div style="position: relative; margin: 0 24px; padding: 16px 0 20px">
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 32px; margin-bottom: 12px; font-size: 15px; font-weight: 600; color: var(--muted)"><span>1º semestre</span><span>2º semestre</span><span>3º semestre</span><span>4º semestre</span><span>5º semestre</span><span>6º semestre</span></div>
+<div style="position: relative; height: 468px">
+<svg aria-hidden="true" width="1112" height="468" viewBox="0 0 1112 468" fill="none" style="position: absolute; inset: 0"><path d="{{allLines}}" stroke="var(--line)" stroke-width="3"></path><path d="{{activeLines}}" stroke="var(--text)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, 84px); grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 32px">
+<sc-for list="{{windows}}" as="w" hint-placeholder-count="30">
+<sc-if value="{{w.name}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{w.pick}}" aria-pressed="{{w.selected}}" style="{{w.style}}"><span style="font-size: 13px; line-height: 1.2">{{w.code}}</span><span style="font-size: 14.5px; line-height: 1.18; font-weight: 600">{{w.name}}</span></button></sc-if>
+<sc-if value="{{w.empty}}" hint-placeholder-val="{{ false }}"><div style="border-radius: 6px; background: var(--surface)"></div></sc-if>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="height: 12px; background: var(--text)"></div>
+<div aria-hidden="true" style="margin: 0 40px; height: 44px; display: flex; justify-content: space-between"><i style="width: 10px; background: var(--text)"></i><i style="width: 10px; background: var(--text)"></i><i style="width: 10px; background: var(--text)"></i><i style="width: 10px; background: var(--text)"></i><i style="width: 10px; background: var(--text)"></i><i style="width: 10px; background: var(--text)"></i><i style="width: 10px; background: var(--text)"></i></div>
+<div style="height: 5px; background: var(--text)"></div>
+</div>
+</div>
+<div aria-live="polite" style="margin-top: 24px; min-height: 92px">
+<p style="margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700">{{pickedName}}</p>
+<p style="margin: 6px 0 0; max-width: 900px">{{before}} {{after}}</p>
+</div>
+<p style="margin: 14px 0 0; font-size: 15px; color: var(--muted)">Obrigatórias de Ciência da Computação, currículo 2024, Núcleo Geral e Avançado. Aqui aparecem os seis primeiros semestres.</p>
+</section>
+
+<section id="areas" style="margin-top: 88px; background: var(--surface)">
+<div style="max-width: 1160px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; gap: 40px 72px">
+<div style="flex: 1 1 440px; min-width: 0">
+<h2 style="margin: 0; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance">Que áreas combinam com você?</h2>
+<p aria-live="polite" style="margin: 8px 0 16px; color: var(--muted)">{{hint}}</p>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{profiles}}" as="p" hint-placeholder-count="7">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.selected}}" disabled="{{p.off}}" style="{{p.style}}"><span aria-hidden="true" style="{{p.box}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"></path></svg></span>{{p.name}}</button>
+</sc-for>
+</div>
+</div>
+<div aria-live="polite" style="flex: 1 1 380px; min-width: 0; align-self: center">
+<sc-if value="{{chosen}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0 0 20px; font-size: 24px; line-height: 1.35; font-weight: 700; text-wrap: balance">As sugestões seguem esta ordem:</p>
+<dl style="margin: 0; display: grid; gap: 18px">
+<div><dt style="color: var(--muted)">Primeiro</dt><dd style="margin: 0; font-size: 22px; font-weight: 600">{{first}}</dd></div>
+<div><dt style="color: var(--muted)">Depois</dt><dd style="margin: 0; font-size: 20px">{{second}}</dd></div>
+<div><dt style="color: var(--muted)">Também ajuda</dt><dd style="margin: 0">{{third}}</dd></div>
+</dl>
+<sc-if value="{{both}}" hint-placeholder-val="{{ true }}"><p style="margin: 24px 0 0; text-wrap: balance">Em cada grupo, vêm antes as matérias que servem para as duas áreas.</p></sc-if>
+<p style="margin: 12px 0 0; text-wrap: balance; color: var(--muted)">Cada sugestão vem com o motivo. Você decide o que entra no plano.</p>
+</sc-if>
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 20px; color: var(--muted)">Marque uma área para ver a ordem das sugestões.</p></sc-if>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1160px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px 72px">
+<div style="flex: 1 1 300px; max-width: 380px; margin: 0 auto">
+<sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><img src="/_blob/b0eb39e74ed4746ab7d43463ae1a2599" alt="" style="display: block; width: 100%; height: auto"></sc-if>
+<sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><img src="/_blob/ffc67d42e3a50e6bb146a0c11b746b2e" alt="" style="display: block; width: 100%; height: auto"></sc-if>
+</div>
+<div style="flex: 999 1 460px; min-width: 0">
+<h2 style="margin: 0 0 16px; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance">Já conversa com uma&nbsp;IA? Leve seu plano junto.</h2>
+<p style="margin: 0 0 24px; max-width: 580px; color: var(--muted)">Conecte a IA que você já usa e peça ajuda para mexer no plano. Só essa parte pede login, com Google ou GitHub. O resto funciona sem conta.</p>
+<button type="button" style="min-height: 48px; padding: 0 22px; border: 1.5px solid var(--control); border-radius: 8px; background: transparent; color: var(--text); font-weight: 600">Conectar minha IA</button>
+</div>
+</section>
+</main>
+
+<footer style="border-top: 1px solid var(--line)">
+<div style="max-width: 1160px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; font-size: 16px; color: var(--muted)">
+<span>Projeto independente, sem vínculo oficial com a UFMG.</span>
+<span>Confira os dados no SIGA antes da matrícula.</span>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":2616}}'>
+const S = {
+  MAT038: ['Geom. Analítica e Álgebra Linear', [], 'Geometria Analítica e Álgebra Linear'],
+  DCC203: ['Prog. e Desenv. de Software I', [], 'Programação e Desenvolvimento de Software I'],
+  DCC638: ['Introdução à Lógica Computacional', []],
+  ECN140: ['Introdução à Economia', []],
+  DCC096: ['Introdução à Computação', []],
+  DCC219: ['Prog. e Desenv. de Software II', ['DCC203'], 'Programação e Desenvolvimento de Software II'],
+  CAD103: ['Administração TGA', []],
+  DCC114: ['Introdução aos Sistemas Lógicos', ['DCC638']],
+  DCC216: ['Matemática Discreta', ['DCC638']],
+  MAT001: ['Cálculo I', [], 'Cálculo Diferencial e Integral I'],
+  DCC222: ['Introdução a Banco de Dados', []],
+  DCC221: ['Estrutura de Dados', ['DCC219']],
+  DCC639: ['Álgebra Linear Computacional', ['MAT038']],
+  EST032: ['Probabilidade', []],
+  MAT039: ['Cálculo II', ['MAT001'], 'Cálculo Diferencial e Integral II'],
+  DCC206: ['Algoritmos I', ['DCC221']],
+  DCC129: ['Fundamentos da Teoria da Computação', []],
+  DCC006: ['Organização de Computadores I', ['DCC114']],
+  DCC212: ['Introdução à Ciência dos Dados', ['MAT001', 'EST032', 'DCC216', 'DCC639']],
+  MAT034: ['Álgebra A', []],
+  DCC035: ['Pesquisa Operacional', []],
+  DCC207: ['Algoritmos II', ['DCC206']],
+  DCC024: ['Linguagens de Programação', ['DCC221']],
+  MAT040: ['Equações Diferenciais C', ['MAT039']],
+  E1: null,
+  DCC094: ['Engenharia de Software', []],
+  DCC053: ['Compiladores I', ['DCC129']],
+  DCC605: ['Sistemas Operacionais', ['DCC006']],
+  E2: null, E3: null
+};
+const IDS = Object.keys(S), CODES = IDS.filter((c) => S[c]);
+const HCI = 'interação humano-computador', SYS = 'sistemas e redes', AI = 'dados e IA', GAMES = 'gráficos e jogos', ALG = 'álgebra e análise', INFO = 'ciência da informação';
+const P = [
+  ['Engenharia de Software', ['software'], [HCI, SYS], ['segurança', 'gestão', AI, GAMES]],
+  ['Dados e IA', [AI], ['estatística', 'otimização'], [ALG, 'software', GAMES]],
+  ['Sistemas, Redes e Segurança', [SYS, 'segurança'], ['hardware'], ['software', 'teoria']],
+  ['Pesquisa e Teoria da Computação', ['teoria'], ['otimização', ALG], [AI, 'segurança']],
+  ['Matemática', [ALG], ['estatística', 'otimização', 'teoria'], ['física', AI]],
+  ['Produto, Gestão e Empreendedorismo', ['gestão'], [HCI, INFO], ['software', AI]],
+  ['Hardware e Embarcados', ['hardware'], [SYS, 'física'], ['software']]
+];
+const list = (xs) => { const t = xs.join(', '); return t.charAt(0).toUpperCase() + t.slice(1); };
+const tiers = (chosen) => { const seen = new Set(); return [1, 2, 3].map((n) => { const xs = [...new Set(chosen.flatMap((i) => P[i][n]))].filter((a) => !seen.has(a)); xs.forEach((a) => seen.add(a)); return list(xs); }); };
+const full = (c) => S[c][2] || S[c][0];
+const join = (cs) => { const n = cs.map(full); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1]; };
+const spread = (start, next) => { const seen = new Set(), go = (c) => next(c).forEach((n) => { if (!seen.has(n)) { seen.add(n); go(n); } }); go(start); return CODES.filter((c) => seen.has(c)); };
+const prereqs = (c) => S[c][1], opens = (c) => CODES.filter((d) => S[d][1].includes(c));
+const W = 158.67, STEP = 190.67, ROW = 96;
+const edge = ([a, b]) => {
+  const i = IDS.indexOf(a), j = IDS.indexOf(b), ca = Math.floor(i / 5), cb = Math.floor(j / 5);
+  const gapY = Math.max(i % 5, j % 5) * ROW - 6;
+  const around = cb - ca > 1 ? 'L' + ((ca + 1) * STEP) + ' ' + gapY + 'L' + ((cb - 1) * STEP + W) + ' ' + gapY : '';
+  return 'M' + (ca * STEP + W - 4) + ' ' + (i % 5 * ROW + 42) + around + 'L' + (cb * STEP + 4) + ' ' + (j % 5 * ROW + 42);
+};
+const EDGES = CODES.flatMap((c) => S[c][1].map((p) => [p, c]));
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 'DCC221', profiles: [0, 1], theme: null }; }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'light', dark = theme === 'dark', me = this.state.picked;
+    const back = spread(me, prereqs), ahead = spread(me, opens);
+    const A = [...back, me], B = [me, ...ahead];
+    const look = (c) => c === me ? ['#C8102E', '#FFFFFF', '#C8102E'] : back.includes(c) ? ['var(--text)', 'var(--bg)', 'var(--text)'] : ahead.includes(c) ? ['var(--bg)', 'var(--text)', 'var(--text)'] : ['var(--surface)', 'var(--muted)', 'var(--surface)'];
+    const chosen = this.state.profiles, [first, second, third] = tiers(chosen);
+    return {
+      theme, dark, light: !dark,
+      toggleLabel: dark ? 'Usar tema claro' : 'Usar tema escuro',
+      toggle: () => this.setState({ theme: dark ? 'light' : 'dark' }),
+      windows: IDS.map((c) => {
+        if (!S[c]) return { empty: true };
+        const [bg, fg, bd] = look(c);
+        return { code: c, name: S[c][0], selected: c === me, pick: () => this.setState({ picked: c }),
+          style: { background: bg, color: fg, border: '2.5px solid ' + bd, borderRadius: 6, padding: '4px 9px', textAlign: 'left', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2, minWidth: 0 } };
+      }),
+      allLines: EDGES.map(edge).join(''),
+      activeLines: EDGES.filter(([a, b]) => (A.includes(a) && A.includes(b)) || (B.includes(a) && B.includes(b))).map(edge).join(''),
+      pickedName: full(me),
+      before: back.length ? 'Antes dela: ' + join(back) + '.' : 'Não tem pré-requisito.',
+      after: ahead.length ? 'Ela abre caminho para ' + join(ahead) + '.' : 'Até o 6º semestre, nenhuma obrigatória depende dela.',
+      hint: chosen.length === 2 ? 'Você escolheu duas. Para trocar, desmarque uma.' : 'Escolha até duas.',
+      profiles: P.map((p, i) => {
+        const on = chosen.includes(i), off = !on && chosen.length === 2;
+        return { name: p[0], selected: on, off,
+          pick: () => this.setState({ profiles: on ? chosen.filter((x) => x !== i) : [...chosen, i].slice(0, 2) }),
+          style: { display: 'flex', alignItems: 'center', gap: 14, minHeight: 52, padding: '8px 0', border: 0, borderBottom: '1px solid var(--line)', background: 'transparent', textAlign: 'left', fontSize: 20, color: on ? 'var(--text)' : 'var(--muted)', fontWeight: on ? 700 : 500, cursor: off ? 'not-allowed' : 'pointer' },
+          box: { width: 24, height: 24, flex: 'none', boxSizing: 'border-box', display: 'grid', placeItems: 'center', borderRadius: 6, border: '2px solid ' + (on ? '#C8102E' : off ? 'var(--line)' : 'var(--control)'), background: on ? '#C8102E' : 'transparent', color: on ? '#FFFFFF' : 'transparent' } };
+      }),
+      chosen: chosen.length > 0, none: chosen.length === 0, both: chosen.length === 2, first, second, third
+    };
+  }
+}
+</script>
+</body>
+</html>

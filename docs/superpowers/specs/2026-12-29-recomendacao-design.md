@@ -5,7 +5,7 @@ Situação: recomendação e os sete perfis aprovados em 29/12/2026. A etapa fin
 ## Objetivo
 
 Ajudar estudantes dos cursos do DCC a escolher matérias ao montar o plano de estudos.
-O estudante informa curso, versão, percurso e perfil; o sistema ordena as opções e explica cada uma.
+O estudante informa curso, versão, percurso e um ou dois perfis; o sistema ordena as opções e explica cada uma.
 
 **Não faz:** montar o plano sozinho, garantir oferta ou vaga, substituir o colegiado.
 **Seria um fracasso se:** sugerisse sem dizer o motivo, ou escondesse que um dado é desconhecido.
@@ -41,6 +41,14 @@ Atividades como estágio, monitoria e iniciação científica não recebem área
 Hardware e Embarcados existe porque Engenharia de Computação tem 74 optativas ENG, ELT e ELE,
 que ficariam quase sem recomendação nos outros perfis.
 
+## Dois perfis
+
+O estudante escolhe um ou dois perfis, com o mesmo peso (decidido em 29/12/2026). Com três ou mais, quase tudo seria recomendado.
+
+- A afinidade é calculada em cada perfil, e vale a maior.
+- "Serve para as duas": afinidade média ou alta nos dois perfis. Dentro do mesmo nível, essas vêm primeiro.
+- Cada sugestão diz de qual perfil veio, ou que serve para os dois.
+
 ## Regras
 
 1. **Candidatas:** matérias do percurso ainda não cursadas nem já planejadas.
@@ -48,7 +56,7 @@ que ficariam quase sem recomendação nos outros perfis.
 3. **Pré-requisitos:** não cumprido = "ainda bloqueada", mostrando o que falta. Desconhecido = aviso, sem bloquear.
 4. **Afinidade:** maior valor entre o peso da área principal e metade do peso das secundárias.
    Alta a partir de 2,5; média a partir de 1,5; baixa acima de 0; sem afinidade = fora da lista, mas encontrável na busca.
-5. **Ordem:** nível de afinidade; depois quantas matérias de afinidade média ou alta ela destrava; depois frequência de oferta; por fim, código.
+5. **Ordem:** nível de afinidade; depois as que servem para os dois perfis; depois quantas matérias de afinidade média ou alta ela destrava; depois frequência de oferta; por fim, código.
 6. **Oferta:** proporção dos semestres registrados e padrão par/ímpar. Matéria de outro departamento = "sem histórico", sem perder posição por isso.
 7. **Grupos:** se a carga máxima do grupo já foi atingida, a matéria vai para o fim com aviso.
 8. **Explicação:** cada item traz os motivos e os avisos gerados pelas próprias regras.
@@ -57,8 +65,8 @@ que ficariam quase sem recomendação nos outros perfis.
 
 - `data/areas.json`: classificação das matérias e dos temas, com marca `reviewed`.
 - `data/profiles.json`: perfis e pesos.
-- Função pura `recommend(catalog, areas, profile, student)` em TypeScript, sem rede nem banco.
-- Testes: pré-requisito cumprido, faltando e desconhecido; ordem; grupo cheio; matéria sem histórico;
+- Função pura `recommend(catalog, areas, profiles, student)` em TypeScript, sem rede nem banco.
+- Testes: um e dois perfis; pré-requisito cumprido, faltando e desconhecido; ordem; grupo cheio; matéria sem histórico;
   todo perfil com ao menos cinco opções de afinidade média ou alta em cada curso, ou uma exceção registrada.
 
 ## Limites
