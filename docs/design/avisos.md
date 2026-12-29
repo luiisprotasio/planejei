@@ -17,7 +17,11 @@ Regras para o aviso curto que aparece depois de uma ação, como "Tirei o 4º pe
 ## O que muda no Planejei
 
 - **Com "Desfazer", no mínimo 8 s.** O tempo é o maior entre 8 s e a conta acima.
-- **Um aviso por vez, sem pilha.** "Desfazer" só volta a última mudança. Dois avisos com "Desfazer" na tela prometeriam algo que o site não faz. O novo toma o lugar do anterior.
+- **Pilha de até três avisos** (pedido do usuário em 29/12/2026). O mais novo fica embaixo, perto do canto, e empurra os outros para cima. Chegando o quarto, o mais antigo sai. No celular, são até dois.
+- **"Desfazer" só no mais novo.** Cada mudança foi feita em cima da anterior, então elas voltam em ordem: desfeita a última, a anterior ganha o botão e pode voltar também. Os de trás mostram só o texto e o ×.
+- **Aviso que saiu não volta.** Quando o mais novo sai pelo tempo ou pelo ×, a mudança dele fica valendo, e os que ainda estão na tela perdem o "Desfazer", porque voltariam também o que já foi aceito.
+- **O tempo de cada um é próprio.** Mouse ou foco em qualquer aviso para todos. O aviso que ganha "Desfazer" tem de novo ao menos 8 s.
+- **Mesma frase repetida em seguida** não cria outro aviso: renova o que está na tela, sem perder a ordem do "Desfazer".
 - **Botões com 44 px**, inclusive o ×.
 - **Cores de `brand/tokens.css`:** fundo `--text`, letra `--bg` e barra `--brand`. O erro usa as cores de erro do projeto.
 - **O tempo não depende da animação.** Se a barra falhar, o aviso ainda sai na hora certa e a mudança já está salva.
