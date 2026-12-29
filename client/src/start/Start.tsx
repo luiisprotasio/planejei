@@ -27,13 +27,17 @@ type Props = {
   onCreate(plan: Plan): void;
 };
 
-const progress = { course: 1, intended: 1, period: 2, areas: 3 } as const;
+const progress = { course: 1, intended: 1, period: 2, areas: 3, review: 3 } as const;
+const questions = "course intended period areas";
 
-/** What comes before the plan. Each step goes straight into the page, so its parts enter one after the other. */
+/**
+ * What comes before the plan. Each step goes straight into the page, so its parts enter one after the other.
+ * The graph already walks to the next step while the question leaves.
+ */
 export function Start(props: Props) {
   return (
     <>
-      {props.step !== "review" && <Progress step={progress[props.step]} />}
+      {props.step !== "review" && <Progress step={progress[props.answers.step]} stays={questions} />}
       <Question {...props} />
     </>
   );
