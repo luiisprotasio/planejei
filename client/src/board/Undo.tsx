@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { Plan } from "../../../shared/types.ts";
 
 const MIN_MS = 3000;
@@ -21,16 +21,38 @@ export type Note = {
   /** The whole plan of before. Without it there is nothing to undo. */
   before?: Plan;
   /** Where the focus goes after undoing or closing. */
-  focus?: { column: number; code?: string } | "course";
+  focus?: { column: number; code?: string; handle?: boolean } | "course";
 };
+
+/** Shared remaining-time state so closing a sheet continues timer and bar from where they stopped. */
+export type UndoClock = RefObject<{ id: number; total: number; remaining: number; runningSince: number | null }>;
+
+function liveRemaining(clock: UndoClock | undefined, id: number, total: number) {
+  if (!clock || clock.current.id !== id) return total;
+  const { remaining, runningSince } = clock.current;
+  if (runningSince === null) return Math.max(0, Math.min(total, remaining));
+  return Math.max(0, Math.min(total, remaining - (Date.now() - runningSince)));
+}
 
 /** Only the last change can be undone. */
 export function useUndoNote() {
   const [note, setNote] = useState<Note>({ id: 0, text: "", visible: false });
+  const clock = useRef<{ id: number; total: number; remaining: number; runningSince: number | null }>({
+    id: 0,
+    total: MIN_MS,
+    remaining: MIN_MS,
+    runningSince: null,
+  });
   return {
     note,
+    clock,
     say(text: string, before?: Plan, focus?: Note["focus"]) {
-      setNote(({ id }) => ({ id: id + 1, text, visible: true, before, focus }));
+      const total = durationOf(text, Boolean(before));
+      setNote(({ id }) => {
+        const nextId = id + 1;
+        clock.current = { id: nextId, total, remaining: total, runningSince: null };
+        return { id: nextId, text, visible: true, before, focus };
+      });
     },
     dismiss() {
       setNote(({ id }) => ({ id, text: "", visible: false }));
@@ -45,10 +67,12 @@ export function useUndoNote() {
 
 export function Undo({
   note,
+  clock,
   onUndo,
   onExpire,
 }: {
   note: Note;
+  clock?: UndoClock;
   onUndo(note: Note): void;
   onExpire?(note: Note, reason: "timeout" | "close"): void;
 }) {
@@ -63,12 +87,35 @@ export function Undo({
   const wasVisible = useRef(false);
   const hadUndo = useRef(false);
   const lastDuration = useRef(MIN_MS);
+  const lastDelay = useRef(0);
   const onExpireRef = useRef(onExpire);
   onExpireRef.current = onExpire;
 
   const [paused, setPaused] = useState(false);
-  const [leaving, setLeaving] = useState<{ hasUndo: boolean; duration: number } | null>(null);
+  const [leaving, setLeaving] = useState<{ hasUndo: boolean; duration: number; delay: number } | null>(null);
   const total = durationOf(note.text, Boolean(note.before));
+
+  // Latch the bar's initial negative delay once per (id, visible) transition so
+  // subsequent re-renders or hover do not shift a running CSS animation ahead.
+  const mountedBar = useRef<{ id: number; visible: boolean; delay: number }>({
+    id: 0,
+    visible: false,
+    delay: 0,
+  });
+  if (note.visible && (mountedBar.current.id !== note.id || !mountedBar.current.visible)) {
+    const startRemaining = liveRemaining(clock, note.id, total);
+    mountedBar.current = { id: note.id, visible: true, delay: Math.max(0, total - startRemaining) };
+  } else if (!note.visible && mountedBar.current.visible) {
+    mountedBar.current = { id: note.id, visible: false, delay: mountedBar.current.delay };
+  }
+  const elapsedAtMount = mountedBar.current.delay;
+
+  function syncClock(running: boolean) {
+    if (clock && clock.current.id === note.id) {
+      clock.current.remaining = remaining.current;
+      clock.current.runningSince = running ? startedAt.current : null;
+    }
+  }
 
   function clear() {
     if (timer.current !== undefined) {
@@ -80,13 +127,17 @@ export function Undo({
   function start(ms: number) {
     clear();
     if (ms <= 0) {
+      remaining.current = 0;
+      syncClock(false);
       onExpireRef.current?.(note, "timeout");
       return;
     }
     startedAt.current = Date.now();
+    syncClock(true);
     timer.current = setTimeout(() => {
       timer.current = undefined;
       remaining.current = 0;
+      syncClock(false);
       onExpireRef.current?.(note, "timeout");
     }, ms);
   }
@@ -94,6 +145,7 @@ export function Undo({
   function pause() {
     if (timer.current !== undefined) {
       remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current));
+      syncClock(false);
       clear();
     }
     setPaused(true);
@@ -102,7 +154,7 @@ export function Undo({
   function resume() {
     if (!note.visible || hovered.current || focused.current || hidden.current) return;
     setPaused(false);
-    start(remaining.current);
+    if (timer.current === undefined) start(remaining.current);
   }
 
   // Starts/clears leaving before paint so the box never shrinks for a frame on exit.
@@ -111,13 +163,14 @@ export function Undo({
       wasVisible.current = true;
       hadUndo.current = Boolean(note.before);
       lastDuration.current = total;
+      lastDelay.current = elapsedAtMount;
       shownAt.current = Date.now();
       setLeaving(null);
       return;
     }
     if (wasVisible.current && note.text) {
       wasVisible.current = false;
-      setLeaving({ hasUndo: hadUndo.current, duration: lastDuration.current });
+      setLeaving({ hasUndo: hadUndo.current, duration: lastDuration.current, delay: lastDelay.current });
       const leaveTimer = setTimeout(() => setLeaving(null), EXIT_MS);
       return () => clearTimeout(leaveTimer);
     }
@@ -127,16 +180,18 @@ export function Undo({
 
   useEffect(() => {
     if (note.visible) {
-      remaining.current = total;
+      const startMs = liveRemaining(clock, note.id, total);
+      remaining.current = startMs;
       hovered.current = isHovered(box.current);
       focused.current = hasFocusVisible(box.current);
       hidden.current = document.hidden;
       if (hovered.current || focused.current || hidden.current) {
         setPaused(true);
+        syncClock(false);
         clear();
       } else {
         setPaused(false);
-        start(total);
+        start(startMs);
       }
       const onVisibility = () => {
         hidden.current = document.hidden;
@@ -146,6 +201,10 @@ export function Undo({
       document.addEventListener("visibilitychange", onVisibility);
       return () => {
         document.removeEventListener("visibilitychange", onVisibility);
+        if (timer.current !== undefined) {
+          remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current));
+          syncClock(false);
+        }
         clear();
       };
     }
@@ -161,6 +220,7 @@ export function Undo({
   const shown = note.visible || isLeaving;
   const showUndo = note.visible ? Boolean(note.before) : (leaving?.hasUndo ?? hadUndo.current);
   const barDuration = note.visible ? total : (leaving?.duration ?? lastDuration.current);
+  const barDelay = note.visible ? elapsedAtMount : (leaving?.delay ?? lastDelay.current);
 
   const className = note.visible
     ? paused
@@ -238,7 +298,10 @@ export function Undo({
         <span
           key={note.id}
           className="undo-bar"
-          style={{ animationDuration: `${barDuration}ms` }}
+          style={{
+            animationDuration: `${barDuration}ms`,
+            animationDelay: barDelay > 0 ? `-${barDelay}ms` : undefined,
+          }}
           aria-hidden="true"
         />
       )}

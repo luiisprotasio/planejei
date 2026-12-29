@@ -27,7 +27,7 @@ const of = (element: Element | null) => calls.filter(({ target }) => target === 
 const hours = (column: number) => document.querySelector(`[data-column="${column}"] .kol-head [data-number]`);
 const nextPeriod = () => {
   fireEvent.click(button("Adicionar"));
-  fireEvent.click(button("Próximo período"));
+  fireEvent.click(button("Período"));
 };
 const remove = (code: string) => {
   fireEvent.click(card(code));

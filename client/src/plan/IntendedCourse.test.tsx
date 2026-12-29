@@ -123,7 +123,7 @@ describe("in the plan", () => {
     expect(announced()).toContain("O plano passa do máximo de semestres do curso.");
     const before = periods();
     fireEvent.click(button("Adicionar"));
-    fireEvent.click(button("Próximo período"));
+    fireEvent.click(button("Período"));
     expect(periods()).toBe(before);
     expect(announced()).toBe("O máximo de Sistemas de Informação é de 15 períodos. Não dá para acrescentar outro.");
 
