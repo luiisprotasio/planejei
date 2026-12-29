@@ -30,10 +30,10 @@ Cada optativa tem uma nota inteira de 0 a 10 em cada uma das sete áreas que o e
 | 9 | Assunto central da área | Recuperação de Informação em Dados e IA |
 | 7 e 8 | Parte da área ou ferramenta muito usada nela | Análise de Regressão em Dados e IA |
 | 4 a 6 | Ajuda, mas o foco é outro | Pesquisa Operacional em Dados e IA |
-| 1 a 3 | Relação distante | |
-| 0 | Sem relação | |
+| 1 a 3 | Relação distante: um conceito, método ou ferramenta em comum | Aprendizado de Máquina em Engenharia de Software |
+| 0 | Nenhum ponto em comum que dê para apontar | Libras em Hardware e Embarcados |
 
-A nota sai do nome e da ementa, quando há ementa. Ela mede só o assunto: frequência de oferta e dificuldade não entram.
+A nota sai do nome e da ementa, quando há ementa. O 0 também é uma avaliação: relação fraca recebe 1, 2 ou 3, e não 0 (pedido do usuário). A nota mede só o assunto: frequência de oferta e dificuldade não entram.
 Atividades como estágio, monitoria e iniciação científica não recebem nota.
 
 ## Uma ou duas áreas
@@ -69,7 +69,7 @@ A base não depende das áreas escolhidas. Matéria de base que falta no plano c
 5. **Ordem:** faixa; dentro dela, primeiro as que têm oferta recente ou histórico desconhecido; depois a maior nota somada à metade da outra; depois quantas matérias das duas primeiras faixas ela destrava; depois frequência de oferta; por fim, código.
 6. **Oferta:** proporção dos semestres registrados e padrão par/ímpar. Matéria DCC que não aparece em nenhum semestre registrado fica no fim da sua faixa, com aviso. Matéria de outro departamento = "sem histórico", sem perder posição por isso.
 7. **Grupos:** se a carga máxima do grupo já foi atingida, a matéria vai para o fim com aviso.
-8. **Tópicos:** ficam em lista própria, depois das outras sugestões, porque o tema muda a cada semestre. Contam só os temas do semestre mais recente em que a matéria foi ofertada, e vale a nota do melhor.
+8. **Tópicos:** ficam em lista própria, depois das outras sugestões, porque o tema muda a cada semestre. Contam só os temas do semestre mais recente em que a matéria foi ofertada, e vale o melhor tema sozinho: com duas áreas, as notas somadas são do mesmo tema.
 9. **Explicação:** cada item diz a nota em cada área escolhida, os motivos e os avisos gerados pelas próprias regras.
 
 ## Partes
