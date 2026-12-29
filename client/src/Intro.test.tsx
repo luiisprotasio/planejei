@@ -139,6 +139,20 @@ describe("skipping", () => {
     }
   });
 
+  test("the browser going to another screen ends it at once, and the screen comes in", () => {
+    for (const time of [0, 1300, 2300]) {
+      sessionStorage.clear();
+      location.hash = "";
+      const { unmount } = render(<App />);
+      wait(time);
+      goTo("#/materias");
+      expect(cover()).toBeNull();
+      wait(220);
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Consulta");
+      unmount();
+    }
+  });
+
   test("a touch waits for its end, so it does not reach what is below", () => {
     render(<App />);
     fireEvent.pointerDown(cover()!);

@@ -24,7 +24,7 @@ describe("routes", () => {
   test.each([
     ["", "O curso inteiro num só plano."],
     ["#/", "O curso inteiro num só plano."],
-    ["#/plano", "Meu plano"],
+    ["#/plano", "Qual é o seu curso?"],
     ["#/consulta", "Consulta"],
     ["#/materias", "Consulta"],
     ["#/nao-existe", "O curso inteiro num só plano."],
@@ -51,7 +51,7 @@ describe("routes", () => {
     }
 
     goTo("#/plano");
-    expect(heading()).toBe("Meu plano");
+    expect(heading()).toBe("Qual é o seu curso?");
     expect(menu.getByRole("link", { current: "page" }).textContent).toBe("Meu plano");
   });
 
@@ -60,7 +60,7 @@ describe("routes", () => {
     location.hash = "#/consulta";
     await screen.findByRole("heading", { level: 1, name: "Consulta" });
     location.hash = "#/plano";
-    await screen.findByRole("heading", { level: 1, name: "Meu plano" });
+    await screen.findByRole("heading", { level: 1, name: "Qual é o seu curso?" });
     history.back();
     await screen.findByRole("heading", { level: 1, name: "Consulta" });
   });
@@ -84,7 +84,7 @@ describe("routes", () => {
     expect(main.hasAttribute("data-entering")).toBe(false);
 
     for (const [hash, title] of [
-      ["#/plano", "Meu plano"],
+      ["#/plano", "Qual é o seu curso?"],
       ["#/consulta", "Consulta"],
       ["#/", "O curso inteiro num só plano."],
     ] as const) {

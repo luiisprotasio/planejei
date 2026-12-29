@@ -1,15 +1,13 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { useState } from "react";
 import { describe, expect, test, vi } from "vitest";
+import { startPlan } from "../../../shared/plan.ts";
 import { App } from "../App.tsx";
-import { profiles } from "../data.ts";
-import { AreaPicker } from "./AreaPicker.tsx";
+import { catalog } from "../data.ts";
 
 const facade = () => within(screen.getByRole("region", { name: /^Matérias do 1º ao \dº semestre$/ }));
 const windowOf = (name: string) => facade().getByRole("button", { name: new RegExp(`${name}$`) });
-const area = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
 const chooseCourse = (id: string) =>
-  fireEvent.change(screen.getByRole("combobox", { name: "Seu curso" }), { target: { value: id } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Curso" }), { target: { value: id } });
 
 describe("opening", () => {
   test("starts the text with UFMG", () => {
@@ -34,7 +32,7 @@ describe("opening", () => {
     expect(opens()).toBe(true);
 
     fireEvent.click(screen.getByRole("link", { name: "Montar meu plano" }));
-    await screen.findByRole("heading", { level: 1, name: "Meu plano" });
+    await screen.findByRole("heading", { level: 1, name: "Qual é o seu curso?" });
     fireEvent.click(screen.getByRole("link", { name: "Planejei, início" }));
     await screen.findByRole("heading", { level: 1, name: "O curso inteiro num só plano." });
     expect(opens()).toBe(false);
@@ -113,7 +111,7 @@ describe("facade", () => {
     expect(windowOf("Estrutura de Dados")).toBe(first);
     expect(grid.hasAttribute("data-changed")).toBe(false);
 
-    const original = screen.getByRole<HTMLSelectElement>("combobox", { name: "Seu curso" }).value;
+    const original = screen.getByRole<HTMLSelectElement>("combobox", { name: "Curso" }).value;
     let previous = first;
     for (const id of ["bec", original]) {
       chooseCourse(id);
@@ -176,98 +174,29 @@ describe("facade", () => {
   });
 });
 
-describe("areas", () => {
-  function Picker({ onChange }: { onChange(ids: string[]): void }) {
-    const [value, setValue] = useState<string[]>([]);
-    const change = (ids: string[]) => {
-      setValue(ids);
-      onChange(ids);
-    };
-    return <AreaPicker profiles={profiles} value={value} onChange={change} />;
-  }
+describe("the way to the plan", () => {
+  const main = () => within(screen.getByRole("main"));
 
-  test("accepts up to two and turns the others off", () => {
-    const onChange = vi.fn();
-    render(<Picker onChange={onChange} />);
-    expect(screen.getByText("Escolha até duas.")).toBeTruthy();
-    fireEvent.click(area("Dados e IA"));
-    fireEvent.click(area("Matemática"));
-    expect(onChange).toHaveBeenLastCalledWith(["data-ai", "math"]);
-    expect(screen.getByText("Você escolheu duas. Para trocar, desmarque uma.")).toBeTruthy();
-    expect(screen.getAllByRole<HTMLButtonElement>("button").filter((button) => !button.disabled)).toEqual([
-      area("Dados e IA"),
-      area("Matemática"),
-    ]);
-
-    fireEvent.click(area("Dados e IA"));
-    expect(onChange).toHaveBeenLastCalledWith(["math"]);
-    expect(area("Dados e IA").disabled).toBe(false);
-  });
-
-  test("shows the order that comes from the weights, each area once", () => {
+  test("is a single button, and the areas are not asked here", () => {
     render(<App />);
-    expect(screen.getByText("Marque uma área para ver a ordem das sugestões.")).toBeTruthy();
-    const order = () => screen.getAllByRole("definition").map((item) => item.textContent);
-
-    fireEvent.click(area("Hardware e Embarcados"));
-    expect(order()).toEqual(["Hardware", "Sistemas e redes, física", "Software"]);
-    expect(screen.queryByText(/servem para as duas áreas/)).toBeNull();
-
-    fireEvent.click(area("Sistemas, Redes e Segurança"));
-    expect(order()).toEqual(["Sistemas e redes, segurança, hardware", "Física", "Software, teoria"]);
-    expect(screen.getByText(/servem para as duas áreas/)).toBeTruthy();
+    expect(main().getAllByRole("link").map(({ textContent }) => textContent)).toEqual(["Montar meu plano"]);
+    expect(screen.queryByRole("heading", { name: /áreas/ })).toBeNull();
   });
 
-  test("an area slides from its old place, and nothing is left behind", async () => {
-    // jsdom has no layout: here each item is 10px below the one before.
-    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      const items = [...document.querySelectorAll("[data-slide]")];
-      return new DOMRect(0, items.indexOf(this) * 10, 100, 10);
-    });
-    const { container } = render(<App />);
-    fireEvent.click(area("Hardware e Embarcados"));
-    const item = (id: string) => container.querySelector<HTMLElement>(`[data-slide="${id}"]`)!;
-    const top = (id: string) => item(id).getBoundingClientRect().top;
-    const before = top("systems_networks");
-
-    const styles: string[] = [];
-    const observer = new MutationObserver((changes) =>
-      changes.forEach(({ target, oldValue }) => {
-        if (target === item("systems_networks") && oldValue) styles.push(oldValue);
-      }),
-    );
-    observer.observe(container, { attributeFilter: ["style"], attributeOldValue: true, subtree: true });
-    fireEvent.click(area("Sistemas, Redes e Segurança"));
-    await act(async () => {});
-    observer.disconnect();
-
-    const distance = before - top("systems_networks");
-    expect(distance).not.toBe(0);
-    expect(styles.join()).toContain(`translate: 0px ${distance}px`);
-    const left = [...container.querySelectorAll<HTMLElement>("[data-slide]")].map(({ style }) => style.cssText);
-    expect(left.join("")).toBe("");
-  });
-
-  test("each group of the order is read whole when it changes", () => {
+  test("opens the plan that already exists, and the facade starts from its course", () => {
+    const setup = { course: "bsi", version: "2024", pathway: "01", profiles: [], currentPeriod: 4 };
+    localStorage.setItem("planejei.plan", JSON.stringify(startPlan(catalog, setup, [])));
     render(<App />);
-    fireEvent.click(area("Hardware e Embarcados"));
-    for (const item of screen.getAllByRole("definition")) {
-      expect(item.closest("[aria-atomic=true]")?.closest("[aria-live=polite]")).toBeTruthy();
-    }
+    expect(main().getAllByRole("link").map(({ textContent }) => textContent)).toEqual(["Abrir meu plano"]);
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Curso" }).value).toBe("bsi");
   });
-});
 
-test("takes the course and the areas to the plan, and keeps them on the way back", async () => {
-  render(<App />);
-  chooseCourse("bsi");
-  fireEvent.click(area("Dados e IA"));
-  fireEvent.click(screen.getByRole("link", { name: "Montar meu plano" }));
-  await screen.findByRole("heading", { level: 1, name: "Meu plano" });
-  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Seu curso" }).value).toBe("bsi");
-  expect(area("Dados e IA").getAttribute("aria-pressed")).toBe("true");
-
-  fireEvent.click(screen.getByRole("link", { name: "Planejei, início" }));
-  await screen.findByRole("heading", { level: 1, name: "O curso inteiro num só plano." });
-  expect(screen.getByRole<HTMLSelectElement>("combobox").value).toBe("bsi");
-  expect(area("Dados e IA").getAttribute("aria-pressed")).toBe("true");
+  test("the course of the facade is only for looking", async () => {
+    render(<App />);
+    chooseCourse("bsi");
+    fireEvent.click(screen.getByRole("link", { name: "Montar meu plano" }));
+    await screen.findByRole("heading", { level: 1, name: "Qual é o seu curso?" });
+    expect(screen.queryByRole("button", { pressed: true })).toBeNull();
+    expect(localStorage.getItem("planejei.plan")).toBeNull();
+  });
 });

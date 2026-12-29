@@ -1,11 +1,20 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type MouseEvent,
+  type RefObject,
+  type SetStateAction,
+} from "react";
 import { flushSync } from "react-dom";
-import sceneDark from "../../../brand/mascote/no-comeco-dark.svg";
-import sceneLight from "../../../brand/mascote/no-comeco-light.svg";
 import { addSubject, changeIntendedCourse, semesterLimit } from "../../../shared/plan.ts";
 import type { Catalog, Plan, Profile } from "../../../shared/types.ts";
-import type { Draft } from "../data.ts";
 import { nameOf, readableName } from "../home/facade.ts";
+import { useScreen } from "../screen.ts";
+import { steps, type Answers } from "../start/answers.ts";
+import { Start } from "../start/Start.tsx";
 import type { Theme } from "../theme.ts";
 import { Completed } from "./Completed.tsx";
 import { CORE, startedInCore, type Intended } from "./core.ts";
@@ -17,14 +26,17 @@ import { watchPlan } from "./planMotion.ts";
 import { PlanStatus } from "./PlanStatus.tsx";
 import { Restart } from "./Restart.tsx";
 import { Semesters } from "./Semesters.tsx";
-import { Setup } from "./Setup.tsx";
 import { Suggestions } from "./Suggestions.tsx";
+
+/** In milliseconds: the usual limit between the two taps. */
+const DOUBLE_TAP = 500;
 
 type Props = {
   catalog: Catalog;
   profiles: Profile[];
   theme: Theme;
-  draft: Draft;
+  answers: Answers;
+  onAnswersChange: Dispatch<SetStateAction<Answers>>;
   plan: Plan | null;
   recovered: boolean;
   /** Whether the unreadable plan has a copy. */
@@ -34,24 +46,32 @@ type Props = {
 };
 
 export function PlanPage(props: Props) {
-  const { catalog, profiles, theme, draft, plan, recovered, backedUp, saving, onPlanChange } = props;
+  const { catalog, profiles, theme, answers, onAnswersChange, plan, recovered, backedUp, saving, onPlanChange } = props;
   const page = useRef<HTMLElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const hasPlan = plan !== null;
-  const shownPlan = useRef(hasPlan);
-
+  const shown = useScreen(page, plan ? "plan" : answers.step, steps, () => {
+    page.current?.querySelector("h1")?.focus({ preventScroll: true });
+    document.documentElement.scrollTop = 0;
+  });
+  // The second tap of a double one must not answer the next question.
+  const arrived = useRef(0);
+  useLayoutEffect(() => {
+    arrived.current = performance.now();
+  }, [shown]);
+  function ignoreDoubleTap(event: MouseEvent) {
+    // The keyboard has no detail.
+    if (event.detail === 0 || performance.now() - arrived.current > DOUBLE_TAP) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  // An erased plan is still on the screen while it leaves.
+  const last = useRef(plan);
   useEffect(() => {
-    if (shownPlan.current === hasPlan) return;
-    shownPlan.current = hasPlan;
-    // The button that was pressed is gone, so the keyboard goes on from the top.
-    title.current?.focus();
-  }, [hasPlan]);
+    if (plan) last.current = plan;
+  }, [plan]);
+  const shownPlan = plan ?? last.current;
 
   return (
-    <section ref={page} className="container plan">
-      <h1 ref={title} tabIndex={-1}>
-        Meu plano
-      </h1>
+    <section ref={page} className="container plan" data-step={shown} onClickCapture={ignoreDoubleTap}>
       <div role="status">
         {recovered && (
           <Notice>
@@ -64,22 +84,31 @@ export function PlanPage(props: Props) {
           <Notice>Este navegador não está salvando o plano. Ele some quando você fechar a página.</Notice>
         )}
       </div>
-      {plan ? (
-        <CurrentPlan
-          page={page}
+      {shown !== "plan" ? (
+        <Start
           catalog={catalog}
           profiles={profiles}
-          theme={theme}
-          plan={plan}
-          onPlanChange={onPlanChange}
+          step={shown}
+          answers={answers}
+          onAnswersChange={onAnswersChange}
+          onCreate={onPlanChange}
         />
       ) : (
-        <div className="setup">
-          <img src={theme === "dark" ? sceneDark : sceneLight} alt="" width="820" height="820" />
-          <Setup catalog={catalog} profiles={profiles} draft={draft} onCreate={onPlanChange} />
-        </div>
+        shownPlan && (
+          <>
+            <h1 tabIndex={-1}>Meu plano</h1>
+            <CurrentPlan
+              page={page}
+              catalog={catalog}
+              profiles={profiles}
+              theme={theme}
+              plan={shownPlan}
+              onPlanChange={onPlanChange}
+            />
+          </>
+        )
       )}
-      <Restart hasPlan={hasPlan} onConfirm={() => onPlanChange(null)} />
+      <Restart hasPlan={plan !== null} onConfirm={() => onPlanChange(null)} />
     </section>
   );
 }

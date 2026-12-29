@@ -32,7 +32,7 @@
 | 6 | #49 | S5-UI-02: setas de pré-requisito | Linus | nada |
 | 6 | #50 | S5-UI-03: perguntas e conferência | Chaimo | #47, #48 |
 | 6 | #51 | S5-UI-04: card da matéria e adicionar | Linus | #47 |
-| 6 | #52 | S5-UI-05: quadro dos períodos | Zabe | #47, #49, #50, #51 |
+| 6 | #52 | S5-UI-05: quadro dos períodos | Linus | #47, #49, #50, #51 |
 | 6 | #59 | S5-UI-06: Consulta com filtro por setor | Zabe | nada |
 | 6 | #53 | S5-QA-01: percurso completo do novo fluxo | Hector | #48, #50, #51, #52, #59 |
 | | #15 | Revisar a classificação das optativas | pessoa do curso | #5 |

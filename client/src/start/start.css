@@ -1,0 +1,441 @@
+/* The questions and the review, which take the place of the plan. */
+.plan:not([data-step="plan"]) {
+  max-width: 808px;
+}
+
+.plan[data-step="review"] {
+  max-width: 1048px;
+}
+
+.start-progress {
+  width: 132px;
+  max-width: 100%;
+  height: auto;
+}
+
+.start-progress path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The same drawing stays between the questions, so the line walks. */
+.start-progress .start-progress-done {
+  stroke: var(--text);
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset var(--screen) var(--ease-intro);
+}
+
+.start-progress circle {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-width: 3;
+  transition:
+    fill var(--base) var(--ease-out),
+    stroke var(--base) var(--ease-out);
+}
+
+.start-progress circle[data-on] {
+  fill: var(--text);
+  stroke: var(--text);
+}
+
+.start-progress circle[data-on]:last-child {
+  fill: var(--brand);
+  stroke: var(--brand);
+}
+
+.start-title {
+  font-size: clamp(1.875rem, 7.6vw, 2.75rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.start-hint,
+.start-intro,
+.start-grid-name {
+  max-width: 640px;
+  margin: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.start-hint,
+.start-intro {
+  margin-top: -12px;
+}
+
+.start-list {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.start-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(64px, 4.25rem)), 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.start-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--control);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.start-numbers .start-option {
+  justify-content: center;
+  padding-inline: 6px;
+}
+
+.start-option[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.start-option svg,
+.review-icon svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The mark is drawn from the left when chosen, and leaves at once. */
+.start-option path {
+  opacity: 0;
+  clip-path: inset(-4px 100% -4px -4px);
+}
+
+.start-option[aria-pressed="true"] path {
+  opacity: 1;
+  clip-path: inset(-4px);
+  transition: clip-path var(--base) var(--ease-out);
+}
+
+.start-other {
+  width: 100%;
+  max-width: 420px;
+  --rise: 4px;
+  animation: enter var(--base) var(--ease-out);
+}
+
+.start-other > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.start-other input {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.start-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.start-actions > .start-back:only-child {
+  margin-left: -14px;
+}
+
+.start-change {
+  width: 100%;
+  min-width: 0;
+}
+
+.start-change > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.start-change > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Open and close like a subject. See subjects.css. */
+.start-change::details-content {
+  opacity: 0;
+  transition: opacity var(--base) var(--ease-out);
+}
+
+.start-change[open]::details-content {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .start-change {
+    interpolate-size: allow-keywords;
+  }
+
+  .start-change::details-content {
+    height: 0;
+    overflow-y: clip;
+    transition:
+      height var(--base) var(--ease-out),
+      opacity var(--base) var(--ease-out),
+      content-visibility var(--base) allow-discrete;
+  }
+
+  .start-change[open]::details-content {
+    height: auto;
+  }
+}
+
+/* The space below is for the focus outline, which the clip above would cut. */
+.start-curriculum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+  padding-block: 8px 6px;
+}
+
+.start-curriculum .field {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.start-curriculum .field:last-child {
+  flex-grow: 3;
+}
+
+.start-pathway-name {
+  display: none;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.review {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Slide.tsx puts each one in its old place, and this takes it to the new one. */
+.review [data-slide] {
+  transition:
+    translate var(--base) var(--ease-in-out),
+    opacity var(--base) var(--ease-out);
+}
+
+.review-period {
+  min-width: 0;
+  padding: 10px 8px 12px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+}
+
+.review-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.review-top h2 {
+  min-width: 0;
+  font-size: 1.25rem;
+}
+
+.review-top small {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.review-period ul {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-period li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  line-height: 1.3;
+}
+
+.review-period li > span {
+  min-width: 0;
+  padding-block: 6px;
+}
+
+.review-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.review-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.review-add {
+  width: calc(100% - 8px);
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--control);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.review-new {
+  width: 100%;
+  min-height: 72px;
+  border-radius: 14px;
+}
+
+/* The foot must not cover what the keyboard reaches. */
+.review button,
+[data-step="review"] .start-change :is(summary, select) {
+  scroll-margin-block: 24px 12rem;
+}
+
+.review-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  width: 100%;
+  padding-block: 14px;
+  border-top: 1.5px solid var(--line);
+  background: var(--bg);
+}
+
+.review-end p {
+  margin: 0;
+}
+
+.review-note {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Without "Desfazer" there is more room for the periods. */
+.review-note:has(button) {
+  min-height: 44px;
+}
+
+/* "Desfazer" goes below only when the text is large. */
+.review-note p {
+  flex: 1 1 8rem;
+  max-width: max-content;
+}
+
+.review-note .start-back {
+  flex: none;
+}
+
+/* In rem: with large text there would be no room left for the periods. */
+@media (min-height: 38rem) and (min-width: 20rem) {
+  .review-end {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+}
+
+/* The same size from the first letter of the search to the last. */
+.dialog.review-picker {
+  width: min(34rem, calc(100% - 32px));
+  height: min(42rem, calc(100% - 32px));
+  overflow-wrap: anywhere;
+}
+
+/* "Adicionar" fits whole beside the button on a phone with text at 200%. */
+.dialog.review-picker h2 {
+  font-size: clamp(1.125rem, 6vw, 1.625rem);
+}
+
+.dialog.review-picker > p {
+  min-height: 1.5em;
+  margin: 8px 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .start-pathway-name {
+    display: block;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .start-option:not([aria-pressed="true"]):hover,
+  .review-icon:hover,
+  .review-add:hover {
+    background: var(--surface);
+  }
+
+  .review-icon:hover {
+    color: var(--text);
+  }
+}

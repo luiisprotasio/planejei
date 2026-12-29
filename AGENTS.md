@@ -36,9 +36,9 @@ TypeScript 7, React 19 e Vite 8 em `client/`, com Vitest, Testing Library e jsdo
 | Agente | Pastas e arquivos |
 |---|---|
 | Hector | `build.py`, `test_build.py`, `sources/`, `data/` menos `areas.json`, `shared/` menos os arquivos do Linus, `client/src/storage.ts` e seu teste |
-| Linus | `data/areas.json`, `shared/areas.test.ts`, `shared/coverage.test.ts`, `shared/demo.ts`, `shared/README.md`, `client/src/board/` menos os arquivos da Zabe |
+| Linus | `data/areas.json`, `shared/areas.test.ts`, `shared/coverage.test.ts`, `shared/demo.ts`, `shared/README.md`, `client/src/board/`; na #52, também `client/src/plan/`, a limpeza de `shared/plan.ts` e o que `client/src/start/` importa delas |
 | Chaimo | `client/` menos os arquivos do Hector, do Linus e da Zabe |
-| Zabe | `client/src/subjects/`, `client/src/board/Board.tsx`, `client/src/board/board.css` e seus testes; na #52, também `client/src/plan/` e a limpeza de `shared/plan.ts` |
+| Zabe | `client/src/subjects/` |
 | Ed | `.github/`, `README.md` da raiz |
 | Doug | revisa todas as PRs; não corrige |
 

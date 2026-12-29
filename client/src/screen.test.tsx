@@ -51,7 +51,7 @@ test("the old screen leaves in 220 ms and the new one enters in 480 ms", () => {
   expect(heading()).toBe("O curso inteiro num só plano.");
   calls.length = 0;
   wait(1);
-  expect(heading()).toBe("Meu plano");
+  expect(heading()).toBe("Qual é o seu curso?");
   expect(document.activeElement).toBe(screen.getByRole("main"));
   expect(document.documentElement.scrollTop).toBe(0);
   expect(calls.map(({ target }) => target)).toEqual([...screen.getByRole("main").children]);
@@ -103,7 +103,7 @@ test("with reduced motion the screens only fade", () => {
   render(<App />);
   goTo("#/plano");
   wait(220);
-  expect(heading()).toBe("Meu plano");
+  expect(heading()).toBe("Qual é o seu curso?");
   expect(calls.length).toBeGreaterThan(1);
   expect(JSON.stringify(calls.map(({ keyframes }) => keyframes))).not.toContain("translate");
 });
@@ -111,11 +111,11 @@ test("with reduced motion the screens only fade", () => {
 test.each([
   ["at once", 0],
   ["halfway", 1],
-  ["when the new one enters", 3],
+  ["when the new one enters", 2],
 ])("a failure %s still changes the screen, the focus and the scroll", (_, working) => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   render(<App />);
-  expect(screen.getByRole("main").children).toHaveLength(3);
+  expect(screen.getByRole("main").children).toHaveLength(2);
   const fake = Element.prototype.animate;
   Element.prototype.animate = function (this: Element, ...args) {
     if (calls.length >= working) throw new Error("no motion");
@@ -125,7 +125,7 @@ test.each([
   goTo("#/plano");
   wait(220);
   expect(error).toHaveBeenCalled();
-  expect(heading()).toBe("Meu plano");
+  expect(heading()).toBe("Qual é o seu curso?");
   expect(document.activeElement).toBe(screen.getByRole("main"));
   expect(document.documentElement.scrollTop).toBe(0);
   expect(calls.every(({ animation }) => animation.cancel.mock.calls.length > 0)).toBe(true);

@@ -441,7 +441,7 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   --order: 1;
 }
 
-.opening-form {
+.opening-text .primary {
   --order: 2;
 }
 
@@ -466,18 +466,6 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   color: var(--muted);
 }
 
-.opening-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.opening-form .field {
-  flex: 0 1 330px;
-  min-width: 240px;
-}
-
 .opening-scene {
   flex: 1 1 340px;
   min-width: 0;
@@ -487,7 +475,7 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
 }
 
 .facade-section {
-  padding-block: 48px 0;
+  padding-block: 48px 72px;
 }
 
 .facade-intro {
@@ -501,9 +489,14 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
 
 .facade-intro p {
   max-width: 460px;
-  margin: 0;
+  margin: 8px 0 0;
   text-wrap: balance;
   color: var(--muted);
+}
+
+.facade-course {
+  flex: 0 1 330px;
+  min-width: min(100%, 240px);
 }
 
 /* Only this box scrolls sideways, not the page. */
@@ -685,144 +678,6 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   color: var(--muted);
 }
 
-.areas {
-  margin-top: 88px;
-  background: var(--surface);
-}
-
-.areas .container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 40px 72px;
-  padding-block: 72px;
-}
-
-.areas-picker {
-  flex: 1 1 440px;
-  min-width: 0;
-}
-
-.area-hint {
-  margin: 8px 0 16px;
-  color: var(--muted);
-}
-
-.area {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 52px;
-  padding: 8px 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  font-size: 1.25rem;
-  font-weight: 500;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-.area svg {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--control);
-  border-radius: 6px;
-  fill: none;
-  stroke: none;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition-property: background-color, border-color;
-  transition-duration: var(--fast);
-  transition-timing-function: var(--ease-out);
-}
-
-/* The mark is drawn from the left when chosen, and leaves at once. */
-.area path {
-  clip-path: inset(-4px 100% -4px -4px);
-}
-
-.area[aria-pressed="true"] path {
-  clip-path: inset(-4px);
-  transition: clip-path var(--base) var(--ease-out);
-}
-
-.area[aria-pressed="true"] {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.area[aria-pressed="true"] svg {
-  border-color: var(--brand);
-  background: var(--brand);
-  stroke: var(--on-brand);
-}
-
-.area:disabled {
-  cursor: not-allowed;
-}
-
-.area:disabled svg {
-  border-color: var(--line);
-}
-
-.areas-order {
-  flex: 1 1 380px;
-  align-self: center;
-  min-width: 0;
-}
-
-/* Slide.tsx puts each one in its old place, and this takes it to the new one. */
-.areas-order [data-slide] {
-  transition:
-    translate var(--base) var(--ease-in-out),
-    opacity var(--base) var(--ease-out);
-}
-
-.areas-order span {
-  display: inline-block;
-}
-
-.areas-order p {
-  margin: 12px 0 0;
-  text-wrap: balance;
-}
-
-.areas-order .order-title {
-  margin: 0 0 20px;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.areas-order dl {
-  display: grid;
-  gap: 18px;
-  margin: 0 0 24px;
-}
-
-.areas-order dt,
-.areas-order .muted,
-.areas-order p:only-child {
-  color: var(--muted);
-}
-
-.areas-order dd {
-  margin: 0;
-}
-
-.areas-order div:first-child > dd {
-  font-size: 1.375rem;
-  font-weight: 600;
-}
-
-.areas-order div:nth-child(2) > dd {
-  font-size: 1.25rem;
-}
-
 .plan {
   display: flex;
   flex-direction: column;
@@ -837,39 +692,7 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
 }
 
 .plan [role="status"]:empty {
-  margin-top: -24px;
-}
-
-.setup {
-  display: flex;
-  flex-direction: column;
-  gap: 24px 64px;
-  width: 100%;
-}
-
-.setup img {
-  width: 160px;
-  height: auto;
-}
-
-.setup-form {
-  display: grid;
-  gap: 24px;
-  min-width: 0;
-}
-
-.setup-form .primary {
-  justify-self: start;
-}
-
-.setup-pathway-name {
-  font-size: 1rem;
-  color: var(--muted);
-}
-
-.setup-areas-title {
-  margin-top: 12px;
-  font-size: 1.5rem;
+  margin-bottom: -24px;
 }
 
 .plan-summary {
@@ -986,31 +809,6 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   justify-content: space-between;
   gap: 8px 40px;
   padding-block: 28px;
-}
-
-@media (min-width: 800px) {
-  .setup {
-    flex-direction: row-reverse;
-    align-items: flex-start;
-  }
-
-  .setup img {
-    flex: 0 1 360px;
-    min-width: 0;
-  }
-
-  .setup-form {
-    flex: 1;
-    max-width: 640px;
-    margin-right: auto;
-  }
-}
-
-/* From here on the select has room for the longest name. */
-@media (min-width: 1160px) {
-  .setup-pathway-name {
-    display: none;
-  }
 }
 
 @media (max-width: 480px) {
