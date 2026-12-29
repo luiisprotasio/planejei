@@ -30,7 +30,7 @@ Situação: rascunho. "Decidido" veio do usuário; "Proposta" ainda pode mudar.
 **Proposta**
 - Vermelho `#C8102E` (Pantone 186) e preto, do [manual da marca](https://www.ufmg.br/marca/). Neutros no resto; vermelho só em ação principal e destaque.
 - Contraste do vermelho: 5,88 com branco, bom para texto; 3,13 sobre `#141414`, insuficiente. No escuro, texto e links usam um tom mais claro, como `#FF6B7A` (6,7).
-- Marca: `brand/Planejei_Brandbook_2026_v1.1.pdf` (gerado por `brand/build_brandbook.py`), cores em `brand/tokens.css` e grafismos em `brand/grafismos/`. Mascote: um nó de grafo, em `brand/mascote/`, com regras em `brand/mascote-guia.md`; o nome "Nó" aguarda aprovação. Janelas descartadas pelo usuário; o progresso usa a Trilha. Fonte Ubuntu Sans, assinatura e regras de voz são propostas do brandbook, ainda sem aprovação.
+- Marca: `brand/Planejei_Brandbook_2026_v1.2.pdf` (gerado por `brand/build_brandbook.py`), cores em `brand/tokens.css` e grafismos em `brand/grafismos/`. Mascote: um nó de grafo, em `brand/mascote/`, com regras em `brand/mascote-guia.md`; o nome "Nó" aguarda aprovação. Janelas descartadas pelo usuário; o progresso usa a Trilha. Fonte Ubuntu Sans, assinatura e regras de voz são propostas do brandbook, ainda sem aprovação.
 - Erro e bloqueio não dependem só de cor, para não se confundirem com o vermelho da marca.
 - O tema segue o sistema e pode ser trocado no header.
 - Logo da UFMG: arquivo oficial do manual, sem alteração, separada da marca Planejei e precedida de "para cursos da". Largura mínima de 60 px e margem livre de quatro vezes a altura da barra. No escuro, a versão em negativo.

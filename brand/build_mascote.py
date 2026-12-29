@@ -1,94 +1,172 @@
-"""Desenha o Nó, mascote do Planejei, em 8 cenas e no rosto. Uso: python3 brand/build_mascote.py"""
+"""Vetoriza as cenas do Nó (mascote/fonte/*.png) em SVG chapado, tema claro e escuro.
+
+Uso: python3 brand/build_mascote.py   (precisa de Pillow)
+"""
+import math
 from pathlib import Path
 
 OUT = Path(__file__).parent / 'mascote'
-THEMES = {'light': dict(ink='#141414', body='#FFFFFF', aid='#625E5E', red='#C8102E', check='#8A5A00'),
-          'dark': dict(ink='#F5F5F5', body='#201F1F', aid='#ABA6A6', red='#C8102E', check='#F2BE3E')}
-R = 62  # raio do corpo; o traço (8) é 1/16 do diâmetro
-
-FACES = {'smile': '<path d="M-13 17Q0 29 13 17"/>', 'calm': '<path d="M-9 20Q0 25 9 20"/>',
-         'think': '<path d="M-7 22L8 19"/>', 'happy': '<path d="M-18 14Q0 36 18 14"/>'}
-
-
-def cap(tilt=-8, lift=0):
-    return (f'<g transform="translate(0 {-lift}) rotate({tilt} 0 -60)"><path d="M-42 -45C-28 -57 28 -57 42 -45L39 -80H-39Z" fill="{{ink}}"/>'
-            '<path d="M0 -106L80 -81L0 -56L-80 -81Z" fill="{ink}" stroke="{body}" stroke-width="3" stroke-linejoin="round"/>'
-            '<path d="M0 -81L-66 -79V-46" fill="none" stroke="{red}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-66" cy="-38" r="9" fill="{red}"/></g>')
-
-
-def limb(start, ctrl, end, foot=False):
-    (x, y), (a, b), (c, d) = start, ctrl, end
-    tip = f'<ellipse cx="{c}" cy="{d}" rx="13" ry="8"/>' if foot else f'<circle cx="{c}" cy="{d}" r="11"/>'
-    return f'<path d="M{x} {y}Q{a} {b} {c} {d}" fill="none"/>', tip
-
-
-def no(x, y, left, right, legs=(((-24, 80), (-28, 110)), ((24, 80), (28, 110))), face='smile', look=(0, 0), shut=False, front='', hat=None):
-    """left/right = (controle, mão), relativos ao centro do corpo. front = braços à frente do corpo: 'l', 'r'."""
-    arms = {'l': limb((-59, 16), *left), 'r': limb((59, 16), *right)}
-    feet = [limb((-22, 56), *legs[0], True), limb((22, 56), *legs[1], True)]
-    back = ''.join(p + t for p, t in feet) + ''.join(p for k, (p, _) in arms.items() if k not in front)
-    fore = ''.join(p for k, (p, _) in arms.items() if k in front) + ''.join(t for _, t in arms.values())
-    eyes = ('<path d="M-29 0Q-21 -9 -13 0M13 0Q21 -9 29 0"/>' if shut else
-            '<g fill="{ink}" stroke="none"><ellipse cx="-20" cy="-2" rx="6" ry="9"/><ellipse cx="20" cy="-2" rx="6" ry="9"/></g>')
-    return (f'<g transform="translate({x} {y})"><g fill="{{body}}" stroke="{{ink}}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">{back}'
-            f'<circle r="{R}"/><g transform="translate({look[0]} {look[1]})" fill="none" stroke-width="7">{eyes}{FACES[face]}</g></g>{hat or cap()}'
-            f'<g fill="{{body}}" stroke="{{ink}}" stroke-width="8" stroke-linecap="round">{fore}</g></g>')
-
-
-def line(d, dash=False): return f'<path d="{d}" fill="none" stroke="{{aid}}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"{" stroke-dasharray=\'1 13\'" if dash else ""}/>'
-def done(x, y): return f'<circle cx="{x}" cy="{y}" r="10" fill="{{ink}}"/>'
-def nxt(x, y, r=14): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{{red}}"/>'
-def todo(x, y): return f'<circle cx="{x}" cy="{y}" r="9" fill="{{body}}" stroke="{{aid}}" stroke-width="5"/>'
-
-
-REST_L, REST_R = ((-88, 28), (-80, 56)), ((88, 28), (80, 56))
+# ordem de pintura: cada camada cobre a anterior
+COLORS = {'body': ('#FFFFFF', '#201F1F'), 'soft': ('#E2DFDF', '#4A4646'), 'aid': ('#625E5E', '#ABA6A6'), 'cap': ('#3D3A3A', '#5F5A5A'),
+          'ink': ('#141414', '#F5F5F5'), 'red': ('#C8102E', '#C8102E'), 'check': ('#8A5A00', '#F2BE3E')}
+CAP = (285, 260, 620, 440)
+# cap: área do capelo; soft: áreas em que o cinza claro é do objeto e não sombra; holes: vãos que mostram o fundo; dots: pontos da trilha a padronizar
 SCENES = {
-    'boas-vindas': ('Nó acena e segura a bola vermelha, a próxima etapa',
-        line('M34 286L104 264H218') + line('M218 264L286 240', True) + done(34, 286) + done(104, 264) + todo(286, 240)
-        + nxt(258, 90, 19) + no(160, 144, ((-98, 14), (-98, -28)), ((94, 26), (97, -22)))),
-    'comeco': ('Nó olha para o primeiro ponto da trilha',
-        line('M28 264H190') + line('M204 264L250 238L296 250', True) + nxt(196, 264) + todo(250, 238) + todo(296, 250)
-        + no(106, 144, REST_L, ((92, 20), (92, 48)), look=(12, 6), face='calm')),
-    'recomendacao': ('Nó aponta para o cartão de uma matéria',
-        line('M28 264H196') + done(28, 264) + '<g fill="none" stroke="{aid}" stroke-width="6" stroke-linecap="round"><rect x="236" y="96" width="68" height="92" rx="10"/><path d="M252 148H288M252 166H274"/></g>' + nxt(256, 122, 10)
-        + no(112, 144, REST_L, ((84, 16), (96, 0)), look=(12, 0))),
-    'conferir': ('Nó examina com a lupa um dado que falta conferir',
-        line('M28 264H212') + done(28, 264) + '<path d="M232 196L212 218" stroke="{ink}" stroke-width="10" stroke-linecap="round"/><circle cx="256" cy="168" r="36" fill="{body}" stroke="{ink}" stroke-width="8"/><path d="M256 150V172M256 186V186.1" stroke="{check}" stroke-width="9" stroke-linecap="round"/>'
-        + no(124, 144, REST_L, ((92, 42), (86, 76)), look=(12, 0), face='think')),
-    'pre-requisito': ('Nó coça a cabeça diante de uma etapa trancada',
-        line('M28 264H172') + line('M188 264H302', True) + done(28, 264) + '<g fill="{body}" stroke="{aid}" stroke-width="6" stroke-linecap="round"><path d="M230 206V188a19 19 0 0 1 38 0V206" fill="none"/><rect x="218" y="204" width="62" height="48" rx="9"/><path d="M249 224V233"/></g>'
-        + no(106, 144, REST_L, ((112, 0), (60, -30)), look=(10, 2), face='think', front='r')),
-    'concluido': ('Nó pula no alto da serra com o capelo no ar',
-        '<path d="M14 306L64 280L112 296L166 266L226 292L306 268V312H14Z" fill="{aid}" opacity=".18"/>' + line('M14 306L64 280L112 296L166 266L226 292L306 268') + ''.join(done(*p) for p in ((64, 280), (112, 296), (166, 266), (226, 292), (306, 268)))
-        + no(160, 158, ((-100, 6), (-96, -38)), ((100, 6), (96, -38)), legs=(((-28, 78), (-58, 78)), ((28, 78), (58, 78))), face='happy', shut=True, hat=cap(10, 40))),
-    'espera': ('Nó descansa sentado na trilha',
-        line('M24 238H232') + line('M246 238L294 214', True) + done(24, 238) + todo(294, 214)
-        + no(138, 172, ((-94, 30), (-78, 58)), ((94, 30), (78, 58)), legs=(((-28, 80), (-30, 104)), ((28, 80), (30, 104))), shut=True, face='calm')),
-    'conversa-ia': ('Nó conversa com um robô pequeno',
-        line('M28 264H296') + done(28, 264) + '<g fill="{body}" stroke="{ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M234 244V258M262 244V258M248 180V166"/><rect x="214" y="180" width="68" height="62" rx="16"/></g><g fill="{ink}"><circle cx="248" cy="162" r="7"/><circle cx="237" cy="208" r="5.5"/><circle cx="259" cy="208" r="5.5"/></g><path d="M238 224H258" stroke="{ink}" stroke-width="5" stroke-linecap="round"/>'
-        '<path d="M212 76H290a12 12 0 0 1 12 12V118a12 12 0 0 1-12 12H226L208 142V130a12 12 0 0 1-8-12V88a12 12 0 0 1 12-12Z" fill="{body}" stroke="{aid}" stroke-width="6" stroke-linejoin="round"/><g fill="{aid}"><circle cx="231" cy="103" r="5"/><circle cx="251" cy="103" r="5"/><circle cx="271" cy="103" r="5"/></g>'
-        + no(102, 144, REST_L, ((92, 26), (88, 0)), look=(12, 4))),
+    'boas-vindas': dict(alt='Nó caminha na trilha, acena e segura a bola vermelha, a próxima etapa', holes=[(530, 660)]),
+    'comeco': dict(alt='Nó olha para o primeiro ponto da trilha', cap=(120, 255, 460, 440)),
+    'recomendacao': dict(alt='Nó aponta para o cartão de uma matéria', holes=[(500, 650)], dots=[(326, 736, 25)]),
+    'conferir': dict(alt='Nó examina com a lupa um dado que falta conferir', soft=[(690, 455, 800, 580)], holes=[(500, 650)]),
+    'pre-requisito': dict(alt='Nó coça a cabeça diante de uma etapa trancada', soft=[(636, 595, 745, 745)], holes=[(500, 650), (690, 640), (632, 440)]),
+    'concluido': dict(alt='Nó pula sobre a trilha completa, com o capelo no ar', cap=(275, 150, 600, 330), dots=[(507, 777, 25), (595, 830, 25), (773, 770, 25)]),
+    'espera': dict(alt='Nó descansa sentado na trilha', holes=[(395, 566), (626, 566), (572, 613)], dots=[(144, 624, 25)]),
+    'conversa-ia': dict(alt='Nó conversa com um robô pequeno', cap=(170, 290, 490, 480), soft=[(655, 490, 850, 775)], holes=[(385, 690), (746, 724)]),
 }
 
 
+def smooth(points):
+    """Contorno fechado em curvas, com cantos preservados."""
+    n, d = len(points), []
+    def corner(i):
+        (ax, ay), (bx, by), (cx, cy) = points[i - 1], points[i], points[(i + 1) % n]
+        turn = abs(math.atan2(cy - by, cx - bx) - math.atan2(by - ay, bx - ax))
+        return min(turn, 2 * math.pi - turn) > .9
+    sharp = [corner(i) for i in range(n)]
+    def handle(i, j, sign):
+        if sharp[i]: return points[i]
+        (px, py), (qx, qy), (x, y), (ox, oy) = points[i - 1], points[(i + 1) % n], points[i], points[j]
+        chord = math.hypot(qx - px, qy - py) or 1
+        k = sign * math.hypot(ox - x, oy - y) / 3 / chord
+        return x + (qx - px) * k, y + (qy - py) * k
+    f = lambda p: f'{p[0]:.1f} {p[1]:.1f}'
+    for i in range(n):
+        j = (i + 1) % n
+        d.append(f'C{f(handle(i, j, 1))} {f(handle(j, i, -1))} {f(points[j])}')
+    return f'M{f(points[0])}{"".join(d)}Z'
+
+
+def simplify(pts, eps):
+    keep, stack = {0, len(pts) - 1}, [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        (x1, y1), (x2, y2) = pts[a], pts[b]
+        size = math.hypot(x2 - x1, y2 - y1)
+        best, at = eps, None
+        for i in range(a + 1, b):
+            x, y = pts[i]
+            dist = abs((x2 - x1) * (y1 - y) - (x1 - x) * (y2 - y1)) / size if size else math.hypot(x - x1, y - y1)
+            if dist > best: best, at = dist, i
+        if at: keep.add(at); stack += [(a, at), (at, b)]
+    return [pts[i] for i in sorted(keep)]
+
+
+def trace(field, level, min_area=14):
+    """Contornos (marching squares) de onde field < level."""
+    w, h = field.size
+    v, nxt = list(field.getdata()), {}
+    cases = {1: ['LT'], 2: ['TR'], 3: ['LR'], 4: ['RB'], 5: ['LT', 'RB'], 6: ['TB'], 7: ['LB'], 8: ['BL'], 9: ['BT'], 10: ['TR', 'BL'], 11: ['BR'], 12: ['RL'], 13: ['RT'], 14: ['TL']}
+    for y in range(h - 1):
+        o = y * w
+        if min(v[o:o + 2 * w]) >= level: continue
+        for x in range(w - 1):
+            a, b, c, e = v[o + x], v[o + x + 1], v[o + w + x + 1], v[o + w + x]
+            k = (a < level) | (b < level) << 1 | (c < level) << 2 | (e < level) << 3
+            if k in (0, 15): continue
+            side = {'T': (2 * x + 1, 2 * y), 'R': (2 * x + 2, 2 * y + 1), 'B': (2 * x + 1, 2 * y + 2), 'L': (2 * x, 2 * y + 1)}
+            for s, t in cases[k]: nxt[side[s]] = side[t]
+    def point(key):
+        X, Y = key
+        x, y = X // 2, Y // 2
+        p = v[y * w + x]
+        q = v[y * w + x + 1] if X % 2 else v[(y + 1) * w + x]
+        t = (level - p) / (q - p)
+        return (x + t, y) if X % 2 else (x, y + t)
+    paths = []
+    while nxt:
+        start = key = next(iter(nxt)); loop = []
+        while key in nxt: loop.append(point(key)); key = nxt.pop(key)
+        assert key == start, 'contorno aberto'
+        if abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(loop, loop[1:] + loop[:1]))) / 2 < min_area: continue
+        far = max(range(len(loop)), key=lambda i: math.dist(loop[0], loop[i]))
+        ring = simplify(loop[:far + 1], .7)[:-1] + simplify(loop[far:] + loop[:1], .7)[:-1]
+        if len(ring) > 2: paths.append(smooth(ring))
+    return ''.join(paths)
+
+
+def layers(img, cap=CAP, soft=(), holes=(), dots=(), **_):
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    img, blur = img.convert('RGB'), ImageFilter.GaussianBlur(.7)
+    draw = ImageDraw.Draw(img)
+    for x, y, r in dots: draw.ellipse((x - r, y - r, x + r, y + r), fill='#141414')
+    r, g, b = img.split()
+    gray, white = img.convert('L'), Image.new('L', img.size, 255)
+    def only(field, boxes):
+        out = white.copy()
+        for box in boxes: out.paste(field.crop(box), box[:2])
+        return out
+    back = gray.point(lambda p: 255 if p > 200 else 0)
+    for seed in [(0, 0), *holes]:
+        assert back.getpixel(seed) == 255, seed
+        ImageDraw.floodfill(back, seed, 128)
+    back = back.point(lambda p: 255 if p == 128 else 0).filter(ImageFilter.MaxFilter(5))
+    outside = gray.copy(); outside.paste(255, cap)
+    return {'body': trace(back.filter(blur), 128), 'soft': trace(only(gray, soft).filter(blur), 240, 60), 'aid': trace(outside.filter(blur), 150),
+            'cap': trace(only(gray, [cap]).filter(blur), 128), 'ink': trace(gray.filter(blur), 42),
+            'red': trace(ImageChops.invert(ImageChops.subtract(r, ImageChops.lighter(g, b))).filter(blur), 255 - 72),
+            'check': trace(ImageChops.invert(ImageChops.subtract(ImageChops.darker(r, g), b)).filter(blur), 255 - 40)}
+
+
+def face(img):
+    """Só corpo, rosto e capelo, a partir da pose oficial."""
+    from PIL import Image, ImageDraw
+    img = img.convert('RGB')
+    cx, cy, q = 507, 491.5, 132.5  # círculo do corpo medido na fonte
+    keep = Image.new('L', img.size, 0); d = ImageDraw.Draw(keep)
+    d.ellipse((cx - q, cy - q, cx + q, cy + q), fill=255); d.rectangle((290, 250, 620, 400), fill=255); d.rectangle((370, 390, 440, 432), fill=255); d.rectangle((314, 380, 357, 495), fill=255)
+    out = Image.new('RGB', img.size, 'white'); out.paste(img, mask=keep)
+    d = ImageDraw.Draw(out)
+    d.rectangle((cx - q, 500, cx - q + 36, 550), fill='white'); d.rectangle((cx + q - 9, 490, cx + q, 540), fill='white')
+    d.arc((cx - q, cy - q, cx + q, cy + q), -5, 200, fill='#141414', width=8)
+    return out
+    back = gray.point(lambda p: 255 if p > 200 else 0)
+    for seed in [(0, 0), *holes]:
+        assert back.getpixel(seed) == 255, seed
+        ImageDraw.floodfill(back, seed, 128)
+    back = back.point(lambda p: 255 if p == 128 else 0).filter(ImageFilter.MaxFilter(5))
+    outside = gray.copy(); outside.paste(255, cap)
+    return {'body': trace(back.filter(blur), 128), 'soft': trace(only(gray, soft).filter(blur), 240, 60), 'aid': trace(outside.filter(blur), 150),
+            'cap': trace(only(gray, [cap]).filter(blur), 128), 'ink': trace(gray.filter(blur), 42),
+            'red': trace(ImageChops.invert(ImageChops.subtract(r, ImageChops.lighter(g, b))).filter(blur), 255 - 72),
+            'check': trace(ImageChops.invert(ImageChops.subtract(ImageChops.darker(r, g), b)).filter(blur), 255 - 40)}
+
+
+def face(img):
+    """Só corpo, rosto e capelo, a partir da pose oficial."""
+    from PIL import Image, ImageDraw
+    img = img.convert('RGB')
+    cx, cy, q = 507, 491.5, 132.5  # círculo do corpo medido na fonte
+    keep = Image.new('L', img.size, 0); d = ImageDraw.Draw(keep)
+    d.ellipse((cx - q, cy - q, cx + q, cy + q), fill=255); d.rectangle((290, 250, 620, 400), fill=255); d.rectangle((370, 390, 440, 432), fill=255); d.rectangle((314, 380, 357, 495), fill=255)
+    out = Image.new('RGB', img.size, 'white'); out.paste(img, mask=keep)
+    d = ImageDraw.Draw(out)
+    d.rectangle((cx - q, cy + 8, cx - q + 32, cy + 60), fill='white'); d.rectangle((cx + q - 14, cy, cx + q, cy + 40), fill='white')
+    d.arc((cx - q, cy - q, cx + q, cy + q), -5, 200, fill='#141414', width=9)
+    return out
+
+
 def svg(name, theme='light'):
-    if name == 'rosto':
-        label, box = 'Nó, mascote do Planejei', '0 0 184 184'
-        art = f'<g transform="translate(92 114)"><g fill="{{body}}" stroke="{{ink}}" stroke-width="8" stroke-linecap="round"><circle r="{R}"/><g fill="none" stroke-width="7"><g fill="{{ink}}" stroke="none"><ellipse cx="-20" cy="-2" rx="6" ry="9"/><ellipse cx="20" cy="-2" rx="6" ry="9"/></g>{FACES["smile"]}</g></g>{cap()}</g>'
-    else:
-        (label, art), box = SCENES[name], '0 0 320 320'
-    for k, v in THEMES[theme].items():
-        art = art.replace('{%s}' % k, v)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" role="img" aria-label="{label}">{art}</svg>'
+    return (OUT / f'no-{name}-{theme}.svg').read_text().strip()
 
 
 if __name__ == '__main__':
     import xml.etree.ElementTree as ET
-    OUT.mkdir(exist_ok=True)
-    for n in [*SCENES, 'rosto']:
-        for t in THEMES:
-            s = svg(n, t)
-            ET.fromstring(s)
-            assert '{' not in s, n
-            (OUT / f'no-{n}-{t}.svg').write_text(s + '\n')
-    print(len(list(OUT.glob('*.svg'))), 'arquivos')
+    from PIL import Image
+    jobs = [(n, Image.open(OUT / 'fonte' / f'no-{n}.png'), s, '102 100 820 820') for n, s in SCENES.items()]
+    jobs.append(('rosto', face(jobs[0][1]), dict(alt='Nó, mascote do Planejei'), '272 252 388 388'))
+    for name, img, spec, box in jobs:
+        paths = layers(img, **spec)
+        for i, theme in enumerate(('light', 'dark')):
+            art = ''.join(f'<path fill="{COLORS[k][i]}" fill-rule="evenodd" d="{d}"/>' for k, d in paths.items() if d)
+            doc = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" role="img" aria-label="{spec["alt"]}">{art}</svg>'
+            ET.fromstring(doc)
+            (OUT / f'no-{name}-{theme}.svg').write_text(doc + '\n')
+        print(name, len(doc) // 1024, 'KB')
