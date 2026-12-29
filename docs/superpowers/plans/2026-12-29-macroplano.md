@@ -35,7 +35,7 @@
 | 6 | #52 | S5-UI-05: quadro dos períodos | Linus | #47, #49, #50, #51 |
 | 6 | #59 | S5-UI-06: Consulta com filtro por setor | Zabe | nada |
 | 6 | #61 | S5-UI-07: grafo das perguntas não some e para no nó certo | Chaimo | #50 |
-| 6 | #53 | S5-QA-01: percurso completo do novo fluxo | Zabe | #48, #50, #51, #52, #59, #61 |
+| 6 | #53 | S5-QA-01: percurso completo do novo fluxo | Hector | #48, #50, #51, #52, #59, #61 |
 | | #15 | Revisar a classificação das optativas | pessoa do curso | #5 |
 
 Uma issue começa quando as dela fecham, sem esperar a onda.
