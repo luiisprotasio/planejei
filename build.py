@@ -1,6 +1,7 @@
 """Builds data/catalog.json from the texts in sources/ (pdftotext -layout). Run: python3 build.py"""
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -31,6 +32,21 @@ PERIOD = re.compile(r"^\s*(\d+)º PERÍODO")
 
 def read(name):
     return (SRC / f"{name}.txt").read_text().replace("\f", "\n")
+
+
+def max_semesters(sources: list[str]) -> int | None:
+    for name in sources:
+        if not (SRC / f"{name}.txt").exists():
+            continue
+        text = unicodedata.normalize("NFC", read(name))
+        for pattern in (
+            r"Padrão\s+Mínimo\s+Máximo[^\n]*\n+\s*\d+\s+\d+\s+(\d+)",
+            r"Tempo máximo de integralização:\s*(\d+)",
+            r"Máximo:\s*(\d+)(?:\s{2,}|\s*$)",
+        ):
+            if m := re.search(pattern, text, re.M):
+                return int(m[1])
+    return None
 
 
 def codes(text):
@@ -245,7 +261,15 @@ def build():
                 if entry["prerequisites"] is None and code in hints:
                     entry["prerequisitesHint"] = hints[code]
         course = courses.setdefault(key, {"id": key, "name": name, "versions": []})
-        course["versions"].append({"id": version, "current": current, "totalHours": total, "sources": sources, "pathways": pathways})
+        limit_sources = sources + ([f"ppc-{key}"] if current and key in syllabi and f"ppc-{key}" not in sources else [])
+        course["versions"].append({
+            "id": version,
+            "current": current,
+            "totalHours": total,
+            "maxSemesters": max_semesters(limit_sources),
+            "sources": sources,
+            "pathways": pathways,
+        })
     return {"sources": SOURCES, "offerTerms": sorted({t for o in offers.values() for t in o}),
             "courses": list(courses.values()), "subjects": dict(sorted(catalog.items()))}
 

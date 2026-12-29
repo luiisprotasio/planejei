@@ -35,6 +35,7 @@
      "id": "2024",
      "current": true,
      "totalHours": 3210,
+     "maxSemesters": null,
      "sources": [
       "ppc-bcc",
       "grade-bcc"
@@ -2473,6 +2474,7 @@
      "id": "2019",
      "current": false,
      "totalHours": 3240,
+     "maxSemesters": null,
      "sources": [
       "bcc-2019"
      ],
@@ -3576,6 +3578,7 @@
      "id": "2024",
      "current": true,
      "totalHours": 3000,
+     "maxSemesters": 15,
      "sources": [
       "ppc-bsi",
       "grade-bsi"
@@ -5608,6 +5611,7 @@
      "id": "2019",
      "current": false,
      "totalHours": 3000,
+     "maxSemesters": 15,
      "sources": [
       "bsi-2019"
      ],
@@ -6084,6 +6088,7 @@
      "id": "2026",
      "current": true,
      "totalHours": 3000,
+     "maxSemesters": null,
      "sources": [
       "bcd-2026"
      ],
@@ -7952,6 +7957,7 @@
      "id": "2025",
      "current": true,
      "totalHours": 2400,
+     "maxSemesters": 14,
      "sources": [
       "bmc-2025-geral",
       "bmc-2025-computacao",
@@ -10596,6 +10602,7 @@
      "id": "2025",
      "current": true,
      "totalHours": 3600,
+     "maxSemesters": 17,
      "sources": [
       "bec-2025"
      ],

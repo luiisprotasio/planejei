@@ -49,6 +49,23 @@ class CatalogTest(unittest.TestCase):
             grade = {c for course, version, p in pathways() if (course, version) == (key, "2024") for c, e in p["subjects"].items() if e["period"]}
             self.assertEqual(ppc ^ grade, set(), key)
 
+    def test_max_semesters_come_from_the_sources(self):
+        expected = {
+            ("bsi", "2019"): 15,
+            ("bsi", "2024"): 15,
+            ("bmc", "2025"): 14,
+            ("bec", "2025"): 17,
+            ("bcc", "2019"): None,
+            ("bcc", "2024"): None,
+            ("bcd", "2026"): None,
+        }
+        found = {
+            (course["id"], version["id"]): version["maxSemesters"]
+            for course in DATA["courses"]
+            for version in course["versions"]
+        }
+        self.assertEqual(found, expected)
+
 
 if __name__ == "__main__":
     unittest.main()
