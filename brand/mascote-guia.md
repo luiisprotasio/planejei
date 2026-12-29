@@ -65,7 +65,7 @@ Pode:
 
 - Usar uma cena por tela, perto da mensagem.
 - Esconder a ilustração em telas pequenas, se faltar espaço.
-- Animar por até 220 ms. Com `prefers-reduced-motion` ativo, a cena fica parada.
+- Animar por até 220 ms. A entrada na tela inicial e o pulo do plano concluído podem chegar a 600 ms, uma vez. Com `prefers-reduced-motion` ativo, a cena fica parada.
 
 Evite:
 

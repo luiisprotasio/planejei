@@ -53,6 +53,18 @@ Decidido em 29/12/2026. Desde o SiSU 2025, Ciência da Computação e Sistemas d
 
 Brandbook v1.3 e `brand/tokens.css`. Sem a logo da UFMG: o topo diz "para cursos da UFMG" em texto. Um botão vermelho por tela, uma cena do mascote por tela, toque mínimo de 44 px, estado com cor, ícone e palavra. Tema segue o sistema e pode ser trocado no topo.
 
+## Movimento
+
+O site deve parecer vivo sem atrasar ninguém. Cada animação tem um destes motivos: responder ao toque, mostrar de onde algo veio e para onde foi, suavizar uma troca brusca, explicar o pré-requisito ou comemorar.
+
+- Só CSS e recursos do navegador, sem biblioteca.
+- Duração: 150 ms no toque e no hover, 220 ms nas trocas, até 350 ms na fachada e ao mover matéria. Só a abertura da tela inicial e a comemoração chegam a 600 ms, uma vez.
+- O que se move usa `transform`, `opacity` ou `clip-path`. Cor pode mudar com transição. Altura, só ao abrir e fechar detalhes.
+- O plano é salvo e o foco muda na hora; a animação vem depois e pode ser interrompida.
+- Hover só em aparelho com mouse. Nada importante aparece só no hover.
+- Com `prefers-reduced-motion`, nada anda, cresce ou gira.
+- Ficam sem animação: resultados durante a digitação, navegação por teclado entre itens, efeitos ligados à rolagem e movimento em repetição, inclusive do Nó.
+
 ## Antes de publicar
 
 - Alguém do curso revisar a classificação das optativas por área.

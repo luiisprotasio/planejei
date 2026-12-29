@@ -877,3 +877,71 @@ test("catalog subject outside pathway satisfies prerequisite without entering un
   assert.equal(result.available.some((s) => s.code === "OPT001"), true);
 });
 
+test("omits parenthesized area when its label matches the profile name", () => {
+  const { catalog, areas, student } = makeFixture();
+  areas.subjects.OPT004 = { primary: "data_ai", secondary: [], reviewed: false };
+  areas.subjects.OPT005 = { primary: "software", secondary: [], reviewed: false };
+  areas.subjects.OPT007 = { primary: "security", secondary: [], reviewed: false };
+
+  const dataAiResult = recommend(catalog, areas, PROFILES, {
+    ...student,
+    profiles: ["data-ai"],
+  });
+  const dataAiSubject = dataAiResult.available.find((s) => s.code === "OPT004");
+  assert.ok(dataAiSubject);
+  assert.deepEqual(dataAiSubject.reasons, ["Combina com Dados e IA."]);
+
+  const dataAiOtherArea = dataAiResult.available.find((s) => s.code === "OPT003");
+  assert.ok(dataAiOtherArea);
+  assert.deepEqual(dataAiOtherArea.reasons, [
+    "Combina com Dados e IA (estatística).",
+    "Destrava 1 matéria com afinidade.",
+  ]);
+
+  const softwareResult = recommend(catalog, areas, PROFILES, {
+    ...student,
+    profiles: ["software"],
+  });
+  const softwareSubject = softwareResult.available.find((s) => s.code === "OPT005");
+  assert.ok(softwareSubject);
+  assert.deepEqual(softwareSubject.reasons, ["Combina com Engenharia de Software."]);
+
+  const softwareOtherArea = softwareResult.available.find((s) => s.code === "OPT008");
+  assert.ok(softwareOtherArea);
+  assert.deepEqual(softwareOtherArea.reasons, [
+    "Combina com Engenharia de Software (interação humano-computador).",
+  ]);
+
+  // Low affinity also omits a repeated area label for a single profile.
+  const securityProfile: Profile = {
+    id: "security",
+    name: "Segurança",
+    weights: { security: 1 },
+  };
+  const lowResult = recommend(catalog, areas, [...PROFILES, securityProfile], {
+    ...student,
+    profiles: ["security"],
+  });
+  const lowSubject = lowResult.blocked.find((s) => s.code === "OPT007");
+  assert.ok(lowSubject);
+  assert.equal(lowSubject.level, "low");
+  assert.deepEqual(lowSubject.reasons, ["Afinidade baixa com Segurança."]);
+
+  // When two profiles share an area, keep the area label because the other profile has a different name.
+  const mlProfile: Profile = {
+    id: "ml",
+    name: "Aprendizado",
+    weights: { data_ai: 3 },
+  };
+  const sharedAreaResult = recommend(catalog, areas, [...PROFILES, mlProfile], {
+    ...student,
+    profiles: ["data-ai", "ml"],
+  });
+  const sharedAreaSubject = sharedAreaResult.available.find((s) => s.code === "OPT004");
+  assert.ok(sharedAreaSubject);
+  assert.deepEqual(sharedAreaSubject.reasons, [
+    "Combina com Dados e IA e Aprendizado (dados e IA).",
+    "Serve para as duas áreas que você escolheu.",
+  ]);
+});
+

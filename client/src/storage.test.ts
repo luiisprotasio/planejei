@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import type { Plan } from "../../shared/types.ts";
-import { loadPlan, savePlan } from "./storage.ts";
+import { loadPlan, savePlan, type Loaded } from "./storage.ts";
 
 const PLAN_KEY = "planejei.plan";
 const BACKUP_KEY = "planejei.plan.backup";
@@ -46,7 +46,9 @@ function makeMemoryStorage(initial: Record<string, string> = {}): Storage {
 describe("savePlan and loadPlan", () => {
   test("returns null without recovery when nothing is saved", () => {
     const storage = makeMemoryStorage();
-    expect(loadPlan(storage)).toEqual({ plan: null, recovered: false });
+    const legacy: Loaded = { plan: null, recovered: false };
+    expect(legacy.backedUp).toBeUndefined();
+    expect(loadPlan(storage)).toEqual({ plan: null, recovered: false, backedUp: false });
     expect(storage.getItem(BACKUP_KEY)).toBeNull();
   });
 
@@ -69,11 +71,11 @@ describe("savePlan and loadPlan", () => {
     expect(savePlan(storage, frozen)).toBe(true);
     expect(storage.getItem(PLAN_KEY)).not.toBeNull();
     expect(storage.getItem(BACKUP_KEY)).toBeNull();
-    expect(loadPlan(storage)).toEqual({ plan, recovered: false });
+    expect(loadPlan(storage)).toEqual({ plan, recovered: false, backedUp: false });
 
     const noProfiles = samplePlan({ profiles: [] });
     expect(savePlan(storage, noProfiles)).toBe(true);
-    expect(loadPlan(storage)).toEqual({ plan: noProfiles, recovered: false });
+    expect(loadPlan(storage)).toEqual({ plan: noProfiles, recovered: false, backedUp: false });
   });
 
   test("savePlan(storage, null) clears the active plan without touching the backup", () => {
@@ -126,12 +128,12 @@ describe("savePlan and loadPlan", () => {
   ])("recovers and backs up when saved value is %s", (_label, raw) => {
     const storage = makeMemoryStorage({ [PLAN_KEY]: raw });
 
-    expect(loadPlan(storage)).toEqual({ plan: null, recovered: true });
+    expect(loadPlan(storage)).toEqual({ plan: null, recovered: true, backedUp: true });
     expect(storage.getItem(BACKUP_KEY)).toBe(raw);
     expect(storage.getItem(PLAN_KEY)).toBeNull();
 
     // A second load does not repeat recovery or overwrite the backup
-    expect(loadPlan(storage)).toEqual({ plan: null, recovered: false });
+    expect(loadPlan(storage)).toEqual({ plan: null, recovered: false, backedUp: false });
     expect(storage.getItem(BACKUP_KEY)).toBe(raw);
   });
 
@@ -152,20 +154,33 @@ describe("savePlan and loadPlan", () => {
         semesters: [[]],
       },
       recovered: false,
+      backedUp: false,
     });
     expect("extra" in loaded.plan!).toBe(false);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 
-  test("keeps original corrupted data intact when writing the backup throws", () => {
+  test("keeps original corrupted data intact and reports backedUp false when writing the backup throws", () => {
     const raw = "{corrupted";
     const storage = makeMemoryStorage({ [PLAN_KEY]: raw });
     vi.spyOn(storage, "setItem").mockImplementation(() => {
       throw new DOMException("quota exceeded", "QuotaExceededError");
     });
 
-    expect(loadPlan(storage)).toEqual({ plan: null, recovered: true });
+    expect(loadPlan(storage)).toEqual({ plan: null, recovered: true, backedUp: false });
     expect(storage.getItem(PLAN_KEY)).toBe(raw);
+    expect(storage.getItem(BACKUP_KEY)).toBeNull();
+  });
+
+  test("reports backedUp true when backup succeeds even if removing the original entry throws", () => {
+    const raw = "{corrupted";
+    const storage = makeMemoryStorage({ [PLAN_KEY]: raw });
+    vi.spyOn(storage, "removeItem").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+
+    expect(loadPlan(storage)).toEqual({ plan: null, recovered: true, backedUp: true });
+    expect(storage.getItem(BACKUP_KEY)).toBe(raw);
   });
 
   test("handles blocked storage on load without crashing", () => {
@@ -174,7 +189,7 @@ describe("savePlan and loadPlan", () => {
       throw new DOMException("blocked", "SecurityError");
     });
 
-    expect(loadPlan(storage)).toEqual({ plan: null, recovered: false });
+    expect(loadPlan(storage)).toEqual({ plan: null, recovered: false, backedUp: false });
   });
 
   test("savePlan returns false when setItem or removeItem throws", () => {
@@ -193,6 +208,6 @@ describe("savePlan and loadPlan", () => {
   test("works with browser window.localStorage", () => {
     const plan = samplePlan();
     expect(savePlan(window.localStorage, plan)).toBe(true);
-    expect(loadPlan(window.localStorage)).toEqual({ plan, recovered: false });
+    expect(loadPlan(window.localStorage)).toEqual({ plan, recovered: false, backedUp: false });
   });
 });
