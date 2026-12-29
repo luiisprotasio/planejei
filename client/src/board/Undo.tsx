@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Plan } from "../../../shared/types.ts";
 
 const MIN_MS = 3000;
@@ -57,11 +57,13 @@ export function Undo({
   const hovered = useRef(false);
   const focused = useRef(false);
   const wasVisible = useRef(false);
+  const hadUndo = useRef(false);
+  const lastDuration = useRef(MIN_MS);
   const onExpireRef = useRef(onExpire);
   onExpireRef.current = onExpire;
 
   const [paused, setPaused] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+  const [leaving, setLeaving] = useState<{ hasUndo: boolean; duration: number } | null>(null);
   const total = durationOf(note.text, Boolean(note.before));
 
   function clear() {
@@ -99,10 +101,27 @@ export function Undo({
     start(remaining.current);
   }
 
-  useEffect(() => {
+  // Starts/clears leaving before paint so the box never shrinks for a frame on exit.
+  useLayoutEffect(() => {
     if (note.visible) {
       wasVisible.current = true;
-      setLeaving(false);
+      hadUndo.current = Boolean(note.before);
+      lastDuration.current = total;
+      setLeaving(null);
+      return;
+    }
+    if (wasVisible.current && note.text) {
+      wasVisible.current = false;
+      setLeaving({ hasUndo: hadUndo.current, duration: lastDuration.current });
+      const leaveTimer = setTimeout(() => setLeaving(null), EXIT_MS);
+      return () => clearTimeout(leaveTimer);
+    }
+    wasVisible.current = false;
+    setLeaving(null);
+  }, [note.id, note.visible, note.text, note.before, total]);
+
+  useEffect(() => {
+    if (note.visible) {
       remaining.current = total;
       hovered.current = isHovered(box.current);
       focused.current = hasFocusVisible(box.current);
@@ -120,21 +139,18 @@ export function Undo({
     setPaused(false);
     hovered.current = false;
     focused.current = false;
-    if (wasVisible.current && note.text) {
-      wasVisible.current = false;
-      setLeaving(true);
-      const leaveTimer = setTimeout(() => setLeaving(false), EXIT_MS);
-      return () => clearTimeout(leaveTimer);
-    }
-    wasVisible.current = false;
-    setLeaving(false);
   }, [note.id, note.visible, total]);
+
+  const isLeaving = !note.visible && (leaving !== null || (wasVisible.current && Boolean(note.text)));
+  const shown = note.visible || isLeaving;
+  const showUndo = note.visible ? Boolean(note.before) : (leaving?.hasUndo ?? hadUndo.current);
+  const barDuration = note.visible ? total : (leaving?.duration ?? lastDuration.current);
 
   const className = note.visible
     ? paused
       ? "undo undo-paused"
       : "undo"
-    : leaving
+    : isLeaving
       ? "undo undo-leaving"
       : "undo undo-quiet";
 
@@ -167,10 +183,21 @@ export function Undo({
         {/* A new key makes the same text be read again. */}
         <span key={note.id}>{note.text}</span>
       </p>
-      {note.visible && (
-        <div className="undo-actions">
-          {note.before && (
-            <button type="button" className="undo-action" onClick={() => onUndo(note)}>
+      {shown && (
+        <div
+          className="undo-actions"
+          inert={isLeaving}
+          aria-hidden={isLeaving || undefined}
+        >
+          {showUndo && (
+            <button
+              type="button"
+              className="undo-action"
+              tabIndex={isLeaving ? -1 : undefined}
+              onClick={() => {
+                if (note.visible) onUndo(note);
+              }}
+            >
               Desfazer
             </button>
           )}
@@ -178,7 +205,10 @@ export function Undo({
             type="button"
             className="undo-close"
             aria-label="Fechar aviso"
-            onClick={() => onExpire?.(note)}
+            tabIndex={isLeaving ? -1 : undefined}
+            onClick={() => {
+              if (note.visible) onExpire?.(note);
+            }}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -186,11 +216,11 @@ export function Undo({
           </button>
         </div>
       )}
-      {note.visible && (
+      {shown && (
         <span
           key={note.id}
           className="undo-bar"
-          style={{ animationDuration: `${total}ms` }}
+          style={{ animationDuration: `${barDuration}ms` }}
           aria-hidden="true"
         />
       )}

@@ -124,4 +124,39 @@ describe("Undo notice behavior", () => {
     expect(onExpire).toHaveBeenCalledTimes(1);
     expect(onExpire).toHaveBeenLastCalledWith(expect.objectContaining({ id: 2 }));
   });
+
+  test("keeps buttons present and inert during the 320 ms exit, blocks Desfazer, and unmounts them after", () => {
+    vi.useFakeTimers();
+    const onUndo = vi.fn();
+    const note = makeNote();
+    const { rerender, container } = render(<Undo note={note} onUndo={onUndo} onExpire={() => {}} />);
+
+    // Transition to leaving (as expire() does: visible false, before undefined).
+    rerender(<Undo note={{ ...note, visible: false, before: undefined }} onUndo={onUndo} onExpire={() => {}} />);
+
+    const box = container.querySelector(".undo")!;
+    expect(box.classList.contains("undo-leaving")).toBe(true);
+    const actions = container.querySelector<HTMLElement>(".undo-actions");
+    expect(actions).toBeTruthy();
+    expect(actions!.hasAttribute("inert")).toBe(true);
+    expect(actions!.getAttribute("aria-hidden")).toBe("true");
+    const undoBtn = actions!.querySelector<HTMLButtonElement>(".undo-action")!;
+    const closeBtn = actions!.querySelector<HTMLButtonElement>(".undo-close")!;
+    expect(undoBtn).toBeTruthy();
+    expect(closeBtn).toBeTruthy();
+    expect(container.querySelector(".undo-bar")).toBeTruthy();
+
+    // Hidden from accessibility tree and cannot trigger onUndo during exit.
+    expect(screen.queryByRole("button", { name: "Desfazer" })).toBeNull();
+    fireEvent.click(undoBtn);
+    expect(onUndo).not.toHaveBeenCalled();
+
+    // Still present mid-exit, then removed from DOM after 320 ms.
+    act(() => vi.advanceTimersByTime(200));
+    expect(container.querySelector(".undo-actions")).toBeTruthy();
+    act(() => vi.advanceTimersByTime(150));
+    expect(container.querySelector(".undo-actions")).toBeNull();
+    expect(container.querySelector(".undo-bar")).toBeNull();
+    expect(box.classList.contains("undo-quiet")).toBe(true);
+  });
 });

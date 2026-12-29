@@ -384,7 +384,8 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   animation: undo-bar linear forwards;
 }
 
-.undo.undo-paused .undo-bar {
+.undo.undo-paused .undo-bar,
+.undo.undo-leaving .undo-bar {
   animation-play-state: paused;
 }
 
