@@ -170,6 +170,7 @@ button {
   }
 
   .header-nav {
+    flex-basis: 100%;
     gap: 18px;
   }
 }

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import indexHtml from "../index.html?raw";
 import { App } from "./App.tsx";
-import { setSystemDark } from "./test-setup.ts";
+import { setNarrowScreen, setSystemDark } from "./test-setup.ts";
 
 const theme = () => document.documentElement.dataset.theme;
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
@@ -126,6 +126,21 @@ describe("theme before React", () => {
     run();
     expect(theme()).toBe("dark");
   });
+});
+
+test("keeps the keyboard order equal to the screen order at each width", () => {
+  render(<App />);
+  const header = within(screen.getByRole("banner"));
+  const order = () =>
+    [...screen.getByRole("banner").querySelectorAll("a, button")].map(
+      (control) => control.getAttribute("aria-label") ?? control.textContent,
+    );
+  expect(order()).toEqual(["Planejei, início", "Matérias", "Meu plano", "Usar tema escuro"]);
+  expect(header.getByText("para cursos da UFMG")).toBeTruthy();
+
+  act(() => setNarrowScreen(true));
+  expect(order()).toEqual(["Planejei, início", "Usar tema escuro", "Matérias", "Meu plano"]);
+  expect(header.queryByText("para cursos da UFMG")).toBeNull();
 });
 
 test("shows the fixed texts and nothing from the next version", () => {

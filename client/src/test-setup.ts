@@ -2,19 +2,26 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 
 let systemIsDark = false;
+let screenIsNarrow = false;
 const listeners = new Set<() => void>();
 
-/** jsdom has no matchMedia, so tests choose the system theme here. */
+/** jsdom has no matchMedia, so tests choose the system theme and the screen width here. */
 export function setSystemDark(dark: boolean) {
   systemIsDark = dark;
   listeners.forEach((listener) => listener());
 }
 
+export function setNarrowScreen(narrow: boolean) {
+  screenIsNarrow = narrow;
+  listeners.forEach((listener) => listener());
+}
+
 beforeEach(() => {
   systemIsDark = false;
-  vi.stubGlobal("matchMedia", () => ({
+  screenIsNarrow = false;
+  vi.stubGlobal("matchMedia", (query: string) => ({
     get matches() {
-      return systemIsDark;
+      return query.includes("max-width") ? screenIsNarrow : systemIsDark;
     },
     addEventListener: (_: string, listener: () => void) => listeners.add(listener),
     removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
