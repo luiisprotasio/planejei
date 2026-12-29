@@ -13,6 +13,20 @@ const ACTIVITY_NAME =
 // "Empreendedorismo" (ICE028) is credit for running a company, not a class.
 const ACTIVITY_CODES = new Set(["ICE028"]);
 
+// Supervised work whose subject each student picks.
+const SUPERVISED_WORK_NAME = /^monografia|^projeto orientado em computa|^projeto final de curso/i;
+
+// Pairs of codes for the same subject: they cannot drift apart.
+const EQUIVALENT_SUBJECTS = [
+  ["DCC011", "DCC222"],
+  ["DCC204", "DCC219"],
+  ["DCC205", "DCC221"],
+  ["DCC603", "DCC094"],
+  ["EST241", "EST032"],
+  ["INU038", "DCC035"],
+  ["INU041", "DCC023"],
+];
+
 // Course and area pairs where the catalog has fewer than five electives scored 7 or more.
 const COVERAGE_EXCEPTIONS = new Set<string>([
   "bcc:hardware", // only DCC007, DCC041 and DCC042
@@ -64,8 +78,11 @@ test("the file has only subjects and topics at the top", () => {
   assert.deepEqual(Object.keys(loadFit()).sort(), ["subjects", "topics"]);
 });
 
-test("every elective subject has a key and no key is left over", () => {
-  assert.deepEqual(Object.keys(loadFit().subjects).sort(), electiveCodes());
+test("every catalog subject has a key and no key is left over", () => {
+  const scored = Object.keys(loadFit().subjects);
+  const known = new Set(Object.keys(catalog.subjects));
+  assert.deepEqual([...known].filter((code) => !scored.includes(code)).sort(), [], "missing from fit.json");
+  assert.deepEqual(scored.filter((code) => !known.has(code)).sort(), [], "not in the catalog");
 });
 
 test("only the topics of the latest offered term have a key", () => {
@@ -85,14 +102,25 @@ test("scores use known areas, integers from 1 to 10 and are not reviewed", () =>
   }
 });
 
-test("activities are null and everything else has scores", () => {
+// A subject of topics has no score of its own either: its themes are scored.
+test("activities, supervised work and topic subjects are null and everything else has scores", () => {
   const fit = loadFit();
   for (const [code, value] of Object.entries(fit.subjects)) {
-    const isActivity = ACTIVITY_CODES.has(code) || ACTIVITY_NAME.test(catalog.subjects[code].name);
-    assert.equal(value === null, isActivity, `${code} ${catalog.subjects[code].name}`);
+    const { name, isTopic } = catalog.subjects[code];
+    const hasNoSubject =
+      isTopic || ACTIVITY_CODES.has(code) || ACTIVITY_NAME.test(name) || SUPERVISED_WORK_NAME.test(name);
+    assert.equal(value === null, hasNoSubject, `${code} ${name}`);
   }
   for (const [title, value] of Object.entries(fit.topics)) {
     assert.equal(value === null, ACTIVITY_NAME.test(title), title);
+  }
+});
+
+test("equivalent subjects have the same scores", () => {
+  const { subjects } = loadFit();
+  for (const [code, twin] of EQUIVALENT_SUBJECTS) {
+    assert.ok(subjects[code], code);
+    assert.deepEqual(subjects[code], subjects[twin], `${code} and ${twin}`);
   }
 });
 
