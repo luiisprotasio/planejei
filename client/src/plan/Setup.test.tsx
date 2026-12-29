@@ -72,19 +72,31 @@ describe("current period", () => {
     expect(onCreate.mock.lastCall![0].completed).toHaveLength(15);
   });
 
-  test.each(catalog.courses.map(({ id, versions }) => [id, versions.find(({ current }) => current)!.maxSemesters!]))(
-    "%s accepts up to %i",
-    (course, max) => {
-      const onCreate = open({ course });
-      expect(period().max).toBe(String(max));
-      typePeriod(String(max + 1));
-      create();
-      expect(onCreate).not.toHaveBeenCalled();
-      typePeriod(String(max));
-      create();
-      expect(onCreate).toHaveBeenCalledOnce();
-    },
-  );
+  test.each(
+    catalog.courses.flatMap(({ id, versions }) => {
+      const max = versions.find(({ current }) => current)!.maxSemesters;
+      return max === null ? [] : [[id, max] as const];
+    }),
+  )("%s accepts up to %i", (course, max) => {
+    const onCreate = open({ course });
+    expect(period().max).toBe(String(max));
+    typePeriod(String(max + 1));
+    create();
+    expect(onCreate).not.toHaveBeenCalled();
+    typePeriod(String(max));
+    create();
+    expect(onCreate).toHaveBeenCalledOnce();
+  });
+
+  test("computacao has no max and accepts a high valid period", () => {
+    const onCreate = open({ course: "computacao" });
+    expect(period().hasAttribute("max")).toBe(false);
+    typePeriod("25");
+    create();
+    expect(onCreate).toHaveBeenCalledOnce();
+    expect(onCreate.mock.lastCall![0].course).toBe("computacao");
+    expect(onCreate.mock.lastCall![0].currentPeriod).toBe(25);
+  });
 
   test.each(["", "0", "-1", "2.5", "18"])("refuses %j next to the field", (value) => {
     const onCreate = open();

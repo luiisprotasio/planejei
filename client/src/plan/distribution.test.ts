@@ -51,7 +51,7 @@ describe("Sistemas 2019, where the hours of the groups add up to the whole cours
   });
 });
 
-test("never says that it is distributed in the other pathways, even with every subject in the plan", () => {
+test("only says that it is distributed in pathways whose group hours add up to the total", () => {
   const results = catalog.courses.flatMap((course) =>
     course.versions.flatMap((version) =>
       version.pathways.map((pathway) => {
@@ -61,6 +61,9 @@ test("never says that it is distributed in the other pathways, even with every s
       }),
     ),
   );
-  expect(results.filter(([, result]) => result === "distributed")).toEqual([["bsi/2019/01-01", "distributed"]]);
+  expect(results.filter(([, result]) => result === "distributed")).toEqual([
+    ["bsi/2019/01-01", "distributed"],
+    ["computacao/2024/01", "distributed"],
+  ]);
   expect(results.filter(([, result]) => result === "incomplete")).toEqual([]);
 });
