@@ -17,8 +17,22 @@ const running = new WeakMap<Element, Animation[]>();
 
 /** Call it before the change, and what it returns right after. Without `slides`, what changed only fades. */
 export function watchPlan(page: Element, slides: boolean) {
+  const settle = safely(() => watch(page, slides));
+  return () => safely(() => settle?.());
+}
+
+/** A failure here must never stop the plan from being saved, the screen from changing or the focus from moving. */
+function safely<T>(work: () => T): T | undefined {
+  try {
+    return work();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function watch(page: Element, slides: boolean) {
   const list = page.querySelector(".semesters-list");
-  if (!list) return () => {};
+  if (!list) return;
   const measured = slides && !reducedMotion();
   const before = look(list, measured);
   const numbers = new Map([...page.querySelectorAll("[data-number]")].map((item) => [item, item.textContent]));
@@ -27,7 +41,9 @@ export function watchPlan(page: Element, slides: boolean) {
   return () => {
     // What was read above includes the way already gone, so a new slide starts from there.
     running.get(list)?.forEach((animation) => animation.cancel());
-    running.set(list, settle(before, look(list, measured), slides));
+    const started: Animation[] = [];
+    running.set(list, started);
+    settle(before, look(list, measured), slides, started);
 
     for (const [item, text] of numbers) if (item.textContent !== text) fade(item, "--fast");
     const next = sceneOf(page);
@@ -56,8 +72,8 @@ function look(list: Element, measured: boolean): Look {
   return { origin: measured ? list.getBoundingClientRect() : null, items };
 }
 
-function settle(before: Look, after: Look, slides: boolean) {
-  const started: Animation[] = [];
+/** Adds to `started` one by one, so the next change can cancel them even if this one stops halfway. */
+function settle(before: Look, after: Look, slides: boolean, started: Animation[]) {
   const run = (...args: Parameters<typeof animate>) => {
     const animation = animate(...args);
     if (animation) started.push(animation);
@@ -124,7 +140,6 @@ function settle(before: Look, after: Look, slides: boolean) {
       run(element, entering({ scale: 0.97 }, { scale: 1 }), "--ease-out", { duration: base });
     }
   }
-  return started;
 }
 
 /** From the old place to the new one, counted from the list, which what is above may push. */

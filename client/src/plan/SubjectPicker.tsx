@@ -3,11 +3,20 @@ import { semesterHours } from "../../../shared/plan.ts";
 import type { Catalog, Pathway } from "../../../shared/types.ts";
 import { filterRows, pathwayRows } from "../subjects/search.ts";
 
-type Props = { catalog: Catalog; pathway: Pathway; exclude: string[]; onPick(code: string): void };
+type Props = {
+  catalog: Catalog;
+  pathway: Pathway;
+  exclude: string[];
+  /** When everything found is in `exclude`. */
+  excludedText?: string;
+  onPick(code: string): void;
+};
+
+const IN_PLAN = "O que você buscou já está no plano ou entre as cursadas.";
 
 const SHOWN = 8;
 
-export function SubjectPicker({ catalog, pathway, exclude, onPick }: Props) {
+export function SubjectPicker({ catalog, pathway, exclude, excludedText = IN_PLAN, onPick }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -45,7 +54,7 @@ export function SubjectPicker({ catalog, pathway, exclude, onPick }: Props) {
           : available.length > 0
             ? `${available.length} ${available.length === 1 ? "matéria" : "matérias"}`
             : found.length > 0
-              ? "O que você buscou já está no plano ou entre as cursadas."
+              ? excludedText
               : "Nenhuma matéria encontrada."}
       </p>
       {visible.length > 0 && (

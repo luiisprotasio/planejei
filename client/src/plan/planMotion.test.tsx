@@ -148,6 +148,54 @@ describe("subjects", () => {
   });
 });
 
+describe("when the motion fails", () => {
+  const broken = () => {
+    throw new Error("no motion");
+  };
+  const expectMoved = () => {
+    expect(saved().semesters).toEqual([["DCC206"], ["DCC006"]]);
+    expect(panels()[1]!.contains(row("DCC006"))).toBe(true);
+    expect(document.activeElement).toBe(within(row("DCC006")).getByRole("combobox"));
+  };
+  const expectRemoved = () => {
+    expect(saved().semesters).toEqual([["DCC206"], []]);
+    expect(row("DCC006")).toBeNull();
+    expect(document.activeElement).toBe(panels()[1]!.querySelector("summary"));
+  };
+  beforeEach(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
+
+  test("measuring: the plan is saved, the screen changes and the focus moves", () => {
+    open({ semesters: [["DCC006", "DCC206"], []] });
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(broken);
+    move("DCC006", 1);
+    expectMoved();
+    remove("DCC006");
+    expectRemoved();
+  });
+
+  test("animating: the plan is saved, the screen changes and the focus moves", () => {
+    open({ semesters: [["DCC006", "DCC206"], []] });
+    vi.spyOn(Element.prototype, "animate").mockImplementation(broken);
+    move("DCC006", 1);
+    expectMoved();
+    remove("DCC006");
+    expectRemoved();
+  });
+
+  test("halfway: the next change still cancels what had started", () => {
+    open({ semesters: [["DCC006", "DCC206"], []] });
+    const works = Element.prototype.animate;
+    vi.spyOn(Element.prototype, "animate").mockImplementation(function (this: Element, ...args) {
+      return calls.length > 0 ? broken() : works.apply(this, args);
+    });
+    move("DCC006", 1);
+    expectMoved();
+    remove("DCC006");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.animation.cancel).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("semesters", () => {
   test("a new one fades in and rises", () => {
     open();

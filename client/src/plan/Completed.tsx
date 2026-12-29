@@ -137,7 +137,13 @@ function CompletedList({ catalog, pathway, plan, onChange }: Props) {
             </ul>
           )}
           {hasElectives && (
-            <SubjectPicker catalog={catalog} pathway={pathway} exclude={plan.completed} onPick={toggle} />
+            <SubjectPicker
+              catalog={catalog}
+              pathway={pathway}
+              exclude={[...requiredCodes, ...plan.completed]}
+              excludedText="O que você buscou está mais acima, nas caixas dos períodos ou entre as cursadas."
+              onPick={toggle}
+            />
           )}
         </fieldset>
       )}
