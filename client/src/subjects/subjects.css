@@ -1,0 +1,240 @@
+/* Sizes in rem follow the text size chosen in the browser. At the default they match the home screen. */
+.subjects {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+/* The vw limit keeps the word in one line on a narrow screen with large text. */
+.subjects-title {
+  margin-bottom: 24px;
+  font-size: min(clamp(2.625rem, 6vw, 4.5rem), 18vw);
+}
+
+.subjects-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.subjects-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.subjects-field label,
+.subjects-filter legend {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.subjects-field select,
+.subjects-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: max(52px, 3.25rem);
+  padding: 0 14px;
+  border: 1.5px solid var(--control);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  text-overflow: ellipsis;
+}
+
+.subjects-full-name {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.subjects-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.subjects-filter legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.subjects-filter label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: max(44px, 2.75rem);
+  padding: 6px 16px;
+  border: 1.5px solid var(--control);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.subjects-filter label:has(:checked) {
+  border-color: var(--text);
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.subjects-filter input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--text);
+}
+
+.subjects-count {
+  margin: 24px 0 8px;
+  color: var(--muted);
+}
+
+.subjects-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.subjects-list > li {
+  border-bottom: 1px solid var(--line);
+}
+
+.subjects-item summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: max(52px, 3.25rem);
+  padding: 8px 4px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.subjects-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.subjects-item summary svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.15s;
+}
+
+.subjects-item[open] summary svg {
+  rotate: 90deg;
+}
+
+.subjects-summary {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.subjects-name {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.subjects-meta,
+.subjects-details dt,
+.subjects-note,
+.subjects-code {
+  color: var(--muted);
+}
+
+.subjects-meta,
+.subjects-code {
+  font-size: 0.9375rem;
+}
+
+.subjects-details {
+  margin: 0;
+  padding: 4px 4px 20px 2.25rem;
+}
+
+.subjects-details dt {
+  margin-top: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.subjects-details dd {
+  max-width: 70ch;
+  margin: 2px 0 0;
+}
+
+.subjects-details ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subjects-note {
+  margin: 6px 0 0;
+  font-size: 1rem;
+}
+
+.subjects-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--check-bg);
+  color: var(--check);
+  font-weight: 600;
+}
+
+.subjects-warning svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.subjects-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-block: 24px;
+  text-align: center;
+}
+
+.subjects-empty img {
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+}
+
+.subjects-empty p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .subjects-details {
+    padding-left: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subjects-item summary svg {
+    transition: none;
+  }
+}
