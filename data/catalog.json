@@ -12893,6 +12893,128 @@
      ]
     }
    ]
+  },
+  {
+   "id": "computacao",
+   "name": "Computação",
+   "versions": [
+    {
+     "id": "2024",
+     "current": true,
+     "totalHours": 900,
+     "maxSemesters": null,
+     "sources": [
+      "ppc-bcc",
+      "grade-bcc",
+      "ppc-bsi",
+      "grade-bsi"
+     ],
+     "pathways": [
+      {
+       "id": "01",
+       "name": "Tronco comum",
+       "groups": [
+        {
+         "id": "OB",
+         "name": "Obrigatórias",
+         "minHours": 900,
+         "maxHours": 900,
+         "kind": "list"
+        }
+       ],
+       "subjects": {
+        "DCC203": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC638": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC096": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "MAT038": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "ECN140": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC219": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC203"
+         ]
+        },
+        "DCC114": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "DCC216": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "MAT001": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "CAD103": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "DCC221": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "DCC219"
+         ]
+        },
+        "DCC222": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC639": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT038"
+         ]
+        },
+        "MAT039": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT001"
+         ]
+        },
+        "EST032": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        }
+       }
+      }
+     ]
+    }
+   ]
   }
  ],
  "subjects": {

@@ -76,6 +76,10 @@ describe("savePlan and loadPlan", () => {
     const noProfiles = samplePlan({ profiles: [] });
     expect(savePlan(storage, noProfiles)).toBe(true);
     expect(loadPlan(storage)).toEqual({ plan: noProfiles, recovered: false, backedUp: false });
+
+    const withEntry = samplePlan({ course: "computacao", entry: "computacao" });
+    expect(savePlan(storage, withEntry)).toBe(true);
+    expect(loadPlan(storage)).toEqual({ plan: withEntry, recovered: false, backedUp: false });
   });
 
   test("savePlan(storage, null) clears the active plan without touching the backup", () => {
@@ -125,6 +129,11 @@ describe("savePlan and loadPlan", () => {
     ["non-array semester entry", JSON.stringify({ ...samplePlan(), semesters: ["DCC206"] })],
     ["non-string code in semester", JSON.stringify({ ...samplePlan(), semesters: [[42]] })],
     ["empty code in semester", JSON.stringify({ ...samplePlan(), semesters: [[""]] })],
+    ["unknown entry course", JSON.stringify({ ...samplePlan(), entry: "bcc" })],
+    ["empty entry", JSON.stringify({ ...samplePlan(), entry: "" })],
+    ["null entry", JSON.stringify({ ...samplePlan(), entry: null })],
+    ["non-string entry", JSON.stringify({ ...samplePlan(), entry: 123 })],
+    ["boolean entry", JSON.stringify({ ...samplePlan(), entry: true })],
   ])("recovers and backs up when saved value is %s", (_label, raw) => {
     const storage = makeMemoryStorage({ [PLAN_KEY]: raw });
 

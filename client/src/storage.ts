@@ -32,6 +32,11 @@ function parsePlan(raw: string): Plan | null {
   if (!has("course") || !isNonEmptyString(record.course)) return null;
   if (!has("version") || !isNonEmptyString(record.version)) return null;
   if (!has("pathway") || !isNonEmptyString(record.pathway)) return null;
+  let entry: Plan["entry"];
+  if (has("entry")) {
+    if (record.entry !== "computacao") return null;
+    entry = "computacao";
+  }
   if (
     !has("profiles") ||
     !isNonEmptyStringArray(record.profiles) ||
@@ -63,6 +68,7 @@ function parsePlan(raw: string): Plan | null {
     course: record.course,
     version: record.version,
     pathway: record.pathway,
+    ...(entry ? { entry } : {}),
     profiles: [...record.profiles],
     currentPeriod: record.currentPeriod,
     completed: [...record.completed],

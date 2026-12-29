@@ -101,13 +101,17 @@ export type Plan = {
   course: string;
   version: string;
   pathway: string;
+  entry?: "computacao";
   profiles: string[];
   currentPeriod: number;
   completed: string[];
   semesters: string[][];
 };
 
-export type Setup = Pick<Plan, "course" | "version" | "pathway" | "profiles" | "currentPeriod">;
+export type Setup = Pick<
+  Plan,
+  "course" | "version" | "pathway" | "entry" | "profiles" | "currentPeriod"
+>;
 
 export type Issue = {
   code: string;

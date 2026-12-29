@@ -234,6 +234,83 @@ def parse_offers():
 
 
 TOPIC_CODES = {"DCC030", "DCC049", "DCC068", "DCC069", "DCC070", "DCC071"}
+COMPUTING_CORE_VERSION = "2024"
+COMPUTING_CORE_PERIODS = (1, 2, 3)
+COMPUTING_CORE_HOURS = 900
+
+
+def core_entries(version, catalog):
+    """Required subjects of periods 1 to 3 in a course version, verified identical across its pathways."""
+    if not version["pathways"]:
+        raise ValueError(f"Version {version['id']} has no pathways")
+    extracted = None
+    for pathway in version["pathways"]:
+        entries = {
+            code: {
+                "group": entry["group"],
+                "period": entry["period"],
+                "prerequisites": list(entry["prerequisites"]) if entry["prerequisites"] is not None else None,
+            }
+            for code, entry in pathway["subjects"].items()
+            if entry["period"] in COMPUTING_CORE_PERIODS
+        }
+        if extracted is None:
+            extracted = entries
+        elif entries != extracted:
+            raise ValueError(f"Pathways diverge in periods 1-3 for version {version['id']}")
+    for code, entry in extracted.items():
+        if entry["group"] != "OB":
+            raise ValueError(f"Unexpected group {entry['group']!r} for computing core subject {code}")
+        if code not in catalog or catalog[code]["hours"] is None:
+            raise ValueError(f"Missing hours for computing core subject {code}")
+    return extracted
+
+
+def build_computing_core(courses, catalog, version_id=COMPUTING_CORE_VERSION, expected_hours=COMPUTING_CORE_HOURS):
+    """Derives the 'computacao' course from BCC and BSI periods 1-3; fails on any divergence or wrong total hours."""
+    by_course = {}
+    sources = []
+    for cid in ("bcc", "bsi"):
+        course = courses.get(cid)
+        if not course:
+            raise ValueError(f"Missing course {cid} for computing core")
+        version = next((v for v in course["versions"] if v["id"] == version_id), None)
+        if not version:
+            raise ValueError(f"Missing version {version_id} in {cid} for computing core")
+        by_course[cid] = core_entries(version, catalog)
+        for source in version["sources"]:
+            if source not in sources:
+                sources.append(source)
+
+    if by_course["bcc"] != by_course["bsi"]:
+        raise ValueError(f"BCC and BSI diverge in periods 1-3 for version {version_id}")
+
+    entries = by_course["bcc"]
+    total_hours = sum(catalog[code]["hours"] for code in entries)
+    if total_hours != expected_hours:
+        raise ValueError(f"Computing core total hours is {total_hours}, expected {expected_hours}")
+
+    pathway = {
+        "id": "01",
+        "name": "Tronco comum",
+        "groups": [{"id": "OB", "name": "Obrigatórias", "minHours": total_hours, "maxHours": total_hours}],
+        "subjects": entries,
+    }
+    classify_groups(pathway)
+    return {
+        "id": "computacao",
+        "name": "Computação",
+        "versions": [
+            {
+                "id": version_id,
+                "current": True,
+                "totalHours": total_hours,
+                "maxSemesters": None,
+                "sources": sources,
+                "pathways": [pathway],
+            }
+        ],
+    }
 
 
 def build():
@@ -300,6 +377,7 @@ def build():
             "sources": sources,
             "pathways": pathways,
         })
+    courses["computacao"] = build_computing_core(courses, catalog)
     return {"sources": SOURCES, "offerTerms": sorted({t for o in offers.values() for t in o}),
             "courses": list(courses.values()), "subjects": dict(sorted(catalog.items()))}
 

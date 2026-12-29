@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   addSemester,
   addSubject,
+  changeIntendedCourse,
   checkPlan,
   createPlan,
   removeLastSemester,
@@ -527,6 +528,158 @@ test("no function mutates the received plan", () => {
   student.profiles.push("math");
   student.completed.push("FAKE");
   student.planned.push("FAKE");
+
+  assert.deepEqual(base, snapshot);
+});
+
+test("createPlan handles computing core entry and omits entry for direct courses", () => {
+  const direct = createPlan(catalog, bccSetup(2));
+  assert.equal("entry" in direct, false);
+
+  const core = createPlan(catalog, {
+    course: "computacao",
+    version: "2024",
+    pathway: "01",
+    profiles: ["software"],
+    currentPeriod: 2,
+  });
+  assert.equal(core.entry, "computacao");
+  assert.equal(core.completed.length, 5);
+  assert.equal(semesterLimit(catalog, core), null);
+
+  const intendedFromSetup = createPlan(catalog, {
+    course: "bcc",
+    version: "2024",
+    pathway: "01",
+    entry: "computacao",
+    profiles: ["data-ai"],
+    currentPeriod: 2,
+  });
+  assert.equal(intendedFromSetup.entry, "computacao");
+  assert.equal(intendedFromSetup.course, "bcc");
+
+  assert.throws(
+    () =>
+      createPlan(catalog, {
+        ...bccSetup(1),
+        entry: "bcc" as "computacao",
+      }),
+    /entry/,
+  );
+  assert.throws(
+    () =>
+      createPlan(catalog, {
+        course: "bec",
+        version: "2025",
+        pathway: "01-01",
+        entry: "computacao",
+        profiles: [],
+        currentPeriod: 1,
+      }),
+    /entry/,
+  );
+});
+
+test("changeIntendedCourse round-trips across computacao, bcc and bsi keeping exclusive subjects and extra semesters", () => {
+  let original = createPlan(catalog, {
+    course: "computacao",
+    version: "2024",
+    pathway: "01",
+    entry: "computacao",
+    profiles: ["software", "data-ai"],
+    currentPeriod: 2,
+  });
+  // 16 semesters total: exceeds bsi limit (15 - 2 + 1 = 14) and even bsi maxSemesters (15).
+  for (let i = 0; i < 15; i++) {
+    original = addSemester(catalog, original);
+  }
+  // Include a subject exclusive to bcc (MAT034) and one exclusive to bsi (TGI004).
+  original = addSubject(catalog, original, "MAT034", 0);
+  original = addSubject(catalog, original, "TGI004", 1);
+  original = toggleCompleted(original, "CAD163");
+
+  const toBcc = changeIntendedCourse(catalog, original, "bcc");
+  assert.equal(toBcc.course, "bcc");
+  assert.equal(toBcc.version, "2024");
+  assert.equal(toBcc.pathway, "01");
+  assert.equal(toBcc.entry, "computacao");
+  assert.equal(toBcc.currentPeriod, 2);
+  assert.deepEqual(toBcc.profiles, original.profiles);
+  assert.deepEqual(toBcc.completed, original.completed);
+  assert.deepEqual(toBcc.semesters, original.semesters);
+
+  const toBsi = changeIntendedCourse(catalog, toBcc, "bsi");
+  assert.equal(toBsi.course, "bsi");
+  assert.equal(toBsi.version, "2024");
+  assert.equal(toBsi.pathway, "01");
+  assert.equal(toBsi.entry, "computacao");
+  assert.equal(toBsi.semesters.length, 16);
+  assert.deepEqual(toBsi.completed, original.completed);
+  assert.deepEqual(toBsi.semesters, original.semesters);
+  // Already above bsi semester limit: addSemester keeps all 16 semesters without adding another.
+  assert.equal(addSemester(catalog, toBsi), toBsi);
+
+  const backToCore = changeIntendedCourse(catalog, toBsi, "computacao");
+  assert.deepEqual(backToCore, original);
+
+  // Also round-trip starting from bcc -> bsi -> computacao -> bcc
+  const roundTripBcc = changeIntendedCourse(
+    catalog,
+    changeIntendedCourse(catalog, changeIntendedCourse(catalog, toBcc, "bsi"), "computacao"),
+    "bcc",
+  );
+  assert.deepEqual(roundTripBcc, toBcc);
+});
+
+test("changeIntendedCourse rejects plans without computing core entry or invalid target course", () => {
+  const directBcc = createPlan(catalog, bccSetup(2));
+  assert.throws(() => changeIntendedCourse(catalog, directBcc, "bsi"), /entry/);
+
+  const coreWithoutEntry: Plan = {
+    schema: 1,
+    course: "computacao",
+    version: "2024",
+    pathway: "01",
+    profiles: [],
+    currentPeriod: 1,
+    completed: [],
+    semesters: [[]],
+  };
+  assert.throws(() => changeIntendedCourse(catalog, coreWithoutEntry, "bcc"), /entry/);
+
+  const validCore = createPlan(catalog, {
+    course: "computacao",
+    version: "2024",
+    pathway: "01",
+    entry: "computacao",
+    profiles: [],
+    currentPeriod: 1,
+  });
+  assert.throws(
+    () => changeIntendedCourse(catalog, validCore, "bec" as "bcc"),
+    /course/,
+  );
+});
+
+test("changeIntendedCourse does not mutate the received plan and isolates returned arrays", () => {
+  const base: Plan = deepFreeze({
+    schema: 1,
+    course: "computacao",
+    version: "2024",
+    pathway: "01",
+    entry: "computacao",
+    profiles: ["software"],
+    currentPeriod: 2,
+    completed: ["DCC203"],
+    semesters: [["DCC219"], ["MAT034"]],
+  });
+  const snapshot = structuredClone(base);
+
+  const changed = changeIntendedCourse(catalog, base, "bcc");
+  changed.profiles.push("math");
+  changed.completed.push("FAKE");
+  changed.semesters[0].push("FAKE");
+  changed.semesters.push([]);
 
   assert.deepEqual(base, snapshot);
 });
