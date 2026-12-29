@@ -24,6 +24,21 @@ describe("opening", () => {
     fireEvent.click(screen.getByRole("button", { name: "Usar tema escuro" }));
     expect(scenes()).toEqual([expect.stringContaining("no-boas-vindas-dark")]);
   });
+
+  test("comes in only when the page opens, not on the way back", async () => {
+    render(<App />);
+    // The same condition as in styles.css.
+    const opens = () => screen.getByRole("heading", { level: 1 }).matches("main:not([data-entering]) .opening-text > *");
+    expect(opens()).toBe(true);
+    chooseCourse("bsi");
+    expect(opens()).toBe(true);
+
+    fireEvent.click(screen.getByRole("link", { name: "Montar meu plano" }));
+    await screen.findByRole("heading", { level: 1, name: "Meu plano" });
+    fireEvent.click(screen.getByRole("link", { name: "Planejei, início" }));
+    await screen.findByRole("heading", { level: 1, name: "O curso inteiro num só plano." });
+    expect(opens()).toBe(false);
+  });
 });
 
 describe("facade", () => {
@@ -44,6 +59,68 @@ describe("facade", () => {
     expect(
       screen.getByText("Não tem pré-requisito. Até o 6º semestre, nenhuma obrigatória depende dela."),
     ).toBeTruthy();
+  });
+
+  test("five fast choices end in the last one, with its lines", () => {
+    const shown = (container: HTMLElement) => ({
+      lines: [...container.querySelectorAll(".facade path")].map((path) => path.getAttribute("d")),
+      states: [...container.querySelectorAll(".facade-window")].map((window) => window.getAttribute("data-state")),
+      text: container.querySelector(".facade-details")!.textContent,
+    });
+    const direct = render(<App />);
+    fireEvent.click(windowOf("Algoritmos I"));
+    const expected = shown(direct.container);
+    expect(expected.lines).toHaveLength(2);
+    direct.unmount();
+
+    const { container } = render(<App />);
+    for (const name of ["Compiladores I", "Introdução à Economia", "Cálculo Diferencial e Integral I", "Estrutura de Dados"]) {
+      fireEvent.click(windowOf(name));
+    }
+    fireEvent.click(windowOf("Algoritmos I"));
+    expect(shown(container)).toEqual(expected);
+    expect(facade().getAllByRole("button", { pressed: true })).toEqual([windowOf("Algoritmos I")]);
+  });
+
+  test("the live region changes once for each choice", async () => {
+    const { container } = render(<App />);
+    const region = container.querySelector(".facade-details")!;
+    const added: number[] = [];
+    const observer = new MutationObserver((changes) =>
+      added.push(changes.flatMap(({ addedNodes }) => [...addedNodes]).length),
+    );
+    observer.observe(region, { childList: true, characterData: true, subtree: true });
+
+    for (const name of ["Compiladores I", "Algoritmos I"]) {
+      fireEvent.click(windowOf(name));
+      await act(async () => {});
+    }
+    fireEvent.click(windowOf("Algoritmos I"));
+    await act(async () => {});
+    observer.disconnect();
+
+    expect(added).toEqual([1, 1]);
+    expect(container.querySelector(".facade-details")).toBe(region);
+    expect(region.getAttribute("aria-atomic")).toBe("true");
+    expect(region.querySelectorAll(".facade-chosen")).toHaveLength(1);
+  });
+
+  test("the windows come in again only when the course changes", () => {
+    const { container } = render(<App />);
+    const grid = container.querySelector(".facade-grid")!;
+    const first = windowOf("Estrutura de Dados");
+    fireEvent.click(windowOf("Algoritmos I"));
+    expect(windowOf("Estrutura de Dados")).toBe(first);
+    expect(grid.hasAttribute("data-changed")).toBe(false);
+
+    const original = screen.getByRole<HTMLSelectElement>("combobox", { name: "Seu curso" }).value;
+    let previous = first;
+    for (const id of ["bec", original]) {
+      chooseCourse(id);
+      expect(grid.hasAttribute("data-changed")).toBe(true);
+      expect(windowOf("Estrutura de Dados")).not.toBe(previous);
+      previous = windowOf("Estrutura de Dados");
+    }
   });
 
   test("changes the windows with the course and keeps one chosen", () => {
@@ -125,6 +202,44 @@ describe("areas", () => {
     fireEvent.click(area("Sistemas, Redes e Segurança"));
     expect(order()).toEqual(["Sistemas e redes, segurança, hardware", "Física", "Software, teoria"]);
     expect(screen.getByText(/servem para as duas áreas/)).toBeTruthy();
+  });
+
+  test("an area slides from its old place, and nothing is left behind", async () => {
+    // jsdom has no layout: here each item is 10px below the one before.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const items = [...document.querySelectorAll("[data-slide]")];
+      return new DOMRect(0, items.indexOf(this) * 10, 100, 10);
+    });
+    const { container } = render(<App />);
+    fireEvent.click(area("Hardware e Embarcados"));
+    const item = (id: string) => container.querySelector<HTMLElement>(`[data-slide="${id}"]`)!;
+    const top = (id: string) => item(id).getBoundingClientRect().top;
+    const before = top("systems_networks");
+
+    const styles: string[] = [];
+    const observer = new MutationObserver((changes) =>
+      changes.forEach(({ target, oldValue }) => {
+        if (target === item("systems_networks") && oldValue) styles.push(oldValue);
+      }),
+    );
+    observer.observe(container, { attributeFilter: ["style"], attributeOldValue: true, subtree: true });
+    fireEvent.click(area("Sistemas, Redes e Segurança"));
+    await act(async () => {});
+    observer.disconnect();
+
+    const distance = before - top("systems_networks");
+    expect(distance).not.toBe(0);
+    expect(styles.join()).toContain(`translate: 0px ${distance}px`);
+    const left = [...container.querySelectorAll<HTMLElement>("[data-slide]")].map(({ style }) => style.cssText);
+    expect(left.join("")).toBe("");
+  });
+
+  test("each group of the order is read whole when it changes", () => {
+    render(<App />);
+    fireEvent.click(area("Hardware e Embarcados"));
+    for (const item of screen.getAllByRole("definition")) {
+      expect(item.closest("[aria-atomic=true]")?.closest("[aria-live=polite]")).toBeTruthy();
+    }
   });
 });
 
