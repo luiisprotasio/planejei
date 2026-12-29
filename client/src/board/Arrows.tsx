@@ -21,8 +21,8 @@ function position(element: HTMLElement) {
 function cardBoxes(board: HTMLElement): Map<string, Box> {
   const origin = position(board);
   const boxes = new Map<string, Box>();
-  for (const card of board.querySelectorAll<HTMLElement>("[data-subject]")) {
-    const code = card.dataset.subject!;
+  for (const card of board.querySelectorAll<HTMLElement>("[data-subject], [data-ghost]")) {
+    const code = (card.dataset.subject ?? card.dataset.ghost)!;
     const { offsetWidth: width, offsetHeight: height } = card;
     // A hidden card has no size.
     if (boxes.has(code) || (width === 0 && height === 0)) continue;
@@ -34,18 +34,18 @@ function cardBoxes(board: HTMLElement): Map<string, Box> {
   return boxes;
 }
 
-/** Put it inside the board element. Each card is found by its data-subject. */
+/** Put it inside the board element. Each card is found by its data-subject, or data-ghost if it only floats there. */
 export function Arrows({
   board,
   links,
-  selected,
 }: {
   board: RefObject<HTMLElement | null>;
   links: Link[];
-  selected: string | null;
 }) {
   const layer = useRef<SVGSVGElement>(null);
   const group = useRef<SVGGElement>(null);
+  /** Kept between drawings: an arrow only fades from one state to the other if it is the same element. */
+  const drawn = useRef(new Map<string, SVGPathElement>());
   const id = useId();
 
   // No dependencies: any render of the board may move a card. It is an effect, not a layout effect,
@@ -58,25 +58,33 @@ export function Arrows({
 
     const draw = () => {
       // Layout size, not scrollWidth/scrollHeight: those include cards still sliding via translate.
-      const arrows = arrowPaths(links, cardBoxes(root), selected);
+      const arrows = arrowPaths(links, cardBoxes(root));
       svg.setAttribute("width", String(root.offsetWidth));
       svg.setAttribute("height", String(root.offsetHeight));
       svg.classList.toggle("some", arrows.some((arrow) => arrow.on));
-      paths.replaceChildren(
-        ...arrows.map((arrow) => {
-          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          const head = arrow.on ? "on" : arrow.late ? "late" : "plain";
-          path.setAttribute("d", arrow.d);
-          path.setAttribute("class", `link${arrow.late ? " late" : ""}${arrow.on ? " on" : ""}`);
-          path.setAttribute("marker-end", `url("#${id}${head}")`);
-          return path;
-        }),
-      );
+      const before = drawn.current;
+      drawn.current = new Map();
+      for (const arrow of arrows) {
+        const key = `${arrow.from}>${arrow.to}${arrow.ghost ? "?" : ""}`;
+        const path = before.get(key) ?? document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const head = arrow.ghost ? "plain" : arrow.on ? "on" : arrow.late ? "late" : "plain";
+        path.setAttribute("d", arrow.d);
+        path.setAttribute(
+          "class",
+          ["link", ...(["late", "ghost", "on", "leaving"] as const).filter((state) => arrow[state])].join(" "),
+        );
+        path.setAttribute("marker-end", `url("#${id}${head}")`);
+        // Moving an element in the document would restart its fade.
+        if (!path.isConnected) paths.append(path);
+        before.delete(key);
+        drawn.current.set(key, path);
+      }
+      for (const path of before.values()) path.remove();
     };
     draw();
 
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(draw);
-    for (const element of [root, ...root.children, ...root.querySelectorAll("[data-subject]")]) {
+    for (const element of [root, ...root.children, ...root.querySelectorAll("[data-subject], [data-ghost]")]) {
       if (element !== svg) observer?.observe(element);
     }
     const fonts: FontFaceSet | undefined = document.fonts;
@@ -98,8 +106,8 @@ export function Arrows({
             viewBox="0 0 10 10"
             refX="8"
             refY="5"
-            markerWidth={head === "on" ? 12 : 11}
-            markerHeight={head === "on" ? 12 : 11}
+            markerWidth={head === "on" ? 15 : 11}
+            markerHeight={head === "on" ? 15 : 11}
             markerUnits="userSpaceOnUse"
             orient="auto"
           >

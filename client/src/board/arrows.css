@@ -21,21 +21,41 @@ svg.arrows {
   fill: none;
   stroke: var(--control);
   stroke-width: 2;
-  transition: opacity 220ms;
+  opacity: 0.4;
+  transition: opacity 220ms, stroke 220ms;
 }
 
 .arrows .late {
   stroke: var(--check);
   stroke-dasharray: 6 5;
+  opacity: 0.7;
 }
 
 .arrows .on {
   stroke: var(--text);
-  stroke-width: 3;
+  stroke-width: 2.25;
+  opacity: 1;
 }
 
 .arrows.some .link:not(.on) {
-  opacity: 0.25;
+  opacity: 0.12;
+}
+
+.arrows .link.ghost {
+  stroke: var(--control);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  opacity: 0.7;
+}
+
+.arrows .link.leaving {
+  opacity: 0;
+}
+
+@starting-style {
+  .arrows .link.ghost {
+    opacity: 0;
+  }
 }
 
 .arrows marker.plain {

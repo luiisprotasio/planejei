@@ -1010,3 +1010,54 @@ describe("moving periods", () => {
     }
   });
 });
+
+describe("path of prerequisites", () => {
+  const calculus = () =>
+    ({ ...startPlan(catalog, { course: "bcc", version: "2024", pathway: "01", profiles: [], currentPeriod: 1 }, []), semesters: [[], [], [], ["MAT002", "DCC203"]] }) as Plan;
+  const enter = (code: string, pointerType = "mouse") => fireEvent.pointerEnter(card(code), { pointerType });
+  const ghosts = () =>
+    [...document.querySelectorAll<HTMLElement>("[data-ghost]:not(.leaving)")].map((item) => [
+      item.dataset.ghost,
+      Number(item.closest<HTMLElement>("[data-column]")!.dataset.column) + 1,
+    ]);
+
+  test("the mouse over a subject shows all that is missing, and takes it away without touching the plan", () => {
+    vi.useFakeTimers();
+    try {
+      const log = show(calculus(), catalog);
+      expect(ghosts()).toEqual([]);
+      enter("MAT002");
+      expect(ghosts()).toEqual([["MAT001", 2], ["MAT039", 3]]);
+      expect(document.querySelector('[data-ghost="MAT001"]')!.textContent).toContain("Falta no plano");
+      // Its curriculum publishes nothing: another one says it.
+      expect(document.querySelector('[data-ghost="MAT039"]')!.textContent).toContain("Pedida em outro currículo");
+      expect(card("MAT002").classList).toContain("path");
+
+      fireEvent.pointerLeave(card("MAT002"));
+      expect(document.querySelectorAll("[data-ghost].leaving")).toHaveLength(2);
+      act(() => void vi.advanceTimersByTime(220));
+      expect(document.querySelectorAll("[data-ghost]")).toHaveLength(0);
+      expect(log.saves).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("coming back in the middle of the fade keeps the same card", () => {
+    show(calculus(), catalog);
+    enter("MAT002");
+    const ghost = document.querySelector('[data-ghost="MAT001"]');
+    fireEvent.pointerLeave(card("MAT002"));
+    enter("MAT002");
+    expect(document.querySelector('[data-ghost="MAT001"]')).toBe(ghost);
+    expect(ghost!.classList).not.toContain("leaving");
+  });
+
+  test("a finger does not count as passing over, but the touched subject keeps its path", () => {
+    show(calculus(), catalog);
+    enter("MAT002", "touch");
+    expect(ghosts()).toEqual([]);
+    fireEvent.click(card("MAT002"));
+    expect(ghosts()).toHaveLength(2);
+  });
+});

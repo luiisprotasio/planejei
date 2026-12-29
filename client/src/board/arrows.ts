@@ -1,11 +1,12 @@
 import type { Pathway } from "../../../shared/types.ts";
 
-export type Link = { from: string; to: string; late: boolean };
+/** `on`: part of the highlighted path. `ghost`: comes from a floating card, or is not confirmed. `leaving`: fading out. */
+export type Link = { from: string; to: string; late: boolean; on?: boolean; ghost?: boolean; leaving?: boolean };
 
 /** A card inside the board content: its sides and the height where arrows touch it. */
 export type Box = { left: number; right: number; middle: number };
 
-export type Arrow = { from: string; to: string; late: boolean; on: boolean; d: string };
+export type Arrow = Link & { d: string };
 
 /** One link for each prerequisite on the board. A repeated subject counts where it first appears. */
 export function prerequisiteLinks(pathway: Pathway, columns: string[][]): Link[] {
@@ -25,9 +26,11 @@ export function prerequisiteLinks(pathway: Pathway, columns: string[][]): Link[]
 function spread(links: Link[], end: "from" | "to"): Map<Link, number> {
   const groups = new Map<string, Link[]>();
   for (const link of links) {
-    const group = groups.get(link[end]);
+    // Ghosts come and go, and the others must not move because of them.
+    const key = `${link[end]}${link.ghost ? "?" : ""}`;
+    const group = groups.get(key);
     if (group) group.push(link);
-    else groups.set(link[end], [link]);
+    else groups.set(key, [link]);
   }
   const offsets = new Map<Link, number>();
   for (const group of groups.values()) {
@@ -49,11 +52,7 @@ function curve(a: Box, ya: number, b: Box, yb: number): string {
   return `M${a.right} ${ya}C${a.right + 44} ${ya} ${b.right + 44} ${yb} ${b.right + 3} ${yb}`;
 }
 
-export function arrowPaths(
-  links: Link[],
-  boxes: ReadonlyMap<string, Box>,
-  selected: string | null,
-): Arrow[] {
+export function arrowPaths(links: Link[], boxes: ReadonlyMap<string, Box>): Arrow[] {
   const drawable = links.filter((link) => boxes.has(link.from) && boxes.has(link.to));
   const leaving = spread(drawable, "from");
   const arriving = spread(drawable, "to");
@@ -62,7 +61,6 @@ export function arrowPaths(
     const b = boxes.get(link.to)!;
     return {
       ...link,
-      on: selected === link.from || selected === link.to,
       d: curve(a, a.middle + leaving.get(link)!, b, b.middle + arriving.get(link)!),
     };
   });

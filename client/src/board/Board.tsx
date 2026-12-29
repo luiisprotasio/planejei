@@ -36,6 +36,7 @@ import { prerequisiteLinks } from "./arrows.ts";
 import { watchPlan } from "./boardMotion.ts";
 import { columnCount, moveSubject, periodLabel } from "./columns.ts";
 import { startColumnDrag, startDrag } from "./drag.ts";
+import { prerequisitePath } from "./path.ts";
 import { SubjectSheet } from "./SubjectSheet.tsx";
 import { type Note, Undo, useUndoNote } from "./Undo.tsx";
 import "./board.css";
@@ -87,6 +88,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const [card, setCard] = useState<Open | null>(null);
   const [adding, setAdding] = useState<{ column: number | null } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  /** Under the mouse, or focused by the keyboard. On a touch screen the path is of the selected one. */
+  const [pointed, setPointed] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moveMenu, setMoveMenu] = useState<number | null>(null);
   const fabMenu = usePresence(menuOpen);
@@ -94,12 +97,28 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const { note, clock, say, dismiss, expire } = useUndoNote();
 
   const issues = planIssues(catalog, pathway, plan);
+  const target = pointed ?? selected;
+  const path = target === null ? null : prerequisitePath(pathway, columns, target, current, new Set(plan.completed));
+  const onPath = new Set(path?.edges.flatMap(({ from, to }) => [from, to]));
+  const inPath = new Set(path?.edges.map(({ from, to }) => `${from}>${to}`));
+  const ghosts = useFading(path?.ghosts ?? [], ({ code, column }) => `${code}/${column}`);
+  const ghostEdges = useFading(path?.edges.filter(({ ghost }) => ghost) ?? [], ({ from, to }) => `${from}>${to}`);
   const links = prerequisiteLinks(pathway, columns).map((link) => ({
     ...link,
+    on: inPath.has(`${link.from}>${link.to}`),
     // Dashed exactly when the plan says that it is missing, wherever the two cards are.
     late: issues.some(
       (issue) => issue.code === link.to && issue.kind === "missing_prerequisite" && issue.missing.includes(link.from),
     ),
+  }));
+
+  const ghostLinks = ghostEdges.map(({ item: { from, to }, leaving }) => ({
+    from,
+    to,
+    late: false,
+    on: !leaving,
+    ghost: true,
+    leaving,
   }));
 
   const limit = semesterLimit(catalog, plan);
@@ -194,6 +213,29 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     box.scrollLeft = Math.max(0, Math.min(left - 16, left + at.width + 16 - box.clientWidth));
     // Only when the board opens.
   }, []);
+
+  // Below the cards of its period, or over the last ones when there is no room in sight.
+  useLayoutEffect(() => {
+    if (ghosts.length === 0) return;
+    const box = scroller.current!;
+    const floating = [...board.current!.querySelectorAll<HTMLElement>("[data-column]")].flatMap((column) => {
+      const cards = [...column.querySelectorAll<HTMLElement>(".kard-ghost:not(.leaving)")];
+      const height = cards.reduce((total, card) => total + card.offsetHeight + 10, 0);
+      return cards.length > 0 ? [{ column, cards, height }] : [];
+    });
+    // It only grows: shrinking at the end of the page would scroll it and take the card from under the mouse.
+    const needed = Math.max(0, ...floating.map(({ column, height }) => column.offsetHeight + 10 + height));
+    if (needed > board.current!.offsetHeight) board.current!.style.minHeight = `${needed}px`;
+    const visible = box.getBoundingClientRect();
+    const bottom = Math.min(visible.top + box.clientTop + box.clientHeight, window.innerHeight) - 12;
+    for (const { column, cards, height } of floating) {
+      let top = Math.max(0, Math.min(column.offsetHeight + 10, bottom - column.getBoundingClientRect().top - height));
+      for (const card of cards) {
+        card.style.top = `${top}px`;
+        top += card.offsetHeight + 10;
+      }
+    }
+  });
 
   useLayoutEffect(() => {
     if (moveMenu === null) return;
@@ -370,6 +412,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }
 
   function drop(code: string, from: number, to: number) {
+    // The card under the mouse is another element now, and it never sees the mouse leave.
+    setPointed(null);
     change(moveSubject(catalog, plan, code, from, to), `${nameOf(catalog, code)} foi para o ${periodLabel(to)}.`, {
       column: from,
       code,
@@ -503,7 +547,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
         }}
       >
         <div ref={board} className="board">
-          <Arrows board={board} links={links} selected={selected} />
+          <Arrows board={board} links={[...links, ...ghostLinks]} />
           {columns.map((codes, column) => {
             const name = periodLabel(column);
             const removable = past.length > 0 || plan.semesters.length > 1 || codes.length > 0;
@@ -618,8 +662,12 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                       <li key={`${code}/${codes.slice(0, position).filter((other) => other === code).length}`}>
                         <button
                           type="button"
-                          className={`kard${done ? " done" : ""}${selected === code ? " sel" : ""}`}
+                          className={`kard${done ? " done" : ""}${onPath.has(code) ? " path" : ""}${selected === code ? " sel" : ""}`}
                           data-subject={code}
+                          onPointerEnter={(event) => event.pointerType === "mouse" && setPointed(code)}
+                          onPointerLeave={() => setPointed(null)}
+                          onFocus={(event) => event.currentTarget.matches(":focus-visible") && setPointed(code)}
+                          onBlur={() => setPointed(null)}
                           onPointerDown={(event) => press(event, code, column)}
                           onClick={() => open(code, column)}
                         >
@@ -651,6 +699,16 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                 >
                   Adicionar
                 </button>
+                {/* The card that needs it already says in words what is missing. */}
+                {ghosts
+                  .filter(({ item }) => item.column === column)
+                  .map(({ item: { code, hint }, leaving }) => (
+                    <div key={code} className={`kard-ghost${leaving ? " leaving" : ""}`} data-ghost={code} aria-hidden="true">
+                      <span className="kard-name">{nameOf(catalog, code)}</span>
+                      <span className="kard-meta">{code}</span>
+                      <span className="kard-state">{hint ? "Pedida em outro currículo" : "Falta no plano"}</span>
+                    </div>
+                  ))}
               </section>
             );
           })}
@@ -658,7 +716,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
         </div>
       </div>
       <p className="board-note">
-        A seta sai do pré-requisito e chega na matéria que ele libera. Toque numa matéria para ver os detalhes.
+        A seta sai do pré-requisito e chega na matéria que ele libera. Passe o mouse ou toque numa matéria para ver o
+        caminho até ela. O que aparece tracejado ainda falta no plano.
       </p>
 
       <div
@@ -749,6 +808,27 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 }
 
 const MENU_EXIT_MS = 120;
+/** The same as the transitions of .kard-ghost and of the arrows. */
+const FADE_MS = 220;
+
+/** What left the list stays in it for the time of its fade. What comes back in the meantime only turns around. */
+function useFading<T>(items: T[], keyOf: (item: T) => string) {
+  const signature = items.map(keyOf).join();
+  const [state, setState] = useState({ signature, items, gone: [] as T[] });
+  let { gone } = state;
+  if (state.signature !== signature) {
+    const here = new Set(items.map(keyOf));
+    const left = [...state.items, ...gone].filter((item) => !here.has(keyOf(item)));
+    gone = [...new Map(left.map((item) => [keyOf(item), item])).values()];
+    setState({ signature, items, gone });
+  }
+  useEffect(() => {
+    if (gone.length === 0) return;
+    const timer = setTimeout(() => setState((now) => ({ ...now, gone: [] })), FADE_MS);
+    return () => clearTimeout(timer);
+  }, [gone]);
+  return [...items.map((item) => ({ item, leaving: false })), ...gone.map((item) => ({ item, leaving: true }))];
+}
 
 /** Keeps a closing menu mounted for its 120 ms exit animation, cancelling cleanly on rapid reopen. */
 function usePresence(open: boolean) {

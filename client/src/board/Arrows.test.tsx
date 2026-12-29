@@ -61,12 +61,12 @@ afterEach(() => {
 
 const place = (x: number, y: number) => ({ "data-x": x, "data-y": y, "data-w": 100, "data-h": 40 });
 
-function Board(props: { links: Link[]; selected?: string | null; codes?: string[]; w?: number; h?: number }) {
+function Board(props: { links: Link[]; codes?: string[]; w?: number; h?: number }) {
   const board = useRef<HTMLDivElement>(null);
   const codes = props.codes ?? ["A", "B", "C"];
   return (
     <div ref={board} data-testid="board" data-x={500} data-y={300} data-w={props.w ?? 2366} data-h={props.h ?? 700}>
-      <Arrows board={board} links={props.links} selected={props.selected ?? null} />
+      <Arrows board={board} links={props.links} />
       {codes.map((code, index) => (
         <section key={code} data-x={index * 160} data-y={10}>
           <button data-subject={code} {...place(10, 20)}>
@@ -129,21 +129,24 @@ describe("Arrows", () => {
     }
   });
 
-  it("highlights the selected subject and redraws when the selection or the links change", () => {
+  it("highlights the path in the same elements, so that they can fade", () => {
     const view = render(<Board links={links} />);
     expect(svg().classList.contains("some")).toBe(false);
 
-    view.rerender(<Board links={links} selected="A" />);
+    const before = drawn();
+    view.rerender(<Board links={[{ ...links[0], on: true }, links[1]]} />);
     expect(svg().classList.contains("some")).toBe(true);
     expect(drawn().map((path) => path.classList.contains("on"))).toEqual([true, false]);
+    expect(drawn()).toEqual(before);
+    expect(drawn()[0]).toBe(before[0]);
 
     view.rerender(<Board links={[links[0]]} />);
     expect(svg().classList.contains("some")).toBe(false);
     expect(drawn()).toHaveLength(1);
   });
 
-  it("does not dim anything when the selected subject has no arrow", () => {
-    render(<Board links={[links[0]]} selected="C" />);
+  it("does not dim anything when the only highlighted arrow is not on the board", () => {
+    render(<Board links={[links[0], { from: "A", to: "gone", late: false, on: true }]} />);
     expect(svg().classList.contains("some")).toBe(false);
   });
 
