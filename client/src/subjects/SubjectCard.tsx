@@ -318,7 +318,7 @@ function AreaScores({
       return <p>Esta matéria é de Tópicos e não tem temas publicados no semestre mais recente.</p>;
     }
     const topicRows = rawTitles.map((raw) => {
-      const label = themes([raw])[0] ?? readableName(raw);
+      const label = themes([raw], [])[0] ?? readableName(raw);
       const entry = Object.hasOwn(fitData.topics, raw) ? fitData.topics[raw] : undefined;
       return { raw, label, entry };
     });
