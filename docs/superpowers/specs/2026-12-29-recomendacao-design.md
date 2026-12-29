@@ -30,10 +30,10 @@ Cada optativa tem uma nota inteira de 0 a 10 em cada uma das sete áreas que o e
 | 9 | Assunto central da área | Recuperação de Informação em Dados e IA |
 | 7 e 8 | Parte da área ou ferramenta muito usada nela | Análise de Regressão em Dados e IA |
 | 4 a 6 | Ajuda, mas o foco é outro | Pesquisa Operacional em Dados e IA |
-| 1 a 3 | Relação distante | |
-| 0 | Sem relação | |
+| 1 a 3 | Relação distante: um conceito, método ou ferramenta em comum | Aprendizado de Máquina em Engenharia de Software |
+| 0 | Nenhum ponto em comum que dê para apontar | Libras em Hardware e Embarcados |
 
-A nota sai do nome e da ementa, quando há ementa. Ela mede só o assunto: frequência de oferta e dificuldade não entram.
+A nota sai do nome e da ementa, quando há ementa. O 0 também é uma avaliação: relação fraca recebe 1, 2 ou 3, e não 0 (pedido do usuário). A nota mede só o assunto: frequência de oferta e dificuldade não entram.
 Atividades como estágio, monitoria e iniciação científica não recebem nota.
 
 ## Uma ou duas áreas
