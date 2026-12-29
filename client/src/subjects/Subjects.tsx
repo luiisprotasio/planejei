@@ -1,13 +1,13 @@
 import { Fragment, useDeferredValue, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import sceneDark from "../../../brand/mascote/no-espera-dark.svg";
 import sceneLight from "../../../brand/mascote/no-espera-light.svg";
-import type { Catalog } from "../../../shared/types.ts";
+import type { Catalog, Fit, Profile } from "../../../shared/types.ts";
 import { catalog } from "../data.ts";
 import { readableName } from "../home/facade.ts";
 import { animate, duration } from "./motion.ts";
-import { filterRows, normalize, pathwayRows, sectorsOf, unlockedBy, type Kind } from "./search.ts";
+import { filterRows, normalize, pathwayRows, sectorsOf, type Kind } from "./search.ts";
 import { sectorLabel } from "./sectors.ts";
-import { SubjectItem } from "./SubjectItem.tsx";
+import { SubjectCard } from "./SubjectCard.tsx";
 import "./subjects.css";
 
 const KINDS: [Kind, string][] = [
@@ -15,7 +15,6 @@ const KINDS: [Kind, string][] = [
   ["required", "Obrigatórias"],
   ["other", "Optativas e outras"],
 ];
-const NONE: string[] = [];
 const PLURAL: Record<Kind, string> = { all: "matérias", required: "obrigatórias", other: "optativas" };
 // About what fits in the field on a narrow screen.
 const LONG_NAME = 24;
@@ -26,11 +25,20 @@ export function Subjects() {
 
 type Choice = { course?: string; version?: string; pathway?: string };
 
-export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
+export function SubjectBrowser({
+  catalog,
+  profilesList,
+  fitData,
+}: {
+  catalog: Catalog;
+  profilesList?: Profile[];
+  fitData?: Fit;
+}) {
   const [choice, setChoice] = useState<Choice>({});
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("all");
   const [chosenSector, setSector] = useState("");
+  const [openCode, setOpenCode] = useState<string | null>(null);
   // The field answers first; the list follows.
   const deferredQuery = useDeferredValue(query);
 
@@ -43,8 +51,6 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
 
   const pathwayName = readableName(pathway.name);
   const rows = useMemo(() => pathwayRows(catalog, pathway), [catalog, pathway]);
-  const unlocks = useMemo(() => unlockedBy(rows), [rows]);
-  const incomplete = rows.some(({ entry }) => entry.prerequisites === null);
   const sectors = useMemo(() => sectorsOf(rows), [rows]);
   // A sector that the new pathway does not have goes back to all, and does not come back later.
   const sector = sectors.some(({ id }) => id === chosenSector) ? chosenSector : "";
@@ -213,19 +219,38 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
       {visible.length === 0 ? (
         <NothingFound hint={hint} />
       ) : (
-        // A new key closes every subject when the pathway changes.
         <ul ref={list} className="subjects-list" key={`${course.id}/${version.id}/${pathway.id}`}>
-          {visible.map((row) => (
-            <SubjectItem
-              key={row.code}
-              catalog={catalog}
-              row={row}
-              group={pathway.groups.find(({ id }) => id === row.entry.group)?.name ?? row.entry.group}
-              unlocks={unlocks.get(row.code) ?? NONE}
-              incomplete={incomplete}
-            />
-          ))}
+          {visible.map(({ code, name, entry }) => {
+            const hours = catalog.subjects[code]?.hours;
+            const group = pathway.groups.find(({ id }) => id === entry.group)?.name ?? entry.group;
+            return (
+              <li key={code}>
+                <button type="button" className="subjects-row" onClick={() => setOpenCode(code)}>
+                  <span className="subjects-summary">
+                    <span className="subjects-name">{name}</span>
+                    <span className="subjects-meta">
+                      {code} · {hours == null ? "carga não publicada" : `${hours} h`} ·{" "}
+                      {entry.period === null ? group : `${entry.period}º período`}
+                    </span>
+                  </span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </li>
+            );
+          })}
         </ul>
+      )}
+      {openCode !== null && (
+        <SubjectCard
+          catalog={catalog}
+          pathway={pathway}
+          code={openCode}
+          profilesList={profilesList}
+          fitData={fitData}
+          onClose={() => setOpenCode(null)}
+        />
       )}
     </section>
   );

@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type JSX, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type JSX, type ReactNode, type RefObject } from "react";
 import "./sheets.css";
 
 type Props = {
@@ -7,11 +7,12 @@ type Props = {
   onClose(): void;
   /** Stays at the bottom: what is outside a modal window cannot be reached. */
   notice?: ReactNode;
+  bodyRef?: RefObject<HTMLDivElement | null>;
   children: ReactNode;
 };
 
 /** A modal window that is open while it is in the page. */
-export function Sheet({ title, subtitle, onClose, notice, children }: Props): JSX.Element {
+export function Sheet({ title, subtitle, onClose, notice, bodyRef, children }: Props): JSX.Element {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const pressedOutside = useRef(false);
@@ -48,7 +49,7 @@ export function Sheet({ title, subtitle, onClose, notice, children }: Props): JS
         pressedOutside.current = false;
       }}
     >
-      <div className="sheet-body">
+      <div ref={bodyRef} className="sheet-body">
         <div className="sheet-head">
           <h2 id={titleId}>{title}</h2>
           <button ref={close} type="button" className="sheet-close" aria-label="Fechar" onClick={onClose}>

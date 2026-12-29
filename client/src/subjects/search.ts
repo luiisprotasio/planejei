@@ -50,14 +50,3 @@ export function filterRows(rows: Row[], query: string, kind: Kind, sector = "") 
       keys.some((key) => key.includes(wanted)),
   );
 }
-
-/** For each subject, the ones of the pathway that ask for it. Unpublished prerequisites are not here. */
-export function unlockedBy(rows: Row[]) {
-  const unlocks = new Map<string, string[]>();
-  for (const { code, entry } of rows) {
-    for (const prerequisite of entry.prerequisites ?? []) {
-      unlocks.set(prerequisite, [...(unlocks.get(prerequisite) ?? []), code]);
-    }
-  }
-  return unlocks;
-}
