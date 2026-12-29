@@ -1,9 +1,10 @@
-import { useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
+import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import sceneDark from "../../../brand/mascote/no-espera-dark.svg";
 import sceneLight from "../../../brand/mascote/no-espera-light.svg";
 import type { Catalog } from "../../../shared/types.ts";
 import { catalog } from "../data.ts";
 import { readableName } from "../home/facade.ts";
+import { animate, duration } from "./motion.ts";
 import { filterRows, pathwayRows, unlockedBy, type Kind } from "./search.ts";
 import { SubjectItem } from "./SubjectItem.tsx";
 import "./subjects.css";
@@ -42,6 +43,17 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
   const unlocks = useMemo(() => unlockedBy(rows), [rows]);
   const incomplete = rows.some(({ entry }) => entry.prerequisites === null);
   const visible = useMemo(() => filterRows(rows, deferredQuery, kind), [rows, deferredQuery, kind]);
+
+  // Another pathway or filter fades the new list in. Typing is not here: the search answers at once.
+  const list = useRef<HTMLUListElement>(null);
+  const choices = `${course.id}/${version.id}/${pathway.id}/${kind}`;
+  const shown = useRef(choices);
+  useLayoutEffect(() => {
+    if (shown.current === choices) return;
+    shown.current = choices;
+    // Opacity only, so it is fine with reduced motion too.
+    if (list.current) animate(list.current, [{ opacity: 0 }, { opacity: 1 }], "--ease-out", { duration: duration("--fast") });
+  }, [choices]);
 
   return (
     <section className="container subjects">
@@ -127,7 +139,7 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
         <NothingFound filtered={kind !== "all"} />
       ) : (
         // A new key closes every subject when the pathway changes.
-        <ul className="subjects-list" key={`${course.id}/${version.id}/${pathway.id}`}>
+        <ul ref={list} className="subjects-list" key={`${course.id}/${version.id}/${pathway.id}`}>
           {visible.map((row) => (
             <SubjectItem
               key={row.code}

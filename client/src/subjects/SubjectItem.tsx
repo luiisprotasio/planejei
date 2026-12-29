@@ -1,4 +1,5 @@
 import { memo, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Catalog } from "../../../shared/types.ts";
 import { nameOf } from "../home/facade.ts";
 import type { Row } from "./search.ts";
@@ -14,12 +15,14 @@ type Props = {
 
 export const SubjectItem = memo(function SubjectItem(props: Props) {
   const { code, name, entry } = props.row;
-  const [open, setOpen] = useState(false);
+  // Built on the first opening and kept, so there is something to show while it closes.
+  const [built, setBuilt] = useState(false);
 
   return (
     <li>
-      <details className="subjects-item" onToggle={(event) => setOpen(event.currentTarget.open)}>
-        <summary>
+      <details className="subjects-item" onToggle={(event) => event.currentTarget.open && setBuilt(true)}>
+        {/* Before the browser opens it, so the height has where to go. onToggle covers find in page. */}
+        <summary onClick={() => flushSync(() => setBuilt(true))}>
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <path d="M9 5l7 7-7 7" />
           </svg>
@@ -30,8 +33,8 @@ export const SubjectItem = memo(function SubjectItem(props: Props) {
             </span>
           </span>
         </summary>
-        {/* Built only when open: the list has almost 200 subjects. */}
-        {open && <Details {...props} />}
+        {/* Not built before: the list has almost 200 subjects. */}
+        {built && <Details {...props} />}
       </details>
     </li>
   );

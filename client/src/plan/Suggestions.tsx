@@ -4,6 +4,7 @@ import { studentAt } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Plan, Profile, Result, Suggestion } from "../../../shared/types.ts";
 import { nameOf } from "../home/facade.ts";
+import { animate, duration, reducedMotion } from "../subjects/motion.ts";
 import { count, periodName } from "./labels.ts";
 import { Notice } from "./Notice.tsx";
 import { Chevron } from "./Semesters.tsx";
@@ -22,10 +23,21 @@ const PAGE = 10;
 const THEMES = 3;
 const UNPUBLISHED = "Pré-requisito não publicado; confira com o colegiado.";
 const names = new Intl.ListFormat("pt-BR");
+// In ms. An accepted suggestion is in its place again within LIMIT.
+const LIMIT = 300;
+const STAGGER = 30;
+const ENTERING = 6;
+const LISTED = "[data-list] li[data-code]";
+// Everything that a shorter list may push up.
+const MOVABLE = `:scope > :is(.notice, .suggestions-invite, .suggestions-blocked), [data-list] > :not(ul), ${LISTED}`;
 
 export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Element | null {
   const root = useRef<HTMLElement>(null);
   const focusAfterAdd = useRef<{ list: string; index: number } | null>(null);
+  const accepted = useRef<Accepted | null>(null);
+  const ghosts = useRef<HTMLDivElement>(null);
+  const moving = useRef<Animation[]>([]);
+  const chose = useRef(false);
   const [selected, setSelected] = useState(0);
   // The selected semester may have been removed.
   const semester = Math.min(selected, plan.semesters.length - 1);
@@ -54,7 +66,21 @@ export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Elem
     const buttons = list?.querySelectorAll<HTMLButtonElement>("button[data-add]") ?? [];
     // The same place in the list, the one before at the end, or the title when none is left.
     (buttons[Math.min(target.index, buttons.length - 1)] ?? list?.querySelector("h3"))?.focus();
+
+    // The keyboard first: the motion comes after and holds nothing back.
+    const before = accepted.current;
+    accepted.current = null;
+    if (!before || !root.current || !ghosts.current) return;
+    moving.current.forEach((animation) => animation.cancel());
+    moving.current = slide(root.current, before.places);
+    fadeOut(ghosts.current, before.ghost);
   }, [plan]);
+
+  useLayoutEffect(() => {
+    if (!chose.current || !root.current) return;
+    chose.current = false;
+    moving.current = enterInTurn(root.current);
+  }, [semester]);
 
   if (!pathway || !result) return null;
 
@@ -67,9 +93,13 @@ export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Elem
         className="quiet"
         data-add
         aria-label={`Adicionar ${name} ao ${period}`}
-        onClick={() => {
+        onClick={(event) => {
           // Set before: the plan may change before onAdd returns.
           focusAfterAdd.current = { list, index };
+          const item = event.currentTarget.closest("li");
+          if (root.current && item && !reducedMotion()) {
+            accepted.current = { places: placesIn(root.current), ghost: ghostOf(root.current, item) };
+          }
           onAdd(code, semester);
         }}
       >
@@ -112,7 +142,14 @@ export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Elem
       <h2 id="suggestions-title">Sugestões</h2>
       <div className="field suggestions-semester">
         <label htmlFor="suggestions-semester">Para qual semestre?</label>
-        <select id="suggestions-semester" value={semester} onChange={(event) => setSelected(Number(event.target.value))}>
+        <select
+          id="suggestions-semester"
+          value={semester}
+          onChange={(event) => {
+            chose.current = true;
+            setSelected(Number(event.target.value));
+          }}
+        >
           {plan.semesters.map((_, index) => (
             <option key={index} value={index}>
               {periodName(plan, index)}
@@ -163,7 +200,82 @@ export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Elem
           )}
         </>
       )}
+      {/* For the copies of what was accepted, on their way out. React leaves the inside alone. */}
+      <div ref={ghosts} className="suggestions-ghosts" aria-hidden="true" inert />
     </section>
+  );
+}
+
+type Place = { x: number; y: number };
+type Accepted = { places: Map<Element, Place>; ghost: HTMLElement };
+
+/** Where each block is on the screen now, counted from the section, which the semesters above may push. */
+function placesIn(root: Element) {
+  const origin = root.getBoundingClientRect();
+  return new Map(
+    [...root.querySelectorAll(MOVABLE)].map((element) => {
+      const { left, top } = element.getBoundingClientRect();
+      return [element, { x: left - origin.left, y: top - origin.top }];
+    }),
+  );
+}
+
+/** A copy of the item where it was, with a check in place of the button. */
+function ghostOf(root: Element, item: Element) {
+  const origin = root.getBoundingClientRect();
+  const { left, top, width, height } = item.getBoundingClientRect();
+  const ghost = document.createElement("div");
+  ghost.className = "suggestions-ghost";
+  ghost.append(...item.cloneNode(true).childNodes);
+  const button = ghost.querySelector("button[data-add]");
+  button?.removeAttribute("data-add");
+  button?.setAttribute("data-done", "");
+  Object.assign(ghost.style, {
+    left: `${left - origin.left}px`,
+    top: `${top - origin.top}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+  });
+  return ghost;
+}
+
+/** Each block goes from where it was to where it is now. What was not there fades in. */
+function slide(root: Element, before: Map<Element, Place>) {
+  const base = duration("--base");
+  const timing: KeyframeAnimationOptions = { duration: base, delay: LIMIT - base, fill: "backwards" };
+  return [...placesIn(root)].flatMap(([element, place]) => {
+    const from = before.get(element);
+    if (!from) return animate(element, [{ opacity: 0 }, { opacity: 1 }], "--ease-out", timing) ?? [];
+    const x = from.x - place.x;
+    const y = from.y - place.y;
+    if (x === 0 && y === 0) return [];
+    const keyframes = [{ translate: `${x}px ${y}px` }, { translate: "0px 0px" }];
+    return animate(element, keyframes, "--ease-in-out", timing) ?? [];
+  });
+}
+
+function fadeOut(layer: Element, ghost: HTMLElement) {
+  layer.append(ghost);
+  // It holds for a moment, so the check is seen.
+  const animation = animate(ghost, [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], "--ease-out", {
+    duration: duration("--base"),
+    fill: "forwards",
+  });
+  if (animation) animation.onfinish = animation.oncancel = () => ghost.remove();
+  else ghost.remove();
+}
+
+/** The first items of another semester, one after the other. */
+function enterInTurn(root: Element) {
+  const from = reducedMotion() ? { opacity: 0 } : { opacity: 0, translate: "0 8px" };
+  const to = reducedMotion() ? { opacity: 1 } : { opacity: 1, translate: "0 0" };
+  return [...root.querySelectorAll(LISTED)].slice(0, ENTERING).flatMap(
+    (item, index) =>
+      animate(item, [from, to], "--ease-out", {
+        duration: duration("--base"),
+        delay: index * STAGGER,
+        fill: "backwards",
+      }) ?? [],
   );
 }
 

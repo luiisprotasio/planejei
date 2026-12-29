@@ -1,6 +1,9 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Catalog, Entry, Subject } from "../../../shared/types.ts";
+import { blocksOf, fakeAnimations, removeFakeAnimations, type Call } from "./motionFake.ts";
 import { SubjectBrowser, Subjects } from "./Subjects.tsx";
 
 const subject = (code: string, name: string, extra: Partial<Subject> = {}): Subject => ({
@@ -227,4 +230,74 @@ test("shows the published catalog", () => {
   render(<Subjects />);
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Matérias");
   expect(names().length).toBeGreaterThan(100);
+});
+
+describe("motion", () => {
+  let calls: Call[];
+  beforeEach(() => (calls = fakeAnimations()));
+  afterEach(removeFakeAnimations);
+
+  const list = () => document.querySelector(".subjects-list");
+
+  test("typing in the search animates nothing", () => {
+    render(<SubjectBrowser catalog={fixture} />);
+    for (const text of ["p", "pr", "pro", "zzz", "", "mat"]) search(text);
+    expect(calls).toEqual([]);
+  });
+
+  test("another filter or course fades the new list in, all at once", () => {
+    render(<SubjectBrowser catalog={fixture} />);
+    expect(calls).toEqual([]);
+    fireEvent.click(screen.getByRole("radio", { name: "Obrigatórias" }));
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.target).toBe(list());
+    expect(calls[0]!.keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    expect(calls[0]!.options).toMatchObject({ duration: 150, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+
+    search("p");
+    expect(calls).toHaveLength(1);
+    choose("Currículo", "2019");
+    expect(calls).toHaveLength(2);
+    search("");
+    choose("Curso", "si");
+    expect(calls.at(-1)!.target).toBe(list());
+    expect(calls).toHaveLength(3);
+  });
+
+  test("reads a duration that the build wrote in seconds", () => {
+    document.documentElement.style.setProperty("--fast", ".15s");
+    render(<SubjectBrowser catalog={fixture} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Obrigatórias" }));
+    expect(calls[0]!.options.duration).toBe(150);
+  });
+
+  test("the content of a subject is there as it opens, and stays while it closes", () => {
+    render(<SubjectBrowser catalog={fixture} />);
+    const summary = screen.getByText("Programação", { selector: ".subjects-name" }).closest("summary")!;
+    fireEvent.click(summary);
+    const item = within(summary.closest("details")!);
+    expect(item.getByText("Carga horária")).toBeTruthy();
+    fireEvent.click(summary);
+    expect(item.getByText("Carga horária")).toBeTruthy();
+  });
+
+  const css = readFileSync(join(import.meta.dirname, "subjects.css"), "utf8");
+
+  test("the height only moves for who accepts motion", () => {
+    const moving = blocksOf(css, "@media (prefers-reduced-motion: no-preference)").join("");
+    expect(moving).toMatch(/::details-content\s*\{[^}]*height var\(--base\)/);
+    expect(css.match(/height var\(/g)).toHaveLength(moving.match(/height var\(/g)!.length);
+    expect(css).toMatch(/::details-content\s*\{[^}]*opacity var\(--base\)/);
+  });
+
+  test("the row lights up and the arrow walks 3px under a mouse", () => {
+    const mouse = blocksOf(css, "@media (hover: hover) and (pointer: fine)").join("");
+    expect(mouse).toMatch(/summary:hover\s*\{[^}]*background: var\(--surface\)/);
+    expect(mouse).toMatch(/summary:hover svg\s*\{[^}]*translate: 3px;/);
+  });
+
+  test("uses only the motion variables, and leaves reduced motion to the site rule", () => {
+    expect(css).not.toMatch(/[\d.]m?s\b/);
+    expect(css).not.toContain("prefers-reduced-motion: reduce");
+  });
 });
