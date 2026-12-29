@@ -5,7 +5,7 @@ Site estático para estudantes da UFMG verem as matérias do curso, simularem se
 - **Desenho:** `docs/superpowers/specs/2026-12-29-site-v1-design.md` e `docs/superpowers/specs/2026-12-29-recomendacao-design.md`
 - **Divisão e contratos:** `docs/superpowers/plans/2026-12-29-macroplano.md`
 - **Tarefas em detalhe:** os outros dois planos da mesma pasta
-- **Visual:** `docs/design/inicio.dc.html`, `docs/design/fluxo.html` (novo fluxo do plano), `brand/tokens.css`, `brand/mascote-guia.md`
+- **Visual:** `docs/design/inicio.dc.html`, `docs/design/fluxo.html` (novo fluxo do plano), `docs/design/avisos.md` (toasts), `brand/tokens.css`, `brand/mascote-guia.md`
 
 ## Stack
 
