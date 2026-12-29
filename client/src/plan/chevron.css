@@ -1,0 +1,17 @@
+.chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition-property: rotate, translate;
+  transition-duration: var(--fast);
+  transition-timing-function: var(--ease-out);
+}
+
+details[open] > summary > .chevron {
+  rotate: 90deg;
+}

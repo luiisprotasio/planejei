@@ -8,6 +8,11 @@
   min-width: 0;
 }
 
+/* One red button at a time: the one in the open dialog. */
+.plan:has(dialog[open]) :is(.fab, .review-end .start-actions > .primary) {
+  visibility: hidden;
+}
+
 .plan:has(.board-view) {
   gap: 16px;
   /* The "+" button never covers the end of the page. */

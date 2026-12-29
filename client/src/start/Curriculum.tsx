@@ -1,7 +1,7 @@
 import type { Catalog } from "../../../shared/types.ts";
 import { readableName } from "../home/facade.ts";
 import { CORE } from "../plan/core.ts";
-import { Chevron } from "../plan/Semesters.tsx";
+import { Chevron } from "../plan/Chevron.tsx";
 import type { Chosen } from "./answers.ts";
 
 function find(catalog: Catalog, chosen: Chosen) {

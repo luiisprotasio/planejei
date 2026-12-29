@@ -38,7 +38,7 @@ test("a long word breaks instead of leaving the screen", () => {
 });
 
 // With text at 200% on a phone these rows do not fit: without wrapping, words and values are cut in the middle.
-test.each([".semester > summary", ".subject-controls", ".plan-status"])("%s wraps instead of squeezing", (selector) => {
+test.each([".board-summary", ".undo", ".plan-status"])("%s wraps instead of squeezing", (selector) => {
   const rule = new RegExp(`\\n${selector} \\{[^}]*flex-wrap:\\s*wrap`);
-  expect(read("plan/semesters.css")).toMatch(rule);
+  expect(read("board/board.css")).toMatch(rule);
 });

@@ -4,24 +4,19 @@ import test from "node:test";
 import {
   addNextPeriod,
   addPastPeriod,
-  addSemester,
-  addSubject,
   changeIntendedCourse,
   checkPlan,
   createPlan,
   isDone,
   placeSubject,
   regularPast,
-  removeLastSemester,
   removePeriod,
-  removeSubject,
   semesterHours,
   semesterLimit,
   setCompleted,
   startPlan,
   studentAt,
   takeSubject,
-  toggleCompleted,
   withPast,
 } from "./plan.ts";
 import type { Catalog, Plan, Setup } from "./types.ts";
@@ -223,126 +218,14 @@ test("semesterLimit calculates remaining semesters including current period, or 
   assert.equal(semesterLimit(customCatalog, customPlan), null);
 });
 
-test("addSemester stops at the course limit and continues when limit is null", () => {
-  let bsiPlan = createPlan(catalog, bsiSetup(4));
-  for (let i = 0; i < 20; i++) {
-    bsiPlan = addSemester(catalog, bsiPlan);
-  }
-  assert.equal(bsiPlan.semesters.length, 12);
-  assert.equal(addSemester(catalog, bsiPlan), bsiPlan);
-
-  let bccPlan = createPlan(catalog, bccSetup(4));
-  for (let i = 0; i < 20; i++) {
-    bccPlan = addSemester(catalog, bccPlan);
-  }
-  assert.equal(bccPlan.semesters.length, 14);
-  assert.equal(addSemester(catalog, bccPlan), bccPlan);
-
-  const customCatalog = catalogWithNullMaxSemesters();
-  let customPlan = createPlan(customCatalog, {
-    course: "novo",
-    version: "2027",
-    pathway: "01",
-    profiles: [],
-    currentPeriod: 1,
-  });
-  for (let i = 0; i < 25; i++) {
-    customPlan = addSemester(customCatalog, customPlan);
-  }
-  assert.equal(customPlan.semesters.length, 26);
-});
-
-test("removeLastSemester removes trailing semesters but keeps at least one", () => {
-  let plan = createPlan(catalog, bccSetup(1));
-  assert.equal(removeLastSemester(plan), plan);
-
-  plan = addSemester(catalog, plan);
-  plan = addSubject(catalog, plan, "DCC203", 1);
-  const shrunk = removeLastSemester(plan);
-  assert.deepEqual(shrunk.semesters, [[]]);
-  assert.equal(removeLastSemester(shrunk), shrunk);
-});
-
-test("addSubject moves regular subjects across semesters, allows repeating isTopic, and removes non-topic from completed", () => {
-  let plan = createPlan(catalog, bccSetup(4));
-  plan = addSemester(catalog, plan);
-
-  // Regular subject moves when added to another semester
-  plan = addSubject(catalog, plan, "DCC206", 0);
-  assert.deepEqual(plan.semesters, [["DCC206"], []]);
-
-  // Adding same regular subject to same semester does not duplicate
-  const same = addSubject(catalog, plan, "DCC206", 0);
-  assert.deepEqual(same.semesters, [["DCC206"], []]);
-
-  plan = addSubject(catalog, plan, "DCC206", 1);
-  assert.deepEqual(plan.semesters, [[], ["DCC206"]]);
-
-  // Adding a regular subject currently in completed moves it out of completed
-  assert.ok(plan.completed.includes("DCC221"));
-  plan = addSubject(catalog, plan, "DCC221", 0);
-  assert.ok(!plan.completed.includes("DCC221"));
-  assert.deepEqual(plan.semesters, [["DCC221"], ["DCC206"]]);
-
-  // Topic subject (isTopic: true) can repeat across semesters and in the same semester
-  assert.equal(catalog.subjects.DCC030.isTopic, true);
-  plan = addSubject(catalog, plan, "DCC030", 0);
-  plan = addSubject(catalog, plan, "DCC030", 1);
-  plan = addSubject(catalog, plan, "DCC030", 1);
-  assert.deepEqual(plan.semesters, [
-    ["DCC221", "DCC030"],
-    ["DCC206", "DCC030", "DCC030"],
-  ]);
-
-  // removeSubject removes only one occurrence in that semester
-  plan = removeSubject(plan, "DCC030", 1);
-  assert.deepEqual(plan.semesters, [
-    ["DCC221", "DCC030"],
-    ["DCC206", "DCC030"],
-  ]);
-
-  // Topic subject already in completed stays in completed when planned again
-  plan = toggleCompleted(plan, "DCC030");
-  assert.ok(plan.completed.includes("DCC030"));
-  plan = addSubject(catalog, plan, "DCC030", 0);
-  assert.ok(plan.completed.includes("DCC030"));
-  assert.deepEqual(plan.semesters, [["DCC221", "DCC030"], ["DCC206"]]);
-
-  assert.throws(() => addSubject(catalog, plan, "DCC203", -1), /semester/);
-  assert.throws(() => addSubject(catalog, plan, "DCC203", 2), /semester/);
-  assert.throws(() => removeSubject(plan, "DCC203", 2), /semester/);
-});
-
-test("toggleCompleted marks a subject completed and removes it from planned semesters", () => {
-  let plan = createPlan(catalog, bccSetup(1));
-  plan = addSemester(catalog, plan);
-  plan = addSubject(catalog, plan, "DCC203", 0);
-  plan = addSubject(catalog, plan, "DCC030", 0);
-  plan = addSubject(catalog, plan, "DCC030", 1);
-
-  plan = toggleCompleted(plan, "DCC203");
-  assert.ok(plan.completed.includes("DCC203"));
-  assert.deepEqual(plan.semesters, [["DCC030"], ["DCC030"]]);
-
-  // Toggling again unmarks completed without re-adding to semesters
-  plan = toggleCompleted(plan, "DCC203");
-  assert.ok(!plan.completed.includes("DCC203"));
-  assert.deepEqual(plan.semesters, [["DCC030"], ["DCC030"]]);
-
-  // Marking a topic subject completed also removes planned instances
-  plan = toggleCompleted(plan, "DCC030");
-  assert.ok(plan.completed.includes("DCC030"));
-  assert.deepEqual(plan.semesters, [[], []]);
-});
-
 test("checkPlan enforces prerequisite order: same semester fails, earlier semester passes, removing it fails again", () => {
   // 3rd period of bcc/2024/01 has periods 1-2 completed (including DCC219, prerequisite of DCC221)
-  let plan = createPlan(catalog, bccSetup(3));
-  plan = addSemester(catalog, plan);
+  let plan = withPast(catalog, createPlan(catalog, bccSetup(3)));
+  plan = addNextPeriod(catalog, plan);
 
-  // DCC206 with DCC221 in the SAME semester: missing DCC221
-  let sameSem = addSubject(catalog, plan, "DCC221", 0);
-  sameSem = addSubject(catalog, sameSem, "DCC206", 0);
+  // DCC206 with DCC221 in the SAME semester (column 2): missing DCC221
+  let sameSem = placeSubject(catalog, plan, "DCC221", 2);
+  sameSem = placeSubject(catalog, sameSem, "DCC206", 2);
   assert.deepEqual(checkPlan(catalog, sameSem), [
     {
       code: "DCC206",
@@ -352,12 +235,12 @@ test("checkPlan enforces prerequisite order: same semester fails, earlier semest
     },
   ]);
 
-  // DCC221 in semester 0 and DCC206 in semester 1: satisfied
-  const priorSem = addSubject(catalog, sameSem, "DCC206", 1);
+  // DCC221 in semester 0 (column 2) and DCC206 in semester 1 (column 3): satisfied
+  const priorSem = placeSubject(catalog, sameSem, "DCC206", 3);
   assert.deepEqual(checkPlan(catalog, priorSem), []);
 
   // Removing DCC221 from semester 0 causes DCC206 in semester 1 to warn again
-  const afterRemove = removeSubject(priorSem, "DCC221", 0);
+  const afterRemove = takeSubject(catalog, priorSem, "DCC221", 2);
   assert.deepEqual(checkPlan(catalog, afterRemove), [
     {
       code: "DCC206",
@@ -368,8 +251,8 @@ test("checkPlan enforces prerequisite order: same semester fails, earlier semest
   ]);
 
   // Prerequisite in a LATER semester does not satisfy an earlier semester
-  let reversed = addSubject(catalog, plan, "DCC206", 0);
-  reversed = addSubject(catalog, reversed, "DCC221", 1);
+  let reversed = placeSubject(catalog, plan, "DCC206", 2);
+  reversed = placeSubject(catalog, reversed, "DCC221", 3);
   assert.deepEqual(checkPlan(catalog, reversed), [
     {
       code: "DCC206",
@@ -391,11 +274,11 @@ test("checkPlan reports only unsatisfied prerequisites when a subject has multip
   )!;
   const [firstPrereq, ...restPrereqs] = multiEntry.prerequisites!;
 
-  let plan = createPlan(catalog, bccSetup(1));
-  plan = toggleCompleted(plan, firstPrereq);
-  plan = addSubject(catalog, plan, multiCode, 0);
-  plan = addSubject(catalog, plan, "DCC030", 0);
-  plan = addSubject(catalog, plan, "DCC030", 0);
+  let plan = withPast(catalog, createPlan(catalog, bccSetup(1)));
+  plan = setCompleted(catalog, plan, firstPrereq, true);
+  plan = placeSubject(catalog, plan, multiCode, 0);
+  plan = placeSubject(catalog, plan, "DCC030", 0);
+  plan = placeSubject(catalog, plan, "DCC030", 0);
 
   assert.deepEqual(checkPlan(catalog, plan), [
     {
@@ -425,7 +308,7 @@ test("plan referencing an unknown course or version degrades safely without cras
     semesters: [["DCC206", "ZZZ999"]],
   };
   assert.equal(semesterLimit(catalog, stalePlan), null);
-  assert.equal(addSemester(catalog, stalePlan).semesters.length, 2);
+  assert.equal(addNextPeriod(catalog, stalePlan).semesters.length, 2);
   assert.deepEqual(checkPlan(catalog, stalePlan), [
     { code: "DCC206", semester: 0, kind: "unknown_prerequisite", missing: [] },
     { code: "ZZZ999", semester: 0, kind: "unknown_subject", missing: [] },
@@ -433,20 +316,20 @@ test("plan referencing an unknown course or version degrades safely without cras
 });
 
 test("checkPlan distinguishes empty prerequisites, null prerequisites, outside-pathway subjects, and unknown codes", () => {
-  let plan = createPlan(catalog, bccSetup(1));
+  let plan = withPast(catalog, createPlan(catalog, bccSetup(1)));
 
   // DCC203 has prerequisites: [] -> no issue
-  plan = addSubject(catalog, plan, "DCC203", 0);
+  plan = placeSubject(catalog, plan, "DCC203", 0);
   assert.deepEqual(checkPlan(catalog, plan), []);
 
   // DCC072 in bcc/2024/01 has prerequisites: null (even though prerequisitesHint exists) -> unknown_prerequisite
-  plan = addSubject(catalog, plan, "DCC072", 0);
+  plan = placeSubject(catalog, plan, "DCC072", 0);
   // CAD011 is in catalog.subjects but outside bcc/2024/01 pathway -> unknown_prerequisite
-  plan = addSubject(catalog, plan, "CAD011", 0);
+  plan = placeSubject(catalog, plan, "CAD011", 0);
   // ZZZ999 is not in catalog.subjects -> unknown_subject
-  plan = addSubject(catalog, plan, "ZZZ999", 0);
+  plan = placeSubject(catalog, plan, "ZZZ999", 0);
   // Prototype key must not match Object.prototype
-  plan = addSubject(catalog, plan, "toString", 0);
+  plan = placeSubject(catalog, plan, "toString", 0);
 
   assert.deepEqual(checkPlan(catalog, plan), [
     { code: "DCC072", semester: 0, kind: "unknown_prerequisite", missing: [] },
@@ -471,13 +354,13 @@ test("semesterHours sums known hours and counts subjects with unknown hours or m
 });
 
 test("studentAt treats earlier semesters as completed and current onward as planned", () => {
-  let plan = createPlan(catalog, bccSetup(1, ["software"]));
-  plan = addSemester(catalog, plan);
-  plan = addSemester(catalog, plan);
-  plan = toggleCompleted(plan, "DCC203");
-  plan = addSubject(catalog, plan, "DCC219", 0);
-  plan = addSubject(catalog, plan, "DCC221", 1);
-  plan = addSubject(catalog, plan, "DCC206", 2);
+  let plan = withPast(catalog, createPlan(catalog, bccSetup(1, ["software"])));
+  plan = addNextPeriod(catalog, plan);
+  plan = addNextPeriod(catalog, plan);
+  plan = setCompleted(catalog, plan, "DCC203", true);
+  plan = placeSubject(catalog, plan, "DCC219", 0);
+  plan = placeSubject(catalog, plan, "DCC221", 1);
+  plan = placeSubject(catalog, plan, "DCC206", 2);
 
   assert.deepEqual(studentAt(plan, 0), {
     course: "bcc",
@@ -525,14 +408,15 @@ test("no function mutates the received plan", () => {
   const snapshot = structuredClone(base);
 
   semesterLimit(catalog, base);
-  addSemester(catalog, base);
-  removeLastSemester(base);
-  addSubject(catalog, base, "DCC206", 0);
-  addSubject(catalog, base, "DCC030", 1);
-  addSubject(catalog, base, "DCC203", 0);
-  removeSubject(base, "DCC221", 0);
-  toggleCompleted(base, "DCC221");
-  toggleCompleted(base, "DCC203");
+  withPast(catalog, base);
+  addNextPeriod(catalog, base);
+  addPastPeriod(catalog, base);
+  removePeriod(catalog, base, 3);
+  placeSubject(catalog, base, "DCC206", 3);
+  placeSubject(catalog, base, "DCC030", 4);
+  takeSubject(catalog, base, "DCC221", 3);
+  setCompleted(catalog, base, "DCC221", true);
+  setCompleted(catalog, base, "DCC203", false);
   checkPlan(catalog, base);
   const student = studentAt(base, 1);
   student.profiles.push("math");
@@ -591,7 +475,7 @@ test("createPlan handles computing core entry and omits entry for direct courses
 });
 
 test("changeIntendedCourse round-trips across computacao, bcc and bsi keeping exclusive subjects and extra semesters", () => {
-  let original = createPlan(catalog, {
+  const base = createPlan(catalog, {
     course: "computacao",
     version: "2024",
     pathway: "01",
@@ -600,13 +484,12 @@ test("changeIntendedCourse round-trips across computacao, bcc and bsi keeping ex
     currentPeriod: 2,
   });
   // 16 semesters total: exceeds bsi limit (15 - 2 + 1 = 14) and even bsi maxSemesters (15).
-  for (let i = 0; i < 15; i++) {
-    original = addSemester(catalog, original);
-  }
   // Include a subject exclusive to bcc (MAT034) and one exclusive to bsi (TGI004).
-  original = addSubject(catalog, original, "MAT034", 0);
-  original = addSubject(catalog, original, "TGI004", 1);
-  original = toggleCompleted(original, "CAD163");
+  const original: Plan = {
+    ...base,
+    completed: [...base.completed, "CAD163"],
+    semesters: [["MAT034"], ["TGI004"], ...Array.from({ length: 14 }, () => [])],
+  };
 
   const toBcc = changeIntendedCourse(catalog, original, "bcc");
   assert.equal(toBcc.course, "bcc");
@@ -626,8 +509,8 @@ test("changeIntendedCourse round-trips across computacao, bcc and bsi keeping ex
   assert.equal(toBsi.semesters.length, 16);
   assert.deepEqual(toBsi.completed, original.completed);
   assert.deepEqual(toBsi.semesters, original.semesters);
-  // Already above bsi semester limit: addSemester keeps all 16 semesters without adding another.
-  assert.equal(addSemester(catalog, toBsi), toBsi);
+  // Already above bsi semester limit: addNextPeriod keeps all 16 semesters without adding another.
+  assert.equal(addNextPeriod(catalog, toBsi), toBsi);
 
   const backToCore = changeIntendedCourse(catalog, toBsi, "computacao");
   assert.deepEqual(backToCore, original);
@@ -1131,9 +1014,12 @@ test("checkPlan and studentAt respect completed subjects in current/future colum
   );
 
   // Plan without past: nothing in semesters counts as done, matching legacy behavior
-  let legacyTopic = createPlan(catalog, bccSetup(4));
-  legacyTopic = toggleCompleted(legacyTopic, "DCC030");
-  legacyTopic = addSubject(catalog, legacyTopic, "DCC030", 0);
+  const legacyBase = createPlan(catalog, bccSetup(4));
+  const legacyTopic: Plan = {
+    ...legacyBase,
+    completed: [...legacyBase.completed, "DCC030"],
+    semesters: [["DCC030"]],
+  };
   assert.equal(isDone(legacyTopic, "DCC030", 0), false);
   assert.ok(studentAt(legacyTopic, 0).planned.includes("DCC030"));
   assert.ok(
@@ -1226,28 +1112,12 @@ test("changeIntendedCourse fills missing 4th+ period requireds when plan has pas
   assert.equal(new Set(bsi12.semesters.flat()).size, bsi12.semesters.flat().length);
 });
 
-test("legacy plan mutators preserve past without losing or mutating it", () => {
+test("plan mutators do not mutate a plan with past", () => {
   const base = deepFreeze(
     startPlan(catalog, bccSetup(4), regularPast(catalog, bccSetup(4))),
   );
   const snapshot = structuredClone(base);
 
-  const s1 = addSemester(catalog, base);
-  assert.deepEqual(s1.past, base.past);
-
-  const s2 = removeLastSemester(base);
-  assert.deepEqual(s2.past, base.past);
-
-  const s3 = addSubject(catalog, base, "DCC072", 0);
-  assert.deepEqual(s3.past, base.past);
-
-  const s4 = removeSubject(base, "DCC206", 0);
-  assert.deepEqual(s4.past, base.past);
-
-  const s5 = toggleCompleted(base, "DCC072");
-  assert.deepEqual(s5.past, base.past);
-
-  // Also ensure none of the new functions mutate the received plan
   withPast(catalog, base);
   placeSubject(catalog, base, "DCC072", 0);
   placeSubject(catalog, base, "DCC206", 2);
