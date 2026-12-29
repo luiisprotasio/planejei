@@ -51,16 +51,14 @@ export function PlanPage({ catalog, profiles, theme, draft, plan, recovered, sav
         )}
       </div>
       {plan ? (
-        <>
-          <CurrentPlan catalog={catalog} profiles={profiles} theme={theme} plan={plan} onPlanChange={onPlanChange} />
-          <Restart onConfirm={() => onPlanChange(null)} />
-        </>
+        <CurrentPlan catalog={catalog} profiles={profiles} theme={theme} plan={plan} onPlanChange={onPlanChange} />
       ) : (
         <div className="setup">
           <img src={theme === "dark" ? sceneDark : sceneLight} alt="" width="820" height="820" />
           <Setup catalog={catalog} profiles={profiles} draft={draft} onCreate={onPlanChange} />
         </div>
       )}
+      <Restart hasPlan={hasPlan} onConfirm={() => onPlanChange(null)} />
     </section>
   );
 }

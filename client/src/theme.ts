@@ -3,6 +3,8 @@ import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 export type Theme = "light" | "dark";
 
 const KEY = "planejei.theme";
+// A little longer than --base in styles.css.
+const FADE = 300;
 const DARK = "(prefers-color-scheme: dark)";
 
 function loadChoice(): Theme | null {
@@ -35,7 +37,13 @@ export function useTheme() {
   const theme = choice ?? system;
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    const { dataset } = document.documentElement;
+    if (dataset.theme === theme) return;
+    dataset.theme = theme;
+    // Only during the change, so opening the page never fades. See styles.css.
+    dataset.themeFade = "";
+    const timer = setTimeout(() => delete dataset.themeFade, FADE);
+    return () => clearTimeout(timer);
   }, [theme]);
 
   function toggleTheme() {

@@ -1,11 +1,14 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { createPlan } from "../../../shared/plan.ts";
 import type { Catalog, Plan } from "../../../shared/types.ts";
 import { App } from "../App.tsx";
 import { catalog, profiles } from "../data.ts";
 import { PlanPage } from "./PlanPage.tsx";
+
+// The suggestions have their own tests; here they would add headings and texts to the queries.
+vi.mock("./Suggestions.tsx", () => ({ Suggestions: () => null }));
 
 const KEY = "planejei.plan";
 const setup = { course: "bsi", version: "2024", pathway: "01", profiles: [], currentPeriod: 4 };
@@ -103,17 +106,23 @@ describe("semesters", () => {
 
   test("removing the last semester with subjects asks first", () => {
     open({ semesters: [["DCC006"], ["DCC194", "DCC024"]] });
+    button("Remover o 5º período").focus();
     fireEvent.click(button("Remover o 5º período"));
     const dialog = within(screen.getByRole("dialog", { name: "Remover o 5º período?" }));
     expect(dialog.getByText("As 2 matérias dele saem do plano.")).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Manter semestre" }));
     expect(saved().semesters).toHaveLength(2);
+    expect(document.activeElement).toBe(button("Remover o 5º período"));
 
     fireEvent.click(button("Remover o 5º período"));
     fireEvent.click(button("Remover semestre"));
     expect(saved().semesters).toEqual([["DCC006"]]);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(announced()).toBe("Removido: 5º período.");
+    expect(document.activeElement).toBe(button("Adicionar semestre"));
+    // The dialog is still fading out, so its question cannot change.
+    expect(screen.getByText("Remover o 5º período?")).toBeTruthy();
+    expect(screen.getByText("As 2 matérias dele saem do plano.")).toBeTruthy();
   });
 
   test("shows the hours, and how many subjects have unknown hours", () => {

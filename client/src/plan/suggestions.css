@@ -1,0 +1,149 @@
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.suggestions-semester {
+  width: 100%;
+  max-width: 280px;
+}
+
+.suggestions-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.suggestions-group-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.suggestions h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.suggestions-scene {
+  flex: none;
+  width: 160px;
+  aspect-ratio: 1;
+  background: url("../../../brand/mascote/no-recomendacao-light.svg") center / contain no-repeat;
+}
+
+[data-theme="dark"] .suggestions-scene {
+  background-image: url("../../../brand/mascote/no-recomendacao-dark.svg");
+}
+
+/* One scene of the mascot per screen: any image of the plan, like the one of the semesters, wins. */
+.plan:has(img) .suggestions-scene {
+  display: none;
+}
+
+.suggestions-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 0 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions-list > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.suggestions h4 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.suggestions p {
+  margin: 0;
+}
+
+.suggestions-meta {
+  margin-top: -6px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.suggestions-reasons,
+.suggestions-topics ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions-topics {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.suggestions-topics ul {
+  margin-top: 4px;
+  padding-left: 20px;
+  list-style: disc;
+  color: var(--text);
+}
+
+.suggestions-list button {
+  margin-top: auto;
+}
+
+.suggestions-empty,
+.suggestions-invite {
+  color: var(--muted);
+}
+
+.suggestions-blocked {
+  width: 100%;
+  min-width: 0;
+}
+
+.suggestions-blocked > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.suggestions-blocked > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .suggestions-scene {
+    width: 120px;
+  }
+
+  .suggestions-semester {
+    max-width: none;
+  }
+}

@@ -39,6 +39,8 @@ export function Semesters({ catalog, pathway, plan, onChange }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [closed, setClosed] = useState<ReadonlySet<number>>(new Set());
   const [searching, setSearching] = useState<number | null>(null);
+  // What the dialog asks about. It does not follow the plan, which changes while the dialog fades out.
+  const [asked, setAsked] = useState({ name: "", count: 0 });
 
   const issues = checkPlan(catalog, plan);
   const limit = semesterLimit(catalog, plan);
@@ -69,6 +71,12 @@ export function Semesters({ catalog, pathway, plan, onChange }: Props) {
     onChange(addSemester(catalog, plan), `Adicionado: ${periodName(plan, last + 1)}.`);
     // At the limit the button leaves the screen.
     if (!actions.current?.querySelector(".primary")) focusTitle(last + 1);
+  }
+
+  function askToRemove() {
+    // The dialog is read as soon as it opens, so the text goes first.
+    flushSync(() => setAsked({ name: lastName, count: lastCount }));
+    dialog.current?.showModal();
   }
 
   function removeLast() {
@@ -189,7 +197,7 @@ export function Semesters({ catalog, pathway, plan, onChange }: Props) {
           <button
             type="button"
             className="secondary"
-            onClick={() => (lastCount > 0 ? dialog.current?.showModal() : removeLast())}
+            onClick={() => (lastCount > 0 ? askToRemove() : removeLast())}
           >
             Remover o {lastName}
           </button>
@@ -197,9 +205,9 @@ export function Semesters({ catalog, pathway, plan, onChange }: Props) {
       </div>
 
       <dialog ref={dialog} className="dialog" aria-labelledby="remove-title" aria-describedby="remove-text">
-        <h2 id="remove-title">Remover o {lastName}?</h2>
+        <h2 id="remove-title">Remover o {asked.name}?</h2>
         <p id="remove-text">
-          {lastCount === 1 ? "A matéria dele sai do plano." : `As ${lastCount} matérias dele saem do plano.`}
+          {asked.count === 1 ? "A matéria dele sai do plano." : `As ${asked.count} matérias dele saem do plano.`}
         </p>
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={() => dialog.current?.close()}>

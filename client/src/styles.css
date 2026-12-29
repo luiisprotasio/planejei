@@ -8,6 +8,103 @@
   font-display: swap;
 }
 
+/*
+ * Motion. Every animation of the site uses only these values and the "enter" keyframes.
+ * The rules for prefers-reduced-motion are at the end of this file.
+ */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --fast: 150ms;
+  --base: 220ms;
+}
+
+/* For what appears. --rise is the distance, 8px when not set. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise, 8px);
+  }
+}
+
+/*
+ * Theme change. The browser can only fade a variable when it knows that it is a color.
+ * These are the ones of brand/tokens.css that the site uses and that differ between themes.
+ */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --control {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --accent-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --check {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --check-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --error {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* theme.ts sets this attribute during the change only. */
+:root[data-theme-fade] {
+  transition-property: --bg, --surface, --text, --muted, --line, --control, --accent-text, --check, --check-bg, --error;
+  transition-duration: var(--base);
+  transition-timing-function: var(--ease-out);
+}
+
+/* The variables already fade here; a color transition on top would end after the rest of the page. */
+:root[data-theme-fade] body *,
+:root[data-theme-fade] body *::before,
+:root[data-theme-fade] body *::after {
+  transition-property: opacity, scale, rotate, translate !important;
+}
+
 *,
 *::before,
 *::after {
@@ -29,6 +126,11 @@ body {
 
 main {
   flex: 1;
+}
+
+/* App.tsx sets the attribute on the first change of screen. */
+main[data-entering] > * {
+  animation: enter var(--base) var(--ease-out);
 }
 
 main:focus,
@@ -57,10 +159,7 @@ h2 {
 a {
   color: var(--text);
   text-decoration: none;
-}
-
-a:hover {
-  color: var(--accent-text);
+  transition: color var(--fast) var(--ease-out);
 }
 
 button,
@@ -71,10 +170,18 @@ select {
 
 button {
   cursor: pointer;
-  transition:
-    background-color 0.15s,
-    color 0.15s,
-    border-color 0.15s;
+}
+
+button,
+.primary {
+  transition-property: background-color, color, border-color, scale;
+  transition-duration: var(--fast);
+  transition-timing-function: var(--ease-out);
+}
+
+select,
+input {
+  transition: border-color var(--fast) var(--ease-out);
 }
 
 :focus-visible {
@@ -98,15 +205,25 @@ button {
 }
 
 .header-logo {
-  display: flex;
+  display: grid;
   align-items: center;
   width: 176px;
   min-height: 44px;
 }
 
 .header-logo img {
+  grid-area: 1 / 1;
   width: 100%;
   height: auto;
+}
+
+[data-theme="light"] .logo-dark,
+[data-theme="dark"] .logo-light {
+  opacity: 0;
+}
+
+:root[data-theme-fade] .header-logo img {
+  transition: opacity var(--base) var(--ease-out);
 }
 
 .header-nav {
@@ -116,13 +233,23 @@ button {
 }
 
 .header-nav a {
+  position: relative;
   padding-block: 10px;
 }
 
-.header-nav a[aria-current] {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 8px;
+/* A border, not a background, so it also shows in the high contrast mode. */
+.header-nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 6px;
+  border-bottom: 3px solid;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale var(--fast) var(--ease-out);
+}
+
+.header-nav a[aria-current]::after {
+  scale: 1;
 }
 
 .header-end {
@@ -146,6 +273,10 @@ button {
   color: var(--text);
 }
 
+.theme-toggle svg {
+  transition: rotate var(--fast) var(--ease-out);
+}
+
 .primary {
   display: inline-flex;
   align-items: center;
@@ -159,11 +290,6 @@ button {
   font-weight: 600;
 }
 
-.primary:hover {
-  background: var(--brand-hover);
-  color: var(--on-brand);
-}
-
 .secondary {
   min-height: 52px;
   padding: 0 24px;
@@ -172,10 +298,6 @@ button {
   background: var(--bg);
   color: var(--text);
   font-weight: 600;
-}
-
-.secondary:hover {
-  background: var(--surface);
 }
 
 .field {
@@ -227,6 +349,8 @@ button {
   padding: 14px 16px;
   border-radius: 8px;
   background: var(--check-bg);
+  --rise: 4px;
+  animation: enter var(--base) var(--ease-out);
 }
 
 .notice svg {
@@ -633,8 +757,18 @@ button {
   overflow-wrap: anywhere;
 }
 
+/*
+ * A closed dialog stays on the screen while it fades out, and then some browsers no longer treat it as
+ * modal. The position and the size are here so that it does not jump.
+ */
 .dialog {
+  position: fixed;
+  inset: 0;
   width: min(480px, calc(100% - 32px));
+  height: fit-content;
+  max-height: calc(100% - 32px);
+  margin: auto;
+  overflow: auto;
   padding: 24px;
   border: 1.5px solid var(--control);
   border-radius: 12px;
@@ -644,7 +778,37 @@ button {
 
 .dialog::backdrop {
   background: var(--bg);
+}
+
+.dialog,
+.dialog::backdrop {
+  opacity: 0;
+  transition-property: opacity, scale, display, overlay;
+  transition-duration: var(--fast);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+/* What is behind answers to clicks at once. */
+.dialog:not([open]) {
+  pointer-events: none;
+}
+
+.dialog[open],
+.dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--base);
+}
+
+.dialog[open]::backdrop {
   opacity: 0.8;
+}
+
+@starting-style {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .dialog h2 {
@@ -716,8 +880,80 @@ button {
   }
 }
 
+/* Only with a mouse: a touch would leave these on after the finger is gone. */
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    color: var(--accent-text);
+  }
+
+  .primary:hover {
+    background: var(--brand-hover);
+    color: var(--on-brand);
+  }
+
+  .secondary:hover {
+    background: var(--surface);
+  }
+
+  .header-nav a:hover::after {
+    scale: 1;
+  }
+
+  select:enabled:hover,
+  input:not([type="checkbox"], [type="radio"], [aria-invalid]):enabled:hover {
+    border-color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:enabled:active,
+  a.primary:active {
+    scale: 0.97;
+  }
+
+  .dialog:not([open]) {
+    scale: 0.97;
+  }
+
+  @starting-style {
+    .dialog[open] {
+      scale: 0.97;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .theme-toggle:hover svg {
+    rotate: 180deg;
+  }
+
+  .picker-list button:hover svg,
+  summary:hover > .chevron {
+    translate: 3px;
+  }
+}
+
+/*
+ * The only rules for reduced motion that the site needs: whatever a component asks for, only color and
+ * opacity change gradually, and "enter" becomes a fade. Movement on hover or press goes in a
+ * no-preference block, and element.animate() must check the preference by itself.
+ */
 @media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
+  @keyframes enter {
+    from {
+      opacity: 0;
+    }
+  }
+
+  body *,
+  body *::before,
+  body *::after {
+    transition-property: color, background-color, border-color, fill, stroke, opacity, display, overlay !important;
+  }
+
+  :root[data-theme-fade] body *,
+  :root[data-theme-fade] body *::before,
+  :root[data-theme-fade] body *::after {
+    transition-property: opacity !important;
   }
 }

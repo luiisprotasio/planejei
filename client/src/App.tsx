@@ -41,6 +41,8 @@ export function App() {
     // Tells screen readers and the keyboard that the screen changed.
     main.current?.focus({ preventScroll: true });
     document.documentElement.scrollTop = 0;
+    // From now on each new screen comes in with motion (styles.css). The first one does not.
+    main.current?.setAttribute("data-entering", "");
   }, [route, title]);
 
   function handlePlanChange(next: Plan | null) {
