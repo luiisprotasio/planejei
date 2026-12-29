@@ -9,9 +9,9 @@ import {
 import { flushSync } from "react-dom";
 import {
   addNextPeriod,
-  addPastPeriod,
   changeIntendedCourse,
   isDone,
+  movePeriod,
   removePeriod,
   semesterHours,
   semesterLimit,
@@ -34,7 +34,7 @@ import { Arrows } from "./Arrows.tsx";
 import { prerequisiteLinks } from "./arrows.ts";
 import { watchPlan } from "./boardMotion.ts";
 import { columnCount, moveSubject, periodLabel } from "./columns.ts";
-import { startDrag } from "./drag.ts";
+import { startColumnDrag, startDrag } from "./drag.ts";
 import { SubjectSheet } from "./SubjectSheet.tsx";
 import { type Note, Undo, useUndoNote } from "./Undo.tsx";
 import "./board.css";
@@ -87,7 +87,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const [adding, setAdding] = useState<{ column: number | null } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { note, say, dismiss, expire } = useUndoNote();
+  const [moveMenu, setMoveMenu] = useState<number | null>(null);
+  const { note, clock, say, dismiss, expire } = useUndoNote();
 
   const issues = planIssues(catalog, pathway, plan);
   const links = prerequisiteLinks(pathway, columns).map((link) => ({
@@ -118,6 +119,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       (element) => element.dataset.subject === code,
     );
   const addButton = (column: number) => columnElement(column)?.querySelector<HTMLElement>(".kol-add");
+  const handleOf = (column: number) => columnElement(column)?.querySelector<HTMLElement>(".kol-handle");
   const undoButton = () => root.current?.querySelector<HTMLElement>(".undo button");
 
   function reveal(element: HTMLElement | null | undefined) {
@@ -184,14 +186,15 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && moveMenu === null) return;
     const outside = (event: Event) => {
       const target = event.target as Node;
-      if (!menu.current?.contains(target) && !fab.current?.contains(target)) setMenuOpen(false);
+      if (menuOpen && !menu.current?.contains(target) && !fab.current?.contains(target)) setMenuOpen(false);
+      if (moveMenu !== null && !(target as Element).closest?.(".kol-move")) setMoveMenu(null);
     };
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
-  }, [menuOpen]);
+  }, [menuOpen, moveMenu]);
 
   /** Saves, redraws and announces before it returns: whoever calls may move the focus right after. */
   function change(next: Plan, message: string, focus?: Note["focus"]) {
@@ -230,10 +233,12 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
         ? intended.current
         : !focus
           ? fab.current
-          : ((focus.code === undefined ? undefined : cardIn(focus.column, focus.code)) ??
-            addButton(focus.column) ??
-            addButton(Math.max(0, focus.column - 1)) ??
-            fab.current);
+          : focus.handle
+            ? (handleOf(focus.column) ?? addButton(focus.column) ?? fab.current)
+            : ((focus.code === undefined ? undefined : cardIn(focus.column, focus.code)) ??
+              addButton(focus.column) ??
+              addButton(Math.max(0, focus.column - 1)) ??
+              fab.current);
     // Auto-expire must never jump the scroll position; closing via × may scroll to the target.
     if (reason === "timeout") target?.focus({ preventScroll: true });
     else focusOn(target);
@@ -255,6 +260,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     if (inSheet?.isConnected) return inSheet.querySelector<HTMLElement>("input, button")?.focus();
     if (focus === "course") return intended.current?.focus();
     if (!focus) return fab.current?.focus();
+    if (focus.handle) return focusOn(handleOf(focus.column) ?? addButton(focus.column) ?? fab.current);
     const item = focus.code === undefined ? undefined : cardIn(focus.column, focus.code);
     focusOn(item ?? addButton(focus.column) ?? fab.current);
   }
@@ -268,13 +274,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     change(next, `Curso pretendido: ${name}.${over}`, "course");
   }
 
-  function addPast() {
-    closeMenu();
-    change(addPastPeriod(catalog, plan), `${periodLabel(current)} adicionado como já cursado.`);
-    focusOn(addButton(current));
-  }
-
-  function addNext() {
+  function addPeriod() {
     closeMenu();
     if (limit !== null && plan.semesters.length >= limit) {
       say(`O máximo de ${courseName} é de ${version.maxSemesters} períodos. Não dá para acrescentar outro.`);
@@ -282,6 +282,29 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     }
     change(addNextPeriod(catalog, plan), `${periodLabel(columns.length)} adicionado.`);
     focusOn(addButton(columns.length));
+  }
+
+  function moveCol(from: number, to: number) {
+    if (from === to) return;
+    setMoveMenu(null);
+    const next = movePeriod(catalog, plan, from, to);
+    change(next, movePeriodMessage(plan, next, from, to), { column: from, handle: true });
+    focusOn(handleOf(to) ?? addButton(to));
+  }
+
+  function pressHandle(event: ReactPointerEvent<HTMLElement>, column: number) {
+    const columnEl = columnElement(column);
+    if (!columnEl || !board.current || !scroller.current) return;
+    startColumnDrag(event.nativeEvent, columnEl, board.current, scroller.current, column, {
+      dragged: () => {
+        dragged.current = true;
+        setMoveMenu(null);
+        setTimeout(() => (dragged.current = false));
+      },
+      drop: (to) => {
+        if (to !== column) moveCol(column, to);
+      },
+    });
   }
 
   function remove(column: number) {
@@ -353,7 +376,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }
 
   const sheetOpen = card !== null || adding !== null;
-  const toast = <Undo note={note} onUndo={undo} onExpire={expireNote} />;
+  const toast = <Undo note={note} clock={clock} onUndo={undo} onExpire={expireNote} />;
 
   return (
     <div ref={root} className="board-view" onClickCapture={ignoreDoubleTap}>
@@ -414,7 +437,59 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
             return (
               <section key={column} className="kol" data-column={column} aria-label={name}>
                 <div className="kol-head">
-                  <div>
+                  {columns.length > 1 && (
+                    <div
+                      className="kol-move"
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape" && moveMenu === column) {
+                          setMoveMenu(null);
+                          handleOf(column)?.focus();
+                        }
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="kol-handle"
+                        aria-label={`Mover o ${name}`}
+                        aria-expanded={moveMenu === column}
+                        onPointerDown={(event) => pressHandle(event, column)}
+                        onClick={() => {
+                          if (dragged.current) return;
+                          setMoveMenu(moveMenu === column ? null : column);
+                        }}
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          <circle cx="9" cy="6" r="1.5" />
+                          <circle cx="15" cy="6" r="1.5" />
+                          <circle cx="9" cy="12" r="1.5" />
+                          <circle cx="15" cy="12" r="1.5" />
+                          <circle cx="9" cy="18" r="1.5" />
+                          <circle cx="15" cy="18" r="1.5" />
+                        </svg>
+                      </button>
+                      {moveMenu === column && (
+                        <div className="kol-move-menu">
+                          <button
+                            type="button"
+                            className="secondary"
+                            disabled={column === 0}
+                            onClick={() => moveCol(column, column - 1)}
+                          >
+                            Mover para antes
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary"
+                            disabled={column === columns.length - 1}
+                            onClick={() => moveCol(column, column + 1)}
+                          >
+                            Mover para depois
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <div className="kol-title">
                     {column === current && <span className="kol-now">agora</span>}
                     <h3>{name}</h3>
                     <p data-number>{hoursText(semesterHours(catalog, codes))}</p>
@@ -510,11 +585,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
             >
               Matéria
             </button>
-            <button type="button" className="secondary" onClick={addPast}>
-              Período já cursado
-            </button>
-            <button type="button" className="secondary" onClick={addNext}>
-              Próximo período
+            <button type="button" className="secondary" onClick={addPeriod}>
+              Período
             </button>
           </div>
         )}
@@ -522,7 +594,12 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
       {/* Always here, so that what it says is read. An open window makes it inert, so the window has its own. */}
       <div className="board-toast">
-        <Undo note={sheetOpen ? { ...note, text: "", visible: false } : note} onUndo={undo} onExpire={expireNote} />
+        <Undo
+          note={sheetOpen ? { ...note, text: "", visible: false } : note}
+          clock={clock}
+          onUndo={undo}
+          onExpire={expireNote}
+        />
       </div>
 
       {card && (
@@ -551,6 +628,21 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       )}
     </div>
   );
+}
+
+function movePeriodMessage(before: Plan, after: Plan, from: number, to: number) {
+  const wasPast = from < (before.past?.length ?? 0);
+  const isPastAfter = to < (after.past?.length ?? 0);
+  const side = !wasPast && isPastAfter ? ", já cursado" : wasPast && !isPastAfter ? ", para cursar" : "";
+  const marked = after.completed.filter((code) => !before.completed.includes(code)).length;
+  const unmarked = before.completed.filter((code) => !after.completed.includes(code)).length;
+  const extra =
+    marked > 0
+      ? ` ${count(marked, "matéria marcada como cursada", "matérias marcadas como cursadas")}.`
+      : unmarked > 0
+        ? ` ${count(unmarked, "matéria deixou de contar como cursada", "matérias deixaram de contar como cursadas")}.`
+        : "";
+  return `O ${from + 1}º período virou o ${to + 1}º${side}.${extra}`;
 }
 
 /** Layout position, ignoring scrolling and transforms of an active slide animation. */

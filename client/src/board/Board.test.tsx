@@ -155,9 +155,12 @@ describe("opening", () => {
 });
 
 describe("periods", () => {
-  test("the next period is added and saved at once, and gets the focus", () => {
+  test("Período adds an empty column at the end, saves at once, and gets the focus", () => {
     openApp();
-    fromMenu("Próximo período");
+    fireEvent.click(button("Adicionar"));
+    expect(absent("Período já cursado")).toBe(true);
+    expect(absent("Próximo período")).toBe(true);
+    fireEvent.click(button("Período"));
     expect(saved().semesters).toEqual([[], []]);
     expect(periods()).toHaveLength(5);
     expect(document.activeElement).toBe(button("Adicionar matéria ao 5º período"));
@@ -166,21 +169,11 @@ describe("periods", () => {
     expect(saved().semesters).toEqual([[]]);
   });
 
-  test("a period already taken goes before the current one", () => {
-    const log = show();
-    fromMenu("Período já cursado");
-    expect(log.plan.past).toEqual([["DCC001", "MAT001"], [], []]);
-    expect(log.plan.currentPeriod).toBe(4);
-    expect(codesIn(4)).toEqual(["DCC002"]);
-    expect(within(column(4)).getByText("agora")).toBeTruthy();
-    expect(announced()).toBe("3º período adicionado como já cursado.");
-  });
-
-  test("at the limit of the course, the next period says why not", () => {
+  test("at the limit of the course, Período says why not", () => {
     const limited = structuredClone(fake);
     limited.courses[0]!.versions[0]!.maxSemesters = 4;
     const log = show(fakePlan(), limited);
-    fromMenu("Próximo período");
+    fromMenu("Período");
     expect(log.saves).toBe(0);
     expect(announced()).toBe("O máximo de Ciência da Computação é de 4 períodos. Não dá para acrescentar outro.");
     expect(absent("Desfazer")).toBe(true);
@@ -189,7 +182,7 @@ describe("periods", () => {
   test("without a published limit, warns and lets add", () => {
     const log = show();
     expect(screen.getByText(/Não encontrei o máximo de semestres/)).toBeTruthy();
-    fromMenu("Próximo período");
+    fromMenu("Período");
     expect(log.plan.semesters).toHaveLength(3);
   });
 
@@ -633,6 +626,103 @@ describe("double-tap guard and focus polish", () => {
       fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 350, clientY: 50 });
     } finally {
       delete (document as Partial<Document>).elementFromPoint;
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("moving periods", () => {
+  test("the handle menu moves a period by keyboard, announces changes, keeps focus on the handle, and undoes", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    const log = show(start);
+
+    // Move 4th period (future) before 3rd (agora): becomes 3rd, já cursado, with DCC006 marked completed.
+    fireEvent.click(button("Mover o 4º período"));
+    expect(button("Mover para depois").hasAttribute("disabled")).toBe(true);
+    fireEvent.click(button("Mover para antes"));
+    expect(log.plan.past).toEqual([["DCC001", "MAT001"], [], ["DCC006"]]);
+    expect(log.plan.semesters).toEqual([["DCC002"]]);
+    expect(log.plan.completed).toContain("DCC006");
+    expect(announced()).toContain("O 4º período virou o 3º, já cursado. 1 matéria marcada como cursada.");
+    expect(document.activeElement).toBe(button("Mover o 3º período"));
+
+    // Undo restores the exact plan and focus returns to the handle.
+    undo();
+    expect(log.plan).toEqual(start);
+    expect(document.activeElement).toBe(button("Mover o 4º período"));
+  });
+
+  test("Escape closes the handle menu and returns focus to the handle", () => {
+    show();
+    const handle = button("Mover o 3º período");
+    fireEvent.click(handle);
+    expect(button("Mover para antes")).toBeTruthy();
+    fireEvent.keyDown(button("Mover para antes"), { key: "Escape" });
+    expect(absent("Mover para antes")).toBe(true);
+    expect(document.activeElement).toBe(handle);
+  });
+
+  test.each(["mouse", "touch"] as const)("dragging a period by its handle with %s moves the column without opening the menu", (pointerType) => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    const log = show(start);
+    const cols = [...document.querySelectorAll<HTMLElement>("[data-column]")];
+    cols.forEach((col, i) => {
+      Object.defineProperty(col, "offsetLeft", { configurable: true, value: i * 250 });
+      Object.defineProperty(col, "offsetWidth", { configurable: true, value: 200 });
+    });
+
+    const handle = button("Mover o 4º período");
+    fireEvent.pointerDown(handle, { pointerType, button: 0, pointerId: 1, isPrimary: true, clientX: 850, clientY: 20 });
+    fireEvent.pointerMove(window, { pointerType, pointerId: 1, clientX: 100, clientY: 20 });
+    fireEvent.pointerUp(window, { pointerType, pointerId: 1, clientX: 100, clientY: 20 });
+    fireEvent.click(handle, { detail: 1 });
+
+    expect(log.plan.past).toEqual([["DCC006"], ["DCC001", "MAT001"], []]);
+    expect(log.plan.semesters).toEqual([["DCC002"]]);
+    expect(log.plan.completed).toContain("DCC006");
+    expect(absent("Mover para antes")).toBe(true);
+    expect(document.activeElement).toBe(button("Mover o 1º período"));
+  });
+
+  test("Escape cancels column drag without moving or opening the handle menu", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    const log = show(start);
+    const cols = [...document.querySelectorAll<HTMLElement>("[data-column]")];
+    cols.forEach((col, i) => {
+      Object.defineProperty(col, "offsetLeft", { configurable: true, value: i * 250 });
+      Object.defineProperty(col, "offsetWidth", { configurable: true, value: 200 });
+    });
+
+    const handle = button("Mover o 4º período");
+    fireEvent.pointerDown(handle, { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true, clientX: 850, clientY: 20 });
+    fireEvent.pointerMove(window, { pointerType: "mouse", pointerId: 1, clientX: 100, clientY: 20 });
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.pointerUp(window, { pointerType: "mouse", pointerId: 1, clientX: 850, clientY: 20 });
+    fireEvent.click(handle, { detail: 1 });
+
+    expect(log.saves).toBe(0);
+    expect(absent("Mover para antes")).toBe(true);
+  });
+
+  test("closing a sheet with an active notice continues its remaining time instead of restarting", () => {
+    vi.useFakeTimers();
+    try {
+      show();
+      fireEvent.click(button("Adicionar matéria ao 3º período"));
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Redes" }));
+      expect(within(sheet()).getByRole("button", { name: "Desfazer" })).toBeTruthy();
+
+      // Let 5 s pass inside the sheet -> 3 s remaining out of 8 s.
+      act(() => vi.advanceTimersByTime(5000));
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
+      expect(button("Desfazer")).toBeTruthy();
+
+      // Still alive at +2.5 s (7.5 s total), gone at +3.5 s (8.5 s total, NOT restarted to 8 s).
+      act(() => vi.advanceTimersByTime(2500));
+      expect(button("Desfazer")).toBeTruthy();
+      act(() => vi.advanceTimersByTime(1000));
+      expect(absent("Desfazer")).toBe(true);
+    } finally {
       vi.useRealTimers();
     }
   });

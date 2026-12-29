@@ -89,15 +89,78 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
 }
 
 .kol-head {
+  position: relative;
   display: flex;
-  flex-wrap: wrap-reverse;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 4px;
 }
 
-.kol-head > div {
+.kol-title {
+  flex: 1 1 5rem;
   min-width: 0;
+}
+
+.kol-move {
+  position: relative;
+  flex: none;
+}
+
+.kol-handle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  touch-action: none;
+}
+
+.kol-handle svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.kol-move-menu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  padding: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 4px 14px #0003;
+}
+
+.kol-move-menu button {
+  min-height: 44px;
+  text-align: left;
+  white-space: normal;
+}
+
+.kol.kol-dragging {
+  position: relative;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 8px 24px #0004;
+}
+
+.board.dragging-column svg.arrows {
+  opacity: 0;
 }
 
 .kol-head h3 {
@@ -536,12 +599,18 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .kard {
+  .kard,
+  .kol-handle {
     cursor: grab;
   }
 
   .kard:hover {
     border-color: var(--text);
+  }
+
+  .kol-handle:hover {
+    background: var(--bg);
+    color: var(--text);
   }
 
   .kol-remove:hover,
@@ -555,6 +624,10 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .board.dragging-column .kol:not(.kol-dragging) {
+    transition: translate var(--base) var(--ease-out);
+  }
+
   .fab svg {
     transition: rotate var(--fast) var(--ease-out);
   }
