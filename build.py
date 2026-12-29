@@ -34,19 +34,34 @@ def read(name):
     return (SRC / f"{name}.txt").read_text().replace("\f", "\n")
 
 
+def extract_max_semesters(text: str) -> set[int]:
+    text = unicodedata.normalize("NFC", text)
+    found: set[int] = set()
+    if "Quadro de integralização" in text:
+        section = text.split("Quadro de integralização", 1)[1].split("Grupos de atividades", 1)[0]
+        in_rows = False
+        for line in section.splitlines():
+            if re.search(r"\bMínimo\s+Padrão\s+Máximo\b", line):
+                in_rows = True
+            elif NOISE.search(line):
+                in_rows = False
+            elif in_rows and (m := re.match(r"^\s*(?:01-\d\d\s+)?(\d+)\s+(\d+)\s+(\d+)\b", line)):
+                found.add(int(m[3]))
+    for m in re.finditer(r"Padrão\s+Mínimo\s+Máximo[^\n]*\n+\s*\d+\s+\d+\s+(\d+)", text):
+        found.add(int(m[1]))
+    for pattern in (r"Tempo máximo de integralização:\s*(\d+)", r"Máximo:\s*(\d+)"):
+        for m in re.finditer(pattern, text):
+            found.add(int(m[1]))
+    return found
+
+
 def max_semesters(sources: list[str]) -> int | None:
+    found: set[int] = set()
     for name in sources:
-        if not (SRC / f"{name}.txt").exists():
-            continue
-        text = unicodedata.normalize("NFC", read(name))
-        for pattern in (
-            r"Padrão\s+Mínimo\s+Máximo[^\n]*\n+\s*\d+\s+\d+\s+(\d+)",
-            r"Tempo máximo de integralização:\s*(\d+)",
-            r"Máximo:\s*(\d+)(?:\s{2,}|\s*$)",
-        ):
-            if m := re.search(pattern, text, re.M):
-                return int(m[1])
-    return None
+        found |= extract_max_semesters(read(name))
+    if len(found) > 1:
+        raise ValueError(f"Conflicting maxSemesters in {sources}: {sorted(found)}")
+    return next(iter(found), None)
 
 
 def codes(text):
@@ -261,12 +276,14 @@ def build():
                 if entry["prerequisites"] is None and code in hints:
                     entry["prerequisitesHint"] = hints[code]
         course = courses.setdefault(key, {"id": key, "name": name, "versions": []})
-        limit_sources = sources + ([f"ppc-{key}"] if current and key in syllabi and f"ppc-{key}" not in sources else [])
+        text_sources = [s for s in sources if not SOURCES[s].endswith(".png")]
+        if current and key in syllabi and f"ppc-{key}" not in text_sources:
+            text_sources.append(f"ppc-{key}")
         course["versions"].append({
             "id": version,
             "current": current,
             "totalHours": total,
-            "maxSemesters": max_semesters(limit_sources),
+            "maxSemesters": max_semesters(text_sources),
             "sources": sources,
             "pathways": pathways,
         })
