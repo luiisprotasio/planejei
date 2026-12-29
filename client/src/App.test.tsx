@@ -65,6 +65,27 @@ describe("routes", () => {
     goTo("#/plano");
     expect(document.activeElement).toBe(screen.getByRole("main"));
   });
+
+  test("animates the new screen without holding the old one, the focus or the scroll", () => {
+    render(<App />);
+    const main = screen.getByRole("main");
+    // The first screen has its own opening.
+    expect(main.hasAttribute("data-entering")).toBe(false);
+
+    for (const [hash, title] of [
+      ["#/plano", "Meu plano"],
+      ["#/materias", "Matérias"],
+      ["#/", "O curso inteiro num só plano."],
+    ] as const) {
+      screen.getAllByRole("link")[0]!.focus();
+      document.documentElement.scrollTop = 300;
+      goTo(hash);
+      expect(screen.getAllByRole("heading", { level: 1 }).map(({ textContent }) => textContent)).toEqual([title]);
+      expect(main.hasAttribute("data-entering")).toBe(true);
+      expect(document.activeElement).toBe(main);
+      expect(document.documentElement.scrollTop).toBe(0);
+    }
+  });
 });
 
 describe("theme", () => {
@@ -98,6 +119,38 @@ describe("theme", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Usar tema escuro" }));
     expect(theme()).toBe("dark");
+  });
+});
+
+describe("smooth theme change", () => {
+  const fading = () => document.documentElement.hasAttribute("data-theme-fade");
+
+  test("does not run when the page opens", () => {
+    document.documentElement.dataset.theme = "light"; // index.html did it
+    render(<App />);
+    expect(fading()).toBe(false);
+  });
+
+  test("changes at once, and fast clicks end in the last theme without a queue", () => {
+    vi.useFakeTimers();
+    try {
+      document.documentElement.dataset.theme = "light";
+      render(<App />);
+      const toggle = screen.getByRole("button", { name: "Usar tema escuro" });
+      for (const expected of ["dark", "light", "dark"]) {
+        fireEvent.click(toggle);
+        expect(theme()).toBe(expected);
+        expect(fading()).toBe(true);
+        vi.advanceTimersByTime(200);
+      }
+      expect(fading()).toBe(true);
+      vi.advanceTimersByTime(100);
+      expect(fading()).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(theme()).toBe("dark");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

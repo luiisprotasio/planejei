@@ -106,17 +106,23 @@ describe("semesters", () => {
 
   test("removing the last semester with subjects asks first", () => {
     open({ semesters: [["DCC006"], ["DCC194", "DCC024"]] });
+    button("Remover o 5º período").focus();
     fireEvent.click(button("Remover o 5º período"));
     const dialog = within(screen.getByRole("dialog", { name: "Remover o 5º período?" }));
     expect(dialog.getByText("As 2 matérias dele saem do plano.")).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Manter semestre" }));
     expect(saved().semesters).toHaveLength(2);
+    expect(document.activeElement).toBe(button("Remover o 5º período"));
 
     fireEvent.click(button("Remover o 5º período"));
     fireEvent.click(button("Remover semestre"));
     expect(saved().semesters).toEqual([["DCC006"]]);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(announced()).toBe("Removido: 5º período.");
+    expect(document.activeElement).toBe(button("Adicionar semestre"));
+    // The dialog is still fading out, so its question cannot change.
+    expect(screen.getByText("Remover o 5º período?")).toBeTruthy();
+    expect(screen.getByText("As 2 matérias dele saem do plano.")).toBeTruthy();
   });
 
   test("shows the hours, and how many subjects have unknown hours", () => {

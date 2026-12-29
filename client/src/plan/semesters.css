@@ -13,6 +13,10 @@
   visibility: hidden;
 }
 
+.picker-list svg {
+  transition: translate var(--fast) var(--ease-out);
+}
+
 .quiet {
   min-height: 44px;
   padding: 0 14px;
@@ -22,10 +26,6 @@
   color: var(--text);
   font-size: 16px;
   font-weight: 600;
-}
-
-.quiet:hover {
-  background: var(--surface);
 }
 
 .warning {
@@ -55,7 +55,9 @@
 }
 
 .chevron {
-  transition: rotate 0.15s;
+  transition-property: rotate, translate;
+  transition-duration: var(--fast);
+  transition-timing-function: var(--ease-out);
 }
 
 details[open] > summary > .chevron {
@@ -300,10 +302,6 @@ details[open] > summary > .chevron {
   text-align: left;
 }
 
-.picker-list button:hover {
-  background: var(--surface);
-}
-
 .picker-list .subject-name,
 .picker-list .subject-meta {
   display: block;
@@ -319,8 +317,9 @@ details[open] > summary > .chevron {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .chevron {
-    transition: none;
+@media (hover: hover) and (pointer: fine) {
+  .quiet:hover,
+  .picker-list button:hover {
+    background: var(--surface);
   }
 }

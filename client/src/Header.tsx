@@ -58,7 +58,9 @@ export function Header({ route, theme, onToggleTheme }: Props) {
   return (
     <header className="header container">
       <a className="header-logo" href="#/" aria-label="Planejei, início" aria-current={current("home")}>
-        <img src={theme === "dark" ? logoDark : logoLight} alt="" width="479" height="118" />
+        {/* Both stay in the page so that one fades into the other. styles.css shows the one of the theme. */}
+        <img className="logo-light" src={logoLight} alt="" width="479" height="118" />
+        <img className="logo-dark" src={logoDark} alt="" width="479" height="118" />
       </a>
       {/* The keyboard follows this order, so it changes together with the layout. */}
       {narrow ? [end, nav] : [nav, end]}
