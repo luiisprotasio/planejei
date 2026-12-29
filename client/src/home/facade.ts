@@ -49,7 +49,8 @@ export function facadeLayout(catalog: Catalog, pathway: Pathway): Layout {
 }
 
 export function nameOf(catalog: Catalog, code: string) {
-  return readableName(catalog.subjects[code]?.name ?? code);
+  // A saved plan can have any text as a code, such as "constructor".
+  return Object.hasOwn(catalog.subjects, code) ? readableName(catalog.subjects[code]!.name) : code;
 }
 
 /** Everything on the path to a subject and from it. `before` may have codes that are not in the facade. */

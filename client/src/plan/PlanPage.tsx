@@ -1,13 +1,18 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import sceneDark from "../../../brand/mascote/no-comeco-dark.svg";
 import sceneLight from "../../../brand/mascote/no-comeco-light.svg";
-import { addSubject, semesterLimit } from "../../../shared/plan.ts";
-import type { Catalog, Plan, Profile } from "../../../shared/types.ts";
+import { addSubject, checkPlan, semesterLimit } from "../../../shared/plan.ts";
+import type { Catalog, Issue, Plan, Profile } from "../../../shared/types.ts";
 import type { Draft } from "../data.ts";
-import { readableName } from "../home/facade.ts";
+import { nameOf, readableName } from "../home/facade.ts";
 import type { Theme } from "../theme.ts";
-import { Notice, UnknownLimit } from "./Notice.tsx";
+import { Completed } from "./Completed.tsx";
+import { count, periodName } from "./labels.ts";
+import { Notice } from "./Notice.tsx";
+import { PlanStatus } from "./PlanStatus.tsx";
 import { Restart } from "./Restart.tsx";
+import { Semesters } from "./Semesters.tsx";
 import { Setup } from "./Setup.tsx";
 import { Suggestions } from "./Suggestions.tsx";
 
@@ -47,7 +52,7 @@ export function PlanPage({ catalog, profiles, theme, draft, plan, recovered, sav
       </div>
       {plan ? (
         <>
-          <Summary catalog={catalog} profiles={profiles} plan={plan} onPlanChange={onPlanChange} />
+          <CurrentPlan catalog={catalog} profiles={profiles} theme={theme} plan={plan} onPlanChange={onPlanChange} />
           <Restart onConfirm={() => onPlanChange(null)} />
         </>
       ) : (
@@ -60,9 +65,16 @@ export function PlanPage({ catalog, profiles, theme, draft, plan, recovered, sav
   );
 }
 
-type SummaryProps = { catalog: Catalog; profiles: Profile[]; plan: Plan; onPlanChange(plan: Plan): void };
+type CurrentPlanProps = {
+  catalog: Catalog;
+  profiles: Profile[];
+  theme: Theme;
+  plan: Plan;
+  onPlanChange(plan: Plan): void;
+};
 
-function Summary({ catalog, profiles, plan, onPlanChange }: SummaryProps) {
+function CurrentPlan({ catalog, profiles, theme, plan, onPlanChange }: CurrentPlanProps) {
+  const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
   const course = catalog.courses.find(({ id }) => id === plan.course);
   const version = course?.versions.find(({ id }) => id === plan.version);
   const pathway = version?.pathways.find(({ id }) => id === plan.pathway);
@@ -76,19 +88,27 @@ function Summary({ catalog, profiles, plan, onPlanChange }: SummaryProps) {
   const limit = semesterLimit(catalog, plan);
   const done = plan.completed.length;
 
+  function change(next: Plan, text: string) {
+    const warnings = newWarnings(catalog, plan, next);
+    const suffix = warnings === 0 ? "" : ` ${count(warnings, "aviso novo", "avisos novos")} no plano.`;
+    // The caller moves the focus right after this, so the new screen must be ready.
+    flushSync(() => {
+      onPlanChange(next);
+      setAnnouncement(({ id }) => ({ id: id + 1, text: text + suffix }));
+    });
+  }
+
   return (
     <>
       <h2>{course.name}</h2>
       <dl className="plan-summary">
         <div>
           <dt>Você está no</dt>
-          <dd>{plan.currentPeriod}º período</dd>
+          <dd>{periodName(plan, 0)}</dd>
         </div>
         <div>
           <dt>Já cursadas</dt>
-          <dd>
-            {done === 0 ? "Nenhuma matéria cursada" : done === 1 ? "1 matéria cursada" : `${done} matérias cursadas`}
-          </dd>
+          <dd>{done === 0 ? "Nenhuma matéria cursada" : count(done, "matéria cursada", "matérias cursadas")}</dd>
         </div>
         {limit !== null && (
           <div>
@@ -107,13 +127,33 @@ function Summary({ catalog, profiles, plan, onPlanChange }: SummaryProps) {
           </div>
         )}
       </dl>
-      {limit === null && <UnknownLimit />}
+      <p className="visually-hidden" aria-live="polite" data-announcer>
+        {/* A new key makes the same text be read again. */}
+        <span key={announcement.id}>{announcement.text}</span>
+      </p>
+      <Completed catalog={catalog} pathway={pathway} plan={plan} onChange={change} />
+      <PlanStatus catalog={catalog} pathway={pathway} plan={plan} theme={theme} />
+      <Semesters catalog={catalog} pathway={pathway} plan={plan} onChange={change} />
+      {/* The suggestions (#12) go here, right after the semesters that receive them. */}
       <Suggestions
         catalog={catalog}
         profiles={profiles}
         plan={plan}
-        onAdd={(code, semester) => onPlanChange(addSubject(catalog, plan, code, semester))}
+        onAdd={(code, semester) =>
+          change(
+            addSubject(catalog, plan, code, semester),
+            `Adicionada ao ${periodName(plan, semester)}: ${nameOf(catalog, code)}.`,
+          )
+        }
       />
     </>
   );
+}
+
+/** How many warnings the change brought, on the changed subject or on the others. */
+function newWarnings(catalog: Catalog, before: Plan, after: Plan) {
+  // Without the semester: a subject that moves takes its old warning along.
+  const key = ({ code, kind, missing }: Issue) => JSON.stringify([code, kind, missing]);
+  const known = new Set(checkPlan(catalog, before).map(key));
+  return checkPlan(catalog, after).filter((issue) => !known.has(key(issue))).length;
 }
