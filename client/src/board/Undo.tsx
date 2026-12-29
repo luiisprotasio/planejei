@@ -21,7 +21,7 @@ export type Note = {
   /** The whole plan of before. Without it there is nothing to undo. */
   before?: Plan;
   /** Where the focus goes after undoing or closing. */
-  focus?: { column: number; code?: string; handle?: boolean } | "course";
+  focus?: { column: number; code?: string; handle?: boolean } | "course" | "period";
 };
 
 /** Shared remaining-time state so closing a sheet continues timer and bar from where they stopped. */

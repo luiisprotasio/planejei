@@ -343,11 +343,16 @@ describe("dragging with the mouse", () => {
     const item = card("DCC002");
     fireEvent.pointerEnter(item, { pointerType: "mouse" });
     fireEvent.pointerDown(item, { pointerType: "mouse", button: 0, clientX: 10, clientY: 10, isPrimary: true });
+    // A fast mouse leaves the card, and enters another, before its first move arrives.
+    fireEvent.pointerLeave(item, { buttons: 1 });
+    fireEvent.pointerEnter(card("DCC001"), { pointerType: "mouse", buttons: 1 });
     fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 90, clientY: 40 });
+    expect(item.dataset).toHaveProperty("dragging");
+    expect(card("DCC001").classList).not.toContain("path");
     fireEvent.pointerLeave(item);
     fireEvent.pointerEnter(card("DCC001"), { pointerType: "mouse" });
-    expect(item.classList).toContain("dragging");
-    expect(item.classList).toContain("path");
+    expect(item.dataset).toHaveProperty("dragging");
+    expect(card("DCC001").classList).not.toContain("path");
     fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 90, clientY: 40 });
     expect(codesIn(4)).toEqual(["DCC002"]);
   });
@@ -874,6 +879,16 @@ describe("moving periods", () => {
     expect(page).not.toHaveBeenCalled();
   });
 
+  test.each(["Desfazer", "Fechar aviso"])("%s after choosing the period returns to the field and leaves the page", (name) => {
+    show();
+    const select = screen.getByLabelText("Período atual");
+    fireEvent.change(select, { target: { value: "1" } });
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    button(name).focus();
+    fireEvent.click(button(name));
+    expect(document.activeElement).toBe(screen.getByLabelText("Período atual"));
+  });
+
   test("Período atual select advances, rewinds, keeps focus, and undoes preserving unchecked past subjects", () => {
     const start = fakePlan({
       currentPeriod: 3,
@@ -1140,7 +1155,7 @@ describe("resizing the window during a drag", () => {
 
     resizeTo(740, 360);
     expect(target.style.translate).toBe("");
-    expect(document.querySelector(".dragging, .over")).toBeNull();
+    expect(document.querySelector("[data-dragging], .over")).toBeNull();
 
     fireEvent.pointerUp(window, at(350));
     fireEvent.click(target, { detail: 1 });
