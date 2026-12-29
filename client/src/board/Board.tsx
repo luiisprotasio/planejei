@@ -125,7 +125,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const handleOf = (column: number) => columnElement(column)?.querySelector<HTMLElement>(".kol-handle");
   const undoButton = () => root.current?.querySelector<HTMLElement>(".undo button");
 
-  function reveal(element: HTMLElement | null | undefined) {
+  /** `sideways`: only the board scrolls, and the page stays where it is. */
+  function reveal(element: HTMLElement | null | undefined, sideways = false) {
     if (!element) return;
     const behavior: ScrollBehavior = reducedMotion() ? "auto" : "smooth";
     // Without layout (e.g. jsdom), fall back to scrollIntoView.
@@ -151,6 +152,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
         else box.scrollLeft = target;
       }
     }
+    if (sideways) return;
     const top = el.top;
     const bottom = top + element.offsetHeight;
     const topMargin = 24;
@@ -325,7 +327,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     const next = setCurrentPeriod(catalog, plan, period);
     if (next === plan) return;
     change(next, currentPeriodMessage(plan, next), { column: period - 1 });
-    reveal(columnElement(period - 1));
+    reveal(columnElement(period - 1), true);
   }
 
   function moveCol(from: number, to: number) {

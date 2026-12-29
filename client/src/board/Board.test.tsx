@@ -848,6 +848,16 @@ describe("moving periods", () => {
     expect(log.plan.semesters).toEqual([[]]);
   });
 
+  test("choosing the current period brings its column sideways and leaves the page where it is", () => {
+    show();
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(2000);
+    const page = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    fireEvent.change(screen.getByLabelText("Período atual"), { target: { value: "1" } });
+    expect(within(column(1)).getByText("agora")).toBeTruthy();
+    expect(page).not.toHaveBeenCalled();
+  });
+
   test("Período atual select advances, rewinds, keeps focus, and undoes preserving unchecked past subjects", () => {
     const start = fakePlan({
       currentPeriod: 3,
