@@ -49,12 +49,15 @@ export function Intro({ theme, onEnd }: { theme: Theme; onEnd(): void }) {
     // The place of the logo in the header changes with these.
     window.addEventListener("scroll", skip.current);
     window.addEventListener("resize", skip.current);
+    // Back and forward: the other screen must not come in under the curtain.
+    window.addEventListener("hashchange", skip.current);
     const { current } = skip;
     return () => {
       stop();
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("scroll", current);
       window.removeEventListener("resize", current);
+      window.removeEventListener("hashchange", current);
     };
   }, []);
 

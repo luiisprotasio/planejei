@@ -5,6 +5,7 @@ import { createPlan } from "../../../shared/plan.ts";
 import type { Catalog, Plan } from "../../../shared/types.ts";
 import { App } from "../App.tsx";
 import { catalog, profiles } from "../data.ts";
+import { noAnswers } from "../start/answers.ts";
 import { PlanPage } from "./PlanPage.tsx";
 
 // The suggestions have their own tests; here they would add headings and texts to the queries.
@@ -55,7 +56,8 @@ function Page({ from, start }: { from: Catalog; start: Plan }) {
       catalog={from}
       profiles={profiles}
       theme="light"
-      draft={{ course: "bsi", profiles: [] }}
+      answers={noAnswers}
+      onAnswersChange={() => {}}
       plan={current}
       recovered={false}
       saving

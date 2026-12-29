@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { Plan } from "../../shared/types.ts";
-import { catalog, profiles, type Draft } from "./data.ts";
+import { catalog, profiles } from "./data.ts";
 import { Footer } from "./Footer.tsx";
 import { Header } from "./Header.tsx";
 import { Home } from "./home/Home.tsx";
 import { Intro, introIsDue, startVisit } from "./Intro.tsx";
-import { CORE, startedInCore } from "./plan/core.ts";
 import { PlanPage } from "./plan/PlanPage.tsx";
 import { useRoute, type Route } from "./route.ts";
 import { useScreen } from "./screen.ts";
+import { noAnswers } from "./start/answers.ts";
 import { Subjects } from "./subjects/Subjects.tsx";
 import { useTheme } from "./theme.ts";
 import { usePlan } from "./usePlan.ts";
@@ -21,17 +21,6 @@ const titles = {
 
 // From left to right, as in the menu.
 const order: Route[] = ["home", "subjects", "plan"];
-
-/** Starts from the plan, without what may have left the catalog. */
-function draftFrom(plan: Plan | null): Draft {
-  // The intended course is a choice inside the plan, not the course of the person.
-  const chosen = plan && startedInCore(plan) ? CORE : plan?.course;
-  const course = catalog.courses.find(({ id }) => id === chosen) ?? catalog.courses[0]!;
-  return {
-    course: course.id,
-    profiles: profiles.map(({ id }) => id).filter((id) => plan?.profiles.includes(id)),
-  };
-}
 
 export function App() {
   const route = useRoute();
@@ -47,7 +36,8 @@ export function App() {
     setEntered(true);
   });
   const { plan, recovered, backedUp, saving, changePlan } = usePlan();
-  const [draft, setDraft] = useState(() => draftFrom(plan));
+  // Here, so that a look at another screen does not lose the answers.
+  const [answers, setAnswers] = useState(noAnswers);
   const title = titles[route];
 
   useEffect(() => {
@@ -62,7 +52,8 @@ export function App() {
 
   function handlePlanChange(next: Plan | null) {
     changePlan(next);
-    if (next) setDraft(draftFrom(next));
+    // Another plan starts from the first question.
+    if (!next) setAnswers(noAnswers);
   }
 
   return (
@@ -70,13 +61,14 @@ export function App() {
       {intro && <Intro theme={theme} onEnd={() => setIntro(false)} />}
       <Header route={route} theme={theme} onToggleTheme={toggleTheme} />
       <main ref={main} tabIndex={-1} data-entering={entered ? "" : undefined}>
-        {shown === "home" && <Home theme={theme} draft={draft} onDraftChange={setDraft} />}
+        {shown === "home" && <Home theme={theme} plan={plan} />}
         {shown === "plan" && (
           <PlanPage
             catalog={catalog}
             profiles={profiles}
             theme={theme}
-            draft={draft}
+            answers={answers}
+            onAnswersChange={setAnswers}
             plan={plan}
             recovered={recovered}
             backedUp={backedUp}
