@@ -5,6 +5,35 @@ export type { Issue, Plan, Setup } from "./types.ts";
 const COMPUTING_CORE_VERSION = "2024";
 const INTENDED_COURSES = new Set<string>(["computacao", "bcc", "bsi"]);
 
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isNonEmptyStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(isNonEmptyString);
+}
+
+function cloneGrid(grid: string[][]): string[][] {
+  return grid.map((col) => [...col]);
+}
+
+function clonePlan(plan: Plan, overrides: Partial<Plan> = {}): Plan {
+  const entry = "entry" in overrides ? overrides.entry : plan.entry;
+  const past = "past" in overrides ? overrides.past : plan.past;
+  return {
+    schema: overrides.schema ?? plan.schema,
+    course: overrides.course ?? plan.course,
+    version: overrides.version ?? plan.version,
+    pathway: overrides.pathway ?? plan.pathway,
+    ...(entry !== undefined ? { entry } : {}),
+    profiles: [...(overrides.profiles ?? plan.profiles)],
+    currentPeriod: overrides.currentPeriod ?? plan.currentPeriod,
+    completed: [...(overrides.completed ?? plan.completed)],
+    ...(past !== undefined ? { past: cloneGrid(past) } : {}),
+    semesters: cloneGrid(overrides.semesters ?? plan.semesters),
+  };
+}
+
 function findVersion(catalog: Catalog, courseId: string, versionId: string): Version | undefined {
   return catalog.courses
     .find((course) => course.id === courseId)
@@ -22,13 +51,30 @@ function findPathway(
   );
 }
 
+function assertSubjectCode(code: string): void {
+  if (!isNonEmptyString(code)) {
+    throw new Error("Invalid subject code");
+  }
+}
+
 function assertSemesterIndex(plan: Plan, semester: number): void {
   if (!Number.isInteger(semester) || semester < 0 || semester >= plan.semesters.length) {
     throw new RangeError(`Invalid semester: ${semester}`);
   }
 }
 
-export function createPlan(catalog: Catalog, setup: Setup): Plan {
+function assertColumnIndex(plan: Plan, column: number): void {
+  const total = (plan.past?.length ?? 0) + plan.semesters.length;
+  if (!Number.isInteger(column) || column < 0 || column >= total) {
+    throw new RangeError(`Invalid column: ${column}`);
+  }
+}
+
+function validateSetup(
+  catalog: Catalog,
+  setup: Setup,
+  checkMaxSemesters: boolean,
+): { version: Version; pathway: Pathway; entry: Plan["entry"] } {
   const course = catalog.courses.find((c) => c.id === setup.course);
   if (!course) {
     throw new Error(`Unknown course: ${setup.course}`);
@@ -55,7 +101,7 @@ export function createPlan(catalog: Catalog, setup: Setup): Plan {
   if (
     !Array.isArray(setup.profiles) ||
     setup.profiles.length > 2 ||
-    setup.profiles.some((p) => typeof p !== "string" || p.trim().length === 0) ||
+    setup.profiles.some((p) => !isNonEmptyString(p)) ||
     new Set(setup.profiles).size !== setup.profiles.length
   ) {
     throw new Error("Invalid profiles: expected 0 to 2 unique profile ids");
@@ -65,15 +111,22 @@ export function createPlan(catalog: Catalog, setup: Setup): Plan {
     typeof setup.currentPeriod !== "number" ||
     !Number.isSafeInteger(setup.currentPeriod) ||
     setup.currentPeriod < 1 ||
-    (version.maxSemesters !== null && setup.currentPeriod > version.maxSemesters)
+    (checkMaxSemesters && version.maxSemesters !== null && setup.currentPeriod > version.maxSemesters)
   ) {
     throw new Error(`Invalid currentPeriod: ${setup.currentPeriod}`);
   }
 
+  return { version, pathway, entry };
+}
+
+export function createPlan(catalog: Catalog, setup: Setup): Plan {
+  const { pathway, entry } = validateSetup(catalog, setup, true);
+
   const completed = Object.entries(pathway.subjects)
-    .filter(([, entry]) => entry.period !== null && entry.period < setup.currentPeriod)
-    .sort(([codeA, entryA], [codeB, entryB]) =>
-      (entryA.period as number) - (entryB.period as number) || codeA.localeCompare(codeB),
+    .filter(([, subject]) => subject.period !== null && subject.period < setup.currentPeriod)
+    .sort(
+      ([codeA, entryA], [codeB, entryB]) =>
+        (entryA.period as number) - (entryB.period as number) || codeA.localeCompare(codeB),
     )
     .map(([code]) => code);
 
@@ -88,6 +141,326 @@ export function createPlan(catalog: Catalog, setup: Setup): Plan {
     completed,
     semesters: [[]],
   };
+}
+
+export function withPast(catalog: Catalog, plan: Plan): Plan {
+  if (plan.past !== undefined) {
+    return plan;
+  }
+
+  if (plan.currentPeriod <= 1) {
+    const semesters = cloneGrid(plan.semesters);
+    const first = semesters[0] ?? [];
+    const seen = new Set(first);
+    const prepended: string[] = [];
+    for (const code of plan.completed) {
+      if (!seen.has(code)) {
+        seen.add(code);
+        prepended.push(code);
+      }
+    }
+    semesters[0] = [...prepended, ...first];
+    return clonePlan(plan, { past: [], semesters });
+  }
+
+  const pastCount = plan.currentPeriod - 1;
+  const past: string[][] = Array.from({ length: pastCount }, () => []);
+  const pathway = findPathway(catalog, plan.course, plan.version, plan.pathway);
+
+  for (const code of plan.completed) {
+    const entry =
+      pathway && Object.hasOwn(pathway.subjects, code) ? pathway.subjects[code] : undefined;
+    const period = entry?.period ?? null;
+    if (period !== null && Number.isInteger(period) && period >= 1 && period < plan.currentPeriod) {
+      past[period - 1].push(code);
+    } else {
+      past[pastCount - 1].push(code);
+    }
+  }
+
+  return clonePlan(plan, { past });
+}
+
+export function regularPast(catalog: Catalog, setup: Setup): string[][] {
+  const { pathway } = validateSetup(catalog, setup, false);
+  const past: string[][] = Array.from({ length: setup.currentPeriod - 1 }, () => []);
+
+  const prior = Object.entries(pathway.subjects)
+    .filter(
+      ([, entry]) =>
+        entry.period !== null && entry.period >= 1 && entry.period < setup.currentPeriod,
+    )
+    .sort(
+      ([codeA, entryA], [codeB, entryB]) =>
+        (entryA.period as number) - (entryB.period as number) || codeA.localeCompare(codeB),
+    );
+
+  for (const [code, entry] of prior) {
+    past[(entry.period as number) - 1].push(code);
+  }
+
+  return past;
+}
+
+export function startPlan(
+  catalog: Catalog,
+  setup: Setup,
+  past: string[][],
+  completed?: string[],
+): Plan {
+  const { pathway, entry } = validateSetup(catalog, setup, false);
+
+  if (!Array.isArray(past) || !past.every(isNonEmptyStringArray)) {
+    throw new Error("Invalid past: expected array of subject code lists");
+  }
+  if (completed !== undefined && !isNonEmptyStringArray(completed)) {
+    throw new Error("Invalid completed: expected array of subject codes");
+  }
+
+  const copiedPast = cloneGrid(past);
+  const currentPeriod = copiedPast.length + 1;
+  const finalCompleted =
+    completed === undefined ? [...new Set(copiedPast.flat())] : [...new Set(completed)];
+  const resumeAt = Math.min(setup.currentPeriod, currentPeriod);
+  const excluded = new Set([...finalCompleted, ...copiedPast.flat()]);
+
+  const remaining = Object.entries(pathway.subjects)
+    .filter(
+      ([code, subject]) =>
+        subject.period !== null && subject.period >= resumeAt && !excluded.has(code),
+    )
+    .sort(
+      ([codeA, entryA], [codeB, entryB]) =>
+        (entryA.period as number) - (entryB.period as number) || codeA.localeCompare(codeB),
+    );
+
+  let semesters: string[][];
+  if (remaining.length === 0) {
+    semesters = [[]];
+  } else {
+    const lastPeriod = Math.max(...remaining.map(([, subject]) => subject.period as number));
+    semesters = Array.from({ length: lastPeriod - resumeAt + 1 }, () => []);
+    for (const [code, subject] of remaining) {
+      semesters[(subject.period as number) - resumeAt].push(code);
+    }
+  }
+
+  return {
+    schema: 1,
+    course: setup.course,
+    version: setup.version,
+    pathway: setup.pathway,
+    ...(entry ? { entry } : {}),
+    profiles: [...setup.profiles],
+    currentPeriod,
+    completed: finalCompleted,
+    past: copiedPast,
+    semesters,
+  };
+}
+
+export function placeSubject(
+  catalog: Catalog,
+  plan: Plan,
+  code: string,
+  column: number,
+): Plan {
+  assertSubjectCode(code);
+  const normalized = withPast(catalog, plan);
+  assertColumnIndex(normalized, column);
+
+  const past = normalized.past!;
+  const pastCount = past.length;
+  const isPast = column < pastCount;
+  const isTopic = Object.hasOwn(catalog.subjects, code) && catalog.subjects[code].isTopic;
+
+  if (isTopic) {
+    const nextPast = cloneGrid(past);
+    const nextSemesters = cloneGrid(normalized.semesters);
+    if (isPast) {
+      nextPast[column].push(code);
+    } else {
+      nextSemesters[column - pastCount].push(code);
+    }
+    const nextCompleted =
+      isPast && !normalized.completed.includes(code)
+        ? [...normalized.completed, code]
+        : [...normalized.completed];
+    return clonePlan(normalized, {
+      completed: nextCompleted,
+      past: nextPast,
+      semesters: nextSemesters,
+    });
+  }
+
+  const inCompleted = normalized.completed.includes(code);
+  if (
+    plan.past !== undefined &&
+    inCompleted === isPast &&
+    past.every((col, i) =>
+      isPast && i === column
+        ? col.includes(code) && col.filter((c) => c === code).length === 1
+        : !col.includes(code),
+    ) &&
+    normalized.semesters.every((col, i) =>
+      !isPast && i === column - pastCount
+        ? col.includes(code) && col.filter((c) => c === code).length === 1
+        : !col.includes(code),
+    )
+  ) {
+    return plan;
+  }
+
+  const nextPast = past.map((col, i) => {
+    const without = col.filter((c) => c !== code);
+    return isPast && i === column ? [...without, code] : without;
+  });
+  const nextSemesters = normalized.semesters.map((col, i) => {
+    const without = col.filter((c) => c !== code);
+    return !isPast && i === column - pastCount ? [...without, code] : without;
+  });
+  const nextCompleted = isPast
+    ? inCompleted
+      ? [...normalized.completed]
+      : [...normalized.completed, code]
+    : normalized.completed.filter((c) => c !== code);
+
+  return clonePlan(normalized, {
+    completed: nextCompleted,
+    past: nextPast,
+    semesters: nextSemesters,
+  });
+}
+
+export function takeSubject(
+  catalog: Catalog,
+  plan: Plan,
+  code: string,
+  column: number,
+): Plan {
+  const normalized = withPast(catalog, plan);
+  assertColumnIndex(normalized, column);
+
+  const past = normalized.past!;
+  const pastCount = past.length;
+  const isPast = column < pastCount;
+  const target = isPast ? past[column] : normalized.semesters[column - pastCount];
+  const index = target.indexOf(code);
+  if (index === -1) {
+    return plan;
+  }
+
+  const nextPast = cloneGrid(past);
+  const nextSemesters = cloneGrid(normalized.semesters);
+  if (isPast) {
+    nextPast[column].splice(index, 1);
+  } else {
+    nextSemesters[column - pastCount].splice(index, 1);
+  }
+
+  const stillInPast = nextPast.some((col) => col.includes(code));
+  const stillInSemesters = nextSemesters.some((col) => col.includes(code));
+  const keepCompleted = isPast ? stillInPast : stillInPast || stillInSemesters;
+  const nextCompleted = keepCompleted
+    ? [...normalized.completed]
+    : normalized.completed.filter((c) => c !== code);
+
+  return clonePlan(normalized, {
+    completed: nextCompleted,
+    past: nextPast,
+    semesters: nextSemesters,
+  });
+}
+
+export function setCompleted(
+  catalog: Catalog,
+  plan: Plan,
+  code: string,
+  done: boolean,
+): Plan {
+  assertSubjectCode(code);
+  const normalized = withPast(catalog, plan);
+  const already = normalized.completed.includes(code);
+  if (plan.past !== undefined && already === done) {
+    return plan;
+  }
+
+  const nextCompleted = done
+    ? already
+      ? [...normalized.completed]
+      : [...normalized.completed, code]
+    : normalized.completed.filter((c) => c !== code);
+
+  return clonePlan(normalized, { completed: nextCompleted });
+}
+
+export function addPastPeriod(catalog: Catalog, plan: Plan): Plan {
+  const normalized = withPast(catalog, plan);
+  const nextPast = [...cloneGrid(normalized.past!), []];
+  return clonePlan(normalized, {
+    currentPeriod: nextPast.length + 1,
+    past: nextPast,
+  });
+}
+
+export function addNextPeriod(catalog: Catalog, plan: Plan): Plan {
+  const limit = semesterLimit(catalog, plan);
+  if (limit !== null && plan.semesters.length >= limit) {
+    return plan;
+  }
+  const normalized = withPast(catalog, plan);
+  return clonePlan(normalized, {
+    semesters: [...cloneGrid(normalized.semesters), []],
+  });
+}
+
+export function removePeriod(catalog: Catalog, plan: Plan, column: number): Plan {
+  const normalized = withPast(catalog, plan);
+  assertColumnIndex(normalized, column);
+
+  const past = normalized.past!;
+  const pastCount = past.length;
+  const isPast = column < pastCount;
+  const removedCodes = isPast ? past[column] : normalized.semesters[column - pastCount];
+
+  let nextPast: string[][];
+  let nextSemesters: string[][];
+  let nextCurrentPeriod: number;
+
+  if (isPast) {
+    nextPast = past.filter((_, i) => i !== column).map((col) => [...col]);
+    nextSemesters = cloneGrid(normalized.semesters);
+    nextCurrentPeriod = nextPast.length + 1;
+  } else {
+    const semIndex = column - pastCount;
+    nextPast = cloneGrid(past);
+    const remaining = normalized.semesters
+      .filter((_, i) => i !== semIndex)
+      .map((col) => [...col]);
+    nextSemesters = remaining.length > 0 ? remaining : [[]];
+    nextCurrentPeriod = normalized.currentPeriod;
+  }
+
+  const removedSet = new Set(removedCodes);
+  const nextCompleted = normalized.completed.filter((code) => {
+    if (!removedSet.has(code)) {
+      return true;
+    }
+    if (isPast) {
+      return nextPast.some((col) => col.includes(code));
+    }
+    return (
+      nextPast.some((col) => col.includes(code)) ||
+      nextSemesters.some((col) => col.includes(code))
+    );
+  });
+
+  return clonePlan(normalized, {
+    currentPeriod: nextCurrentPeriod,
+    completed: nextCompleted,
+    past: nextPast,
+    semesters: nextSemesters,
+  });
 }
 
 export function changeIntendedCourse(
@@ -117,17 +490,35 @@ export function changeIntendedCourse(
     throw new Error(`Unknown pathway for ${course}/${version.id}`);
   }
 
-  return {
-    schema: plan.schema,
+  const semesters = cloneGrid(plan.semesters);
+  if (plan.past !== undefined && plan.course === "computacao" && course !== "computacao") {
+    const already = new Set([...plan.completed, ...plan.past.flat(), ...semesters.flat()]);
+    const missingRequired = Object.entries(pathway.subjects)
+      .filter(
+        ([code, subject]) =>
+          subject.period !== null && subject.period >= 4 && !already.has(code),
+      )
+      .sort(
+        ([codeA, entryA], [codeB, entryB]) =>
+          (entryA.period as number) - (entryB.period as number) || codeA.localeCompare(codeB),
+      );
+
+    for (const [code, subject] of missingRequired) {
+      const semIndex = Math.max(0, (subject.period as number) - plan.currentPeriod);
+      while (semesters.length <= semIndex) {
+        semesters.push([]);
+      }
+      semesters[semIndex].push(code);
+    }
+  }
+
+  return clonePlan(plan, {
     course: targetCourse.id,
     version: version.id,
     pathway: pathway.id,
     entry: plan.entry,
-    profiles: [...plan.profiles],
-    currentPeriod: plan.currentPeriod,
-    completed: [...plan.completed],
-    semesters: plan.semesters.map((semester) => [...semester]),
-  };
+    semesters,
+  });
 }
 
 export function semesterLimit(catalog: Catalog, plan: Plan): number | null {
@@ -143,34 +534,29 @@ export function addSemester(catalog: Catalog, plan: Plan): Plan {
   if (limit !== null && plan.semesters.length >= limit) {
     return plan;
   }
-  return {
-    ...plan,
-    semesters: [...plan.semesters.map((s) => [...s]), []],
-  };
+  return clonePlan(plan, {
+    semesters: [...cloneGrid(plan.semesters), []],
+  });
 }
 
 export function removeLastSemester(plan: Plan): Plan {
   if (plan.semesters.length <= 1) {
     return plan;
   }
-  return {
-    ...plan,
-    semesters: plan.semesters.slice(0, -1).map((s) => [...s]),
-  };
+  return clonePlan(plan, {
+    semesters: cloneGrid(plan.semesters.slice(0, -1)),
+  });
 }
 
 export function addSubject(catalog: Catalog, plan: Plan, code: string, semester: number): Plan {
   assertSemesterIndex(plan, semester);
-  if (typeof code !== "string" || code.trim().length === 0) {
-    throw new Error("Invalid subject code");
-  }
+  assertSubjectCode(code);
 
   const isTopic = Object.hasOwn(catalog.subjects, code) && catalog.subjects[code].isTopic;
   if (isTopic) {
-    return {
-      ...plan,
+    return clonePlan(plan, {
       semesters: plan.semesters.map((s, i) => (i === semester ? [...s, code] : [...s])),
-    };
+    });
   }
 
   const alreadyOnlyHere =
@@ -184,14 +570,13 @@ export function addSubject(catalog: Catalog, plan: Plan, code: string, semester:
     return plan;
   }
 
-  return {
-    ...plan,
+  return clonePlan(plan, {
     completed: plan.completed.filter((c) => c !== code),
     semesters: plan.semesters.map((s, i) => {
       const without = s.filter((c) => c !== code);
       return i === semester ? [...without, code] : without;
     }),
-  };
+  });
 }
 
 export function removeSubject(plan: Plan, code: string, semester: number): Plan {
@@ -200,33 +585,29 @@ export function removeSubject(plan: Plan, code: string, semester: number): Plan 
   if (index === -1) {
     return plan;
   }
-  return {
-    ...plan,
+  return clonePlan(plan, {
     semesters: plan.semesters.map((s, i) =>
       i === semester ? [...s.slice(0, index), ...s.slice(index + 1)] : [...s],
     ),
-  };
+  });
 }
 
 export function toggleCompleted(plan: Plan, code: string): Plan {
-  if (typeof code !== "string" || code.trim().length === 0) {
-    throw new Error("Invalid subject code");
-  }
+  assertSubjectCode(code);
   if (plan.completed.includes(code)) {
-    return {
-      ...plan,
+    return clonePlan(plan, {
       completed: plan.completed.filter((c) => c !== code),
-    };
+    });
   }
-  return {
-    ...plan,
+  return clonePlan(plan, {
     completed: [...plan.completed, code],
     semesters: plan.semesters.map((s) => s.filter((c) => c !== code)),
-  };
+  });
 }
 
 export function checkPlan(catalog: Catalog, plan: Plan): Issue[] {
   const pathway = findPathway(catalog, plan.course, plan.version, plan.pathway);
+  const completedSet = new Set(plan.completed);
   const done = new Set(plan.completed);
   const issues: Issue[] = [];
 
@@ -239,6 +620,10 @@ export function checkPlan(catalog: Catalog, plan: Plan): Issue[] {
         continue;
       }
       checked.add(code);
+
+      if (completedSet.has(code)) {
+        continue;
+      }
 
       if (!Object.hasOwn(catalog.subjects, code)) {
         issues.push({ code, semester, kind: "unknown_subject", missing: [] });
@@ -287,12 +672,22 @@ export function semesterHours(
 
 export function studentAt(plan: Plan, semester: number): Student {
   assertSemesterIndex(plan, semester);
+  const completedSet = new Set(plan.completed);
+  const priorPlanned = plan.semesters
+    .slice(0, semester)
+    .flat()
+    .filter((code) => !completedSet.has(code));
+  const planned = plan.semesters
+    .slice(semester)
+    .flat()
+    .filter((code) => !completedSet.has(code));
+
   return {
     course: plan.course,
     version: plan.version,
     pathway: plan.pathway,
     profiles: [...plan.profiles],
-    completed: [...plan.completed, ...plan.semesters.slice(0, semester).flat()],
-    planned: plan.semesters.slice(semester).flat(),
+    completed: [...plan.completed, ...priorPlanned],
+    planned,
   };
 }
