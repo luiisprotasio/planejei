@@ -54,6 +54,15 @@ describe("AddSheet", () => {
     expect(dialog).toContain("Falta cursar Estruturas de Dados antes.");
   });
 
+  it("shows first the themes that score more in the chosen areas", () => {
+    const { plan, pathway } = realPlan("bcc", 9, ["theory"]);
+    open(plan.past!.length, plan, real, pathway);
+    const card = screen.getByRole("button", { name: "Adicionar Tópicos em Ciência da Computação" }).closest("li")!;
+    expect(card.textContent).toContain(
+      "Estes são 3 deles: Fundamentos da Teoria da Computação, Menores em Grafos e Computação Quântica.",
+    );
+  });
+
   it("searches without accents and by code", () => {
     open(2);
     type("topicos");
