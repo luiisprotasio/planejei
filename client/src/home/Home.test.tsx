@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { App } from "../App.tsx";
@@ -55,6 +55,27 @@ describe("facade", () => {
     expect(windowOf("Química Geral E")).toBeTruthy();
     expect(facade().getAllByRole("button", { pressed: true })).toEqual([windowOf("Estrutura de Dados")]);
     expect(screen.getByText(/^Obrigatórias de Engenharia de Computação, currículo 2025/)).toBeTruthy();
+  });
+
+  test("shows the whole window that the keyboard reaches, without an animation", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(<App />);
+    act(() => windowOf("Algoritmos I").focus());
+    expect(scrollIntoView.mock.contexts).toEqual([windowOf("Algoritmos I")]);
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "instant", block: "nearest", inline: "nearest" });
+  });
+
+  test("does not move a window under the mouse", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(<App />);
+    const target = windowOf("Algoritmos I");
+    // jsdom treats every focus as a keyboard focus.
+    vi.spyOn(target, "matches").mockReturnValue(false);
+    act(() => target.focus());
+    expect(document.activeElement).toBe(target);
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
   test("groups the windows by semester", () => {

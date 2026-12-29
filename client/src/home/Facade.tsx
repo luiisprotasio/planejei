@@ -1,10 +1,16 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FocusEvent } from "react";
 import type { Catalog, Pathway } from "../../../shared/types.ts";
 import { edgePoints, facadeLayout, nameOf, relations, SEMESTERS, WIDTH } from "./facade.ts";
 
 const FIRST_PICK = "DCC221"; // Estrutura de Dados: in the five courses, with subjects before and after.
 
 const list = new Intl.ListFormat("pt-BR");
+
+/** Browsers leave a window cut when a small part of it already shows. With the mouse, moving it could lose the click. */
+function showWhole({ currentTarget }: FocusEvent<HTMLElement>) {
+  if (!currentTarget.matches(":focus-visible")) return;
+  currentTarget.scrollIntoView({ behavior: "instant", block: "nearest", inline: "nearest" });
+}
 
 export function Facade({ catalog, pathway }: { catalog: Catalog; pathway: Pathway }) {
   const [picked, setPicked] = useState(FIRST_PICK);
@@ -56,6 +62,7 @@ export function Facade({ catalog, pathway }: { catalog: Catalog; pathway: Pathwa
                       className="facade-window"
                       data-state={state(cell.code)}
                       aria-pressed={cell === chosen}
+                      onFocus={showWhole}
                       onClick={() => setPicked(cell.code)}
                     >
                       <span className="facade-code">{cell.code}</span> <span>{cell.name}</span>

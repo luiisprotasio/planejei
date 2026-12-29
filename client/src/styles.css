@@ -319,6 +319,7 @@ button {
   gap: 2px;
   min-width: 0;
   margin: 6px 0;
+  scroll-margin: 8px; /* room for the focus outline */
   padding: 4px 9px;
   border: 2.5px solid var(--surface);
   border-radius: 6px;
