@@ -418,6 +418,13 @@ export function movePeriod(catalog: Catalog, plan: Plan, from: number, to: numbe
 
   const past = normalized.past!;
   const current = past.length;
+  const total = past.length + normalized.semesters.length;
+  const createsPeriod = from === current && to < current && normalized.semesters.length === 1;
+  const version = findVersion(catalog, normalized.course, normalized.version);
+  if (createsPeriod && version && version.maxSemesters !== null && total >= version.maxSemesters) {
+    return plan;
+  }
+
   const columns = [...cloneGrid(past), ...cloneGrid(normalized.semesters)];
   const [moved] = columns.splice(from, 1);
   columns.splice(to, 0, moved);

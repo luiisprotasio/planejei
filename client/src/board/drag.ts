@@ -13,15 +13,25 @@ function suppressClickAfterEscape(onRelease: () => void) {
   window.addEventListener("pointercancel", finish);
 }
 
-function scrollEdge(scroller: HTMLElement, x: number) {
+/** Captures the real scroll limit before any dragged translate can inflate scrollWidth. */
+function measureMaxScroll(scroller: HTMLElement) {
+  if (scroller.scrollWidth === 0 && scroller.clientWidth === 0) return Infinity;
+  return Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+}
+
+function scrollEdge(scroller: HTMLElement, x: number, maxScroll: number) {
   const box = scroller.getBoundingClientRect();
   if (box.width <= 0) return false;
   if (x > box.right - EDGE) {
-    scroller.scrollLeft += STEP;
+    const next = Math.min(maxScroll, scroller.scrollLeft + STEP);
+    if (next === scroller.scrollLeft) return false;
+    scroller.scrollLeft = next;
     return true;
   }
   if (x < box.left + EDGE) {
-    scroller.scrollLeft -= STEP;
+    const next = Math.max(0, scroller.scrollLeft - STEP);
+    if (next === scroller.scrollLeft) return false;
+    scroller.scrollLeft = next;
     return true;
   }
   return false;
@@ -39,6 +49,7 @@ export function startDrag(
 ) {
   if (start.pointerType !== "mouse" || start.button !== 0) return;
   const scrolled = scroller.scrollLeft;
+  const maxScroll = measureMaxScroll(scroller);
   let moving = false;
   let over: HTMLElement | null = null;
   let lastX = start.clientX;
@@ -56,7 +67,7 @@ export function startDrag(
   function tick() {
     frame = 0;
     if (!moving) return;
-    if (scrollEdge(scroller, lastX)) place();
+    if (scrollEdge(scroller, lastX, maxScroll)) place();
     frame = requestAnimationFrame(tick);
   }
 
@@ -72,7 +83,7 @@ export function startDrag(
       if (typeof requestAnimationFrame === "function") frame = requestAnimationFrame(tick);
     }
     event.preventDefault();
-    scrollEdge(scroller, lastX);
+    scrollEdge(scroller, lastX, maxScroll);
     place();
   }
 
@@ -108,6 +119,7 @@ export function startDrag(
 /**
  * Drags an entire period column by its handle, with both mouse and touch.
  * Sibling columns slide aside to open space at the target slot while dragging.
+ * Dropping outside the board cancels the drag.
  */
 export function startColumnDrag(
   start: PointerEvent,
@@ -122,26 +134,42 @@ export function startColumnDrag(
   if (cols.length <= 1) return;
 
   const scrolled = scroller.scrollLeft;
+  const maxScroll = measureMaxScroll(scroller);
   const centers = cols.map((el) => el.offsetLeft + el.offsetWidth / 2);
   const stride = cols.length > 1 ? cols[1]!.offsetLeft - cols[0]!.offsetLeft : columnEl.offsetWidth;
   const startCenter = centers[from]!;
 
   let moving = false;
+  let inside = true;
   let target = from;
   let lastX = start.clientX;
   let lastY = start.clientY;
   let frame = 0;
 
+  function isInsideBoard() {
+    const box = scroller.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return true;
+    return lastX >= box.left && lastX <= box.right && lastY >= box.top && lastY <= box.bottom;
+  }
+
   function place() {
     const dx = lastX - start.clientX + scroller.scrollLeft - scrolled;
     columnEl.style.translate = `${dx}px 0px`;
+
+    inside = isInsideBoard();
+    if (!inside) {
+      target = from;
+      for (let i = 0; i < cols.length; i++) {
+        if (i !== from) cols[i]!.style.translate = "";
+      }
+      return;
+    }
 
     const center = startCenter + dx;
     let next = 0;
     for (let i = 0; i < centers.length; i++) {
       if (center > centers[i]!) next = i;
     }
-    // Refine around current slot using midpoints so crossing halfway shifts smoothly.
     if (next < centers.length - 1 && center > (centers[next]! + centers[next + 1]!) / 2) {
       next += 1;
     }
@@ -162,7 +190,7 @@ export function startColumnDrag(
   function tick() {
     frame = 0;
     if (!moving) return;
-    if (scrollEdge(scroller, lastX)) place();
+    if (isInsideBoard() && scrollEdge(scroller, lastX, maxScroll)) place();
     frame = requestAnimationFrame(tick);
   }
 
@@ -180,7 +208,7 @@ export function startColumnDrag(
       if (typeof requestAnimationFrame === "function") frame = requestAnimationFrame(tick);
     }
     event.preventDefault();
-    scrollEdge(scroller, lastX);
+    if (isInsideBoard()) scrollEdge(scroller, lastX, maxScroll);
     place();
   }
 
@@ -198,7 +226,7 @@ export function startColumnDrag(
     for (const col of cols) col.style.translate = "";
     events.dragged();
     if (cancelledByKey) suppressClickAfterEscape(events.dragged);
-    if (drop && target !== from) events.drop(target);
+    if (drop && inside && target !== from) events.drop(target);
   }
 
   const up = (event: PointerEvent) => {

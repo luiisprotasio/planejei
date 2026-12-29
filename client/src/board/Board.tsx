@@ -288,6 +288,12 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     if (from === to) return;
     setMoveMenu(null);
     const next = movePeriod(catalog, plan, from, to);
+    if (next === plan) {
+      if (version.maxSemesters !== null && columns.length >= version.maxSemesters) {
+        say(`O máximo de ${courseName} é de ${version.maxSemesters} períodos. Não dá para acrescentar outro.`);
+      }
+      return;
+    }
     change(next, movePeriodMessage(plan, next, from, to), { column: from, handle: true });
     focusOn(handleOf(to) ?? addButton(to));
   }
