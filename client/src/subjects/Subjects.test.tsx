@@ -210,7 +210,7 @@ test("suggests removing the filter only when one is on", () => {
   search("zzz");
   expect(screen.getByText("Tente parte do nome ou o código.")).toBeTruthy();
   fireEvent.click(screen.getByRole("radio", { name: "Obrigatórias" }));
-  expect(screen.getByText("Tente o filtro Todas.")).toBeTruthy();
+  expect(screen.getByText("Tente o filtro Todas em Mais opções.")).toBeTruthy();
 });
 
 describe("detail", () => {
@@ -259,8 +259,167 @@ describe("detail", () => {
 
 test("shows the published catalog", () => {
   render(<Subjects />);
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Matérias");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Consulta");
   expect(names().length).toBeGreaterThan(100);
+});
+
+describe("sector", () => {
+  const catalog = structuredClone(fixture);
+  catalog.courses[0]!.versions[1]!.pathways[0]!.subjects = {
+    DCC001: entry(1, []),
+    DCC002: entry(2, ["DCC001"]),
+    MAT001: entry(1, []),
+    MAT002: entry(2, []),
+    MAT003: entry(null, []),
+    EEE001: entry(null, []),
+    SEMCODIGO: entry(null, []),
+  };
+  catalog.courses[1]!.versions[0]!.pathways[0]!.subjects = { MAT001: entry(1, []) };
+  catalog.subjects.MAT002 = subject("MAT002", "Álgebra Linear", { hours: null });
+  catalog.subjects.MAT003 = subject("MAT003", "Cálculo Numérico");
+  catalog.subjects.EEE001 = subject("EEE001", "Circuitos");
+  catalog.subjects.SEMCODIGO = subject("SEMCODIGO", "Atividade livre");
+
+  const field = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Setor" });
+  const options = () => [...field().options].map((option) => option.textContent);
+  const filter = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
+  const status = () => screen.getByRole("status").textContent;
+
+  test("offers the sectors of the pathway, DCC first and then the largest, with a name only when confirmed", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    expect(field().value).toBe("");
+    expect(options()).toEqual([
+      "Todos",
+      "DCC · Ciência da Computação (2)",
+      "MAT · Matemática (3)",
+      "EEE (1)",
+      "Outros (1)",
+    ]);
+  });
+
+  test("works together with the search without accents and with the kind, and keeps its count", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    choose("Setor", "MAT");
+    expect(names()).toEqual(["Cálculo I", "Álgebra Linear", "Cálculo Numérico"]);
+    search("calculo");
+    expect(names()).toEqual(["Cálculo I", "Cálculo Numérico"]);
+    filter("Obrigatórias");
+    expect(names()).toEqual(["Cálculo I"]);
+    expect(status()).toBe("1 matéria");
+    expect(options()).toContain("MAT · Matemática (3)");
+  });
+
+  test("puts a code outside the format in Outros", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    choose("Setor", "Outros");
+    expect(names()).toEqual(["Atividade livre"]);
+  });
+
+  test("goes back to Todos when the new course does not have it, and keeps the search", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    choose("Setor", "DCC");
+    search("a");
+    choose("Curso", "si");
+    expect(field().value).toBe("");
+    expect(names()).toEqual(["Cálculo I"]);
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("a");
+    choose("Curso", "cc");
+    expect(field().value).toBe("");
+  });
+
+  test("stays when the new course has it", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    choose("Setor", "MAT");
+    choose("Curso", "si");
+    expect(field().value).toBe("MAT");
+  });
+
+  test.each([
+    ["EEE", "Obrigatórias", "", "O setor EEE não tem obrigatórias neste percurso.", "Tente o setor Todos ou o filtro Todas em Mais opções."],
+    ["DCC", "Todas", "zzz", "Nenhuma matéria encontrada.", "Tente o setor Todos."],
+    ["DCC", "Obrigatórias", "zzz", "Nenhuma matéria encontrada.", "Tente o setor Todos ou o filtro Todas em Mais opções."],
+  ])("says what to change when the list of %s, %s and %j is empty", (sector, kind, query, message, hint) => {
+    render(<SubjectBrowser catalog={catalog} />);
+    choose("Setor", sector);
+    filter(kind);
+    search(query);
+    expect(status()).toBe(message);
+    expect(screen.getByText(hint)).toBeTruthy();
+  });
+
+  test("shows code, hours and period or group on each row", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    const row = (name: string) =>
+      screen.getByText(name, { selector: ".subjects-name" }).nextElementSibling!.textContent;
+    expect(row("Cálculo I")).toBe("MAT001 · 60 h · 1º período");
+    expect(row("Álgebra Linear")).toBe("MAT002 · carga não publicada · 2º período");
+    expect(row("Cálculo Numérico")).toBe("MAT003 · 60 h · Optativas");
+  });
+
+  test("writes out a long sector name under the field", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    expect(document.querySelector(".subjects-full-sector")).toBeNull();
+    choose("Setor", "DCC");
+    expect(document.querySelector(".subjects-full-sector")!.textContent).toBe("DCC · Ciência da Computação (2)");
+  });
+});
+
+describe("more options", () => {
+  const summary = () => screen.getByText("Mais opções").closest("summary")!;
+  const catalog = structuredClone(fixture);
+  catalog.courses[0]!.versions[1]!.pathways.push({ id: "02", name: "NÚCLEO GERAL", groups, subjects: {} });
+
+  const pick = (name: string) => fireEvent.click(screen.getByRole("radio", { name, hidden: true }));
+
+  test("tells in the closed summary that the list is filtered by kind", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    pick("Obrigatórias");
+    expect(summary().closest("details")!.open).toBe(false);
+    expect(summary().textContent).toBe("Mais opçõesMostrar: Obrigatórias");
+    pick("Optativas e outras");
+    expect(summary().textContent).toBe("Mais opçõesMostrar: Optativas e outras");
+    choose("Percurso", "02");
+    expect(summary().textContent).toBe("Mais opçõesCurrículo 2024 · Núcleo Geral · Mostrar: Optativas e outras");
+    pick("Todas");
+    expect(summary().textContent).toBe("Mais opçõesCurrículo 2024 · Núcleo Geral");
+  });
+
+  test("holds curriculum and pathway, closed, with the current ones chosen", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    const more = summary().closest("details")!;
+    expect(more.open).toBe(false);
+    for (const [name, value] of [["Currículo", "2024"], ["Percurso", "01"]] as const) {
+      const select = screen.getByRole<HTMLSelectElement>("combobox", { name, hidden: true });
+      expect(more.contains(select)).toBe(true);
+      expect(select.value).toBe(value);
+    }
+    for (const name of ["Curso", "Setor"]) {
+      expect(more.contains(screen.getByRole("combobox", { name }))).toBe(false);
+    }
+    expect(more.contains(screen.getByRole("searchbox"))).toBe(false);
+    expect(more.contains(screen.getByRole("group", { name: "Mostrar", hidden: true }))).toBe(true);
+    expect(summary().textContent).toBe("Mais opções");
+  });
+
+  test("tells in the summary a choice that is not the first one", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    choose("Percurso", "02");
+    expect(summary().textContent).toBe("Mais opçõesCurrículo 2024 · Núcleo Geral");
+    choose("Currículo", "2019");
+    expect(summary().textContent).toBe("Mais opçõesCurrículo 2019 · Percurso 2019");
+    choose("Currículo", "2024");
+    expect(summary().textContent).toBe("Mais opções");
+  });
+
+  test("lets a long name in the summary break after a slash, not in the middle of a word", () => {
+    const slashed = structuredClone(catalog);
+    slashed.courses[0]!.versions[1]!.pathways[1]!.name = "AVANÇADO/NÚCLEO/GERAL";
+    render(<SubjectBrowser catalog={slashed} />);
+    choose("Percurso", "02");
+    const meta = summary().querySelector(".subjects-meta")!;
+    expect(meta.querySelectorAll("wbr")).toHaveLength(2);
+    expect(meta.textContent).toBe("Currículo 2024 · Avançado/Núcleo/Geral");
+  });
 });
 
 describe("motion", () => {
@@ -293,6 +452,13 @@ describe("motion", () => {
     choose("Curso", "si");
     expect(calls.at(-1)!.target).toBe(list());
     expect(calls).toHaveLength(3);
+  });
+
+  test("another sector fades the new list in", () => {
+    render(<SubjectBrowser catalog={fixture} />);
+    choose("Setor", "DCC");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.target).toBe(list());
   });
 
   test("reads a duration that the build wrote in seconds", () => {

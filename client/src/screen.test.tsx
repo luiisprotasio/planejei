@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { StrictMode, useRef } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { App } from "./App.tsx";
 import { useScreen } from "./screen.ts";
 import { fakeAnimations, preferReducedMotion, removeFakeAnimations, type Call } from "./subjects/motionFake.ts";
@@ -74,12 +74,12 @@ test("fast changes end in the last one, without starting the time again", () => 
   render(<App />);
   goTo("#/plano");
   wait(150);
-  goTo("#/materias");
+  goTo("#/consulta");
   wait(70);
-  expect(heading()).toBe("Matérias");
-  expect(document.title).toBe("Matérias | Planejei");
+  expect(heading()).toBe("Consulta");
+  expect(document.title).toBe("Consulta | Planejei");
   wait(2000);
-  expect(heading()).toBe("Matérias");
+  expect(heading()).toBe("Consulta");
 });
 
 test("going back before the old screen leaves keeps it, with the focus and the scroll of a change", () => {
@@ -152,4 +152,74 @@ test("any box with steps can use it, even when the steps keep the same elements"
   // The same h1 went out, so it has to be let go to be seen again.
   expect(leaving!.target).toBe(screen.getByRole("heading"));
   expect(leaving!.animation.cancel).toHaveBeenCalled();
+});
+
+describe("what stays between some steps", () => {
+  const order = ["one", "two", "three", "end"] as const;
+  type Step = (typeof order)[number];
+
+  function Steps({ step }: { step: Step }) {
+    const box = useRef<HTMLElement>(null);
+    const shown = useScreen(box, step, order, () => {});
+    return (
+      <section ref={box}>
+        {shown !== "end" && <hr data-stays="one two three" />}
+        <h1>{shown}</h1>
+      </section>
+    );
+  }
+
+  const moved = () => calls.map(({ target }) => target.tagName);
+  function start(step: Step) {
+    const { rerender } = render(<Steps step={step} />);
+    return (next: Step) => {
+      calls.length = 0;
+      rerender(<Steps step={next} />);
+    };
+  }
+
+  test("does not move there and back, and is the same element", () => {
+    const go = start("one");
+    const element = screen.getByRole("separator");
+    for (const next of ["two", "three", "two", "one"] as const) {
+      go(next);
+      wait(220);
+      expect(heading()).toBe(next);
+      expect(moved()).toEqual(["H1", "H1"]);
+      expect(screen.getByRole("separator")).toBe(element);
+    }
+  });
+
+  test("leaves with the rest to where it is not, and enters with the rest on the way back", () => {
+    const go = start("three");
+    go("end");
+    expect(moved()).toEqual(["HR", "H1"]);
+    wait(220);
+    expect(screen.queryByRole("separator")).toBeNull();
+    go("three");
+    wait(220);
+    expect(moved()).toEqual(["H1", "HR", "H1"]);
+  });
+
+  test("another choice in the middle still makes it leave, in the time that is left", () => {
+    const go = start("two");
+    go("three");
+    wait(150);
+    expect(moved()).toEqual(["H1"]);
+    go("end");
+    expect(moved()).toEqual(["HR"]);
+    expect(calls[0]!.options.duration).toBeCloseTo(70);
+    wait(70);
+    expect(heading()).toBe("end");
+  });
+
+  test("enters again when it was already leaving", () => {
+    const go = start("three");
+    go("end");
+    wait(100);
+    go("two");
+    wait(120);
+    expect(heading()).toBe("two");
+    expect(moved()).toEqual(["HR", "H1"]);
+  });
 });

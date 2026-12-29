@@ -25,16 +25,12 @@
 .start-progress .start-progress-done {
   stroke: var(--text);
   stroke-dasharray: 1;
-  transition: stroke-dashoffset var(--screen) var(--ease-intro);
 }
 
 .start-progress circle {
   fill: var(--bg);
   stroke: var(--line);
   stroke-width: 3;
-  transition:
-    fill var(--base) var(--ease-out),
-    stroke var(--base) var(--ease-out);
 }
 
 .start-progress circle[data-on] {
@@ -45,6 +41,28 @@
 .start-progress circle[data-on]:last-child {
   fill: var(--brand);
   stroke: var(--brand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .start-progress .start-progress-done {
+    transition: stroke-dashoffset var(--screen) var(--ease-intro);
+  }
+
+  .start-progress circle {
+    transition:
+      fill var(--base) var(--ease-out),
+      stroke var(--base) var(--ease-out);
+  }
+
+  /* The line touches the edge of the node here, and the rest of its way is under it. Going back there is no wait. */
+  .start-progress circle[data-on] {
+    transition-delay: calc(var(--screen) * 0.8);
+  }
+}
+
+/* A question with a scrollbar and another without it would move the graph sideways. */
+:root:has(.start-progress) {
+  scrollbar-gutter: stable;
 }
 
 .start-title {
