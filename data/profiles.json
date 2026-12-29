@@ -1,82 +1,30 @@
 [
   {
     "id": "software",
-    "name": "Engenharia de Software",
-    "weights": {
-      "software": 3,
-      "hci": 2,
-      "systems_networks": 2,
-      "security": 1,
-      "management": 1,
-      "data_ai": 1,
-      "graphics_games": 1
-    }
+    "name": "Engenharia de Software"
   },
   {
     "id": "data-ai",
-    "name": "Dados e IA",
-    "weights": {
-      "data_ai": 3,
-      "statistics": 2,
-      "optimization": 2,
-      "algebra_analysis": 1,
-      "software": 1,
-      "graphics_games": 1
-    }
+    "name": "Dados e IA"
   },
   {
     "id": "systems",
-    "name": "Sistemas, Redes e Segurança",
-    "weights": {
-      "systems_networks": 3,
-      "security": 3,
-      "hardware": 2,
-      "software": 1,
-      "theory": 1
-    }
+    "name": "Sistemas, Redes e Segurança"
   },
   {
     "id": "theory",
-    "name": "Pesquisa e Teoria da Computação",
-    "weights": {
-      "theory": 3,
-      "optimization": 2,
-      "algebra_analysis": 2,
-      "data_ai": 1,
-      "security": 1
-    }
+    "name": "Pesquisa e Teoria da Computação"
   },
   {
     "id": "math",
-    "name": "Matemática",
-    "weights": {
-      "algebra_analysis": 3,
-      "statistics": 2,
-      "optimization": 2,
-      "theory": 2,
-      "physics": 1,
-      "data_ai": 1
-    }
+    "name": "Matemática"
   },
   {
     "id": "product",
-    "name": "Produto, Gestão e Empreendedorismo",
-    "weights": {
-      "management": 3,
-      "hci": 2,
-      "information_science": 2,
-      "software": 1,
-      "data_ai": 1
-    }
+    "name": "Produto, Gestão e Empreendedorismo"
   },
   {
     "id": "hardware",
-    "name": "Hardware e Embarcados",
-    "weights": {
-      "hardware": 3,
-      "systems_networks": 2,
-      "physics": 2,
-      "software": 1
-    }
+    "name": "Hardware e Embarcados"
   }
 ]

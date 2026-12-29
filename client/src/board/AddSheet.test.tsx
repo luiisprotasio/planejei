@@ -4,7 +4,7 @@ import { createPlan, studentAt, withPast } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Pathway, Plan } from "../../../shared/types.ts";
 import { catalog as real, profiles } from "../data.ts";
-import { areas } from "../plan/suggestionsData.ts";
+import { fit } from "../plan/suggestionsData.ts";
 import { AddSheet } from "./AddSheet.tsx";
 import { board, fake, fakePathway, fakePlan } from "./sheetsFake.tsx";
 
@@ -150,14 +150,14 @@ describe("AddSheet", () => {
     open(4, plan, real, pathway);
     const suggested = screen.getByRole("region", { name: "Das suas áreas" });
     expect(within(suggested).getAllByRole("button").length).toBeGreaterThan(0);
-    expect(suggested.textContent).toMatch(/Combina com|Afinidade baixa com/);
+    expect(suggested.textContent).toMatch(/Nota \d+ em /);
     expect(sections()).toContain("Outras optativas");
     expect(screen.getByRole("dialog").textContent).toContain("Sugestões em revisão");
   });
 
   it("has the review notice only while a suggestion is on the screen", () => {
     const { plan, pathway } = realPlan("bcd", 1, ["data-ai"]);
-    const { blocked } = recommend(real, areas, profiles, { ...studentAt(plan, 0), profiles: plan.profiles });
+    const { blocked } = recommend(real, fit, profiles, { ...studentAt(plan, 0), profiles: plan.profiles });
     open(0, plan, real, pathway);
     const notice = () => screen.queryByText(/Sugestões em revisão/);
     type("zzzz");

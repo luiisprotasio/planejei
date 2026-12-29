@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { recommend } from "./recommend.ts";
-import type { Areas, Catalog, Profile } from "./types.ts";
+import type { Catalog, Fit, Profile } from "./types.ts";
 
 const MINIMUM_OPTIONS = 5;
 
@@ -20,7 +20,7 @@ function readJson<T>(relativePath: string): T {
 }
 
 const catalog = readJson<Catalog>("../data/catalog.json");
-const areas = readJson<Areas>("../data/areas.json");
+const fit = readJson<Fit>("../data/fit.json");
 const profiles = readJson<Profile[]>("../data/profiles.json");
 
 function measureCoverage(selections: string[][]): Coverage[] {
@@ -32,7 +32,7 @@ function measureCoverage(selections: string[][]): Coverage[] {
       .flatMap((version) =>
         version.pathways.flatMap((pathway) =>
           selections.map((selected) => {
-            const result = recommend(catalog, areas, profiles, {
+            const result = recommend(catalog, fit, profiles, {
               course: course.id,
               version: version.id,
               pathway: pathway.id,
@@ -104,7 +104,7 @@ test("computing core has no electives and stays outside elective coverage", () =
     for (const pathway of version.pathways) {
       const electives = Object.values(pathway.subjects).filter((entry) => entry.period === null);
       assert.deepEqual(electives, []);
-      const result = recommend(catalog, areas, profiles, {
+      const result = recommend(catalog, fit, profiles, {
         course: core.id,
         version: version.id,
         pathway: pathway.id,
