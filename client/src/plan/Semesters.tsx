@@ -3,14 +3,14 @@ import { flushSync } from "react-dom";
 import {
   addSemester,
   addSubject,
-  checkPlan,
   removeLastSemester,
   removeSubject,
   semesterHours,
   semesterLimit,
 } from "../../../shared/plan.ts";
-import type { Catalog, Issue, Pathway, Plan } from "../../../shared/types.ts";
+import type { Catalog, Pathway, Plan } from "../../../shared/types.ts";
 import { nameOf } from "../home/facade.ts";
+import { issueText, planIssues, type PlanIssue } from "./issues.ts";
 import { count, hoursText, periodName } from "./labels.ts";
 import { UnknownLimit } from "./Notice.tsx";
 import { SubjectPicker } from "./SubjectPicker.tsx";
@@ -21,19 +21,13 @@ type Props = {
   catalog: Catalog;
   pathway: Pathway;
   plan: Plan;
+  /** Longer than the course allows, which only a change of course can cause. */
+  overLimit: boolean;
   /** Must update the screen before it returns: the focus moves right after. */
   onChange(next: Plan, message: string): void;
 };
 
-const names = new Intl.ListFormat("pt-BR");
-
-function issueText(catalog: Catalog, { kind, missing }: Issue) {
-  if (kind === "unknown_subject") return "Matéria fora do catálogo atual.";
-  if (kind === "unknown_prerequisite") return "Pré-requisito não publicado; confira com o colegiado.";
-  return `Falta cursar ${names.format(missing.map((code) => nameOf(catalog, code)))} antes.`;
-}
-
-export function Semesters({ catalog, pathway, plan, onChange }: Props) {
+export function Semesters({ catalog, pathway, plan, overLimit, onChange }: Props) {
   const list = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -42,7 +36,7 @@ export function Semesters({ catalog, pathway, plan, onChange }: Props) {
   // What the dialog asks about. It does not follow the plan, which changes while the dialog fades out.
   const [asked, setAsked] = useState({ name: "", count: 0 });
 
-  const issues = checkPlan(catalog, plan);
+  const issues = planIssues(catalog, pathway, plan);
   const limit = semesterLimit(catalog, plan);
   const full = limit !== null && plan.semesters.length >= limit;
   const last = plan.semesters.length - 1;
@@ -186,7 +180,8 @@ export function Semesters({ catalog, pathway, plan, onChange }: Props) {
       </div>
 
       {limit === null && <UnknownLimit />}
-      {full && <p className="semesters-limit">Este é o máximo de semestres do curso.</p>}
+      {overLimit && <p className="semesters-limit">O plano passa do máximo de semestres do curso.</p>}
+      {full && !overLimit && <p className="semesters-limit">Este é o máximo de semestres do curso.</p>}
       <div ref={actions} className="semesters-actions">
         {!full && (
           <button type="button" className="primary" onClick={add}>
@@ -227,7 +222,7 @@ type SubjectProps = {
   plan: Plan;
   code: string;
   semester: number;
-  issue: Issue | undefined;
+  issue: PlanIssue | undefined;
   onMove(to: number): void;
   onRemove(): void;
 };
@@ -245,7 +240,7 @@ function SemesterSubject({ catalog, plan, code, semester, issue, onMove, onRemov
           {code} · {unknown > 0 ? "carga não publicada" : `${known} h`}
         </span>
       )}
-      {issue && <Warning>{issueText(catalog, issue)}</Warning>}
+      {issue && <Warning>{issueText(catalog, plan, issue)}</Warning>}
       <span className="subject-controls">
         <select
           aria-label={`Semestre de ${name}`}

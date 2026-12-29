@@ -5,6 +5,7 @@ import lockedLight from "../../../brand/mascote/no-pre-requisito-light.svg";
 import { checkPlan } from "../../../shared/plan.ts";
 import type { Catalog, Pathway, Plan } from "../../../shared/types.ts";
 import type { Theme } from "../theme.ts";
+import { CORE } from "./core.ts";
 import { distribution } from "./distribution.ts";
 import { Notice } from "./Notice.tsx";
 
@@ -35,6 +36,17 @@ export function PlanStatus({ catalog, pathway, plan, theme }: Props) {
         Todas as obrigatórias estão no plano, mas não consigo confirmar a carga de optativas com os dados que tenho.
         Confira com o colegiado.
       </Notice>
+    );
+  }
+
+  if (plan.course === CORE) {
+    return (
+      <div className="plan-status">
+        <div>
+          <p className="plan-status-title">O tronco comum está completo.</p>
+          <p>O curso continua. Escolha um curso pretendido para simular os próximos semestres.</p>
+        </div>
+      </div>
     );
   }
 

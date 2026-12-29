@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import sceneDark from "../../../brand/mascote/no-comeco-dark.svg";
 import sceneLight from "../../../brand/mascote/no-comeco-light.svg";
-import { addSubject, checkPlan, semesterLimit } from "../../../shared/plan.ts";
-import type { Catalog, Issue, Plan, Profile } from "../../../shared/types.ts";
+import { addSubject, changeIntendedCourse, semesterLimit } from "../../../shared/plan.ts";
+import type { Catalog, Plan, Profile } from "../../../shared/types.ts";
 import type { Draft } from "../data.ts";
 import { nameOf, readableName } from "../home/facade.ts";
 import type { Theme } from "../theme.ts";
 import { Completed } from "./Completed.tsx";
+import { CORE, startedInCore, type Intended } from "./core.ts";
+import { IntendedCourse, IntendedCourseInvite, intendedName } from "./IntendedCourse.tsx";
+import { planIssues, type PlanIssue } from "./issues.ts";
 import { count, periodName } from "./labels.ts";
 import { Notice } from "./Notice.tsx";
 import { PlanStatus } from "./PlanStatus.tsx";
@@ -73,9 +76,8 @@ type CurrentPlanProps = {
 
 function CurrentPlan({ catalog, profiles, theme, plan, onPlanChange }: CurrentPlanProps) {
   const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
-  const course = catalog.courses.find(({ id }) => id === plan.course);
-  const version = course?.versions.find(({ id }) => id === plan.version);
-  const pathway = version?.pathways.find(({ id }) => id === plan.pathway);
+  const intended = useRef<HTMLSelectElement>(null);
+  const { course, version, pathway } = find(catalog, plan);
   if (!course || !version || !pathway) {
     return (
       <Notice>O currículo deste plano não está mais no catálogo. Não apaguei nada: o plano continua guardado.</Notice>
@@ -85,6 +87,10 @@ function CurrentPlan({ catalog, profiles, theme, plan, onPlanChange }: CurrentPl
   const areas = profiles.filter(({ id }) => plan.profiles.includes(id)).map(({ name }) => name);
   const limit = semesterLimit(catalog, plan);
   const done = plan.completed.length;
+  const inCore = startedInCore(plan);
+  const overLimit = isOverLimit(catalog, plan);
+  // Who started in the core stays there: the intended course is in its own field.
+  const title = inCore ? (catalog.courses.find(({ id }) => id === CORE)?.name ?? course.name) : course.name;
 
   function change(next: Plan, text: string) {
     const warnings = newWarnings(catalog, plan, next);
@@ -96,9 +102,34 @@ function CurrentPlan({ catalog, profiles, theme, plan, onPlanChange }: CurrentPl
     });
   }
 
+  function changeCourse(id: Intended) {
+    const next = changeIntendedCourse(catalog, { ...plan, entry: CORE }, id);
+    const name = id === CORE ? "nenhum ainda" : intendedName(catalog, id);
+    const limitText = isOverLimit(catalog, next) ? " O plano passa do máximo de semestres do curso." : "";
+    change(next, `Curso pretendido: ${name}.${limitText}`);
+  }
+
   return (
     <>
-      <h2>{course.name}</h2>
+      <h2>{title}</h2>
+      {inCore && (
+        <div className="plan-intended">
+          <IntendedCourse
+            ref={intended}
+            id="plan-intended"
+            hint="Você pode trocar quando quiser. Nada sai do plano."
+            catalog={catalog}
+            value={plan.course}
+            onChange={changeCourse}
+          />
+        </div>
+      )}
+      {overLimit && (
+        <Notice>
+          O plano vai até o {periodName(plan, plan.semesters.length - 1)}, e o máximo de {course.name} é{" "}
+          {version.maxSemesters}. Não apaguei nada, mas não dá para acrescentar outro semestre.
+        </Notice>
+      )}
       <dl className="plan-summary">
         <div>
           <dt>Você está no</dt>
@@ -131,27 +162,45 @@ function CurrentPlan({ catalog, profiles, theme, plan, onPlanChange }: CurrentPl
       </p>
       <Completed catalog={catalog} pathway={pathway} plan={plan} onChange={change} />
       <PlanStatus catalog={catalog} pathway={pathway} plan={plan} theme={theme} />
-      <Semesters catalog={catalog} pathway={pathway} plan={plan} onChange={change} />
-      {/* The suggestions (#12) go here, right after the semesters that receive them. */}
-      <Suggestions
-        catalog={catalog}
-        profiles={profiles}
-        plan={plan}
-        onAdd={(code, semester) =>
-          change(
-            addSubject(catalog, plan, code, semester),
-            `Adicionada ao ${periodName(plan, semester)}: ${nameOf(catalog, code)}.`,
-          )
-        }
-      />
+      <Semesters catalog={catalog} pathway={pathway} plan={plan} overLimit={overLimit} onChange={change} />
+      {/* The suggestions go here, right after the semesters that receive them. The core has none. */}
+      {plan.course === CORE ? (
+        <IntendedCourseInvite onChoose={() => intended.current?.focus()} />
+      ) : (
+        <Suggestions
+          catalog={catalog}
+          profiles={profiles}
+          plan={plan}
+          onAdd={(code, semester) =>
+            change(
+              addSubject(catalog, plan, code, semester),
+              `Adicionada ao ${periodName(plan, semester)}: ${nameOf(catalog, code)}.`,
+            )
+          }
+        />
+      )}
     </>
   );
 }
 
+function find(catalog: Catalog, plan: Plan) {
+  const course = catalog.courses.find(({ id }) => id === plan.course);
+  const version = course?.versions.find(({ id }) => id === plan.version);
+  const pathway = version?.pathways.find(({ id }) => id === plan.pathway);
+  return { course, version, pathway };
+}
+
+/** semesterLimit is never below 1, so it does not tell when the current period is already over the limit. */
+function isOverLimit(catalog: Catalog, plan: Plan) {
+  const max = find(catalog, plan).version?.maxSemesters ?? null;
+  return max !== null && plan.currentPeriod + plan.semesters.length - 1 > max;
+}
+
 /** How many warnings the change brought, on the changed subject or on the others. */
 function newWarnings(catalog: Catalog, before: Plan, after: Plan) {
+  const issues = (plan: Plan) => planIssues(catalog, find(catalog, plan).pathway, plan);
   // Without the semester: a subject that moves takes its old warning along.
-  const key = ({ code, kind, missing }: Issue) => JSON.stringify([code, kind, missing]);
-  const known = new Set(checkPlan(catalog, before).map(key));
-  return checkPlan(catalog, after).filter((issue) => !known.has(key(issue))).length;
+  const key = ({ code, kind, missing }: PlanIssue) => JSON.stringify([code, kind, missing]);
+  const known = new Set(issues(before).map(key));
+  return issues(after).filter((issue) => !known.has(key(issue))).length;
 }

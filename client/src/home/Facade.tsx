@@ -1,8 +1,8 @@
 import { useMemo, useState, type CSSProperties, type FocusEvent } from "react";
 import type { Catalog, Pathway } from "../../../shared/types.ts";
-import { COLUMN, edgePoints, facadeLayout, nameOf, relations, SEMESTERS, STEP, WIDTH } from "./facade.ts";
+import { COLUMN, edgePoints, facadeLayout, nameOf, relations, STEP } from "./facade.ts";
 
-const FIRST_PICK = "DCC221"; // Estrutura de Dados: in the five courses, with subjects before and after.
+const FIRST_PICK = "DCC221"; // Estrutura de Dados: in every course, with subjects before and after.
 
 const list = new Intl.ListFormat("pt-BR");
 
@@ -20,12 +20,13 @@ export function Facade({ catalog, course, pathway }: Props) {
   const [shown, setShown] = useState({ course, changed: false });
   if (shown.course !== course) setShown({ course, changed: true });
   const layout = useMemo(() => facadeLayout(catalog, pathway), [catalog, pathway]);
-  const { windows, rows, edges } = layout;
+  const { windows, rows, semesters, width, edges } = layout;
   const chosen =
     windows.find(({ code }) => code === picked) ??
     windows.find(({ code }) => code === FIRST_PICK) ??
     windows[0];
   if (!chosen) return null;
+  const last = semesters.at(-1);
 
   const { before, after, unknown } = relations(layout, pathway, chosen.code);
   const names = (codes: string[]) => list.format(codes.map((code) => nameOf(catalog, code)));
@@ -35,8 +36,8 @@ export function Facade({ catalog, course, pathway }: Props) {
   // The lines appear from the first column that they touch to the last one.
   const columns = windows.filter(({ code }) => state(code)).map(({ column }) => column);
   const reveal = {
-    "--start": `${((Math.min(...columns) * STEP + COLUMN) / WIDTH) * 100}%`,
-    "--end": `${((Math.max(...columns) * STEP) / WIDTH) * 100}%`,
+    "--start": `${((Math.min(...columns) * STEP + COLUMN) / width) * 100}%`,
+    "--end": `${((Math.max(...columns) * STEP) / width) * 100}%`,
   } as CSSProperties;
 
   const path = (lines: [string, string][]) =>
@@ -51,8 +52,8 @@ export function Facade({ catalog, course, pathway }: Props) {
 
   return (
     <>
-      <div className="facade" role="region" aria-label="Matérias do 1º ao 6º semestre" tabIndex={0}>
-        <div className="facade-building">
+      <div className="facade" role="region" aria-label={`Matérias do 1º ao ${last}º semestre`} tabIndex={0}>
+        <div className="facade-building" style={{ "--width": `${width}px`, "--columns": semesters.length } as CSSProperties}>
           <div className="facade-slab" />
           <div
             className="facade-grid"
@@ -60,7 +61,7 @@ export function Facade({ catalog, course, pathway }: Props) {
             data-changed={shown.changed || undefined}
           >
             {/* The new keys start the animations again, from CSS. */}
-            <svg key={course} aria-hidden="true" viewBox={`0 0 ${WIDTH} ${rows}`} preserveAspectRatio="none">
+            <svg key={course} aria-hidden="true" viewBox={`0 0 ${width} ${rows}`} preserveAspectRatio="none">
               <path d={path(edges)} />
             </svg>
             <svg
@@ -68,12 +69,12 @@ export function Facade({ catalog, course, pathway }: Props) {
               className="active"
               style={reveal}
               aria-hidden="true"
-              viewBox={`0 0 ${WIDTH} ${rows}`}
+              viewBox={`0 0 ${width} ${rows}`}
               preserveAspectRatio="none"
             >
               <path d={path(edges.filter((edge) => toChosen(edge) || fromChosen(edge)))} />
             </svg>
-            {SEMESTERS.map((semester, column) => (
+            {semesters.map((semester, column) => (
               <div
                 key={`${course}/${semester}`}
                 className="facade-column"
@@ -106,7 +107,7 @@ export function Facade({ catalog, course, pathway }: Props) {
           </div>
           <div className="facade-slab" />
           <div className="facade-pillars" aria-hidden="true">
-            {Array.from({ length: 7 }, (_, index) => (
+            {Array.from({ length: semesters.length + 1 }, (_, index) => (
               <i key={index} />
             ))}
           </div>
@@ -125,7 +126,7 @@ export function Facade({ catalog, course, pathway }: Props) {
                 : "Não tem pré-requisito."}{" "}
             {after.length > 0
               ? `Ela abre caminho para ${names(after)}.`
-              : "Até o 6º semestre, nenhuma obrigatória depende dela."}
+              : `Até o ${last}º semestre, nenhuma obrigatória depende dela.`}
           </p>
         </div>
       </div>

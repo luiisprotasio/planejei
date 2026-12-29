@@ -5,7 +5,7 @@ import { App } from "../App.tsx";
 import { profiles } from "../data.ts";
 import { AreaPicker } from "./AreaPicker.tsx";
 
-const facade = () => within(screen.getByRole("region", { name: "Matérias do 1º ao 6º semestre" }));
+const facade = () => within(screen.getByRole("region", { name: /^Matérias do 1º ao \dº semestre$/ }));
 const windowOf = (name: string) => facade().getByRole("button", { name: new RegExp(`${name}$`) });
 const area = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
 const chooseCourse = (id: string) =>
@@ -132,6 +132,20 @@ describe("facade", () => {
     expect(windowOf("Química Geral E")).toBeTruthy();
     expect(facade().getAllByRole("button", { pressed: true })).toEqual([windowOf("Estrutura de Dados")]);
     expect(screen.getByText(/^Obrigatórias de Engenharia de Computação, currículo 2025/)).toBeTruthy();
+  });
+
+  test("Computação shows only the three periods that it has", () => {
+    const { container } = render(<App />);
+    expect(facade().getAllByRole("group")).toHaveLength(6);
+    expect(container.querySelector(".facade-source")!.textContent).toContain("do 1º ao 6º");
+    chooseCourse("computacao");
+    expect(screen.getByRole("region", { name: "Matérias do 1º ao 3º semestre" })).toBeTruthy();
+    expect(facade().getAllByRole("group")).toHaveLength(3);
+    expect(facade().getAllByRole("button")).toHaveLength(15);
+    expect(screen.getByText(/Até o 3º semestre, nenhuma obrigatória depende dela/)).toBeTruthy();
+    expect(container.querySelector(".facade-source")!.textContent).toBe(
+      "Obrigatórias de Computação, currículo 2024, Tronco comum. Aqui aparecem os semestres do 1º ao 3º.",
+    );
   });
 
   test("shows the whole window that the keyboard reaches, without an animation", () => {
