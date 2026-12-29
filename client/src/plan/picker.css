@@ -1,0 +1,56 @@
+.picker-count {
+  margin: 8px 0;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.picker-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.picker-list svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--fast) var(--ease-out);
+}
+
+.picker-list .subject-name {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.picker-list .subject-meta {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .picker-list button:hover {
+    background: var(--surface);
+  }
+}

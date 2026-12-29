@@ -1,4 +1,4 @@
-import { useId, type JSX } from "react";
+import { useId, type JSX, type ReactNode } from "react";
 import { isDone, setCompleted, takeSubject } from "../../../shared/plan.ts";
 import type { Catalog, Pathway, Plan, Subject } from "../../../shared/types.ts";
 import { nameOf } from "../home/facade.ts";
@@ -14,11 +14,12 @@ type Props = {
   column: number;
   onChange(next: Plan, message: string): void;
   onClose(): void;
+  notice?: ReactNode;
 };
 
 const names = new Intl.ListFormat("pt-BR");
 
-export function SubjectSheet({ catalog, pathway, plan, code, column, onChange, onClose }: Props): JSX.Element {
+export function SubjectSheet({ catalog, pathway, plan, code, column, onChange, onClose, notice }: Props): JSX.Element {
   const periodId = useId();
   // The code may come from a saved plan, so it may be anything.
   const subject = Object.hasOwn(catalog.subjects, code) ? catalog.subjects[code] : undefined;
@@ -40,8 +41,8 @@ export function SubjectSheet({ catalog, pathway, plan, code, column, onChange, o
   const current = plan.past?.length ?? 0;
 
   return (
-    <Sheet title={name} subtitle={`${code} · ${hours}${kind}`} onClose={onClose}>
-      {!entry && <p>Fora deste curso.</p>}
+    <Sheet title={name} subtitle={`${code} · ${hours}${kind}`} onClose={onClose} notice={notice}>
+      {!subject ? <p>Esta matéria não está no catálogo atual.</p> : !entry && <p>Fora deste curso.</p>}
       {doneElsewhere ? (
         <p>Você já cursou esta matéria em outro período. Aqui ela conta como outra vez.</p>
       ) : (
@@ -81,7 +82,7 @@ export function SubjectSheet({ catalog, pathway, plan, code, column, onChange, o
           {someUnpublished && <small>Pode haver outras: há matérias com pré-requisito não publicado.</small>}
         </dd>
         <dt>Última oferta encontrada</dt>
-        <dd>{lastOffer(catalog, code, subject)}</dd>
+        <dd>{subject ? lastOffer(catalog, code, subject) : "Sem informação."}</dd>
         <dt>Ementa</dt>
         <dd>
           {subject?.syllabus ?? "Não publicada."}
@@ -132,8 +133,8 @@ export function SubjectSheet({ catalog, pathway, plan, code, column, onChange, o
 }
 
 /** The offers that we have are only of the DCC: for the others, nothing is said about not being offered. */
-function lastOffer({ offerTerms }: Catalog, code: string, subject: Subject | undefined) {
-  const last = [...(subject?.offers ?? [])].sort().at(-1);
+function lastOffer({ offerTerms }: Catalog, code: string, subject: Subject) {
+  const last = [...subject.offers].sort().at(-1);
   if (last) return last;
   if (!code.startsWith("DCC")) return "Sem informação. As ofertas que temos são só do DCC.";
   return `Não apareceu nas ofertas do DCC de ${offerTerms[0]} a ${offerTerms.at(-1)}.`;

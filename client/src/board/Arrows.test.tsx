@@ -61,11 +61,11 @@ afterEach(() => {
 
 const place = (x: number, y: number) => ({ "data-x": x, "data-y": y, "data-w": 100, "data-h": 40 });
 
-function Board(props: { links: Link[]; selected?: string | null; codes?: string[] }) {
+function Board(props: { links: Link[]; selected?: string | null; codes?: string[]; w?: number; h?: number }) {
   const board = useRef<HTMLDivElement>(null);
   const codes = props.codes ?? ["A", "B", "C"];
   return (
-    <div ref={board} data-testid="board" data-x={500} data-y={300}>
+    <div ref={board} data-testid="board" data-x={500} data-y={300} data-w={props.w ?? 2366} data-h={props.h ?? 700}>
       <Arrows board={board} links={props.links} selected={props.selected ?? null} />
       {codes.map((code, index) => (
         <section key={code} data-x={index * 160} data-y={10}>
@@ -104,11 +104,11 @@ describe("Arrows", () => {
     expect(drawn().map((path) => path.getAttribute("d"))).toEqual(before);
   });
 
-  it("is as large as the board content, not the window", () => {
-    vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(2400);
-    vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(700);
-    render(<Board links={links} />);
-    expect(svg().getAttribute("width")).toBe("2400");
+  it("uses the board layout size and ignores overflow from sliding cards", () => {
+    vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(2622);
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(850);
+    render(<Board links={links} w={2366} h={700} />);
+    expect(svg().getAttribute("width")).toBe("2366");
     expect(svg().getAttribute("height")).toBe("700");
   });
 

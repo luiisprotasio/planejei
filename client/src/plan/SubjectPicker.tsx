@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import { semesterHours } from "../../../shared/plan.ts";
 import type { Catalog, Pathway } from "../../../shared/types.ts";
 import { filterRows, pathwayRows } from "../subjects/search.ts";
+import "./picker.css";
 
 type Props = {
   catalog: Catalog;

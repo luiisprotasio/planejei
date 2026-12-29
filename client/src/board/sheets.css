@@ -23,7 +23,17 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   padding: 22px clamp(16px, 5vw, 24px);
+  scroll-padding-top: 16px;
+  scroll-padding-bottom: 16px;
   overflow-wrap: anywhere;
+}
+
+.sheet-body:has(.sheet-notice .undo:not(.undo-quiet)) {
+  scroll-padding-bottom: min(9.5rem, 42vh);
+}
+
+.sheet-body :is(button, input, select, a) {
+  scroll-margin-block: 12px;
 }
 
 @media (min-width: 700px) {

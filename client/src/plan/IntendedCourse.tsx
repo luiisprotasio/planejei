@@ -43,12 +43,12 @@ export function intendedName(catalog: Catalog, course: Intended) {
 export function IntendedCourseInvite({ onChoose }: { onChoose(): void }) {
   return (
     <section className="intended-invite" aria-labelledby="intended-invite-title">
-      <h2 id="intended-invite-title">Sugestões</h2>
+      <h3 id="intended-invite-title">Depois do tronco comum</h3>
       <p>
         O tronco comum é o mesmo para Ciência da Computação e Sistemas de Informação. Escolha um curso pretendido para
         simular o resto e receber sugestões.
       </p>
-      <button type="button" className="quiet" onClick={onChoose}>
+      <button type="button" className="secondary" onClick={onChoose}>
         Escolher curso pretendido
       </button>
     </section>

@@ -21,6 +21,7 @@ type Props = {
   column: number | null;
   onChange(next: Plan, message: string): void;
   onClose(): void;
+  notice?: ReactNode;
 };
 
 const THEMES = 3;
@@ -30,7 +31,7 @@ const LOCKED = 6;
 const UNPUBLISHED = "Pré-requisito não publicado; confira com o colegiado.";
 const names = new Intl.ListFormat("pt-BR");
 
-export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, onClose }: Props): JSX.Element {
+export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, onClose, notice }: Props): JSX.Element {
   const periodId = useId();
   const searchId = useId();
   const search = useRef<HTMLInputElement>(null);
@@ -49,7 +50,8 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
       : null;
 
   const done = doneBefore(plan, target);
-  const inPlan = codesIn(plan);
+  // To the past, nothing that is already in a column. Ahead, also what was taken and not passed.
+  const inPlan = past ? codesIn(plan) : new Set(plan.semesters.flat());
   const rows = pathwayRows(catalog, pathway).filter(({ code }) => {
     if (!Object.hasOwn(catalog.subjects, code)) return false;
     // A topic can be taken again.
@@ -140,6 +142,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
       title="Adicionar matéria"
       subtitle={column === null ? "Escolha o período e a matéria." : `No ${period}`}
       onClose={onClose}
+      notice={notice}
     >
       {column === null && (
         <div className="field">

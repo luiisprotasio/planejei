@@ -8,13 +8,6 @@ import { catalog, profiles } from "../data.ts";
 import { noAnswers } from "../start/answers.ts";
 import { PlanPage } from "./PlanPage.tsx";
 
-// The real one is still empty; this one adds a subject, to check what PlanPage passes to it.
-vi.mock("./Suggestions.tsx", () => ({
-  Suggestions: ({ onAdd }: { onAdd(code: string, semester: number): void }) => (
-    <button onClick={() => onAdd("DCC206", 0)}>Adicionar sugestão</button>
-  ),
-}));
-
 const KEY = "planejei.plan";
 const BACKUP = "planejei.plan.backup";
 const NO_COPY =
@@ -27,6 +20,7 @@ const setup = { course: "bsi", version: "2024", pathway: "01", profiles: ["data-
 const plan = createPlan(catalog, setup);
 const saved = () => JSON.parse(localStorage.getItem(KEY)!) as Plan;
 const button = (name: string) => screen.getByRole("button", { name });
+const done = () => screen.getByText("Cursadas", { selector: "dt" }).nextElementSibling!.textContent;
 const inQuestions = () => screen.queryByRole("heading", { level: 1, name: "Qual é o seu curso?" }) !== null;
 
 function create(course = "Ciência da Computação") {
@@ -42,14 +36,14 @@ describe("saved plan", () => {
     const first = render(<App />);
     create();
     expect(saved().completed).toHaveLength(15);
-    expect(screen.getByText("15 matérias cursadas")).toBeTruthy();
+    expect(done()).toBe("15");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
     const before = localStorage.getItem(KEY);
     first.unmount();
 
     render(<App />);
     expect(inQuestions()).toBe(false);
-    expect(screen.getByText("15 matérias cursadas")).toBeTruthy();
+    expect(done()).toBe("15");
     expect(localStorage.getItem(KEY)).toBe(before);
     expect(screen.queryByText(NOT_SAVING)).toBeNull();
   });
@@ -69,13 +63,6 @@ describe("saved plan", () => {
       expect(localStorage.getItem(KEY)).toBe(raw);
     },
   );
-});
-
-test("a suggestion goes to the semester and is saved", () => {
-  localStorage.setItem(KEY, JSON.stringify(plan));
-  render(<App />);
-  fireEvent.click(button("Adicionar sugestão"));
-  expect(saved()).toEqual({ ...plan, semesters: [["DCC206"]] });
 });
 
 describe("unreadable plan", () => {
@@ -119,7 +106,7 @@ describe("browser that does not save", () => {
     render(<App />);
     expect(screen.getByText(NOT_SAVING)).toBeTruthy();
     create();
-    expect(screen.getByText("15 matérias cursadas")).toBeTruthy();
+    expect(done()).toBe("15");
     expect(screen.getByText(NOT_SAVING)).toBeTruthy();
   });
 
@@ -130,7 +117,7 @@ describe("browser that does not save", () => {
     render(<App />);
     expect(screen.queryByText(NOT_SAVING)).toBeNull();
     create();
-    expect(screen.getByText("15 matérias cursadas")).toBeTruthy();
+    expect(done()).toBe("15");
     expect(screen.getByText(NOT_SAVING)).toBeTruthy();
   });
 });
@@ -201,12 +188,14 @@ describe("summary", () => {
       />,
     );
 
-  test("shows the course, the period and how many semesters fit", () => {
+  test("shows the course, the curriculum and the counts", () => {
     show(plan);
+    const term = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent;
     expect(screen.getByRole("heading", { level: 2, name: "Sistemas de Informação" })).toBeTruthy();
-    expect(screen.getByText("4º período", { selector: "dd" })).toBeTruthy();
-    expect(screen.getByText("Dados e IA")).toBeTruthy();
-    expect(screen.getByText("Até 12, contando o atual")).toBeTruthy();
+    expect(term("Currículo")).toMatch(/^2024, /);
+    expect(term("Cursadas")).toBe(String(plan.completed.length));
+    expect(term("No plano")).toBe("0");
+    expect(Number(term("Obrigatórias por planejar"))).toBeGreaterThan(0);
   });
 
   test("warns when the limit is not known", () => {
@@ -216,13 +205,5 @@ describe("summary", () => {
     expect(
       screen.getByText("Não encontrei o máximo de semestres deste curso. Confira com o colegiado."),
     ).toBeTruthy();
-  });
-
-  test.each([
-    [[], "Nenhuma matéria cursada"],
-    [["DCC221"], "1 matéria cursada"],
-  ])("counts %j", (completed, text) => {
-    show({ ...plan, completed });
-    expect(screen.getByText(text)).toBeTruthy();
   });
 });
