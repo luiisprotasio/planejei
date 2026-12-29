@@ -1,14 +1,12 @@
 import { useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
 import sceneDark from "../../../brand/mascote/no-espera-dark.svg";
 import sceneLight from "../../../brand/mascote/no-espera-light.svg";
-import catalogJson from "../../../data/catalog.json";
 import type { Catalog } from "../../../shared/types.ts";
+import { catalog } from "../data.ts";
+import { readableName } from "../home/facade.ts";
 import { filterRows, pathwayRows, unlockedBy, type Kind } from "./search.ts";
 import { SubjectItem } from "./SubjectItem.tsx";
 import "./subjects.css";
-
-// JSON imports lose the exact types; shared/data.test.ts checks the file.
-const published = catalogJson as unknown as Catalog;
 
 const KINDS: [Kind, string][] = [
   ["all", "Todas"],
@@ -20,7 +18,7 @@ const NONE: string[] = [];
 const LONG_NAME = 24;
 
 export function Subjects() {
-  return <SubjectBrowser catalog={published} />;
+  return <SubjectBrowser catalog={catalog} />;
 }
 
 type Choice = { course?: string; version?: string; pathway?: string };
@@ -39,6 +37,7 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
     course.versions[0]!;
   const pathway = version.pathways.find(({ id }) => id === choice.pathway) ?? version.pathways[0]!;
 
+  const pathwayName = readableName(pathway.name);
   const rows = useMemo(() => pathwayRows(catalog, pathway), [catalog, pathway]);
   const unlocks = useMemo(() => unlockedBy(rows), [rows]);
   const incomplete = rows.some(({ entry }) => entry.prerequisites === null);
@@ -82,14 +81,14 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
           >
             {version.pathways.map(({ id, name }) => (
               <option key={id} value={id}>
-                {name}
+                {readableName(name)}
               </option>
             ))}
           </select>
           {/* The closed field cuts long names, and some differ only at the end. */}
-          {pathway.name.length > LONG_NAME && (
+          {pathwayName.length > LONG_NAME && (
             <p className="subjects-full-name" aria-hidden="true">
-              {pathway.name}
+              {pathwayName}
             </p>
           )}
         </div>

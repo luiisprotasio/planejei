@@ -1,6 +1,7 @@
 import { memo, useState } from "react";
 import type { Catalog } from "../../../shared/types.ts";
-import { nameOf, type Row } from "./search.ts";
+import { nameOf } from "../home/facade.ts";
+import type { Row } from "./search.ts";
 
 type Props = {
   catalog: Catalog;

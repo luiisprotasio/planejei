@@ -1,4 +1,5 @@
 import type { Catalog, Entry, Pathway } from "../../../shared/types.ts";
+import { nameOf } from "../home/facade.ts";
 
 export type Kind = "all" | "required" | "other";
 
@@ -7,10 +8,6 @@ export type Row = { code: string; name: string; entry: Entry; keys: string[] };
 /** No accents, no case, single spaces: what the person types is compared this way. */
 export function normalize(text: string) {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
-}
-
-export function nameOf(catalog: Catalog, code: string) {
-  return catalog.subjects[code]?.name ?? code;
 }
 
 /** Subjects of the pathway, by period and then by name. Those without a period come last. */

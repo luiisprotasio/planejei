@@ -148,12 +148,25 @@ describe("list", () => {
   });
 });
 
+test("shows names that come in capital letters as readable text", async () => {
+  const catalog = structuredClone(fixture);
+  catalog.subjects.DCC001!.name = "ALGORITMOS E ESTRUTURAS DE DADOS II";
+  catalog.courses[0]!.versions[1]!.pathways[0]!.name = "BACH./NÚCLEO GERAL";
+  render(<SubjectBrowser catalog={catalog} />);
+  expect(screen.getByRole("option", { name: "Bach./Núcleo Geral" })).toBeTruthy();
+  search("algoritmos e");
+  expect(names()).toEqual(["Algoritmos e Estruturas de Dados II"]);
+  search("");
+  const structures = await open("Estruturas de Dados");
+  expect(answer(structures, "Pré-requisitos")).toBe("DCC001 Algoritmos e Estruturas de Dados II");
+});
+
 test("writes out a pathway name too long for the field", () => {
   const long = "BACHARELADO COM PERFIL EM MATEMÁTICA/NÚCLEO AVANÇADO/NÚCLEO GERAL";
   const catalog = structuredClone(fixture);
   catalog.courses[0]!.versions[1]!.pathways[0]!.name = long;
   render(<SubjectBrowser catalog={catalog} />);
-  expect(screen.getByText(long, { selector: "p" })).toBeTruthy();
+  expect(screen.getByText("Bacharelado com Perfil em Matemática/Núcleo Avançado/Núcleo Geral", { selector: "p" })).toBeTruthy();
   choose("Curso", "si");
   expect(document.querySelector(".subjects-full-name")).toBeNull();
 });
