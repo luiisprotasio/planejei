@@ -1,11 +1,14 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { createPlan } from "../../../shared/plan.ts";
 import type { Catalog, Plan } from "../../../shared/types.ts";
 import { App } from "../App.tsx";
 import { catalog, profiles } from "../data.ts";
 import { PlanPage } from "./PlanPage.tsx";
+
+// The suggestions have their own tests; here they would add headings and texts to the queries.
+vi.mock("./Suggestions.tsx", () => ({ Suggestions: () => null }));
 
 const KEY = "planejei.plan";
 const setup = { course: "bsi", version: "2024", pathway: "01", profiles: [], currentPeriod: 4 };
