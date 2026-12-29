@@ -103,7 +103,6 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
 }
 
 .kol-move {
-  position: relative;
   flex: none;
 }
 
@@ -138,18 +137,42 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   flex-direction: column;
   gap: 6px;
   width: max-content;
-  max-width: calc(100vw - 48px);
+  max-width: calc(100vw - 32px);
   padding: 8px;
   border: 1.5px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
   box-shadow: 0 4px 14px #0003;
+  transform-origin: top left;
+}
+
+.kol-move-menu-end {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+
+.kol-move-sep {
+  width: 100%;
+  height: 1px;
+  margin: 2px 0;
+  border: 0;
+  background: var(--line);
 }
 
 .kol-move-menu button {
   min-height: 44px;
   text-align: left;
   white-space: normal;
+  transform-origin: top left;
+}
+
+.kol-move-menu-end button {
+  transform-origin: top right;
+}
+
+.kol-move-menu .kol-delete {
+  color: var(--accent-text);
 }
 
 .kol.kol-dragging {
@@ -356,10 +379,12 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   gap: 10px;
   width: max-content;
   max-width: calc(100vw - 40px);
+  transform-origin: bottom right;
 }
 
 .fab-menu button {
   box-shadow: 0 4px 14px #0003;
+  transform-origin: bottom right;
 }
 
 /* Beside the "+" button on wide screens, never under it. */
@@ -574,6 +599,15 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   .kol,
   .board .intended-invite {
     width: min(11rem, calc(100vw - 64px));
+  }
+
+  .kol-head {
+    flex-wrap: nowrap;
+  }
+
+  /* On narrow screens, remove moves into the handle menu so the header stays one row. */
+  .kol-remove {
+    display: none;
   }
 
   .board {

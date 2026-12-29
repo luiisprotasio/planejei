@@ -88,6 +88,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const [selected, setSelected] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moveMenu, setMoveMenu] = useState<number | null>(null);
+  const fabMenu = usePresence(menuOpen);
+  const shownMoveMenu = usePresenceValue(moveMenu);
   const { note, clock, say, dismiss, expire } = useUndoNote();
 
   const issues = planIssues(catalog, pathway, plan);
@@ -312,6 +314,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     // The only current or future period is emptied, not taken out.
     const emptied = column >= current && plan.semesters.length === 1;
     const renumbered = column < columns.length - 1 ? " Os outros foram renumerados." : "";
+    setMoveMenu(null);
     setSelected(null);
     change(
       removePeriod(catalog, plan, column),
@@ -434,10 +437,14 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
           {columns.map((codes, column) => {
             const name = periodLabel(column);
             const removable = past.length > 0 || plan.semesters.length > 1 || codes.length > 0;
+            const hasMenu = columns.length > 1 || removable;
+            const menuHere = shownMoveMenu.value === column;
+            const menuLeaving = menuHere && shownMoveMenu.leaving;
+            const alignEnd = column === columns.length - 1 && columns.length > 1;
             return (
               <section key={column} className="kol" data-column={column} aria-label={name}>
                 <div className="kol-head">
-                  {columns.length > 1 && (
+                  {hasMenu && (
                     <div
                       className="kol-move"
                       onKeyDown={(event) => {
@@ -450,9 +457,11 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                       <button
                         type="button"
                         className="kol-handle"
-                        aria-label={`Mover o ${name}`}
+                        aria-label={columns.length > 1 ? `Mover o ${name}` : `Opções do ${name}`}
                         aria-expanded={moveMenu === column}
-                        onPointerDown={(event) => pressHandle(event, column)}
+                        onPointerDown={(event) => {
+                          if (columns.length > 1) pressHandle(event, column);
+                        }}
                         onClick={() => {
                           if (dragged.current) return;
                           setMoveMenu(moveMenu === column ? null : column);
@@ -467,24 +476,47 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                           <circle cx="15" cy="18" r="1.5" />
                         </svg>
                       </button>
-                      {moveMenu === column && (
-                        <div className="kol-move-menu">
-                          <button
-                            type="button"
-                            className="secondary"
-                            disabled={column === 0}
-                            onClick={() => moveCol(column, column - 1)}
-                          >
-                            Mover para antes
-                          </button>
-                          <button
-                            type="button"
-                            className="secondary"
-                            disabled={column === columns.length - 1}
-                            onClick={() => moveCol(column, column + 1)}
-                          >
-                            Mover para depois
-                          </button>
+                      {menuHere && (
+                        <div
+                          className={`kol-move-menu${alignEnd ? " kol-move-menu-end" : ""}${menuLeaving ? " pop-out" : ""}`}
+                          inert={menuLeaving}
+                          aria-hidden={menuLeaving || undefined}
+                        >
+                          {columns.length > 1 && (
+                            <>
+                              <button
+                                type="button"
+                                className="secondary pop"
+                                disabled={column === 0}
+                                tabIndex={menuLeaving ? -1 : undefined}
+                                onClick={() => moveCol(column, column - 1)}
+                              >
+                                Mover para antes
+                              </button>
+                              <button
+                                type="button"
+                                className="secondary pop"
+                                style={{ ["--pop-delay" as string]: "35ms" }}
+                                disabled={column === columns.length - 1}
+                                tabIndex={menuLeaving ? -1 : undefined}
+                                onClick={() => moveCol(column, column + 1)}
+                              >
+                                Mover para depois
+                              </button>
+                            </>
+                          )}
+                          {columns.length > 1 && removable && <hr className="kol-move-sep" />}
+                          {removable && (
+                            <button
+                              type="button"
+                              className="secondary kol-delete pop"
+                              style={columns.length > 1 ? { ["--pop-delay" as string]: "70ms" } : undefined}
+                              tabIndex={menuLeaving ? -1 : undefined}
+                              onClick={() => remove(column)}
+                            >
+                              Excluir período
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -573,11 +605,18 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
             <path d="M12 4v16M4 12h16" />
           </svg>
         </button>
-        {menuOpen && (
-          <div ref={menu} className="fab-menu">
+        {fabMenu.mounted && (
+          <div
+            ref={menu}
+            className={`fab-menu${fabMenu.leaving ? " pop-out" : ""}`}
+            inert={fabMenu.leaving}
+            aria-hidden={fabMenu.leaving || undefined}
+          >
             <button
               type="button"
-              className="secondary"
+              className="secondary pop"
+              style={{ ["--pop-delay" as string]: "35ms" }}
+              tabIndex={fabMenu.leaving ? -1 : undefined}
               onClick={() => {
                 closeMenu();
                 openAdd(null);
@@ -585,7 +624,12 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
             >
               Matéria
             </button>
-            <button type="button" className="secondary" onClick={addPeriod}>
+            <button
+              type="button"
+              className="secondary pop"
+              tabIndex={fabMenu.leaving ? -1 : undefined}
+              onClick={addPeriod}
+            >
               Período
             </button>
           </div>
@@ -628,6 +672,55 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       )}
     </div>
   );
+}
+
+const MENU_EXIT_MS = 120;
+
+/** Keeps a closing menu mounted for its 120 ms exit animation, cancelling cleanly on rapid reopen. */
+function usePresence(open: boolean) {
+  const [leaving, setLeaving] = useState(false);
+  const wasOpen = useRef(false);
+
+  useLayoutEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      setLeaving(false);
+      return;
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      setLeaving(true);
+      const timer = setTimeout(() => setLeaving(false), MENU_EXIT_MS);
+      return () => clearTimeout(timer);
+    }
+  }, [open]);
+
+  const exiting = !open && (leaving || wasOpen.current);
+  return { mounted: open || exiting, leaving: exiting };
+}
+
+function usePresenceValue<T>(value: T | null) {
+  const [exitingValue, setExitingValue] = useState<T | null>(null);
+  const last = useRef<T | null>(null);
+
+  useLayoutEffect(() => {
+    if (value !== null) {
+      last.current = value;
+      setExitingValue(null);
+      return;
+    }
+    if (last.current !== null) {
+      const prev = last.current;
+      last.current = null;
+      setExitingValue(prev);
+      const timer = setTimeout(() => setExitingValue(null), MENU_EXIT_MS);
+      return () => clearTimeout(timer);
+    }
+  }, [value]);
+
+  if (value !== null) return { value, leaving: false };
+  const leaving = exitingValue ?? last.current;
+  return { value: leaving, leaving: leaving !== null };
 }
 
 function movePeriodMessage(before: Plan, after: Plan, from: number, to: number) {

@@ -183,7 +183,7 @@ export function Review({ catalog, answers, onPastChange, onCurriculumChange, onC
             <span key={note.id}>{note.text}</span>
           </p>
           {note.undo && (
-            <button type="button" className="start-back" onClick={() => undo(note.undo!)}>
+            <button type="button" className="start-back pop" onClick={() => undo(note.undo!)}>
               Desfazer
             </button>
           )}

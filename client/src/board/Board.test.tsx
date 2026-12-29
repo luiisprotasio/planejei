@@ -726,4 +726,58 @@ describe("moving periods", () => {
       vi.useRealTimers();
     }
   });
+
+  test("Excluir período in the handle menu removes the period like X, and works on a single non-empty column", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    const log = show(start);
+
+    fireEvent.click(button("Mover o 4º período"));
+    fireEvent.click(button("Excluir período"));
+    expect(log.plan.semesters).toEqual([["DCC002"]]);
+    expect(announced()).toContain("Tirei o 4º período.");
+    expect(document.activeElement).toBe(button("Desfazer"));
+    undo();
+    expect(log.plan).toEqual(start);
+
+    // Single column with subjects: handle exists with only Excluir período (no move buttons).
+    document.body.innerHTML = "";
+    const single = fakePlan({ currentPeriod: 1, completed: [], past: [], semesters: [["DCC001"]] });
+    const singleLog = show(single);
+    fireEvent.click(button("Opções do 1º período"));
+    expect(absent("Mover para antes")).toBe(true);
+    expect(absent("Mover para depois")).toBe(true);
+    fireEvent.click(button("Excluir período"));
+    expect(singleLog.plan.semesters).toEqual([[]]);
+    expect(absent("Opções do 1º período")).toBe(true);
+  });
+
+  test("FAB and handle menus exit inert for 120 ms and handle rapid open/close cleanly", () => {
+    vi.useFakeTimers();
+    try {
+      show();
+      fireEvent.click(button("Adicionar"));
+      expect(document.querySelector(".fab-menu")).toBeTruthy();
+      fireEvent.click(button("Adicionar"));
+
+      // Exiting: hidden from roles, inert, then removed after 120 ms.
+      expect(absent("Período")).toBe(true);
+      const leavingMenu = document.querySelector<HTMLElement>(".fab-menu");
+      expect(leavingMenu).toBeTruthy();
+      expect(leavingMenu!.classList.contains("pop-out")).toBe(true);
+      expect(leavingMenu!.hasAttribute("inert")).toBe(true);
+
+      // Reopen mid-exit: cancels leaving cleanly.
+      act(() => vi.advanceTimersByTime(60));
+      fireEvent.click(button("Adicionar"));
+      expect(button("Período")).toBeTruthy();
+      expect(document.querySelector(".fab-menu")!.classList.contains("pop-out")).toBe(false);
+
+      // Close again and let exit finish.
+      fireEvent.click(button("Adicionar"));
+      act(() => vi.advanceTimersByTime(150));
+      expect(document.querySelector(".fab-menu")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
