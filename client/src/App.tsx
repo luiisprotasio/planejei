@@ -4,9 +4,11 @@ import { catalog, profiles, type Draft } from "./data.ts";
 import { Footer } from "./Footer.tsx";
 import { Header } from "./Header.tsx";
 import { Home } from "./home/Home.tsx";
+import { Intro, introIsDue, startVisit } from "./Intro.tsx";
 import { CORE, startedInCore } from "./plan/core.ts";
 import { PlanPage } from "./plan/PlanPage.tsx";
-import { useRoute } from "./route.ts";
+import { useRoute, type Route } from "./route.ts";
+import { useScreen } from "./screen.ts";
 import { Subjects } from "./subjects/Subjects.tsx";
 import { useTheme } from "./theme.ts";
 import { usePlan } from "./usePlan.ts";
@@ -16,6 +18,9 @@ const titles = {
   plan: "Meu plano | Planejei",
   subjects: "Matérias | Planejei",
 };
+
+// From left to right, as in the menu.
+const order: Route[] = ["home", "subjects", "plan"];
 
 /** Starts from the plan, without what may have left the catalog. */
 function draftFrom(plan: Plan | null): Draft {
@@ -32,21 +37,28 @@ export function App() {
   const route = useRoute();
   const { theme, toggleTheme } = useTheme();
   const main = useRef<HTMLElement>(null);
-  const shownRoute = useRef(route);
+  const [intro, setIntro] = useState(() => route === "home" && introIsDue());
+  // The first screen has its own entrance (styles.css), unless the opening brings it in.
+  const [entered, setEntered] = useState(intro);
+  const shown = useScreen(main, route, order, () => {
+    // Tells screen readers and the keyboard that the screen changed.
+    main.current?.focus({ preventScroll: true });
+    document.documentElement.scrollTop = 0;
+    setEntered(true);
+  });
   const { plan, recovered, backedUp, saving, changePlan } = usePlan();
   const [draft, setDraft] = useState(() => draftFrom(plan));
   const title = titles[route];
 
   useEffect(() => {
+    startVisit();
+    // Each screen starts at the top. Going back, the browser would scroll the old one while it leaves.
+    history.scrollRestoration = "manual";
+  }, []);
+
+  useEffect(() => {
     document.title = title;
-    if (shownRoute.current === route) return;
-    shownRoute.current = route;
-    // Tells screen readers and the keyboard that the screen changed.
-    main.current?.focus({ preventScroll: true });
-    document.documentElement.scrollTop = 0;
-    // From now on each new screen comes in with motion (styles.css). The first one does not.
-    main.current?.setAttribute("data-entering", "");
-  }, [route, title]);
+  }, [title]);
 
   function handlePlanChange(next: Plan | null) {
     changePlan(next);
@@ -55,10 +67,11 @@ export function App() {
 
   return (
     <>
+      {intro && <Intro theme={theme} onEnd={() => setIntro(false)} />}
       <Header route={route} theme={theme} onToggleTheme={toggleTheme} />
-      <main ref={main} tabIndex={-1}>
-        {route === "home" && <Home theme={theme} draft={draft} onDraftChange={setDraft} />}
-        {route === "plan" && (
+      <main ref={main} tabIndex={-1} data-entering={entered ? "" : undefined}>
+        {shown === "home" && <Home theme={theme} draft={draft} onDraftChange={setDraft} />}
+        {shown === "plan" && (
           <PlanPage
             catalog={catalog}
             profiles={profiles}
@@ -71,7 +84,7 @@ export function App() {
             onPlanChange={handlePlanChange}
           />
         )}
-        {route === "subjects" && <Subjects />}
+        {shown === "subjects" && <Subjects />}
       </main>
       <Footer />
     </>
