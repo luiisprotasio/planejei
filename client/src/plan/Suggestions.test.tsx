@@ -10,6 +10,13 @@ import type { Areas, Catalog, Plan, Result, Setup } from "../../../shared/types.
 import { catalog, profiles } from "../data.ts";
 import { App } from "../App.tsx";
 import { nameOf } from "../home/facade.ts";
+import {
+  blocksOf,
+  fakeAnimations,
+  preferReducedMotion,
+  removeFakeAnimations,
+  type Call,
+} from "../subjects/motionFake.ts";
 import { Suggestions } from "./Suggestions.tsx";
 
 // The real function, watched: it must never get an empty list of profiles.
@@ -312,5 +319,126 @@ describe("mascot", () => {
   test("has the recommendation scene for both themes", () => {
     expect(css).toMatch(/\.suggestions-scene\s*\{[^}]*no-recomendacao-light\.svg/);
     expect(css).toMatch(/\[data-theme="dark"\] \.suggestions-scene\s*\{[^}]*no-recomendacao-dark\.svg/);
+  });
+});
+
+describe("motion", () => {
+  let calls: Call[];
+  beforeEach(() => {
+    calls = fakeAnimations();
+    // jsdom has no layout: the items of each list stand one under the other.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const index = this.matches("li[data-code]") ? [...this.parentElement!.children].indexOf(this) : 0;
+      return { left: 0, top: index * 100, width: 300, height: 90 } as DOMRect;
+    });
+  });
+  afterEach(removeFakeAnimations);
+
+  const ghosts = () => [...document.querySelectorAll<HTMLElement>(".suggestions-ghost")];
+  const slides = () => calls.filter(({ keyframes }) => keyframes[0]!.translate !== undefined);
+  const total = ({ options }: Call) => Number(options.delay ?? 0) + Number(options.duration);
+  const saved = () => JSON.parse(localStorage.getItem("planejei.plan")!).semesters;
+
+  test("opening the suggestions animates nothing", () => {
+    show(planOf(bcc));
+    expect(calls).toEqual([]);
+  });
+
+  test("an accepted suggestion shows a check and leaves, and the ones below slide up within 300 ms", () => {
+    const plan = planOf(bcc);
+    const [first, second, third] = resultOf(plan).available;
+    show(plan);
+    const below = itemOf(third!.code);
+    fireEvent.click(addButton(second!.code));
+
+    // The plan and the keyboard do not wait for the motion.
+    expect(added).toHaveBeenCalledWith(second!.code, 0);
+    expect(itemOf(second!.code)).toBeNull();
+    expect(document.activeElement).toBe(addButton(third!.code));
+
+    const [ghost] = ghosts();
+    expect(ghost!.textContent).toContain(nameOf(catalog, second!.code));
+    expect(ghost!.querySelector("button[data-done]")).toBeTruthy();
+    expect(ghost!.closest("[aria-hidden='true'][inert]")).toBeTruthy();
+    expect(ghost!.querySelector("[data-add]")).toBeNull();
+
+    const moved = slides().find(({ target }) => target === below)!;
+    expect(moved.keyframes).toEqual([{ translate: "0px 100px" }, { translate: "0px 0px" }]);
+    expect(moved.options).toMatchObject({ duration: 220, delay: 80, fill: "backwards" });
+    expect(slides().map(({ target }) => target)).not.toContain(itemOf(first!.code));
+    for (const call of calls) expect(total(call)).toBeLessThanOrEqual(300);
+
+    calls.find(({ target }) => target === ghost)!.animation.onfinish!();
+    expect(ghosts()).toEqual([]);
+  });
+
+  test("in two columns, what goes to the row above fades in there instead of crossing the others", () => {
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      const index = this.matches("li[data-code]") ? [...this.parentElement!.children].indexOf(this) : 0;
+      return { left: (index % 2) * 320, top: Math.floor(index / 2) * 100, width: 300, height: 90 } as DOMRect;
+    });
+    const plan = planOf(bcc);
+    const [first, second, third] = resultOf(plan).available;
+    show(plan);
+    const beside = itemOf(second!.code);
+    const below = itemOf(third!.code);
+    fireEvent.click(addButton(first!.code));
+
+    const call = (element: Element) => calls.find(({ target }) => target === element)!;
+    // To the left, in the same row: slides.
+    expect(call(beside).keyframes).toEqual([{ translate: "320px 0px" }, { translate: "0px 0px" }]);
+    // To the right, so up a row: appears in the new place, with the same timing.
+    expect(call(below).keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    expect(call(below).options).toMatchObject({ duration: 220, delay: 80, fill: "backwards" });
+  });
+
+  test("two accepted in a row, fast, are both in the plan", () => {
+    const plan = planOf(bcc);
+    const [first, second, third] = resultOf(plan).available;
+    openPlan(plan);
+    fireEvent.click(addButton(first!.code));
+    const running = slides();
+    // Nothing of the first one has ended.
+    fireEvent.click(addButton(second!.code));
+    expect(saved()).toEqual([[first!.code, second!.code]]);
+    expect(document.activeElement).toBe(addButton(third!.code));
+    expect(running.length).toBeGreaterThan(0);
+    for (const { animation } of running) expect(animation.cancel).toHaveBeenCalled();
+  });
+
+  test("another semester brings the first six in one after the other", () => {
+    show(planOf(bcc, { semesters: [[], []] }));
+    chooseSemester(1);
+    const first = [...document.querySelectorAll("[data-list] li[data-code]")].slice(0, 6);
+    expect(calls.map(({ target }) => target)).toEqual(first);
+    expect(calls.map(({ options }) => options.delay)).toEqual([0, 30, 60, 90, 120, 150]);
+    expect(calls[0]!.options).toMatchObject({ duration: 220, fill: "backwards" });
+    expect(calls[0]!.keyframes).toEqual([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }]);
+  });
+
+  test("with reduced motion nothing slides, and the subject is added the same", () => {
+    preferReducedMotion();
+    const plan = planOf(bcc, { semesters: [[], []] });
+    const { available } = resultOf(plan);
+    show(plan);
+    fireEvent.click(addButton(available[0]!.code));
+    expect(added).toHaveBeenCalledWith(available[0]!.code, 0);
+    expect(document.activeElement).toBe(addButton(available[1]!.code));
+    expect(calls).toEqual([]);
+    expect(ghosts()).toEqual([]);
+
+    chooseSemester(1);
+    expect(calls).toHaveLength(6);
+    for (const { keyframes } of calls) expect(keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+  });
+
+  const css = readFileSync(join(import.meta.dirname, "suggestions.css"), "utf8");
+
+  test("the blocked ones open and close like a subject", () => {
+    const moving = blocksOf(css, "@media (prefers-reduced-motion: no-preference)").join("");
+    expect(moving).toMatch(/\.suggestions-blocked::details-content\s*\{[^}]*height var\(--base\)/);
+    expect(css.match(/height var\(/g)).toHaveLength(moving.match(/height var\(/g)!.length);
+    expect(css).toMatch(/\.suggestions-blocked::details-content\s*\{[^}]*opacity var\(--base\)/);
+    expect(css).not.toMatch(/[\d.]m?s\b/);
   });
 });
