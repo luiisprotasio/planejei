@@ -60,6 +60,10 @@ function score(fit: FitFile, code: string, area: string): number {
   return fit.subjects[code]?.scores[area] ?? 0;
 }
 
+test("the file has only subjects and topics at the top", () => {
+  assert.deepEqual(Object.keys(loadFit()).sort(), ["subjects", "topics"]);
+});
+
 test("every elective subject has a key and no key is left over", () => {
   assert.deepEqual(Object.keys(loadFit().subjects).sort(), electiveCodes());
 });
