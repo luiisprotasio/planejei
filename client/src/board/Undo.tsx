@@ -95,8 +95,20 @@ export function Undo({
   const [leaving, setLeaving] = useState<{ hasUndo: boolean; duration: number; delay: number } | null>(null);
   const total = durationOf(note.text, Boolean(note.before));
 
-  const initialRemaining = note.visible ? liveRemaining(clock, note.id, total) : total;
-  const elapsedAtMount = Math.max(0, total - initialRemaining);
+  // Latch the bar's initial negative delay once per (id, visible) transition so
+  // subsequent re-renders or hover do not shift a running CSS animation ahead.
+  const mountedBar = useRef<{ id: number; visible: boolean; delay: number }>({
+    id: 0,
+    visible: false,
+    delay: 0,
+  });
+  if (note.visible && (mountedBar.current.id !== note.id || !mountedBar.current.visible)) {
+    const startRemaining = liveRemaining(clock, note.id, total);
+    mountedBar.current = { id: note.id, visible: true, delay: Math.max(0, total - startRemaining) };
+  } else if (!note.visible && mountedBar.current.visible) {
+    mountedBar.current = { id: note.id, visible: false, delay: mountedBar.current.delay };
+  }
+  const elapsedAtMount = mountedBar.current.delay;
 
   function syncClock(running: boolean) {
     if (clock && clock.current.id === note.id) {
