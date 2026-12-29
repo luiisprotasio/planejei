@@ -9,7 +9,7 @@
 }
 
 /* One red button at a time: the one in the open dialog. */
-.plan:has(dialog[open]) .semesters-actions > .primary {
+.plan:has(dialog[open]) :is(.semesters-actions, .review-end .start-actions) > .primary {
   visibility: hidden;
 }
 

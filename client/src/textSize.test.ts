@@ -30,7 +30,7 @@ test("the facade of the home screen grows with its text", () => {
 
 // "Empreendedorismo" alone is wider than a phone with text at 200%, and it would push the page sideways.
 test("the name of an area breaks instead of widening the page", () => {
-  expect(read("styles.css")).toMatch(/\n\.area \{[^}]*overflow-wrap:\s*anywhere/);
+  expect(read("start/start.css")).toMatch(/\n\.start-option \{[^}]*overflow-wrap:\s*anywhere/);
 });
 
 test("a long word breaks instead of leaving the screen", () => {

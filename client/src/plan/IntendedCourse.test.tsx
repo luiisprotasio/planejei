@@ -32,56 +32,6 @@ const announced = () => document.querySelector("[data-announcer]")!.textContent;
 const subject = (name: string) => within(screen.getByText(name, { selector: "li > .subject-name" }).closest("li")!);
 const scenes = () => [...document.querySelectorAll("main img")].map((img) => img.getAttribute("src"));
 
-describe("in the setup", () => {
-  function openSetup() {
-    location.hash = "#/plano";
-    render(<App />);
-  }
-  function create(period: string) {
-    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: period } });
-    fireEvent.click(button("Criar meu plano"));
-  }
-
-  test.each(catalog.courses.map(({ id }) => id))("appears only for Computação: %s", (course) => {
-    openSetup();
-    choose("Seu curso", course);
-    expect(field() !== null).toBe(course === "computacao");
-  });
-
-  test("starts with none, and creates the plan of the core", () => {
-    openSetup();
-    choose("Seu curso", "computacao");
-    expect(options(FIELD)).toEqual(["Nenhum ainda", "Ciência da Computação", "Sistemas de Informação"]);
-    expect(select(FIELD).selectedOptions[0]!.textContent).toBe("Nenhum ainda");
-    create("4");
-    expect(saved()).toEqual({ ...core, profiles: [] });
-  });
-
-  test("with a course, offers its pathways in the curriculum of the core, and its limit", () => {
-    openSetup();
-    choose("Seu curso", "computacao");
-    choose(FIELD, "bsi");
-    expect(select("Seu curso").value).toBe("computacao");
-    expect(options("Currículo")).toEqual(["2024 (atual)"]);
-    expect(options("Percurso")).toEqual(["Núcleo Geral e Avançado", "Núcleo Geral, Complementar e Avançado"]);
-    choose("Percurso", "02");
-    create("16");
-    expect(screen.getByRole("alert").textContent).toBe("Digite um número inteiro de 1 a 15.");
-    create("4");
-    expect(saved()).toMatchObject({ course: "bsi", version: "2024", pathway: "02", entry: "computacao" });
-  });
-
-  test("another course forgets the intended one", () => {
-    openSetup();
-    choose("Seu curso", "computacao");
-    choose(FIELD, "bsi");
-    choose("Seu curso", "bcc");
-    create("4");
-    expect(saved().course).toBe("bcc");
-    expect("entry" in saved()).toBe(false);
-  });
-});
-
 describe("in the plan", () => {
   test.each(["bcc", "bsi", "bec"])("does not appear for who chose %s directly", (course) => {
     const version = catalog.courses.find(({ id }) => id === course)!.versions[0]!;
@@ -227,6 +177,6 @@ describe("in the plan", () => {
 
   test("the home screen starts from Computação", () => {
     open({ course: "bsi", pathway: "01" }, "#/");
-    expect(select("Seu curso").value).toBe("computacao");
+    expect(select("Curso").value).toBe("computacao");
   });
 });

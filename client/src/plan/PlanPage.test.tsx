@@ -5,6 +5,7 @@ import { createPlan } from "../../../shared/plan.ts";
 import type { Plan } from "../../../shared/types.ts";
 import { App } from "../App.tsx";
 import { catalog, profiles } from "../data.ts";
+import { noAnswers } from "../start/answers.ts";
 import { PlanPage } from "./PlanPage.tsx";
 
 // The real one is still empty; this one adds a subject, to check what PlanPage passes to it.
@@ -26,23 +27,14 @@ const setup = { course: "bsi", version: "2024", pathway: "01", profiles: ["data-
 const plan = createPlan(catalog, setup);
 const saved = () => JSON.parse(localStorage.getItem(KEY)!) as Plan;
 const button = (name: string) => screen.getByRole("button", { name });
-const inSetup = () => screen.queryByRole("button", { name: "Criar meu plano" }) !== null;
+const inQuestions = () => screen.queryByRole("heading", { level: 1, name: "Qual é o seu curso?" }) !== null;
 
-function create(period = "4") {
-  fireEvent.change(screen.getByRole("spinbutton"), { target: { value: period } });
-  fireEvent.click(button("Criar meu plano"));
+function create(course = "Ciência da Computação") {
+  for (const name of [course, "4º", "Pular", "Cursei assim"]) fireEvent.click(button(name));
 }
 
 beforeEach(() => {
   location.hash = "#/plano";
-});
-
-test("shows one scene of the mascot during the setup, in the version of the theme", () => {
-  const { container } = render(<App />);
-  const scenes = () => [...container.querySelectorAll("main img")].map((img) => img.getAttribute("src"));
-  expect(scenes()).toEqual([expect.stringContaining("no-comeco-light")]);
-  fireEvent.click(button("Usar tema escuro"));
-  expect(scenes()).toEqual([expect.stringContaining("no-comeco-dark")]);
 });
 
 describe("saved plan", () => {
@@ -56,7 +48,7 @@ describe("saved plan", () => {
     first.unmount();
 
     render(<App />);
-    expect(inSetup()).toBe(false);
+    expect(inQuestions()).toBe(false);
     expect(screen.getByText("15 matérias cursadas")).toBeTruthy();
     expect(localStorage.getItem(KEY)).toBe(before);
     expect(screen.queryByText(NOT_SAVING)).toBeNull();
@@ -77,15 +69,6 @@ describe("saved plan", () => {
       expect(localStorage.getItem(KEY)).toBe(raw);
     },
   );
-
-  test("the home screen opens with the course and the areas of the plan", () => {
-    localStorage.setItem(KEY, JSON.stringify({ ...plan, profiles: ["data-ai", "gone"] }));
-    location.hash = "#/";
-    render(<App />);
-    expect(screen.getByRole<HTMLSelectElement>("combobox").value).toBe("bsi");
-    expect(screen.getAllByRole("button", { pressed: true }).map(({ textContent }) => textContent)).toContain("Dados e IA");
-    expect(screen.getByText("Escolha até duas.")).toBeTruthy();
-  });
 });
 
 test("a suggestion goes to the semester and is saved", () => {
@@ -117,14 +100,13 @@ describe("unreadable plan", () => {
       throw new DOMException("full", "QuotaExceededError");
     });
     render(<App />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Seu curso" }), { target: { value: "bec" } });
-    create("0");
+    for (const name of ["Engenharia de Computação", "4º", "Pular"]) fireEvent.click(button(name));
     expect(screen.getByText(NO_COPY)).toBeTruthy();
     expect(localStorage.getItem(KEY)).toBe("{broken");
 
     full.mockRestore();
     expect(localStorage.getItem(KEY)).toBe("{broken");
-    create();
+    fireEvent.click(button("Cursei assim"));
     expect(saved().course).toBe("bec");
   });
 });
@@ -159,12 +141,12 @@ describe("plan that left the catalog", () => {
     localStorage.setItem(KEY, raw);
     render(<App />);
     expect(screen.getByText(OUTDATED)).toBeTruthy();
-    expect(inSetup()).toBe(false);
+    expect(inQuestions()).toBe(false);
     expect(localStorage.getItem(KEY)).toBe(raw);
 
     fireEvent.click(button("Recomeçar"));
     fireEvent.click(button("Apagar e recomeçar"));
-    expect(inSetup()).toBe(true);
+    expect(inQuestions()).toBe(true);
     expect(screen.queryByText(OUTDATED)).toBeNull();
   });
 });
@@ -182,11 +164,11 @@ describe("starting over", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Manter meu plano" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(button("Recomeçar"));
-    expect(inSetup()).toBe(false);
+    expect(inQuestions()).toBe(false);
     expect(localStorage.getItem(KEY)).toBe(raw);
   });
 
-  test("confirming erases the plan and opens the setup with the same course", () => {
+  test("confirming erases the plan and goes back to the first question", () => {
     localStorage.setItem(KEY, JSON.stringify(plan));
     render(<App />);
     fireEvent.click(button("Recomeçar"));
@@ -197,7 +179,8 @@ describe("starting over", () => {
     expect(dialog.isConnected).toBe(true);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("button", { name: "Recomeçar" })).toBeNull();
-    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Seu curso" }).value).toBe("bsi");
+    expect(inQuestions()).toBe(true);
+    expect(screen.queryByRole("button", { pressed: true })).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   });
 });
@@ -209,7 +192,8 @@ describe("summary", () => {
         catalog={from}
         profiles={profiles}
         theme="light"
-        draft={{ course: "bsi", profiles: [] }}
+        answers={noAnswers}
+        onAnswersChange={() => {}}
         plan={shown}
         recovered={false}
         saving
