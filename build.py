@@ -90,6 +90,8 @@ def parse_version_report(name):
             numbers = [int(n) for n in re.split(r"\s+01-\d\d\b", rest)[0].split() if n.isdigit()]
             current = code
             subjects[code] = {"name": title, "hours": numbers[-3]}
+        elif re.match(rf"^\s*\S+\s+-\s+{CODE}\s+-", line):
+            current, entry = None, None
         if current and (m := re.search(r"\b(01-\d\d)\s+(?:-\s+|\d+\s+)?(\d+)\s+(OB|OP|EC)\s+(OB|OP|EC)\s+(.+)$", line)):
             pathway, group, _, _, prerequisites = m.groups()
             entry = {"group": group, "period": period, "prerequisites": codes(prerequisites)}
@@ -143,6 +145,10 @@ def parse_pathway_report(name):
     return subjects, [pathway]
 
 
+# Official PPCs (ppc-bcc, ppc-bsi) repeat CAD164's marketing syllabus under CAD167.
+INVALID_SYLLABI = {"CAD167"}
+
+
 def parse_syllabi(name):
     found = {}
     # The "Obrigatória: sim/não" field contradicts the PPC's own lists, so the section decides
@@ -154,10 +160,13 @@ def parse_syllabi(name):
         if not code or not text:
             required = required and not section_ends
             continue
-        found[code[1] + code[2]] = {
-            "name": " ".join(re.split(r"\n\s*(?:Course|Código):", block)[0].split()),
-            "syllabus": " ".join(text[1].split()),
-            "required": required}
+        cid = code[1] + code[2]
+        # Keep the first entry so a typo repeating an earlier code (e.g. ELE064 in ppc-bec) does not overwrite it.
+        if cid not in found:
+            found[cid] = {
+                "name": " ".join(re.split(r"\n\s*(?:Course|Código):", block)[0].split()),
+                "syllabus": None if cid in INVALID_SYLLABI else " ".join(text[1].split()),
+                "required": required}
         required = required and not section_ends
     return found
 
@@ -257,8 +266,12 @@ def build():
                 item["hours"], item["hoursSource"] = subject["hours"], sources[-1]
     for key, found in syllabi.items():
         for code, s in found.items():
-            if code in catalog and "syllabus" not in catalog[code]:
+            if code not in catalog:
+                continue
+            if "syllabusSource" not in catalog[code] and s["syllabus"] is not None:
                 catalog[code] |= {"name": s["name"], "syllabus": s["syllabus"], "syllabusSource": f"ppc-{key}"}
+            elif catalog[code]["name"] == catalog[code]["name"].upper():
+                catalog[code]["name"] = s["name"]
     for code, item in catalog.items():
         item.setdefault("syllabus", None)
         item["isTopic"] = code in TOPIC_CODES
