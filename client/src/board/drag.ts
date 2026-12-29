@@ -14,9 +14,9 @@ function suppressClickAfterEscape(onRelease: () => void) {
 }
 
 /** Captures the real scroll limit before any dragged translate can inflate scrollWidth. */
-function measureMaxScroll(scroller: HTMLElement) {
-  if (scroller.scrollWidth === 0 && scroller.clientWidth === 0) return Infinity;
-  return Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+function measureMaxScroll(scroller: HTMLElement, baseScrollWidth = scroller.scrollWidth) {
+  if (baseScrollWidth === 0 && scroller.clientWidth === 0) return Infinity;
+  return Math.max(0, baseScrollWidth - scroller.clientWidth);
 }
 
 function scrollEdge(scroller: HTMLElement, x: number, maxScroll: number) {
@@ -49,7 +49,11 @@ export function startDrag(
 ) {
   if (start.pointerType !== "mouse" || start.button !== 0) return;
   const scrolled = scroller.scrollLeft;
-  const maxScroll = measureMaxScroll(scroller);
+  const baseScrollWidth = scroller.scrollWidth;
+  let maxScroll = measureMaxScroll(scroller, baseScrollWidth);
+  const onResize = () => {
+    maxScroll = measureMaxScroll(scroller, baseScrollWidth);
+  };
   let moving = false;
   let over: HTMLElement | null = null;
   let lastX = start.clientX;
@@ -92,6 +96,7 @@ export function startDrag(
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", cancel);
     window.removeEventListener("keydown", escape);
+    window.removeEventListener("resize", onResize);
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     if (!moving) return;
@@ -114,6 +119,7 @@ export function startDrag(
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", cancel);
   window.addEventListener("keydown", escape);
+  window.addEventListener("resize", onResize);
 }
 
 /**
@@ -134,7 +140,11 @@ export function startColumnDrag(
   if (cols.length <= 1) return;
 
   const scrolled = scroller.scrollLeft;
-  const maxScroll = measureMaxScroll(scroller);
+  const baseScrollWidth = scroller.scrollWidth;
+  let maxScroll = measureMaxScroll(scroller, baseScrollWidth);
+  const onResize = () => {
+    maxScroll = measureMaxScroll(scroller, baseScrollWidth);
+  };
   const centers = cols.map((el) => el.offsetLeft + el.offsetWidth / 2);
   const stride = cols.length > 1 ? cols[1]!.offsetLeft - cols[0]!.offsetLeft : columnEl.offsetWidth;
   const startCenter = centers[from]!;
@@ -217,6 +227,7 @@ export function startColumnDrag(
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", cancel);
     window.removeEventListener("keydown", escape);
+    window.removeEventListener("resize", onResize);
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     if (!moving) return;
@@ -243,4 +254,5 @@ export function startColumnDrag(
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", cancel);
   window.addEventListener("keydown", escape);
+  window.addEventListener("resize", onResize);
 }

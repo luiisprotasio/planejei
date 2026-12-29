@@ -216,4 +216,22 @@ describe("Undo notice behavior", () => {
       hiddenSpy.mockRestore();
     }
   });
+
+  test("keeps animationDelay fixed across re-renders and hover while the notice is visible", () => {
+    vi.useFakeTimers();
+    const note = makeNote();
+    const clock = { current: { id: note.id, total: 8000, remaining: 8000, runningSince: null as number | null } };
+    const { container, rerender } = render(<Undo note={note} clock={clock} onUndo={() => {}} />);
+    const bar = () => container.querySelector<HTMLElement>(".undo-bar")!;
+    expect(bar().style.animationDelay).toBe("");
+
+    // 3 s pass, then board re-renders (e.g. clicking "+") and user hovers the notice:
+    // animationDelay must stay fixed so the running CSS bar does not jump ahead.
+    act(() => vi.advanceTimersByTime(3000));
+    rerender(<Undo note={note} clock={clock} onUndo={() => {}} />);
+    expect(bar().style.animationDelay).toBe("");
+
+    fireEvent.pointerEnter(container.querySelector(".undo")!, { pointerType: "mouse" });
+    expect(bar().style.animationDelay).toBe("");
+  });
 });
