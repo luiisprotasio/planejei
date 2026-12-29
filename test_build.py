@@ -91,8 +91,6 @@ class CatalogTest(unittest.TestCase):
         with patch("build.read", return_value="Projeto sem tempo máximo publicado.\n"):
             self.assertIsNone(max_semesters(["fake-ppc"]))
 
-    def test_deliberate_failure_for_ci_check(self):
-        self.fail("deliberate failure to verify red CI")
 
 if __name__ == "__main__":
     unittest.main()
