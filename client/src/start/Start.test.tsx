@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { regularPast, startPlan } from "../../../shared/plan.ts";
@@ -21,6 +23,8 @@ const click = (...names: string[]) => names.forEach((name) => fireEvent.click(bu
 const pressed = () => screen.queryAllByRole("button", { pressed: true }).map(({ textContent }) => textContent);
 const select = (name: string) => screen.getByRole<HTMLSelectElement>("combobox", { name });
 const choose = (name: string, value: string) => fireEvent.change(select(name), { target: { value } });
+/** The closed part with the curriculum and the pathway. */
+const fold = (name: string) => screen.getByText(name, { selector: "summary" }).closest("details")!;
 const periods = () => screen.queryAllByRole("region", { name: /^\d+º período/ });
 const linesOf = (period: number) => within(periods()[period - 1]!).queryAllByRole("listitem");
 const foot = () => screen.getByText(/^Depois disso, você está no/).textContent;
@@ -263,6 +267,38 @@ describe("double tap", () => {
   });
 });
 
+describe("curriculum and pathway", () => {
+  const BOTH = "Mudar currículo ou percurso";
+
+  test("stay closed in the review, so the periods come first, and open to change", () => {
+    render(<App />);
+    review();
+    const details = fold(BOTH);
+    expect(details.open).toBe(false);
+    expect(within(details).getAllByRole("combobox", { hidden: true })).toHaveLength(2);
+    expect(screen.queryAllByRole("combobox", { hidden: true })).toHaveLength(2);
+    fireEvent.click(screen.getByText(BOTH));
+    expect(details.open).toBe(true);
+    choose("Currículo", "2019");
+    expect(fold(BOTH)).toBe(details);
+    expect(details.open).toBe(true);
+  });
+
+  test("stay closed next to the areas of the 1st period", () => {
+    render(<App />);
+    click("Ciência da Computação", "1º");
+    expect(fold(BOTH).open).toBe(false);
+  });
+
+  test("with a single curriculum, only the pathway is there to change", () => {
+    render(<App />);
+    click("Computação", "Sistemas de Informação", "3º", "Pular");
+    const details = fold("Mudar percurso");
+    expect(details.open).toBe(false);
+    expect(within(details).getAllByRole("combobox", { hidden: true })).toHaveLength(1);
+  });
+});
+
 describe("review", () => {
   const BCC: Setup = { course: "bcc", version: "2024", pathway: "01", profiles: [], currentPeriod: 4 };
   const past = regularPast(catalog, BCC);
@@ -389,5 +425,12 @@ describe("review", () => {
     click("Computação", "Ainda não sei", "3º", "Pular");
     expect(screen.getByText(/^Preenchi com a grade do tronco comum de Computação, currículo 2024\./)).toBeTruthy();
     expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  // On a phone that empty space hid the first subject.
+  test("the foot keeps room for the message only while there is something to undo", () => {
+    const css = readFileSync(join(import.meta.dirname, "start.css"), "utf8");
+    expect(css).toMatch(/\n\.review-note:has\(button\) \{[^}]*min-height/);
+    expect(css).not.toMatch(/\n\.review-note \{[^}]*min-height/);
   });
 });

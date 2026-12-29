@@ -176,11 +176,62 @@
   margin-left: -14px;
 }
 
+.start-change {
+  width: 100%;
+  min-width: 0;
+}
+
+.start-change > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.start-change > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Open and close like a subject. See subjects.css. */
+.start-change::details-content {
+  opacity: 0;
+  transition: opacity var(--base) var(--ease-out);
+}
+
+.start-change[open]::details-content {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .start-change {
+    interpolate-size: allow-keywords;
+  }
+
+  .start-change::details-content {
+    height: 0;
+    overflow-y: clip;
+    transition:
+      height var(--base) var(--ease-out),
+      opacity var(--base) var(--ease-out),
+      content-visibility var(--base) allow-discrete;
+  }
+
+  .start-change[open]::details-content {
+    height: auto;
+  }
+}
+
+/* The space below is for the focus outline, which the clip above would cut. */
 .start-curriculum {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
   width: 100%;
+  padding-block: 8px 6px;
 }
 
 .start-curriculum .field {
@@ -298,7 +349,8 @@
 }
 
 /* The foot must not cover what the keyboard reaches. */
-.review button {
+.review button,
+[data-step="review"] .start-change :is(summary, select) {
   scroll-margin-block: 24px 12rem;
 }
 
@@ -325,6 +377,10 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
+}
+
+/* Without "Desfazer" there is more room for the periods. */
+.review-note:has(button) {
   min-height: 44px;
 }
 
