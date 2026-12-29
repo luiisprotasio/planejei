@@ -210,7 +210,7 @@ test("suggests removing the filter only when one is on", () => {
   search("zzz");
   expect(screen.getByText("Tente parte do nome ou o código.")).toBeTruthy();
   fireEvent.click(screen.getByRole("radio", { name: "Obrigatórias" }));
-  expect(screen.getByText("Tente o filtro Todas.")).toBeTruthy();
+  expect(screen.getByText("Tente o filtro Todas em Mais opções.")).toBeTruthy();
 });
 
 describe("detail", () => {
@@ -335,9 +335,9 @@ describe("sector", () => {
   });
 
   test.each([
-    ["EEE", "Obrigatórias", "", "O setor EEE não tem obrigatórias neste percurso.", "Tente o setor Todos ou o filtro Todas."],
+    ["EEE", "Obrigatórias", "", "O setor EEE não tem obrigatórias neste percurso.", "Tente o setor Todos ou o filtro Todas em Mais opções."],
     ["DCC", "Todas", "zzz", "Nenhuma matéria encontrada.", "Tente o setor Todos."],
-    ["DCC", "Obrigatórias", "zzz", "Nenhuma matéria encontrada.", "Tente o setor Todos ou o filtro Todas."],
+    ["DCC", "Obrigatórias", "zzz", "Nenhuma matéria encontrada.", "Tente o setor Todos ou o filtro Todas em Mais opções."],
   ])("says what to change when the list of %s, %s and %j is empty", (sector, kind, query, message, hint) => {
     render(<SubjectBrowser catalog={catalog} />);
     choose("Setor", sector);
@@ -369,6 +369,21 @@ describe("more options", () => {
   const catalog = structuredClone(fixture);
   catalog.courses[0]!.versions[1]!.pathways.push({ id: "02", name: "NÚCLEO GERAL", groups, subjects: {} });
 
+  const pick = (name: string) => fireEvent.click(screen.getByRole("radio", { name, hidden: true }));
+
+  test("tells in the closed summary that the list is filtered by kind", () => {
+    render(<SubjectBrowser catalog={catalog} />);
+    pick("Obrigatórias");
+    expect(summary().closest("details")!.open).toBe(false);
+    expect(summary().textContent).toBe("Mais opçõesMostrar: Obrigatórias");
+    pick("Optativas e outras");
+    expect(summary().textContent).toBe("Mais opçõesMostrar: Optativas e outras");
+    choose("Percurso", "02");
+    expect(summary().textContent).toBe("Mais opçõesCurrículo 2024 · Núcleo Geral · Mostrar: Optativas e outras");
+    pick("Todas");
+    expect(summary().textContent).toBe("Mais opçõesCurrículo 2024 · Núcleo Geral");
+  });
+
   test("holds curriculum and pathway, closed, with the current ones chosen", () => {
     render(<SubjectBrowser catalog={catalog} />);
     const more = summary().closest("details")!;
@@ -381,6 +396,8 @@ describe("more options", () => {
     for (const name of ["Curso", "Setor"]) {
       expect(more.contains(screen.getByRole("combobox", { name }))).toBe(false);
     }
+    expect(more.contains(screen.getByRole("searchbox"))).toBe(false);
+    expect(more.contains(screen.getByRole("group", { name: "Mostrar", hidden: true }))).toBe(true);
     expect(summary().textContent).toBe("Mais opções");
   });
 

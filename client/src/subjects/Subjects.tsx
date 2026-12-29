@@ -54,6 +54,7 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
   const firstChoice =
     version === (course.versions.find(({ current }) => current) ?? course.versions[0]) &&
     pathway === version.pathways[0];
+  const kindInUse = kind === "all" ? undefined : KINDS.find(([value]) => value === kind)![1];
 
   // With nothing typed, an empty list means that the pathway has nothing of the filter.
   const subjectOfNone = pathwayName === "Tronco comum" ? "O tronco comum" : `O percurso ${pathwayName}`;
@@ -63,7 +64,7 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
       : sector === ""
         ? `${subjectOfNone} não tem ${PLURAL[kind]}.`
         : `O setor ${sector} não tem ${PLURAL[kind]} neste percurso.`;
-  const filtersOn = [sector !== "" && "o setor Todos", kind !== "all" && "o filtro Todas"].filter(Boolean);
+  const filtersOn = [sector !== "" && "o setor Todos", kind !== "all" && "o filtro Todas em Mais opções"].filter(Boolean);
   const hint = filtersOn.length > 0 ? `Tente ${filtersOn.join(" ou ")}.` : "Tente parte do nome ou o código.";
 
   // Another pathway or filter fades the new list in. Typing is not here: the search answers at once.
@@ -123,16 +124,6 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
         />
       </div>
 
-      <fieldset className="subjects-filter">
-        <legend>Mostrar</legend>
-        {KINDS.map(([value, label]) => (
-          <label key={value}>
-            <input type="radio" name="subjects-kind" checked={kind === value} onChange={() => setKind(value)} />
-            {label}
-          </label>
-        ))}
-      </fieldset>
-
       {/* The same look and motion as a subject. */}
       <details className="subjects-item subjects-more">
         <summary>
@@ -141,24 +132,40 @@ export function SubjectBrowser({ catalog }: { catalog: Catalog }) {
           </svg>
           <span className="subjects-summary">
             <span className="subjects-more-title">Mais opções</span>
-            {!firstChoice && (
+            {/* What is chosen inside is told here, so that a filtered list always shows why. */}
+            {(!firstChoice || kindInUse !== undefined) && (
               <span className="subjects-meta">
-                Currículo {version.id} ·{" "}
-                {/* A long name may break after a slash, not in the middle of a word. */}
-                {pathwayName.split("/").map((part, index) => (
-                  <Fragment key={index}>
-                    {index > 0 && (
-                      <>
-                        /<wbr />
-                      </>
-                    )}
-                    {part}
-                  </Fragment>
-                ))}
+                {!firstChoice && (
+                  <>
+                    Currículo {version.id} ·{" "}
+                    {/* A long name may break after a slash, not in the middle of a word. */}
+                    {pathwayName.split("/").map((part, index) => (
+                      <Fragment key={index}>
+                        {index > 0 && (
+                          <>
+                            /<wbr />
+                          </>
+                        )}
+                        {part}
+                      </Fragment>
+                    ))}
+                  </>
+                )}
+                {!firstChoice && kindInUse !== undefined && " · "}
+                {kindInUse !== undefined && `Mostrar: ${kindInUse}`}
               </span>
             )}
           </span>
         </summary>
+        <fieldset className="subjects-filter">
+          <legend>Mostrar</legend>
+          {KINDS.map(([value, label]) => (
+            <label key={value}>
+              <input type="radio" name="subjects-kind" checked={kind === value} onChange={() => setKind(value)} />
+              {label}
+            </label>
+          ))}
+        </fieldset>
         <div className="subjects-controls">
           <div className="subjects-field">
             <label htmlFor="subjects-version">Currículo</label>

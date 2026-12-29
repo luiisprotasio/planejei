@@ -112,6 +112,10 @@
   font-weight: 400;
 }
 
+.subjects-more .subjects-filter {
+  margin: 6px 0 12px;
+}
+
 /* Room for the focus outline, which the closing height would cut. */
 .subjects-more .subjects-controls {
   margin-bottom: 0;
