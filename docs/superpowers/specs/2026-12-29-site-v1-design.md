@@ -19,22 +19,57 @@ O estudante vê as matérias do curso, simula os próximos semestres e recebe su
 
 ## Telas
 
-1. **Início:** a tela aprovada em `docs/design/inicio.dc.html`, sem a seção da IA. A fachada acompanha o curso escolhido.
-2. **Meu plano:** configuração, matérias cursadas, semestres e sugestões.
-3. **Matérias** (proposta): lista do curso com busca por nome ou código, ementa, pré-requisitos e o que a matéria abre.
+1. **Início:** chamada, um botão "Montar meu plano" (ou "Abrir meu plano", se já houver um) e a fachada, que tem o próprio seletor de curso. A escolha de áreas saiu daqui: ela é feita uma vez só, nas perguntas.
+2. **Meu plano:** perguntas, conferência e quadro, como descrito em "Fluxo do plano".
+3. **Matérias:** lista do curso com busca por nome ou código, ementa, pré-requisitos e o que a matéria abre.
+
+## Fluxo do plano
+
+Pedido pelo usuário em 29/12/2026, no lugar da página única com configuração, cursadas, semestres e sugestões empilhados. Referência clicável: `docs/design/fluxo.html`. Onde ela e este documento diferirem, vale este documento.
+
+**1. Perguntas**, uma por tela, com "Voltar" e o passo atual desenhado no grafo do visto:
+
+- Curso. Em "Computação", mais uma: "Já sabe qual curso quer seguir?", com Ciência da Computação, Sistemas de Informação e "Ainda não sei".
+- Período: 1º a 7º ou "Outro", que abre um campo para um número inteiro de 1 a 30.
+- Áreas: até duas, ou "Pular".
+
+**2. Conferência,** "Foi assim que você cursou?", para quem está do 2º período em diante:
+
+- Os períodos passados vêm preenchidos com a grade regular. O botão é "Cursei assim", e vira "Confirmar" quando algo muda.
+- Dá para tirar e acrescentar matérias e períodos, sem mínimo nem máximo.
+- A tela diz o currículo usado. Quem segue outro currículo ou percurso troca ali; a troca refaz os períodos e pede confirmação se algo já tiver mudado.
+- O plano só é criado e salvo ao confirmar.
+
+**3. Quadro,** "Meu plano": uma coluna por período, do 1º ao último, com o atual marcado "agora".
+
+- Os períodos futuros começam com a grade regular (decisão do usuário).
+- Setas vão do pré-requisito para a matéria que ele libera. Seta fora de ordem fica tracejada, e a matéria diz o que falta. Tocar numa matéria destaca as setas dela.
+- Cada coluna tem "Adicionar" e um X para tirar o período. O botão "+" vermelho oferece "Matéria", "Período já cursado" e "Próximo período".
+- Tirar matéria ou período não pede confirmação: a mensagem traz "Desfazer".
+- Com mouse, a matéria pode ser arrastada entre colunas. Por toque e teclado, a troca é pelo card.
+- No celular, o quadro rola para o lado e abre com a coluna atual inteira à vista.
+- Não há botão para rever os períodos cursados: eles já estão no quadro (decisão do usuário).
+- "Recomeçar" fica no fim da página e pede confirmação.
+
+**4. Card da matéria:** "Já cursei", pré-requisitos, o que ela libera, ofertas encontradas, ementa com link para o documento de origem, troca de período e "Tirar do plano". Dado que falta aparece como não publicado.
+
+**5. Adicionar matéria:** busca por nome ou código e, sem busca, esta ordem: obrigatórias liberadas, sugestões das áreas com o motivo, outras optativas e as que têm pré-requisito faltando. As sugestões passam a morar aqui.
 
 ## Regras do plano
 
 - A pessoa informa curso, versão, percurso, até duas áreas e o período em que está.
-- As obrigatórias dos períodos anteriores entram como cursadas. Ela corrige matéria por matéria.
-- O primeiro semestre do plano é o período atual. Ela acrescenta quantos quiser, até o máximo do curso: `máximo - período atual + 1`, contando o atual.
+- O plano guarda em que período cada matéria foi cursada (`past`). O período atual é a quantidade de períodos passados mais um.
+- Matéria posta num período passado entra como cursada. "Já cursei" pode ser desmarcado sem tirá-la do lugar: é o caso de quem cursou e não passou. Ela deixa de liberar as outras.
+- A grade regular recomeça no menor valor entre o período informado e o período atual depois da conferência. Assim, um período passado a mais só empurra o resto. Obrigatória que ficou para trás não é encaixada sozinha: o quadro conta quantas faltam planejar e ela aparece primeiro em "Adicionar".
+- Períodos passados não têm limite. Períodos futuros podem ser acrescentados até o máximo do curso. Quem já passou dele vê um aviso e não perde nada.
+- Plano salvo antes deste fluxo continua valendo: as cursadas vão para o período delas na grade, e as que não têm período vão para o último período passado.
 - Limites encontrados nos textos oficiais: Computação 17, Sistemas 15, Ciência de Dados 15, Matemática Computacional 14, Engenharia de Computação 17. Se um curso futuro não tiver limite publicado, o site permite acrescentar e avisa.
 - Pré-requisito vale se foi cursado ou está em semestre anterior. Faltando, gera aviso e não impede.
 - Pré-requisito desconhecido gera aviso próprio, diferente de "não tem".
 - Carga do semestre: soma das horas conhecidas, com aviso se alguma for desconhecida.
 - Sugestões para um semestre consideram os anteriores como cumpridos (proposta).
 - Os semestres são identificados pelo período ("5º período"), sem data (proposta).
-- Trocar curso, versão ou percurso, ou recomeçar, pede confirmação antes de apagar o plano A exceção é o curso pretendido de quem está no tronco comum.
+- Trocar curso, versão ou percurso, ou recomeçar, pede confirmação antes de apagar o plano. A exceção é o curso pretendido de quem está no tronco comum.
 - Plano salvo ilegível ou de versão desconhecida: o site guarda uma cópia, avisa e começa outro.
 
 ## Tronco comum em Computação
@@ -42,8 +77,9 @@ O estudante vê as matérias do curso, simula os próximos semestres e recebe su
 Decidido em 29/12/2026. Desde o SiSU 2025, Ciência da Computação e Sistemas de Informação têm entrada única. O tronco comum dura três períodos, com 900 h obrigatórias, e a escolha entre os dois cursos é livre ([regulamento](https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegTroncoCom_SI_CC.pdf), arts. 3º, 19 e 20). Na base, os três primeiros períodos dos currículos 2024 são idênticos: 15 matérias, 900 h e os mesmos pré-requisitos.
 
 - A lista de cursos ganha "Computação". Só nela aparece o seletor "Curso pretendido": "Nenhum ainda" (padrão), "Ciência da Computação" e "Sistemas de Informação".
-- "Nenhum ainda": o plano cobre só as 15 matérias do tronco. No lugar das sugestões, a tela convida a escolher um curso pretendido para simular o resto.
+- "Nenhum ainda": o plano cobre só as 15 matérias do tronco. Depois da última coluna, a tela convida a escolher um curso pretendido para simular o resto.
 - Com um curso pretendido, o plano usa o currículo 2024 dele, com percurso e sugestões.
+- Ao sair de "Nenhum ainda", os períodos seguintes ganham as obrigatórias do curso escolhido que ainda não estão no plano. Entre os dois cursos, nada é preenchido sozinho.
 - Trocar o curso pretendido não pede confirmação nem apaga nada: matérias cursadas, semestres, período e áreas continuam. Matéria que não faz parte do novo currículo fica no plano, com aviso.
 - Se o plano tiver mais semestres que o limite do novo curso, nenhum é apagado; a tela avisa e não deixa acrescentar outros.
 - Quem escolhe direto Ciência da Computação ou Sistemas de Informação segue como antes, sem o seletor.
@@ -51,14 +87,16 @@ Decidido em 29/12/2026. Desde o SiSU 2025, Ciência da Computação e Sistemas d
 
 ## Visual
 
-Brandbook v1.3 e `brand/tokens.css`. Sem a logo da UFMG: o topo diz "para cursos da UFMG" em texto. Um botão vermelho por tela, uma cena do mascote por tela, toque mínimo de 44 px, estado com cor, ícone e palavra. Tema segue o sistema e pode ser trocado no topo.
+Brandbook v1.3 e `brand/tokens.css`. Sem a logo da UFMG: o topo diz "para cursos da UFMG" em texto. Um botão vermelho por tela, até uma cena do mascote por tela (o quadro só tem a do plano concluído), toque mínimo de 44 px, estado com cor, ícone e palavra. Tema segue o sistema e pode ser trocado no topo.
 
 ## Movimento
 
 O site deve parecer vivo sem atrasar ninguém. Cada animação tem um destes motivos: responder ao toque, mostrar de onde algo veio e para onde foi, suavizar uma troca brusca, explicar o pré-requisito ou comemorar.
 
 - Só CSS e recursos do navegador, sem biblioteca.
-- Duração: 150 ms no toque e no hover, 220 ms nas trocas, até 350 ms na fachada e ao mover matéria. Só a abertura da tela inicial e a comemoração chegam a 600 ms, uma vez.
+- **Abertura:** o grafo do visto se forma, o nome aparece e a logo vai para o topo, em cerca de 3 s. Aprovada pelo usuário em 29/12/2026. Toca uma vez por visita, na tela inicial; toque, clique ou tecla pula. Não toca com movimento reduzido.
+- **Troca de tela:** a atual sai em 220 ms e a nova entra em 480 ms, com `cubic-bezier(.32, .72, 0, 1)`. Antes, a troca era brusca.
+- Outras durações: 150 ms no toque e no hover, 220 ms nas trocas pequenas, até 480 ms ao mover matéria no quadro. A comemoração chega a 600 ms, uma vez.
 - O que se move usa `transform`, `opacity` ou `clip-path`. Cor pode mudar com transição. Altura, só ao abrir e fechar detalhes.
 - O plano é salvo e o foco muda na hora; a animação vem depois e pode ser interrompida.
 - Hover só em aparelho com mouse. Nada importante aparece só no hover.

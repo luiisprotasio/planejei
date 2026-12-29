@@ -26,7 +26,14 @@
 | 4 | #36 | S3-UI-09: movimento no plano e nos semestres | Chaimo | #34 |
 | 4 | #37 | S3-UI-10: movimento nas matérias e sugestões | Zabe | #12, #34 |
 | 5 | #13 | S4-QA-01: percurso completo, celular e acessibilidade | Zabe | #3, #7, #11, #12, #30, #35, #36, #37 |
-| 5 | #14 | S4-REL-01: publicação no GitHub Pages | Ed | #13, #15 |
+| 5 | #14 | S4-REL-01: publicação no GitHub Pages | Ed | #13, #15, #53 |
+| 6 | #47 | S5-PLN-01: períodos passados e grade regular | Hector | nada |
+| 6 | #48 | S5-UI-01: abertura e trocas de tela | Chaimo | nada |
+| 6 | #49 | S5-UI-02: setas de pré-requisito | Linus | nada |
+| 6 | #50 | S5-UI-03: perguntas e conferência | Chaimo | #47, #48 |
+| 6 | #51 | S5-UI-04: card da matéria e adicionar | Linus | #47 |
+| 6 | #52 | S5-UI-05: quadro dos períodos | Zabe | #47, #49, #50, #51 |
+| 6 | #53 | S5-QA-01: percurso completo do novo fluxo | Hector | #48, #50, #51, #52 |
 | | #15 | Revisar a classificação das optativas | pessoa do curso | #5 |
 
 Uma issue começa quando as dela fecham, sem esperar a onda.
@@ -52,6 +59,8 @@ export function Suggestions(props: {
   onAdd(code: string, semester: number): void;
 }): JSX.Element | null;
 ```
+
+- **Onda 6 (novo fluxo):** #47 publica as funções do plano, e #49 e #51 publicam as assinaturas de `Arrows`, `SubjectSheet` e `AddSheet`, descritas nas issues. #50 cuida do lado sem plano de `PlanPage.tsx`; #52, do lado com plano. As telas antigas só saem quando a nova entra.
 
 ## Diferenças em relação aos planos detalhados
 
