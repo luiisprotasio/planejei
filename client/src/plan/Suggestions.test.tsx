@@ -8,8 +8,8 @@ import { addSubject, createPlan, studentAt } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Areas, Catalog, Plan, Result, Setup } from "../../../shared/types.ts";
 import { catalog, profiles } from "../data.ts";
-import { nameOf, readableName } from "../home/facade.ts";
-import { PlanPage } from "./PlanPage.tsx";
+import { App } from "../App.tsx";
+import { nameOf } from "../home/facade.ts";
 import { Suggestions } from "./Suggestions.tsx";
 
 // The real function, watched: it must never get an empty list of profiles.
@@ -53,6 +53,12 @@ function Harness({ start, from = catalog }: { start: Plan; from?: Catalog }) {
 const show = (plan: Plan, from?: Catalog) => render(<Harness start={plan} from={from} />);
 
 const region = (name: string) => within(screen.getByRole("region", { name }));
+function openPlan(plan: Plan) {
+  localStorage.setItem("planejei.plan", JSON.stringify(plan));
+  location.hash = "#/plano";
+  render(<App />);
+}
+
 const items = (name: string) => [...screen.getByRole("region", { name }).querySelectorAll<HTMLElement>("li[data-code]")];
 const codes = (name: string) => items(name).map((item) => item.dataset.code);
 const itemOf = (code: string) => document.querySelector<HTMLElement>(`li[data-code="${code}"]`)!;
@@ -86,9 +92,9 @@ describe("lists", () => {
     const plan = planOf(bcc);
     const shown = resultOf(plan).available.slice(0, 10);
     show(plan);
-    for (const { code, name, reasons, warnings } of shown) {
+    for (const { code, reasons, warnings } of shown) {
       const item = within(itemOf(code));
-      expect(item.getByRole("heading", { level: 4 }).textContent).toBe(readableName(name));
+      expect(item.getByRole("heading", { level: 4 }).textContent).toBe(nameOf(catalog, code));
       for (const text of [...reasons, ...warnings]) expect(item.getByText(text)).toBeTruthy();
     }
   });
@@ -210,24 +216,16 @@ describe("adding", () => {
     expect(screen.getByText("Nenhuma obrigatória por colocar neste semestre.")).toBeTruthy();
   });
 
-  test("works inside the plan page", () => {
+  test("in the plan, the subject goes to the semester, is announced and the keyboard stays", () => {
     const plan = planOf(bcc);
-    const { available } = resultOf(plan);
-    const changed = vi.fn();
-    render(
-      <PlanPage
-        catalog={catalog}
-        profiles={profiles}
-        theme="light"
-        draft={{ course: "bcc", profiles: [] }}
-        plan={plan}
-        recovered={false}
-        saving
-        onPlanChange={changed}
-      />,
+    const [first, second] = resultOf(plan).available;
+    openPlan(plan);
+    fireEvent.click(addButton(first!.code));
+    expect(JSON.parse(localStorage.getItem("planejei.plan")!).semesters).toEqual([[first!.code]]);
+    expect(document.querySelector("[data-announcer]")!.textContent).toContain(
+      `Adicionada ao 4º período: ${nameOf(catalog, first!.code)}.`,
     );
-    fireEvent.click(addButton(available[0]!.code));
-    expect(changed).toHaveBeenCalledWith(addSubject(catalog, plan, available[0]!.code, 0));
+    expect(document.activeElement).toBe(addButton(second!.code));
   });
 });
 
@@ -288,6 +286,17 @@ describe("mascot", () => {
 
   test("gives way to another scene of the plan", () => {
     render(page(true));
+    expect(getComputedStyle(scene()).display).toBe("none");
+  });
+
+  test("gives way to the padlock of the semesters, as soon as it shows up", () => {
+    const base = planOf(bcc);
+    const locked = resultOf(base).required.find(({ missing }) => missing.length > 0)!;
+    openPlan(base);
+    expect(getComputedStyle(scene()).display).not.toBe("none");
+    showAll("Obrigatórias");
+    fireEvent.click(addButton(locked.code));
+    expect(document.querySelector('img[src*="no-pre-requisito"]')).toBeTruthy();
     expect(getComputedStyle(scene()).display).toBe("none");
   });
 

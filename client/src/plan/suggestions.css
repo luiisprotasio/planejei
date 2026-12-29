@@ -109,31 +109,6 @@
   color: var(--text);
 }
 
-.suggestions-warning {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--check-bg);
-  color: var(--check);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.suggestions-warning svg,
-.suggestions-blocked summary svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .suggestions-list button {
   margin-top: auto;
 }
@@ -161,10 +136,6 @@
 
 .suggestions-blocked > summary::-webkit-details-marker {
   display: none;
-}
-
-.suggestions-blocked[open] > summary svg {
-  rotate: 90deg;
 }
 
 @media (max-width: 480px) {

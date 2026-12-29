@@ -3,9 +3,12 @@ import { flushSync } from "react-dom";
 import { studentAt } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Plan, Profile, Result, Suggestion } from "../../../shared/types.ts";
-import { nameOf, readableName } from "../home/facade.ts";
+import { nameOf } from "../home/facade.ts";
+import { count, periodName } from "./labels.ts";
 import { Notice } from "./Notice.tsx";
+import { Chevron } from "./Semesters.tsx";
 import { areas, needsReview, themes } from "./suggestionsData.ts";
+import { Warning } from "./Warning.tsx";
 import "./suggestions.css";
 
 type Props = {
@@ -55,15 +58,15 @@ export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Elem
 
   if (!pathway || !result) return null;
 
-  const periodName = `${plan.currentPeriod + semester}º período`;
+  const period = periodName(plan, semester);
 
   function addButton(list: string, index: number, code: string, name: string) {
     return (
       <button
         type="button"
-        className="secondary"
+        className="quiet"
         data-add
-        aria-label={`Adicionar ${name} ao ${periodName}`}
+        aria-label={`Adicionar ${name} ao ${period}`}
         onClick={() => {
           // Set before: the plan may change before onAdd returns.
           focusAfterAdd.current = { list, index };
@@ -88,7 +91,7 @@ export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Elem
 
   const electiveItem = (suggestion: Suggestion, index: number | null) => {
     const { code, hours, reasons, warnings, missing, topics } = suggestion;
-    const name = readableName(suggestion.name);
+    const name = nameOf(catalog, code);
     return (
       <Item key={code} code={code} name={name} meta={`${code} · ${hours === null ? "carga não publicada" : `${hours} h`}`}>
         <Warnings texts={missingText(catalog, missing)} />
@@ -112,7 +115,7 @@ export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Elem
         <select id="suggestions-semester" value={semester} onChange={(event) => setSelected(Number(event.target.value))}>
           {plan.semesters.map((_, index) => (
             <option key={index} value={index}>
-              {plan.currentPeriod + index}º período
+              {periodName(plan, index)}
             </option>
           ))}
         </select>
@@ -150,9 +153,7 @@ export function Suggestions({ catalog, profiles, plan, onAdd }: Props): JSX.Elem
           {result.blocked.length > 0 && (
             <details className="suggestions-blocked">
               <summary>
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
+                <Chevron />
                 Ainda trancadas ({result.blocked.length})
               </summary>
               <section aria-label="Ainda trancadas">
@@ -201,7 +202,7 @@ function Paged<T>({ items, render }: { items: T[]; render(item: T, index: number
         {items.slice(0, shown).map(render)}
       </ul>
       {left > 0 && (
-        <button type="button" className="secondary" onClick={more}>
+        <button type="button" className="quiet" onClick={more}>
           Ver mais ({left === 1 ? "falta 1" : `faltam ${left}`})
         </button>
       )}
@@ -224,9 +225,8 @@ function Themes({ titles }: { titles: string[] }) {
   return (
     <div className="suggestions-topics">
       <p>
-        {all.length === 1
-          ? "1 tema de semestre anterior combina. O tema muda a cada semestre."
-          : `${all.length} temas de semestres anteriores combinam. O tema muda a cada semestre.`}
+        {count(all.length, "tema de semestre anterior combina", "temas de semestres anteriores combinam")}. O tema muda a
+        cada semestre.
         {all.length > THEMES && ` Estes são ${THEMES} deles:`}
       </p>
       <ul>
@@ -239,13 +239,5 @@ function Themes({ titles }: { titles: string[] }) {
 }
 
 function Warnings({ texts }: { texts: string[] }) {
-  return texts.map((text) => (
-    <p key={text} className="suggestions-warning">
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v6M12 16.5v.5" />
-      </svg>
-      <span>{text}</span>
-    </p>
-  ));
+  return texts.map((text) => <Warning key={text}>{text}</Warning>);
 }
