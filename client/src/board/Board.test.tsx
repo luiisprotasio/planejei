@@ -867,6 +867,7 @@ describe("moving periods", () => {
     show();
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(2000);
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(300);
     const page = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     fireEvent.change(screen.getByLabelText("Período atual"), { target: { value: "1" } });
     expect(within(column(1)).getByText("agora")).toBeTruthy();
