@@ -47,6 +47,7 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 - Cada coluna tem "Adicionar" e um X para tirar o período. No celular o X sai do cabeçalho, porque não cabe ao lado do nome: lá, tirar fica no menu da alça. O botão "+" vermelho oferece "Matéria" e "Período". O período novo entra vazio no fim, e dá para arrastar qualquer período para outra posição (decisão do usuário).
 - Tirar matéria ou período não pede confirmação: a mensagem traz "Desfazer".
 - Com mouse, a matéria pode ser arrastada entre colunas. Por toque e teclado, a troca é pelo card.
+- No computador (a partir de 900 px), o quadro usa a largura toda da janela, com colunas de 17,5rem e vão de 56 px: cabem quatro períodos inteiros em 1366 px e cinco em 1920 px (pedido do usuário). Título e resumo do plano alinham com o quadro. O topo do site vai de borda a borda em todas as telas, para não mudar de lugar na troca. As outras telas seguem com até 1160 px.
 - No celular, o quadro rola para o lado e abre com a coluna atual inteira à vista.
 - Não há botão para rever os períodos cursados: eles já estão no quadro (decisão do usuário).
 - "Recomeçar" fica no fim da página e pede confirmação.
