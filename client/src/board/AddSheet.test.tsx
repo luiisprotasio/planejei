@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { createPlan, withPast } from "../../../shared/plan.ts";
+import { createPlan, studentAt, withPast } from "../../../shared/plan.ts";
+import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Pathway, Plan } from "../../../shared/types.ts";
 import { catalog as real, profiles } from "../data.ts";
+import { areas } from "../plan/suggestionsData.ts";
 import { AddSheet } from "./AddSheet.tsx";
 import { board, fake, fakePathway, fakePlan } from "./sheetsFake.tsx";
 
@@ -151,6 +153,19 @@ describe("AddSheet", () => {
     expect(suggested.textContent).toMatch(/Combina com|Afinidade baixa com/);
     expect(sections()).toContain("Outras optativas");
     expect(screen.getByRole("dialog").textContent).toContain("Sugestões em revisão");
+  });
+
+  it("has the review notice only while a suggestion is on the screen", () => {
+    const { plan, pathway } = realPlan("bcd", 1, ["data-ai"]);
+    const { blocked } = recommend(real, areas, profiles, { ...studentAt(plan, 0), profiles: plan.profiles });
+    open(0, plan, real, pathway);
+    const notice = () => screen.queryByText(/Sugestões em revisão/);
+    type("zzzz");
+    expect(notice()).toBeNull();
+    // Only in the list of missing prerequisites.
+    type(blocked[0]!.code);
+    expect(sections()).toEqual(["Falta pré-requisito"]);
+    expect(notice()).not.toBeNull();
   });
 
   it("invites to choose an area when there is none", () => {

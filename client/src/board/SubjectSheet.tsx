@@ -1,9 +1,9 @@
 import { useId, type JSX } from "react";
-import { isDone, placeSubject, setCompleted, takeSubject } from "../../../shared/plan.ts";
+import { isDone, setCompleted, takeSubject } from "../../../shared/plan.ts";
 import type { Catalog, Pathway, Plan, Subject } from "../../../shared/types.ts";
 import { nameOf } from "../home/facade.ts";
 import { Warning } from "../plan/Warning.tsx";
-import { columnCount, doneBefore, isPast, missingFor, periodLabel } from "./columns.ts";
+import { columnCount, doneBefore, isPast, missingFor, moveSubject, periodLabel } from "./columns.ts";
 import { Sheet } from "./Sheet.tsx";
 
 type Props = {
@@ -103,9 +103,7 @@ export function SubjectSheet({ catalog, pathway, plan, code, column, onChange, o
           }}
           onChange={(event) => {
             const target = Number(event.target.value);
-            // Taken first: placing a topic does not take the other one out, since it can repeat.
-            const next = placeSubject(catalog, takeSubject(catalog, plan, code, column), code, target);
-            onChange(next, `${name} foi para o ${periodLabel(target)}.`);
+            onChange(moveSubject(catalog, plan, code, column, target), `${name} foi para o ${periodLabel(target)}.`);
             onClose();
           }}
         >

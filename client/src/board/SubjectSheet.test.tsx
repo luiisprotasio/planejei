@@ -127,6 +127,14 @@ describe("SubjectSheet", () => {
     expect(period().value).toBe("2");
   });
 
+  it("does not mark a failed subject as done when its period changes", () => {
+    const { log } = open("DCC001", 0);
+    fireEvent.click(done());
+    fireEvent.change(period(), { target: { value: "1" } });
+    expect(log.plan.past).toEqual([["MAT001"], ["DCC001"]]);
+    expect(log.plan.completed).toEqual(["MAT001"]);
+  });
+
   it("opens the list with the arrows, instead of moving at once", () => {
     const { log } = open("DCC005", 2, fakePlan({ semesters: [["DCC005"], []] }));
     const showPicker = vi.fn();

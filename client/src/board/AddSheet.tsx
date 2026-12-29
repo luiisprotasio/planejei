@@ -24,6 +24,9 @@ type Props = {
 };
 
 const THEMES = 3;
+// How many of each list are shown.
+const SUGGESTED = 6;
+const LOCKED = 6;
 const UNPUBLISHED = "Pré-requisito não publicado; confira com o colegiado.";
 const names = new Intl.ListFormat("pt-BR");
 
@@ -72,6 +75,10 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
     ...lockedSuggestions,
     ...electives.filter(blocked).map((row) => ({ row })),
   ];
+
+  // The review notice is only about the suggestions that are on the screen.
+  const visible = [...suggested.slice(0, SUGGESTED), ...locked.slice(0, LOCKED)];
+  const onScreen = visible.flatMap(({ suggestion }) => suggestion ?? []);
 
   const sameTerm = required.filter((row) => row.entry.period === target + 1);
   const period = periodLabel(target);
@@ -178,17 +185,17 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
       )}
       <Section title={past ? "Obrigatórias" : "Obrigatórias liberadas"} items={plain(required)} limit={8} render={item} />
       {suggests && chosenAreas.length === 0 && <p>Escolha uma área para ver sugestões de optativas.</p>}
-      {result && needsReview([...result.available, ...result.blocked]) && (
+      {needsReview(onScreen) && (
         <Notice>Sugestões em revisão: a classificação por área ainda não foi conferida por alguém do curso.</Notice>
       )}
-      <Section title="Das suas áreas" items={suggested} limit={6} render={item} />
+      <Section title="Das suas áreas" items={suggested} limit={SUGGESTED} render={item} />
       <Section
         title={result ? "Outras optativas" : "Optativas"}
         items={plain(electives.filter((row) => !blocked(row)))}
         limit={query ? 12 : 4}
         render={item}
       />
-      <Section title="Falta pré-requisito" items={locked} limit={6} render={item} />
+      <Section title="Falta pré-requisito" items={locked} limit={LOCKED} render={item} />
     </Sheet>
   );
 }
