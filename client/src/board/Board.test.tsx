@@ -960,6 +960,54 @@ describe("moving periods", () => {
       offsetWidthSpy.mockRestore();
     }
   });
+
+  test("a short board makes room for the whole handle menu while it is open", () => {
+    vi.useFakeTimers();
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      show(fakePlan({ semesters: [[], []] }));
+      const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+      vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue({ left: 0, right: 360, top: 100, bottom: 200 } as DOMRect);
+      const headTop = { left: 24, right: 248, top: 116, bottom: 160 } as DOMRect;
+      for (const head of document.querySelectorAll(".kol-head")) {
+        vi.spyOn(head, "getBoundingClientRect").mockReturnValue(headTop);
+      }
+      const inMenu = (element: HTMLElement, size: number) => (element.classList.contains("kol-move-menu") ? size : 0);
+      let menuHeight = 180;
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+        return inMenu(this, 220);
+      });
+      vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+        return inMenu(this, 48);
+      });
+      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+        return inMenu(this, menuHeight);
+      });
+
+      const handle = button("Mover o 3º período");
+      fireEvent.click(handle);
+      // 16 px down to the header, 48 to the menu, 180 of menu and 14 for its shadow.
+      expect(scroller.style.minHeight).toBe("258px");
+      expect(scrollIntoView.mock.contexts).toEqual([document.querySelector(".kol-move-menu")]);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+
+      // Another menu, with one more item: the room follows its height.
+      menuHeight = 230;
+      fireEvent.click(button("Mover o 4º período"));
+      expect(scroller.style.minHeight).toBe("308px");
+
+      // The room stays while the menu leaves, and goes with it.
+      fireEvent.keyDown(button("Excluir período"), { key: "Escape" });
+      expect(scroller.style.minHeight).toBe("308px");
+      act(() => vi.advanceTimersByTime(150));
+      expect(scroller.style.minHeight).toBe("");
+    } finally {
+      Element.prototype.scrollIntoView = original;
+      vi.useRealTimers();
+    }
+  });
 });
 
 /** Turning the phone changes the width, and everything measured when the drag began goes stale. */
