@@ -239,13 +239,14 @@ function ghostOf(root: Element, item: Element) {
   return ghost;
 }
 
-/** Each block goes from where it was to where it is now. What was not there fades in. */
+/** Each block goes from where it was to where it is now. What was not there, or changed row, fades in. */
 function slide(root: Element, before: Map<Element, Place>) {
   const base = duration("--base");
   const timing: KeyframeAnimationOptions = { duration: base, delay: LIMIT - base, fill: "backwards" };
   return [...placesIn(root)].flatMap(([element, place]) => {
     const from = before.get(element);
-    if (!from) return animate(element, [{ opacity: 0 }, { opacity: 1 }], "--ease-out", timing) ?? [];
+    // Going right means going to the row above: a slide would cross over the others.
+    if (!from || from.x < place.x) return animate(element, [{ opacity: 0 }, { opacity: 1 }], "--ease-out", timing) ?? [];
     const x = from.x - place.x;
     const y = from.y - place.y;
     if (x === 0 && y === 0) return [];

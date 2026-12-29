@@ -372,6 +372,26 @@ describe("motion", () => {
     expect(ghosts()).toEqual([]);
   });
 
+  test("in two columns, what goes to the row above fades in there instead of crossing the others", () => {
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      const index = this.matches("li[data-code]") ? [...this.parentElement!.children].indexOf(this) : 0;
+      return { left: (index % 2) * 320, top: Math.floor(index / 2) * 100, width: 300, height: 90 } as DOMRect;
+    });
+    const plan = planOf(bcc);
+    const [first, second, third] = resultOf(plan).available;
+    show(plan);
+    const beside = itemOf(second!.code);
+    const below = itemOf(third!.code);
+    fireEvent.click(addButton(first!.code));
+
+    const call = (element: Element) => calls.find(({ target }) => target === element)!;
+    // To the left, in the same row: slides.
+    expect(call(beside).keyframes).toEqual([{ translate: "320px 0px" }, { translate: "0px 0px" }]);
+    // To the right, so up a row: appears in the new place, with the same timing.
+    expect(call(below).keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    expect(call(below).options).toMatchObject({ duration: 220, delay: 80, fill: "backwards" });
+  });
+
   test("two accepted in a row, fast, are both in the plan", () => {
     const plan = planOf(bcc);
     const [first, second, third] = resultOf(plan).available;
