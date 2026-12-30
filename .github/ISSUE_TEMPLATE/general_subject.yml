@@ -1,0 +1,37 @@
+name: Sugerir Disciplina Geral
+description: Peça a inclusão de uma disciplina do Núcleo Geral ou da Formação Livre que não aparece no site.
+title: "Disciplina Geral: "
+labels: ["disciplina-geral"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta issue é pública. Não inclua matrícula, senha, notas nem dados de outra pessoa.
+
+  - type: input
+    id: materia
+    attributes:
+      label: Nome ou código da disciplina
+      placeholder: "Ex.: UNI001, Inglês Instrumental I"
+    validations:
+      required: true
+
+  - type: input
+    id: carga
+    attributes:
+      label: Carga em horas
+      description: Se souber.
+      placeholder: "Ex.: 60"
+
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Fonte oficial
+      description: Link ou documento da UFMG com o código e a carga. A disciplina só entra no site depois de conferida, e a fonte adianta isso.
+      placeholder: "Ex.: link da oferta do semestre ou do projeto do curso"
+
+  - type: textarea
+    id: detalhes
+    attributes:
+      label: Algo mais
+      description: Por exemplo, o seu curso e se a disciplina conta como Núcleo Geral nele.

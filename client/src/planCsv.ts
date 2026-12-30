@@ -1,7 +1,6 @@
 import { isDone, withPast } from "../../shared/plan.ts";
 import type { Catalog, Plan } from "../../shared/types.ts";
 import { profiles } from "./data.ts";
-import { withoutManual } from "./manual.ts";
 import { parsePlan } from "./storage.ts";
 
 export type CsvError = "too_big" | "not_planejei" | "newer_format" | "broken" | "unknown_course";
@@ -27,7 +26,7 @@ function toCell(value: string): string {
 const fromCell = (value: string) => (/^'+[=+\-@\t\r]/.test(value) ? value.slice(1) : value);
 
 export function planToCsv(catalog: Catalog, input: Plan): string {
-  const plan = withoutManual(input.past ? input : withPast(catalog, input));
+  const plan = input.past ? input : withPast(catalog, input);
   const course = catalog.courses.find(({ id }) => id === plan.course);
   const pathway = course?.versions
     .find(({ id }) => id === plan.version)

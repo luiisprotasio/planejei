@@ -1,4 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkConsistency } from "../../../shared/consistency.ts";
 import { createPlan, studentAt, withPast } from "../../../shared/plan.ts";
@@ -248,6 +250,35 @@ describe("a required subject that was not passed", () => {
   it("is not offered to a past period, where it already is", () => {
     open(1, fakePlan({ completed: ["MAT001"] }));
     expect(screen.queryByRole("button", { name: "Adicionar Programação" })).toBeNull();
+  });
+});
+
+describe("suggesting a subject", () => {
+  const link = () => screen.queryByRole<HTMLAnchorElement>("link", { name: "Sugerir inclusão" });
+
+  it("opens the form of the repository already filled, in another tab", () => {
+    open(0);
+    expect(link()).toBeNull();
+    type(" Química & vinho #1 ");
+    expect(screen.getByRole("dialog").textContent).toContain("Disciplina não incluída nesta versão.");
+    const url = new URL(link()!.href);
+    expect(url.origin + url.pathname).toBe("https://github.com/luiisprotasio/planejei/issues/new");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      template: "general_subject.yml",
+      title: "Disciplina Geral: Química & vinho #1",
+      materia: "Química & vinho #1",
+    });
+    expect(link()!.target).toBe("_blank");
+    expect(link()!.rel).toBe("noopener");
+    const form = readFileSync(join(process.cwd(), "../.github/ISSUE_TEMPLATE/general_subject.yml"), "utf8");
+    expect(form).toContain("id: materia\n");
+  });
+
+  it("is still there when the search finds something else", () => {
+    open(2);
+    type("redes");
+    expect(screen.getByRole("dialog").textContent).toContain("Não achou a disciplina?");
+    expect(link()).toBeTruthy();
   });
 });
 
