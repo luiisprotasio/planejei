@@ -181,6 +181,7 @@ describe("AddSheet", () => {
     expect(suggested.textContent).toMatch(/Nota \d+ em /);
     expect(sections()).toContain("Outras optativas");
     expect(screen.getByRole("dialog").textContent).toContain("Sugestões em revisão");
+    expect(screen.getByRole("link", { name: "Entenda as notas e sugira mudanças" })).toBeTruthy();
   });
 
   it("has the review notice only while a suggestion is on the screen", () => {

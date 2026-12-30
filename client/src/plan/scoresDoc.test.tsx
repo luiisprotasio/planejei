@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { compareScores } from "../../../shared/recommend.ts";
 import { catalog, profiles } from "../data.ts";
 import { ScoresLink } from "./ScoresLink.tsx";
 import { fit } from "./suggestionsData.ts";
@@ -39,4 +40,9 @@ test("the examples and the counts of the document are the ones of the data", () 
   const withSyllabus = scored.filter((code) => catalog.subjects[code]!.syllabus);
   expect(doc).toContain(`Das ${scored.length} matérias com nota, ${withSyllabus.length} têm ementa`);
   expect(doc).toContain(`São ${Object.values(fit.topics).filter(Boolean).length} temas`);
+});
+
+test("the example of the order with two areas is the one of the site", () => {
+  const [, a, b, c, d] = doc.match(/(\d+) e (\d+) \([\d,]+\) vêm antes de (\d+) e (\d+) \(/)!;
+  expect(compareScores([Number(a), Number(b)], [Number(c), Number(d)])).toBeLessThan(0);
 });

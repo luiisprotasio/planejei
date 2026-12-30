@@ -330,6 +330,7 @@ describe("detail", () => {
     expect(body.scrollTop).toBe(0);
     expect(dialog.getByText(/A nota é por área, não por curso/)).toBeTruthy();
     expect(dialog.getByText(/ainda não foram conferidas/)).toBeTruthy();
+    expect(dialog.getByRole("link", { name: "Entenda as notas e sugira mudanças" })).toBeTruthy();
     expect(dialog.getByText("9/10")).toBeTruthy();
     expect(dialog.getByText("5/10")).toBeTruthy();
     // Role differs across pathways in Computação (Obrigatória do 1º in Percurso 2024, Optativa in Núcleo Avançado).

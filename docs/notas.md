@@ -1,6 +1,6 @@
 # Como funcionam as notas por área
 
-No Planejei, cada matéria tem uma nota de 0 a 10 em sete áreas. O site usa essas notas para escolher e ordenar as sugestões das áreas que você marcou.
+No Planejei, quase toda matéria tem uma nota de 0 a 10 em sete áreas. O site usa essas notas para escolher e ordenar as sugestões das áreas que você marcou.
 
 A nota responde a uma pergunta: **quanto esta matéria ajuda quem quer seguir esta área?** Ela não diz se a matéria é boa ou difícil.
 
@@ -36,7 +36,7 @@ A nota vem do nome da matéria e da ementa, quando encontramos uma publicada. Da
 
 Três regras valem para todas:
 
-- Nota 7 ou mais exige que a matéria faça parte da área. Servir de base não basta.
+- Nota 7 ou mais exige que a matéria faça parte da área, mesmo que como ferramenta dela. Servir de base não basta.
 - Matérias da mesma família, como os Cálculos, têm notas parecidas. Uma diferença maior que 1 na mesma área precisa de motivo na ementa.
 - Dificuldade, professor, horário e frequência de oferta não entram na nota.
 
@@ -53,7 +53,11 @@ Você escolhe uma ou duas áreas, com o mesmo peso. O site separa as optativas e
 | Relacionada | 4 a 6 | 4 a 6 em alguma |
 | Fora das sugestões | até 3 | até 3 nas duas |
 
-Matéria do DCC que não apareceu nas ofertas registradas fica no fim da faixa. Entre as outras, vem antes a de maior nota. Se empatar, conta quantas sugestões ela destrava e, depois, a frequência de oferta. Quando a carga máxima do grupo já foi atingida, a matéria vai para o fim da lista.
+Matéria do DCC que não apareceu nas ofertas registradas fica no fim da faixa. Entre as outras, vem antes a de maior nota. Com duas áreas, a conta é a maior nota mais metade da outra: 7 e 7 (10,5) vêm antes de 8 e 2 (9). Se empatar, conta quantas sugestões ela destrava e, depois, a frequência de oferta. Quando a carga máxima do grupo já foi atingida, a matéria vai para o fim da lista.
+
+Matéria que ainda depende de um pré-requisito aparece separada, em "Falta pré-requisito".
+
+Tópicos também têm uma lista própria. Contam só os temas do semestre mais recente em que a matéria foi ofertada, e vale o melhor tema sozinho. Com duas áreas, as duas notas são do mesmo tema.
 
 A nota não mexe nas obrigatórias nem na base do curso. Quem marca "Ainda não sei minha área" recebe sugestões por outro caminho: optativas que são obrigatórias em outros cursos do site.
 
