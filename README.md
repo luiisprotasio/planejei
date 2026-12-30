@@ -1,25 +1,152 @@
-# Planejei
+<div align="center">
 
-Site estático para estudantes da UFMG verem as matérias do curso, simularem os próximos semestres e receberem recomendações. Começa pelos cursos do DCC.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/planejei-logo-dark.svg">
+  <img src="brand/planejei-logo-light.svg" alt="Planejei" width="380">
+</picture>
 
-Projeto independente, sem vínculo oficial com a UFMG.
+<br><br>
+
+Consulte as matérias do seu curso na UFMG, monte os próximos semestres<br>e veja o que combina com a área que você quer seguir.
+
+[![Checagens](https://github.com/luiisprotasio/planejei/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/luiisprotasio/planejei/actions/workflows/check.yml)
+![TypeScript 7](https://img.shields.io/badge/TypeScript-7-141414)
+![React 19](https://img.shields.io/badge/React-19-141414)
+![Python 3](https://img.shields.io/badge/Python-3-141414)
+
+### [Abrir o Planejei](https://luiisprotasio.github.io/planejei/)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-boas-vindas-dark.svg">
+  <img src="brand/mascote/no-boas-vindas-light.svg" alt="Nó, o mascote do Planejei, acena enquanto caminha por uma trilha de pontos" width="260">
+</picture>
+
+</div>
+
+## O que é
+
+O Planejei é um site gratuito para estudantes da UFMG organizarem o próprio percurso. Ele reúne grade, pré-requisitos, ementas e ofertas que hoje estão espalhados em vários documentos. Funciona no computador e no celular, sem cadastro, e começa pelos cursos ligados ao Departamento de Ciência da Computação (DCC).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/plano-dark.webp">
+  <img src="docs/imagens/plano-light.webp" alt="Meu plano no computador: períodos lado a lado e, em destaque, o caminho de pré-requisitos até Algoritmos I">
+</picture>
+
+<p align="center"><sub>Passe o mouse sobre uma matéria e veja todo o caminho de pré-requisitos até ela.</sub></p>
+
+## O que dá para fazer
+
+- **Montar o plano** arrastando matérias e períodos. O que você já cursou começa preenchido pela grade regular.
+- **Consultar as matérias** do curso por nome, código ou setor, com ementa e link para o documento de origem.
+- **Receber sugestões** para até sete áreas de interesse, com o motivo de cada uma.
+- **Verificar o plano** e achar pré-requisito fora de ordem, obrigatória faltando ou carga acima do limite.
+- **Incluir matérias do Núcleo Geral**, como Inglês Instrumental e disciplinas de outras escolas.
+- **Levar o plano com você** em CSV, para outro aparelho, ou em PDF, para imprimir e mostrar.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/materia-dark.webp">
+        <img src="docs/imagens/materia-light.webp" alt="Cartão de Estrutura de Dados com pré-requisitos, matérias que ela libera, última oferta e ementa">
+      </picture>
+    </td>
+    <td width="33%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/sugestoes-dark.webp">
+        <img src="docs/imagens/sugestoes-light.webp" alt="Janela Adicionar matéria com obrigatórias liberadas e sugestões das áreas escolhidas">
+      </picture>
+    </td>
+    <td width="33%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/verificar-dark.webp">
+        <img src="docs/imagens/verificar-light.webp" alt="Janela Verificar plano com pontos para resolver e pontos para conferir">
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><b>Matéria em detalhe</b><br>O que ela exige e o que ela libera</td>
+    <td align="center"><b>Sugestões</b><br>Pelas áreas que você escolheu</td>
+    <td align="center"><b>Verificar plano</b><br>O que resolver e o que conferir</td>
+  </tr>
+</table>
+
+### No celular
+
+O plano tem duas visões: **Lista**, para arrastar e editar, e **Mapa**, para ver o curso inteiro de uma vez.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/celular-dark.webp">
+    <img src="docs/imagens/celular-light.webp" alt="Meu plano no celular, nas visões Lista e Mapa" width="620">
+  </picture>
+</p>
+
+### Em PDF
+
+<p align="center">
+  <img src="docs/imagens/pdf.webp" alt="Plano de Estudos em PDF, com dez períodos, matérias cursadas e horas" width="820">
+</p>
+
+<sub>O plano das imagens é um exemplo, não uma recomendação.</sub>
+
+## Cursos disponíveis
+
+| Curso | Currículos |
+|---|---|
+| Ciência da Computação | 2024 e 2019 |
+| Sistemas de Informação | 2024 e 2019 |
+| Ciência de Dados | 2026 |
+| Matemática Computacional | 2025 |
+| Engenharia de Computação | 2025 |
+| Computação (tronco comum) | 2024 |
+
+A base tem 516 matérias, 71 delas na lista do Núcleo Geral. Falta alguma? [Sugira uma disciplina](https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml).
+
+## De onde vêm os dados
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-conferir-dark.svg">
+  <img src="brand/mascote/no-conferir-light.svg" alt="Nó examina um ponto de atenção com a lupa" width="190" align="right">
+</picture>
+
+Grades, cargas, pré-requisitos e ofertas saem de documentos publicados pela UFMG, e cada fonte fica registrada na base.
+
+Quando um dado não foi encontrado, o site avisa em vez de adivinhar. As notas por área são do projeto e ainda estão em revisão por pessoas dos cursos.
+
+O Planejei ajuda a planejar, mas não substitui o SIGA nem o colegiado. Confira sempre antes da matrícula. Os limites conhecidos estão em [data/README.md](data/README.md).
+
+<br clear="right">
+
+## Privacidade
+
+O plano fica no seu navegador. O site não tem conta, não usa cookies de rastreamento nem ferramentas de análise e não envia seu plano a nenhum servidor.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+    A["Documentos da UFMG<br><code>sources/</code>"] --> B["Gerador em Python<br><code>build.py</code>"]
+    B --> C["Base de matérias<br><code>data/catalog.json</code>"]
+    C --> D["Regras do plano<br><code>shared/</code>"]
+    D --> E["Site em React<br><code>client/</code>"]
+    C --> E
+```
+
+É um site estático: não há API nem banco de dados. O build junta tudo e o GitHub Pages serve os arquivos.
 
 | Pasta | Conteúdo |
 |---|---|
-| `client/` | Site em React, TypeScript e Vite (pacote e `package-lock.json` próprios) |
-| `shared/` | Tipos e funções puras compartilhados, testados com `node:test` |
-| `data/`, `sources/` | Base de matérias e os textos oficiais de onde ela sai |
-| `.github/workflows/` | Checagens automáticas e publicação manual no GitHub Pages |
-| `docs/superpowers/` | Decisões e planos do site, da recomendação, das contas e do MCP |
-| `docs/design/` | Desenho aprovado da tela inicial |
-| `brand/` | Brandbook, logo, cores, grafismos e mascote |
+| `client/` | Site em React, TypeScript e Vite |
+| `shared/` | Regras do plano e da recomendação, em funções puras e sem dependências |
+| `data/` | Base de matérias, áreas e notas |
+| `sources/` | Textos oficiais de onde a base sai |
+| `brand/` | Logo, cores, grafismos, mascote e brandbook |
+| `docs/` | Decisões, planos, desenhos das telas e imagens |
 
-## Requisitos
+## Rodar no seu computador
 
-- Node.js 24 ou mais recente (com `npm`)
-- Python 3 (usa apenas a biblioteca padrão)
-
-## Como rodar
+Você precisa do Node.js 24 ou mais recente e, para gerar a base, do Python 3.
 
 ```bash
 git clone https://github.com/luiisprotasio/planejei.git
@@ -28,11 +155,12 @@ npm ci
 npm run dev
 ```
 
-Abra o endereço exibido no terminal (com o caminho `/planejei/`).
+Abra o endereço que aparece no terminal, com `/planejei/` no fim.
 
-Para pré-visualizar o build de produção localmente, rode `npm run preview` dentro de `client/` depois de `npm run build`.
+<details>
+<summary><b>Testes e build</b></summary>
 
-## Como testar e gerar o build
+<br>
 
 Na raiz do repositório:
 
@@ -43,28 +171,62 @@ git diff --exit-code data/catalog.json
 node --test "shared/*.test.ts"
 ```
 
-Dentro de `client/`:
+Em `client/`:
 
 ```bash
-npm ci
 npm test
 npm run build
+npm run preview
 ```
 
-O build sai em `client/dist/` com base `/planejei/` e lê arquivos de `brand/`, `data/` e `shared/`.
+O build sai em `client/dist/`. As mesmas checagens rodam em toda PR e na `main`.
 
-O brandbook é gerado por `python3 brand/build_brandbook.py` e impresso em PDF pelo Chromium.
+</details>
 
-## Publicação
+<details>
+<summary><b>Publicação</b></summary>
 
-Nenhum push publica o site automaticamente. O workflow `Check` (`.github/workflows/check.yml`) roda as checagens acima em toda PR e em pushes na `main`.
+<br>
 
-A publicação no GitHub Pages é manual pelo workflow `Deploy GitHub Pages` (`.github/workflows/pages.yml`), que usa `workflow_dispatch` e só roda a partir da `main`, sem precisar de segredos. O GitHub Pages ainda não está ativado neste repositório (previsto na issue #14).
+Juntar na `main` não publica o site. Para publicar, abra **Actions**, escolha **Deploy GitHub Pages** e clique em **Run workflow** na branch `main`.
 
-Quando o Pages estiver ativo, publique assim:
+</details>
 
-1. Abra a aba **Actions** do repositório no GitHub.
-2. Selecione **Deploy GitHub Pages**.
-3. Clique em **Run workflow**, mantendo a branch `main`.
+## Como ajudar
 
-A base e seus limites estão em [data/README.md](data/README.md). O trabalho está dividido em [issues](https://github.com/luiisprotasio/planejei/issues); as regras ficam em [AGENTS.md](AGENTS.md).
+- [Relatar um problema](https://github.com/luiisprotasio/planejei/issues/new?template=bug_report.yml), como algo que não funciona ou um dado errado.
+- [Sugerir uma melhoria](https://github.com/luiisprotasio/planejei/issues/new?template=feature_request.yml) para o site.
+- [Sugerir uma disciplina](https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml) do Núcleo Geral ou da Formação Livre.
+
+As issues são públicas: não inclua matrícula, senha nem notas. Para mexer no código, leia antes o [AGENTS.md](AGENTS.md), com as convenções do projeto.
+
+## Conheça o Nó
+
+Em um grafo, cada ponto se chama nó. O nosso tem rosto, capelo e já se enrolou com pré-requisito. Ele aparece nos momentos em que dá para travar: no começo do plano, em um bloqueio, na espera e, claro, na comemoração.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-comeco-dark.svg"><img src="brand/mascote/no-comeco-light.svg" alt="Nó olha para o primeiro ponto da trilha" width="170"></picture></td>
+    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-pre-requisito-dark.svg"><img src="brand/mascote/no-pre-requisito-light.svg" alt="Nó coça a cabeça diante de um cadeado" width="170"></picture></td>
+    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-espera-dark.svg"><img src="brand/mascote/no-espera-light.svg" alt="Nó descansa sentado na trilha" width="170"></picture></td>
+    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-concluido-dark.svg"><img src="brand/mascote/no-concluido-light.svg" alt="Nó pula sobre a trilha completa, com o capelo no ar" width="170"></picture></td>
+  </tr>
+  <tr>
+    <td align="center">Por onde começo?</td>
+    <td align="center">Falta pré-requisito</td>
+    <td align="center">Só um instante</td>
+    <td align="center">Plano concluído</td>
+  </tr>
+</table>
+
+Logo, cores e regras de uso estão no [brandbook](brand/Planejei_Brandbook_2026_v1.4.pdf) e no [guia do mascote](brand/mascote-guia.md).
+
+---
+
+<div align="center">
+
+Projeto independente, sem vínculo oficial com a UFMG.
+
+developed by [luiisprotasio](https://github.com/luiisprotasio)
+
+</div>
