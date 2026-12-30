@@ -35,6 +35,43 @@ class CatalogTest(unittest.TestCase):
                 found = sum(DATA["subjects"][c]["hours"] for c, e in pathway["subjects"].items() if e["period"])
                 self.assertEqual(found, official)
 
+    def test_semester_hour_limits_match_the_regulations(self):
+        found = {(c["id"], v["id"]): (v["minSemesterHours"], v["maxSemesterHours"], v["semesterHoursSource"])
+                 for c in DATA["courses"] for v in c["versions"]}
+        self.assertEqual(found, {
+            ("bcc", "2024"): (210, 480, "reg-bcc"), ("bcc", "2019"): (210, 480, "reg-bcc"),
+            ("bsi", "2024"): (210, 480, "reg-bsi"), ("bsi", "2019"): (210, 480, "reg-bsi"),
+            ("bcd", "2026"): (210, 360, "bcd-2026"), ("bmc", "2025"): (180, 420, "reg-bmc"),
+            ("bec", "2025"): (225, 450, "reg-bec"), ("computacao", "2024"): (180, 480, "reg-tc"),
+        })
+        for _, _, source in found.values():
+            self.assertIn(source, DATA["sources"])
+
+    def test_semester_hour_limits_match_the_curricular_reports(self):
+        versions = {(c["id"], v["id"]): v for c in DATA["courses"] for v in c["versions"]}
+        limits = lambda key: (versions[key]["minSemesterHours"], versions[key]["maxSemesterHours"])
+        row = lambda name, pattern: {tuple(map(int, m.groups())) for m in re.finditer(pattern, read(name), re.M)}
+        full = r"^\s*\d\d-\d\d\s+\d+\s+\d+\s+\d+\s+(\d+)\s+(\d+)\b"
+        minimum = r"^\s*(?:\d\d-\d\d\s+)?\d+\s+\d+\s+\d+\s+(\d+)\s+-"
+        self.assertEqual(row("bcd-2026", full), {limits(("bcd", "2026"))})
+        self.assertEqual(row("bec-2025", full), {limits(("bec", "2025"))})
+        self.assertEqual(row("bsi-2019", minimum), {(limits(("bsi", "2019"))[0],)})
+        for path in ("geral", "computacao", "matematica"):
+            self.assertEqual(row(f"bmc-2025-{path}", minimum), {(limits(("bmc", "2025"))[0],)}, path)
+        # Exception: the 2019 Computer Science report (2024) says 195 to 360. The course
+        # regulation is newer and covers every pathway, so the catalog follows it.
+        self.assertEqual(row("bcc-2019", full), {(195, 360)})
+        self.assertEqual(limits(("bcc", "2019")), (210, 480))
+
+    def test_internship_and_complementary_exceptions_come_with_the_version(self):
+        for course in DATA["courses"]:
+            for version in course["versions"]:
+                key = (course["id"], version["id"])
+                self.assertEqual(version.get("internshipSemesterHours"), 480 if course["id"] == "bec" else None, key)
+                exempt = version.get("hoursExemptGroups", [])
+                names = {g["name"] for p in version["pathways"] for g in p["groups"] if g["id"] in exempt}
+                self.assertEqual(names, {"Atividades Complementares"} if course["id"] == "bmc" else set(), key)
+
     def test_no_report_row_is_lost(self):
         for key, names in REPORTS.items():
             raw = {m[1] for n in names for line in read(n).splitlines() if (m := ROW.match(line))}
