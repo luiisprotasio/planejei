@@ -1,19 +1,19 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { Plan } from "../../../shared/types.ts";
-import type { CsvError, ExportImportDeps } from "./exportImportContracts.ts";
+import type { Catalog, Plan } from "../../../shared/types.ts";
+import { MAX_CSV_BYTES, planToCsv } from "../planCsv.ts";
 import { exportCsvFilename, ExportImportSheet } from "./ExportImportSheet.tsx";
 import { fake, fakePlan } from "./sheetsFake.tsx";
 
 function open(
   {
     plan = fakePlan(),
-    deps,
+    printPlan,
     onImport = vi.fn(),
   }: {
     plan?: Plan;
-    deps?: Partial<ExportImportDeps>;
+    printPlan?(catalog: Catalog, plan: Plan): Promise<void>;
     onImport?(plan: Plan): void;
   } = {},
 ) {
@@ -28,7 +28,7 @@ function open(
           <ExportImportSheet
             catalog={fake}
             plan={plan}
-            deps={deps}
+            printPlan={printPlan}
             onImport={(next) => {
               onImport(next);
               setShown(false);
@@ -46,12 +46,22 @@ function open(
   return { opener, onImport, dialog: () => screen.getByRole("dialog") };
 }
 
-function makeCsvFile(content: string, name = "plano.csv", sizeOverride?: number) {
+function makeCsvFile(content: string | Uint8Array<ArrayBuffer>, name = "plano.csv", sizeOverride?: number) {
   const file = new File([content], name, { type: "text/csv" });
   if (sizeOverride !== undefined) {
     Object.defineProperty(file, "size", { value: sizeOverride });
   }
   return file;
+}
+
+/** Encodes a string as single-byte Windows-1252 (sufficient for Latin-1 Portuguese characters). */
+function encodeWindows1252(text: string): Uint8Array<ArrayBuffer> {
+  const buffer = new ArrayBuffer(text.length);
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < text.length; i++) {
+    bytes[i] = text.charCodeAt(i) & 0xff;
+  }
+  return bytes;
 }
 
 describe("exportCsvFilename", () => {
@@ -62,23 +72,27 @@ describe("exportCsvFilename", () => {
 });
 
 describe("ExportImportSheet", () => {
-  it("exports CSV with the expected filename and calls printPlan for PDF", async () => {
+  it("exports real CSV with the expected filename and calls printPlan for PDF", async () => {
     const plan = fakePlan();
-    const planToCsv = vi.fn(() => "\uFEFFPlanejei;formato 1\n");
     const printPlan = vi.fn(async () => {});
-    const createUrl = vi.fn(() => "blob:fake");
+    let downloadedBlob: Blob | undefined;
+    const createUrl = vi.fn((blob: Blob) => {
+      downloadedBlob = blob;
+      return "blob:fake";
+    });
     const revokeUrl = vi.fn();
     const origCreate = URL.createObjectURL;
     const origRevoke = URL.revokeObjectURL;
-    URL.createObjectURL = createUrl;
+    URL.createObjectURL = createUrl as typeof URL.createObjectURL;
     URL.revokeObjectURL = revokeUrl;
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
     try {
-      const { dialog } = open({ plan, deps: { planToCsv, printPlan } });
+      const { dialog } = open({ plan, printPlan });
       fireEvent.click(within(dialog()).getByRole("button", { name: "Baixar em CSV" }));
-      expect(planToCsv).toHaveBeenCalledWith(fake, plan);
       expect(createUrl).toHaveBeenCalledOnce();
+      expect(downloadedBlob).toBeInstanceOf(Blob);
+      expect(downloadedBlob!.size).toBeGreaterThan(20);
       expect(clickSpy).toHaveBeenCalledOnce();
       expect(revokeUrl).toHaveBeenCalledWith("blob:fake");
 
@@ -91,19 +105,19 @@ describe("ExportImportSheet", () => {
     }
   });
 
-  it("previews an imported plan, warns about replacement, and only imports on confirmation", async () => {
+  it("previews a real exported CSV, warns about replacement, and only imports on confirmation", async () => {
     const imported = fakePlan({
       currentPeriod: 2,
       completed: ["DCC001"],
       past: [["DCC001"]],
       semesters: [["DCC002", "DCC006"]],
     });
-    const planFromCsv = vi.fn(() => ({ plan: imported }));
+    const csv = planToCsv(fake, imported);
     const onImport = vi.fn();
-    const { dialog } = open({ deps: { planFromCsv }, onImport });
+    const { dialog } = open({ onImport });
 
     const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
-    fireEvent.change(input, { target: { files: [makeCsvFile("Planejei;formato 1")] } });
+    fireEvent.change(input, { target: { files: [makeCsvFile(csv)] } });
 
     await waitFor(() => expect(within(dialog()).getByText("Ciência da Computação")).toBeTruthy());
     const text = dialog().textContent!;
@@ -120,68 +134,94 @@ describe("ExportImportSheet", () => {
     expect(onImport).toHaveBeenCalledWith(imported);
   });
 
-  it("allows selecting the same file again after cancelling", async () => {
-    const imported = fakePlan();
-    const planFromCsv = vi.fn(() => ({ plan: imported }));
-    const { dialog } = open({ deps: { planFromCsv } });
+  it("decodes Windows-1252 CSV files when strict UTF-8 decoding fails", async () => {
+    const imported = fakePlan({
+      currentPeriod: 2,
+      completed: ["DCC001"],
+      past: [["DCC001"]],
+      semesters: [["DCC002"]],
+    });
+    // Strip UTF-8 BOM and encode accents (Currículo, Período, Áreas, Não) as Windows-1252 bytes.
+    const raw = planToCsv(fake, imported).replace(/^\uFEFF/, "");
+    const bytes = encodeWindows1252(raw);
+    const file = makeCsvFile(bytes, "excel-win1252.csv");
+    // Ensure arrayBuffer returns the exact raw bytes in jsdom.
+    file.arrayBuffer = async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 
+    const onImport = vi.fn();
+    const { dialog } = open({ onImport });
     const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
-    const file = makeCsvFile("Planejei;formato 1");
     fireEvent.change(input, { target: { files: [file] } });
-    await waitFor(() => expect(planFromCsv).toHaveBeenCalledTimes(1));
 
-    fireEvent.click(within(dialog()).getByRole("button", { name: "Cancelar" }));
-    fireEvent.change(input, { target: { files: [file] } });
-    await waitFor(() => expect(planFromCsv).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(within(dialog()).getByRole("button", { name: "Substituir plano" })).toBeTruthy());
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Substituir plano" }));
+    expect(onImport).toHaveBeenCalledWith(imported);
   });
 
-  it.each<[CsvError, RegExp]>([
-    ["too_big", /200 KB/],
-    ["not_planejei", /não parece ser um CSV do Planejei/],
-    ["newer_format", /versão mais nova/],
-    ["broken", /vazio, cortado ou corrompido/],
-    ["unknown_course", /não existe na base atual/],
-  ])("shows an actionable message for %s without changing the current plan", async (code, pattern) => {
-    const onImport = vi.fn();
-    const planFromCsv = vi.fn(() => ({ error: code }));
-    const { dialog } = open({ deps: { planFromCsv }, onImport });
+  it("allows selecting the same file again after cancelling", async () => {
+    const csv = planToCsv(fake, fakePlan());
+    const { dialog } = open();
 
     const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
-    fireEvent.change(input, { target: { files: [makeCsvFile("x")] } });
+    const file = makeCsvFile(csv);
+    fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => expect(within(dialog()).getByRole("button", { name: "Substituir plano" })).toBeTruthy());
+
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Cancelar" }));
+    expect(within(dialog()).queryByRole("button", { name: "Substituir plano" })).toBeNull();
+
+    fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => expect(within(dialog()).getByRole("button", { name: "Substituir plano" })).toBeTruthy());
+  });
+
+  it.each<[string, string, RegExp]>([
+    ["not_planejei", "nome;idade\nAna;20\n", /não parece ser um CSV do Planejei/],
+    ["newer_format", "Planejei;formato 2\r\nFim do plano\r\n", /versão mais nova/],
+    ["broken", "Planejei;formato 1\r\nCurso;curso bcc\r\n", /vazio, cortado ou corrompido/],
+    [
+      "unknown_course",
+      planToCsv(fake, fakePlan()).replace("curso bcc", "curso inexistente"),
+      /não existe na base atual/,
+    ],
+  ])("shows an actionable message for real %s error without changing the current plan", async (_code, content, pattern) => {
+    const onImport = vi.fn();
+    const { dialog } = open({ onImport });
+
+    const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [makeCsvFile(content)] } });
 
     await waitFor(() => expect(within(dialog()).getByRole("alert").textContent).toMatch(pattern));
     expect(onImport).not.toHaveBeenCalled();
   });
 
-  it("rejects files over 200 KB before calling planFromCsv", async () => {
-    const planFromCsv = vi.fn();
-    const { dialog } = open({ deps: { planFromCsv } });
+  it("rejects files over MAX_CSV_BYTES before reading file contents", async () => {
+    const file = makeCsvFile("x", "big.csv", MAX_CSV_BYTES + 1);
+    const arrayBufferSpy = vi.fn();
+    const textSpy = vi.fn();
+    file.arrayBuffer = arrayBufferSpy;
+    file.text = textSpy;
+
+    const { dialog } = open();
     const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
-    fireEvent.change(input, { target: { files: [makeCsvFile("x", "big.csv", 250_000)] } });
+    fireEvent.change(input, { target: { files: [file] } });
 
     await waitFor(() => expect(within(dialog()).getByRole("alert").textContent).toMatch(/200 KB/));
-    expect(planFromCsv).not.toHaveBeenCalled();
+    expect(arrayBufferSpy).not.toHaveBeenCalled();
+    expect(textSpy).not.toHaveBeenCalled();
   });
 
   it("shows import-only mode without export buttons or replace warning when there is no current plan", async () => {
     const imported = fakePlan();
-    const planFromCsv = vi.fn(() => ({ plan: imported }));
+    const csv = planToCsv(fake, imported);
     const onImport = vi.fn();
 
-    render(
-      <ExportImportSheet
-        catalog={fake}
-        deps={{ planFromCsv }}
-        onImport={onImport}
-        onClose={() => {}}
-      />,
-    );
+    render(<ExportImportSheet catalog={fake} onImport={onImport} onClose={() => {}} />);
     const dialog = screen.getByRole("dialog", { name: "Importar CSV" });
     expect(within(dialog).queryByRole("button", { name: "Baixar em CSV" })).toBeNull();
     expect(within(dialog).queryByRole("button", { name: "Salvar em PDF" })).toBeNull();
 
     const input = dialog.querySelector<HTMLInputElement>('input[type="file"]')!;
-    fireEvent.change(input, { target: { files: [makeCsvFile("Planejei;formato 1")] } });
+    fireEvent.change(input, { target: { files: [makeCsvFile(csv)] } });
     await waitFor(() => expect(within(dialog).getByRole("button", { name: "Importar plano" })).toBeTruthy());
     expect(dialog.textContent).not.toContain("substitui o plano atual");
 

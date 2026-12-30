@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { regularPast, startPlan } from "../../../shared/plan.ts";
 import type { Catalog, Plan, Profile } from "../../../shared/types.ts";
-import type { ExportImportDeps } from "../board/exportImportContracts.ts";
 import { ExportImportSheet } from "../board/ExportImportSheet.tsx";
 import { CORE } from "../plan/core.ts";
 import { duration } from "../subjects/motion.ts";
@@ -26,8 +25,6 @@ type Props = {
   step: Answers["step"];
   answers: Answers;
   onAnswersChange: Dispatch<SetStateAction<Answers>>;
-  /** Temporary injection hook until #96 and #97 land on main. */
-  exportImportDeps?: Partial<ExportImportDeps>;
   onCreate(plan: Plan): void;
 };
 
@@ -47,7 +44,7 @@ export function Start(props: Props) {
   );
 }
 
-function Question({ catalog, profiles, step, answers, onAnswersChange, exportImportDeps, onCreate }: Props) {
+function Question({ catalog, profiles, step, answers, onAnswersChange, onCreate }: Props) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [importing, setImporting] = useState(false);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -94,7 +91,6 @@ function Question({ catalog, profiles, step, answers, onAnswersChange, exportImp
           {importing && (
             <ExportImportSheet
               catalog={catalog}
-              deps={exportImportDeps}
               onImport={(plan) => {
                 setImporting(false);
                 onCreate(plan);

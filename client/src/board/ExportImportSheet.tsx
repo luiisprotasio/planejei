@@ -2,24 +2,24 @@ import { useRef, useState, type ChangeEvent, type JSX, type ReactNode } from "re
 import { withPast } from "../../../shared/plan.ts";
 import type { Catalog, Plan } from "../../../shared/types.ts";
 import { readableName } from "../home/facade.ts";
+import { MAX_CSV_BYTES, planFromCsv, planToCsv, type CsvError } from "../planCsv.ts";
 import { count } from "../plan/labels.ts";
 import { Warning } from "../plan/Warning.tsx";
 import { periodLabel } from "./columns.ts";
-import {
-  defaultDeps,
-  MAX_CSV_BYTES,
-  type CsvError,
-  type ExportImportDeps,
-} from "./exportImportContracts.ts";
 import { Sheet } from "./Sheet.tsx";
 import "./exportImport.css";
+
+type PrintPlan = (catalog: Catalog, plan: Plan) => Promise<void>;
+
+/** Placeholder until issue #97 (client/src/print/) lands on main. */
+const defaultPrintPlan: PrintPlan = async () => {};
 
 export type ExportImportSheetProps = {
   catalog: Catalog;
   /** Present when opened from the board; omitted when importing before creating a plan. */
   plan?: Plan;
-  /** Temporary injection hook until #96 (planCsv.ts) and #97 (print/) land. */
-  deps?: Partial<ExportImportDeps>;
+  /** Temporary hook until #97 (print/) lands on main. */
+  printPlan?: PrintPlan;
   onImport(plan: Plan): void;
   onClose(): void;
   notice?: ReactNode;
@@ -35,12 +35,11 @@ export function exportCsvFilename(plan: Plan, now = new Date()) {
 export function ExportImportSheet({
   catalog,
   plan,
-  deps,
+  printPlan = defaultPrintPlan,
   onImport,
   onClose,
   notice,
 }: ExportImportSheetProps): JSX.Element {
-  const { planToCsv, planFromCsv, printPlan } = { ...defaultDeps, ...deps };
   const fileInput = useRef<HTMLInputElement>(null);
   const importBtn = useRef<HTMLButtonElement>(null);
   const [pending, setPending] = useState<Plan | null>(null);

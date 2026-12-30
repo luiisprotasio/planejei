@@ -6,6 +6,7 @@ import type { Catalog, Plan } from "../../../shared/types.ts";
 import { App } from "../App.tsx";
 import { catalog, profiles } from "../data.ts";
 import { fakeAnimations, preferReducedMotion, removeFakeAnimations } from "../subjects/motionFake.ts";
+import { planToCsv } from "../planCsv.ts";
 import { Board } from "./Board.tsx";
 import { fake, fakePlan } from "./sheetsFake.tsx";
 
@@ -1484,6 +1485,7 @@ describe("export and import", () => {
       past: [["DCC001"]],
       semesters: [["DCC002"]],
     };
+    const csv = planToCsv(twoCourses, imported);
     let current = initial;
     function Host() {
       const [plan, setPlan] = useState(initial);
@@ -1493,7 +1495,6 @@ describe("export and import", () => {
           profiles={[]}
           theme="light"
           plan={plan}
-          exportImportDeps={{ planFromCsv: () => ({ plan: imported }) }}
           onPlanChange={(next) => {
             current = next;
             setPlan(next);
@@ -1505,7 +1506,7 @@ describe("export and import", () => {
 
     fireEvent.click(button("Exportar e importar"));
     const input = sheet().querySelector<HTMLInputElement>('input[type="file"]')!;
-    fireEvent.change(input, { target: { files: [new File(["Planejei;formato 1"], "plano.csv", { type: "text/csv" })] } });
+    fireEvent.change(input, { target: { files: [new File([csv], "plano-bsi.csv", { type: "text/csv" })] } });
 
     await screen.findByRole("button", { name: "Substituir plano" });
     fireEvent.click(within(sheet()).getByRole("button", { name: "Substituir plano" }));

@@ -39,7 +39,6 @@ import { watchPlan } from "./boardMotion.ts";
 import { columnCount, moveSubject, periodLabel } from "./columns.ts";
 import { checkConsistency } from "../../../shared/consistency.ts";
 import { startColumnDrag, startDrag } from "./drag.ts";
-import type { ExportImportDeps } from "./exportImportContracts.ts";
 import { ExportImportSheet } from "./ExportImportSheet.tsx";
 import { prerequisitePath } from "./path.ts";
 import { SubjectSheet } from "./SubjectSheet.tsx";
@@ -52,8 +51,6 @@ type Props = {
   profiles: Profile[];
   theme: Theme;
   plan: Plan;
-  /** Temporary injection hook until #96 and #97 land on main. */
-  exportImportDeps?: Partial<ExportImportDeps>;
   /** Saves at once. */
   onPlanChange(plan: Plan): void;
 };
@@ -74,7 +71,7 @@ export function Board(props: Props) {
 type ColumnsProps = Props & { courseName: string; version: Version; pathway: Pathway };
 type Open = { code: string; column: number };
 
-function Columns({ catalog, profiles, theme, plan: stored, exportImportDeps, onPlanChange, courseName, version, pathway }: ColumnsProps) {
+function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseName, version, pathway }: ColumnsProps) {
   // Plans of the version on the air have no past columns. Nothing is written until a change.
   const plan = withPast(catalog, stored);
   const past = plan.past!;
@@ -938,7 +935,6 @@ function Columns({ catalog, profiles, theme, plan: stored, exportImportDeps, onP
         <ExportImportSheet
           catalog={catalog}
           plan={plan}
-          deps={exportImportDeps}
           onImport={importPlan}
           onClose={() => setExporting(false)}
           notice={toast}
