@@ -12,8 +12,8 @@ html:has(.board-view) {
   scroll-padding-block: 24px 104px;
 }
 
-html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
-  scroll-padding-bottom: min(11rem, 48vh);
+html:has(.board-view .board-toast .undo) {
+  scroll-padding-bottom: min(15rem, 48vh);
 }
 
 /* One red button at a time: the one in the open dialog. */
@@ -23,8 +23,8 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
 
 .plan:has(.board-view) {
   gap: 16px;
-  /* The "+" button and undo notice never cover the end of the page. */
-  padding-bottom: max(112px, 11rem);
+  /* The "+" button and the notices never cover the end of the page. */
+  padding-bottom: max(112px, 15rem);
 }
 
 .plan:has(.board-view) > h1 {
@@ -456,6 +456,34 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   margin: 0;
 }
 
+/* With the buttons and the bar, one notice alone stays within a third of the screen, also with large text. */
+.toasts .undo p {
+  max-height: max(3em, calc(100vh / 3 - 5rem));
+  max-height: max(3em, calc(100dvh / 3 - 5rem));
+  overflow-y: auto;
+}
+
+/* A row for each notice. Closing the row to nothing is what moves the others without a jump. */
+.toast-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.toast-gap {
+  min-height: 0;
+  /* "clip" cuts only the height, and lets the card leave to the side. */
+  overflow-y: clip;
+  /* As GAP in Undo.tsx. */
+  padding-top: 8px;
+}
+
+/* Would pass a third of the screen. Hidden, not removed, so that its bar keeps running. */
+.toast-slot[data-crowded] {
+  position: absolute;
+  inset-inline: 0;
+  visibility: hidden;
+}
+
 .undo-actions {
   display: flex;
   flex: none;
@@ -519,7 +547,7 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   outline-offset: -6px;
 }
 
-.undo:not(.undo-quiet):not(.undo-leaving) {
+.undo:not(.undo-leaving) {
   animation: undo-in-fade 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -580,13 +608,11 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
 }
 
 /* Gone from the eyes, not from the screen readers, which only read what is already there. */
-.undo.undo-quiet {
+.toasts-said {
   position: absolute;
   width: 1px;
   height: 1px;
-  min-height: 0;
   margin: 0;
-  padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -598,8 +624,13 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   margin-top: 16px;
 }
 
-.sheet-notice:has(.undo-quiet) {
+.sheet-notice:not(:has(.undo)) {
   margin-top: 0;
+}
+
+/* Room for two or three notices under the focused control. */
+.sheet .sheet-body:has(.sheet-notice .toasts .undo) {
+  scroll-padding-bottom: min(13rem, 42vh);
 }
 
 .plan-status {
@@ -682,12 +713,12 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
     max-width: 380px;
   }
 
-  html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
-    scroll-padding-bottom: min(16rem, 55vh);
+  html:has(.board-view .board-toast .undo) {
+    scroll-padding-bottom: min(17rem, 55vh);
   }
 
   .plan:has(.board-view) {
-    padding-bottom: max(180px, 14rem);
+    padding-bottom: max(180px, 17rem);
   }
 }
 
@@ -739,11 +770,26 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
     rotate: 45deg;
   }
 
-  .undo:not(.undo-quiet):not(.undo-leaving) {
+  .undo:not(.undo-leaving) {
     animation: undo-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .undo.undo-leaving {
     animation: undo-out 320ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .toast-slot {
+    transition: grid-template-rows 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .toast-slot.leaving {
+    grid-template-rows: 0fr;
+    transition-duration: 320ms;
+  }
+
+  @starting-style {
+    .toast-slot {
+      grid-template-rows: 0fr;
+    }
   }
 }

@@ -97,7 +97,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const [moveMenu, setMoveMenu] = useState<number | null>(null);
   const fabMenu = usePresence(menuOpen);
   const shownMoveMenu = usePresenceValue(moveMenu);
-  const { note, clock, say, dismiss, expire } = useUndoNote();
+  const { stack, say, leave, undone, hush } = useUndoNote();
 
   const issues = planIssues(catalog, pathway, plan);
   const target = pointed ?? selected;
@@ -145,7 +145,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     );
   const addButton = (column: number) => columnElement(column)?.querySelector<HTMLElement>(".kol-add");
   const handleOf = (column: number) => columnElement(column)?.querySelector<HTMLElement>(".kol-handle");
-  const undoButton = () => root.current?.querySelector<HTMLElement>(".undo button");
+  const undoButton = () => root.current?.querySelector<HTMLElement>(".undo-actions:not([inert]) .undo-action");
 
   /** `sideways`: only the board scrolls, and the page stays where it is. */
   function reveal(element: HTMLElement | null | undefined, sideways = false) {
@@ -178,7 +178,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     const top = el.top;
     const bottom = top + element.offsetHeight;
     const topMargin = 24;
-    const bottomMargin = Math.min(Math.round(window.innerHeight * 0.35), 144);
+    const bottomMargin = Math.max(Math.min(Math.round(window.innerHeight * 0.35), 144), coveredByNotices());
     let targetY = window.scrollY;
     if (top - topMargin < window.scrollY) {
       targetY = Math.max(0, top - topMargin);
@@ -186,6 +186,23 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       targetY = Math.max(0, bottom + bottomMargin - window.innerHeight);
     }
     if (targetY !== window.scrollY) window.scrollTo?.({ top: targetY, behavior });
+  }
+
+  /** How much of the bottom of a phone the notices take. On a wide screen they are in a corner. */
+  function coveredByNotices() {
+    const toast = root.current?.querySelector<HTMLElement>(".board-toast");
+    if (!toast || toast.offsetWidth <= window.innerWidth / 2) return 0;
+    // By the cards: the rows are still growing right after a change.
+    const cards = [...toast.querySelectorAll<HTMLElement>(".toast-slot:not(.leaving):not([data-crowded]) .undo")];
+    if (cards.length === 0) return 0;
+    const below = window.innerHeight - toast.getBoundingClientRect().bottom;
+    return cards.reduce((total, card) => total + card.offsetHeight + 8, below);
+  }
+
+  /** A window gives the focus back as it leaves, and on a phone that can be under the notices. */
+  function uncoverFocus() {
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && board.current?.contains(focused) && coveredByNotices()) reveal(focused);
   }
 
   function focusOn(element: HTMLElement | null | undefined) {
@@ -326,8 +343,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }
 
   function expireNote(expiredNote: Note, reason: "timeout" | "close" = "timeout") {
-    const hadFocus = document.activeElement?.closest(".undo") !== null;
-    flushSync(() => expire(expiredNote.id));
+    const hadFocus = Boolean(document.activeElement?.closest(`[data-note="${expiredNote.id}"]`));
+    flushSync(() => leave(expiredNote.id));
     if (!hadFocus) return;
     const inSheet = root.current?.querySelector<HTMLElement>("dialog[open]");
     if (inSheet?.isConnected) return inSheet.querySelector<HTMLElement>("input, button")?.focus({ preventScroll: true });
@@ -345,27 +362,31 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
               addButton(focus.column) ??
               addButton(Math.max(0, focus.column - 1)) ??
               fab.current);
-    // Auto-expire must never jump the scroll position; closing via × may scroll to the target.
-    if (reason === "timeout") target?.focus({ preventScroll: true });
+    // Auto-expire must never jump the scroll position; closing via × may scroll to the target, except to the
+    // field of the current period.
+    if (reason === "timeout" || focus === "period") target?.focus({ preventScroll: true });
     else focusOn(target);
   }
 
-  function undo({ before, focus }: Note) {
+  function undo({ id, before, focus }: Note, byKeyboard: boolean) {
     guarded.current = -Infinity;
     const settle = root.current && watchPlan(root.current, before!.course === plan.course);
     const inSheet = root.current?.querySelector<HTMLElement>("dialog[open]");
     const restored = withPast(catalog, before!);
     flushSync(() => {
       onPlanChange(before!);
-      say("Desfeito.");
+      undone(id);
       // The window may be about something that the undone change brought.
       if (card && !restored.past!.concat(restored.semesters)[card.column]?.includes(card.code)) setCard(null);
       if (adding?.column != null && adding.column >= columnCount(restored)) setAdding(null);
     });
     settle?.();
+    // From the keyboard, the next Enter undoes the change before this one.
+    const next = byKeyboard ? undoButton() : null;
+    if (next) return next.focus({ preventScroll: true });
     if (inSheet?.isConnected) return inSheet.querySelector<HTMLElement>("input, button")?.focus();
     if (focus === "course") return intended.current?.focus();
-    if (focus === "period") return period.current?.focus();
+    if (focus === "period") return period.current?.focus({ preventScroll: true });
     if (!focus) return fab.current?.focus();
     if (focus.handle) return focusOn(handleOf(focus.column) ?? addButton(focus.column) ?? fab.current);
     const item = focus.code === undefined ? undefined : cardIn(focus.column, focus.code);
@@ -453,8 +474,13 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     const { code, column } = card;
     // The window gives the focus back as it leaves, so it has to be gone first.
     flushSync(() => setCard(null));
-    if (cardIn(column, code)) return;
+    if (cardIn(column, code)) return uncoverFocus();
     focusOn(landed.current === undefined ? undoButton() : cardIn(landed.current, code));
+  }
+
+  function closeAdd() {
+    flushSync(() => setAdding(null));
+    uncoverFocus();
   }
 
   function press(event: ReactPointerEvent<HTMLElement>, code: string, column: number) {
@@ -477,13 +503,13 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
   function open(code: string, column: number) {
     if (dragged.current) return;
-    dismiss();
+    hush();
     setSelected(code);
     setCard({ code, column });
   }
 
   function openAdd(column: number | null) {
-    dismiss();
+    hush();
     setAdding({ column });
   }
 
@@ -500,7 +526,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }
 
   const sheetOpen = card !== null || adding !== null;
-  const toast = <Undo note={note} clock={clock} onUndo={undo} onExpire={expireNote} />;
+  const toast = <Undo stack={stack} onUndo={undo} onExpire={expireNote} />;
 
   return (
     <div ref={root} className="board-view" onClickCapture={ignoreDoubleTap} onMouseDownCapture={ignoreDoubleTapMouseDown}>
@@ -817,12 +843,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
       {/* Always here, so that what it says is read. An open window makes it inert, so the window has its own. */}
       <div className="board-toast">
-        <Undo
-          note={sheetOpen ? { ...note, text: "", visible: false } : note}
-          clock={clock}
-          onUndo={undo}
-          onExpire={expireNote}
-        />
+        <Undo stack={stack} quiet={sheetOpen} onUndo={undo} onExpire={expireNote} />
       </div>
 
       {card && (
@@ -845,7 +866,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
           profiles={profiles}
           column={adding.column}
           onChange={change}
-          onClose={() => setAdding(null)}
+          onClose={closeAdd}
           notice={toast}
         />
       )}
