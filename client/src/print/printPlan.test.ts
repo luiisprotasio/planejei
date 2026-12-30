@@ -326,4 +326,9 @@ describe("what is loaded and what is seen", () => {
     expect(sheetStyle).toMatch(/table\.whole \{[^}]*break-inside: avoid/);
     expect(sheetStyle).not.toMatch(/height: (210|297)mm/);
   });
+
+  // A code typed by hand in a CSV can be long and have no space. Only "anywhere" lets a flex item get narrower than it.
+  test("a long code with no space breaks inside its card", () => {
+    expect(source("sheet.css")).toMatch(/\.meta \{[^}]*overflow-wrap: anywhere/);
+  });
 });
