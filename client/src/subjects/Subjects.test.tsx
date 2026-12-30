@@ -77,6 +77,8 @@ const choose = (label: string, value: string) =>
 
 function open(name: string) {
   const row = screen.getByText(name, { selector: ".subjects-name" }).closest("button")!;
+  // An arrow here would promise a list that opens in place.
+  expect(row.querySelector("svg")).toBeNull();
   row.focus();
   fireEvent.click(row);
   return { dialog: within(screen.getByRole("dialog")), row };
@@ -591,10 +593,9 @@ describe("motion", () => {
     expect(css).toMatch(/::details-content\s*\{[^}]*opacity var\(--base\)/);
   });
 
-  test("the row lights up and the arrow walks 3px under a mouse", () => {
+  test("the row lights up under a mouse", () => {
     const mouse = blocksOf(css, "@media (hover: hover) and (pointer: fine)").join("");
     expect(mouse).toMatch(/\.subjects-row:hover\s*\{[^}]*background: var\(--surface\)/);
-    expect(mouse).toMatch(/\.subjects-row:hover svg\s*\{[^}]*translate: 3px;/);
   });
 
   test("uses only the motion variables, and leaves reduced motion to the site rule", () => {

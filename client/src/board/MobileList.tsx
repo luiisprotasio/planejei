@@ -303,9 +303,6 @@ export function MobileList({
                                 column < current && <span className="kard-state">Não cursada</span>
                               )}
                             </span>
-                            <svg className="ml-chevron" aria-hidden="true" viewBox="0 0 16 16">
-                              <path d="M6 3l5 5-5 5" />
-                            </svg>
                           </button>
                         </li>
                       );

@@ -233,9 +233,6 @@ export function SubjectBrowser({
                       {entry.period === null ? group : `${entry.period}º período`}
                     </span>
                   </span>
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d="M9 5l7 7-7 7" />
-                  </svg>
                 </button>
               </li>
             );
