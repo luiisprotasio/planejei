@@ -1257,6 +1257,17 @@
          "group": "G8",
          "period": null,
          "prerequisites": null
+        },
+        "DCC077": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
         }
        }
       },
@@ -2474,6 +2485,17 @@
          "group": "G8",
          "period": null,
          "prerequisites": null
+        },
+        "DCC077": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
         }
        }
       }
@@ -4611,6 +4633,17 @@
          "group": "G8",
          "period": null,
          "prerequisites": null
+        },
+        "DCC077": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
         }
        }
       },
@@ -5625,6 +5658,17 @@
          "group": "G8",
          "period": null,
          "prerequisites": null
+        },
+        "DCC077": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
         }
        }
       }
@@ -18435,7 +18479,7 @@
   },
   "TGI061": {
    "code": "TGI061",
-   "name": "Topics in Information and Culture D",
+   "name": "Tópicos em Informação e Cultura D",
    "hours": null,
    "hoursSource": null,
    "syllabus": "Conteúdo variável.",

@@ -333,5 +333,61 @@ class CatalogTest(unittest.TestCase):
         dcc030_2025_1 = DATA["subjects"]["DCC030"]["topicTitles"]["2025/1"]
         self.assertNotIn("CC / MC", dcc030_2025_1)
 
+    def test_ppc_extra_electives_and_portuguese_names(self):
+        for course_id in ("bcc", "bsi"):
+            course = next(c for c in DATA["courses"] if c["id"] == course_id)
+            version = next(v for v in course["versions"] if v["id"] == "2024")
+            for pathway in version["pathways"]:
+                self.assertIn("DCC077", pathway["subjects"], (course_id, pathway["id"]))
+                entry = pathway["subjects"]["DCC077"]
+                self.assertEqual(entry["group"], "OP", (course_id, pathway["id"]))
+                self.assertIsNone(entry["period"], (course_id, pathway["id"]))
+                self.assertIsNone(entry["prerequisites"], (course_id, pathway["id"]))
+        self.assertEqual(DATA["subjects"]["TGI061"]["name"], "Tópicos em Informação e Cultura D")
+
+    def test_ppc_elective_lists_match_catalog(self):
+        import re, unicodedata
+
+        def norm(value):
+            value = unicodedata.normalize("NFD", value)
+            value = "".join(ch for ch in value if unicodedata.category(ch) != "Mn")
+            return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
+
+        known_gaps = {
+            "Análise Financeira",
+            "Gerência de Comunicação Mercadológica",
+            "Gestão Competitividade e Produtividade",
+            "Mercado Internacional",
+            "Mudança Organizacional",
+            "Planejamento e Controle da Produção",
+            "Análise de Custos",
+            "Desenvolvimento de Recursos Humanos",
+            "Gerência de Produtos, Distribuição, Preços",
+        }
+        # Minor wording differences between the PPC bullet list and the syllabus sheet title.
+        allowed_wording = {
+            norm("Estruturas de Dados"),
+            norm("Introdução a Bancos de Dados"),
+            norm("Prática do Desenvolvimento de Software"),
+            norm("Divulgação do Conhecimento"),
+            norm("Fundamentos de Estatística e Ciência de Dados"),
+            norm("Monografia em Sistemas de Informação"),
+        }
+        for course_id, filename, start_line, end_line in (
+            ("bcc", "ppc-bcc.txt", 1680, 1890),
+            ("bsi", "ppc-bsi.txt", 1760, 1950),
+        ):
+            lines = read(filename[:-4]).splitlines()[start_line - 1:end_line]
+            listed = [m.group(1).strip() for line in lines if (m := re.search(r"●\s+(.+)$", line))]
+            course = next(c for c in DATA["courses"] if c["id"] == course_id)
+            version = next(v for v in course["versions"] if v["id"] == "2024")
+            catalog_names = {norm(DATA["subjects"][c]["name"]) for c in version["pathways"][0]["subjects"]}
+            gaps = {norm(g) for g in known_gaps} if course_id == "bsi" else set()
+            missing = [
+                item for item in listed
+                if norm(item) not in catalog_names and norm(item) not in allowed_wording and norm(item) not in gaps
+            ]
+            self.assertEqual(missing, [], (course_id, missing))
+
 if __name__ == "__main__":
     unittest.main()
