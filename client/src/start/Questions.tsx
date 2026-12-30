@@ -229,7 +229,8 @@ export function AreasQuestion(props: AreasProps) {
           <Check />
         </Option>
       </div>
-      {value.length === 0 && (
+      {/* The common core has no electives to suggest. */}
+      {value.length === 0 && chosen.course !== CORE && (
         <p className="start-hint">Vou sugerir primeiro as matérias básicas e gerais.</p>
       )}
       {/* The others see it in the review. */}

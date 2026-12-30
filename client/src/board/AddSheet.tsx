@@ -246,7 +246,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
       <Section
         title="Básicas e gerais"
         items={generalItems.filter(({ row }) => !blocked(row as Row))}
-        limit={SUGGESTED}
+        limit={query ? 12 : SUGGESTED}
         render={item}
       />
       <Section title="Das suas áreas" items={suggested} limit={SUGGESTED} render={item} />

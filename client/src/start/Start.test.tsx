@@ -118,6 +118,13 @@ describe("questions", () => {
     expect(saved()!.profiles).toEqual([]);
   });
 
+  test("in the common core, without a course yet, no elective is promised", () => {
+    render(<App />);
+    click("Computação", "Ainda não sei", "2º");
+    expect(button("Ainda não sei minha área").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByText("Vou sugerir primeiro as matérias básicas e gerais.")).toBeNull();
+  });
+
   test("the 1st period goes straight to the plan", () => {
     render(<App />);
     click("Ciência da Computação", "1º", "Continuar");

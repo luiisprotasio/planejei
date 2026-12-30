@@ -48,6 +48,14 @@ test("only electives of the pathway, without topics and activities", () => {
   }
 });
 
+test("leaves out what a required subject of the course already covers", () => {
+  // Computer Science requires Equações Diferenciais C; Information Systems does not.
+  for (const version of ["2024", "2026"]) {
+    assert.ok(!codes("bcc", version).some((code) => code === "MAT015" || code === "MAT016"), version);
+  }
+  assert.ok(codes("bsi", "2024").includes("MAT015"));
+});
+
 test("every course with electives has something general to suggest", () => {
   for (const { id, versions } of catalog.courses) {
     if (id === "computacao") continue;

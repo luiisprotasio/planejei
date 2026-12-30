@@ -31,7 +31,7 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 
 - Curso. Em "Computação", mais uma: "Já sabe qual curso quer seguir?", com Ciência da Computação, Sistemas de Informação e "Ainda não sei".
 - Período: 1º a 7º ou "Outro", que abre um campo para um número inteiro de 1 a 30.
-- Áreas: até duas, ou "Pular".
+- Áreas: até duas, ou "Ainda não sei minha área", que sugere primeiro as matérias básicas e gerais.
 
 **2. Conferência,** "Foi assim que você cursou?", para quem está do 2º período em diante:
 

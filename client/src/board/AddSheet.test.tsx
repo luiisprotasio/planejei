@@ -210,6 +210,14 @@ describe("AddSheet", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
+  it("a search shows more of the general ones", () => {
+    const { plan, pathway } = realPlan("bmc", 5);
+    open(4, plan, real, pathway);
+    expect(rows("Básicas e gerais")).toHaveLength(6);
+    type("DCC");
+    expect(rows("Básicas e gerais").length).toBeGreaterThan(6);
+  });
+
   it("with an area, keeps only its suggestions", () => {
     const { plan, pathway } = realPlan("bsi", 5, ["theory"]);
     open(4, plan, real, pathway);
