@@ -1,0 +1,283 @@
+/* The model is docs/design/plano-pdf.html. Sizes in mm and pt: the text size of the screen does not change them. */
+
+:host {
+  all: initial;
+  display: block;
+  color: var(--text);
+  font: 8.2pt/1.25 "Ubuntu Sans", system-ui, sans-serif;
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+thead {
+  break-inside: avoid;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+/* With the hours in two lines, the names and the lines of the periods of a row stay level. */
+th {
+  vertical-align: bottom;
+}
+
+.top {
+  height: 10mm;
+}
+
+.bottom {
+  height: 15mm;
+}
+
+.sheet > tbody > tr > td {
+  padding: 0 12mm;
+}
+
+/* Some browsers ignore the paper of the page: on narrow paper the numbers go below the title. */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3mm 8mm;
+  min-height: 30mm;
+  margin-bottom: 5mm;
+  break-inside: avoid;
+}
+
+.title {
+  flex: 1 1 0;
+  min-width: 70mm;
+}
+
+.logo {
+  display: block;
+  height: 8.5mm;
+  margin-bottom: 3mm;
+}
+
+h1 {
+  font-size: 21pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.title p {
+  margin-top: 1mm;
+  font-size: 10pt;
+  color: var(--muted);
+}
+
+dl {
+  display: flex;
+  gap: 7mm;
+}
+
+dt {
+  font-size: 8pt;
+  color: var(--muted);
+}
+
+dd {
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+dl small {
+  display: block;
+  max-width: 26mm;
+  font-size: 7.2pt;
+  color: var(--muted);
+}
+
+/* As in the model, the mascot is a little taller than the header and does not push the plan down. */
+.scene {
+  height: 34mm;
+  margin-block: -2mm;
+  margin-left: auto;
+}
+
+/* Five equal periods with 4mm between them, in the 273mm of the page. */
+col {
+  width: 20.293%;
+}
+
+col:last-child {
+  width: 18.828%;
+}
+
+.row th,
+.row td {
+  padding-right: 4mm;
+}
+
+.row th:last-child,
+.row td:last-child {
+  padding-right: 0;
+}
+
+.row + .row {
+  margin-top: 7mm;
+}
+
+table.whole {
+  break-inside: avoid;
+}
+
+.period {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: last baseline;
+  gap: 0 1.6mm;
+  margin-bottom: 2.4mm;
+  font-size: 10pt;
+  font-weight: 700;
+}
+
+/* The line of the graph goes on to the next period. */
+.period::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -4mm;
+  bottom: -1.2mm;
+  border-top: 0.45mm dashed var(--control);
+}
+
+.past .period::after {
+  border-top: 0.45mm solid var(--text);
+}
+
+th:last-child .period::after {
+  right: 0;
+}
+
+.node {
+  align-self: flex-end;
+  margin-bottom: 0.7mm;
+  width: 3mm;
+  height: 3mm;
+  border: 0.5mm solid var(--text);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.past .node {
+  background: var(--text);
+}
+
+.now .node {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+
+mark {
+  background: none;
+  color: var(--accent-text);
+  font-size: 8pt;
+}
+
+.period small {
+  margin-left: auto;
+  font-size: 8pt;
+  font-weight: 400;
+  text-align: right;
+  color: var(--muted);
+}
+
+.period small span {
+  display: block;
+  font-size: 6.8pt;
+}
+
+/* Plain blocks: every browser knows how to go on to another page between them. */
+ul {
+  list-style: none;
+  padding-top: 1mm;
+}
+
+li {
+  border: 0.25mm solid var(--control);
+  border-radius: 1.5mm;
+  padding: 1.3mm 1.8mm;
+  break-inside: avoid;
+}
+
+li + li {
+  margin-top: 1.3mm;
+}
+
+li b {
+  display: block;
+  font-weight: 600;
+}
+
+li.done {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1mm;
+  font-size: 7.2pt;
+  color: var(--muted);
+}
+
+.meta em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--elective);
+}
+
+.meta i {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--done);
+}
+
+.meta i.left {
+  color: var(--muted);
+}
+
+.none {
+  padding-top: 1mm;
+  font-size: 7.2pt;
+  color: var(--muted);
+}
+
+/* Fixed: it is at the bottom of every page. */
+footer {
+  position: fixed;
+  left: 12mm;
+  right: 12mm;
+  bottom: 8mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 4mm;
+  border-top: 0.25mm solid var(--line);
+  padding-top: 2.5mm;
+  font-size: 7.5pt;
+  color: var(--muted);
+}
