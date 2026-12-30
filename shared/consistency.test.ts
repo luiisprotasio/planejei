@@ -96,6 +96,36 @@ test("max_hours: groups outside the limits are not counted", () => {
   assert.deepEqual(of("max_hours", checkConsistency(catalog, plan([["H480", "H45"]]))), []);
 });
 
+test("max_hours: subjects already done are not part of the load", () => {
+  const groups: Group[] = [{ id: "4", name: "Estágio Obrigatório", minHours: 180, maxHours: 180, kind: "list" }];
+  const catalog = fixture(
+    { H480: [null], H60: [null], H15: [null], UNK: [null], H180: [null, [], "4"] },
+    { maxSemesterHours: 450, internshipSemesterHours: 480 },
+    groups,
+  );
+  const max = (codes: string[], completed: string[]) =>
+    of("max_hours", checkConsistency(catalog, plan([codes], { completed })));
+  // Neither its hours nor its unknown hours count
+  assert.deepEqual(max(["H60", "UNK"], ["H60", "UNK"]), []);
+  // A done internship does not raise the limit, and only what is left is reported
+  assert.deepEqual(max(["H480", "H60", "H180"], ["H60", "H180"]), [
+    { rule: "max_hours", level: "problem", column: 0, codes: ["H480"], hours: 480, limit: 450 },
+  ]);
+  // The minimum still counts everything
+  const min = checkConsistency(catalog, plan([["H480"], ["H15"]], { completed: ["H480"] }));
+  assert.deepEqual(of("min_hours", min), []);
+});
+
+test("max_semesters: a period past the limit with only done subjects is not a problem", () => {
+  const catalog = fixture(free("H210", "H60"), { maxSemesters: 1 });
+  const over = (codes: string[]) =>
+    of("max_semesters", checkConsistency(catalog, plan([["H210"], codes], { completed: ["H60"] })));
+  assert.deepEqual(over(["H60"]), []);
+  assert.deepEqual(over(["H60", "H210"]), [
+    { rule: "max_semesters", level: "problem", column: 1, codes: ["H210"], limit: 1 },
+  ]);
+});
+
 test("min_hours: below the minimum asks to check, except in the last period with subjects", () => {
   const catalog = fixture(free("H210", "H195", "H60"));
   const min = (semesters: string[][]) => of("min_hours", checkConsistency(catalog, plan(semesters)));
