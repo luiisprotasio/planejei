@@ -410,13 +410,6 @@ html:has(.board-view .board-toast .undo) {
   font-size: 1.125rem;
 }
 
-.board-note {
-  margin: 0;
-  max-width: 640px;
-  font-size: 0.9375rem;
-  color: var(--muted);
-}
-
 .board-fab {
   position: fixed;
   right: 20px;
