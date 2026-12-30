@@ -1,10 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { checkConsistency } from "../../../shared/consistency.ts";
 import { createPlan, studentAt, withPast } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Pathway, Plan } from "../../../shared/types.ts";
 import { catalog as real, profiles } from "../data.ts";
+import { planFromCsv, planToCsv } from "../planCsv.ts";
 import { fit } from "../plan/suggestionsData.ts";
+import { buildDocument } from "../print/document.ts";
 import { AddSheet } from "./AddSheet.tsx";
 import { board, fake, fakePathway, fakePlan } from "./sheetsFake.tsx";
 
@@ -28,8 +31,11 @@ const rows = (section: string) =>
     .map((button) => button.getAttribute("aria-label")!.replace("Adicionar ", ""));
 const add = (name: string) => fireEvent.click(screen.getByRole("button", { name: `Adicionar ${name}` }));
 
-function realPlan(course: string, currentPeriod: number, chosen: string[] = []) {
-  const version = real.courses.find(({ id }) => id === course)!.versions.find(({ current }) => current)!;
+function realPlan(course: string, currentPeriod: number, chosen: string[] = [], versionId?: string) {
+  const courseEntry = real.courses.find(({ id }) => id === course)!;
+  const version = versionId
+    ? courseEntry.versions.find(({ id }) => id === versionId)!
+    : courseEntry.versions.find(({ current }) => current)!;
   const pathway = version.pathways[0]!;
   const plan = withPast(
     real,
@@ -95,7 +101,8 @@ describe("AddSheet", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog.textContent).toContain("Todas as matérias já estão no plano ou entre as cursadas.");
     expect(dialog.textContent).not.toContain("buscou");
-    type("Programação");
+    // DCC203 (PDS I) is already completed in the common core and matches no outside subject.
+    type("DCC203");
     expect(dialog.textContent).toContain("O que você buscou já está no plano");
   });
 
@@ -241,5 +248,155 @@ describe("a required subject that was not passed", () => {
   it("is not offered to a past period, where it already is", () => {
     open(1, fakePlan({ completed: ["MAT001"] }));
     expect(screen.queryByRole("button", { name: "Adicionar Programação" })).toBeNull();
+  });
+});
+
+describe("subjects outside the curriculum", () => {
+  const OUTSIDE_SECTION = "Fora do seu currículo";
+  const OUTSIDE_NOTICE = "Não estão no currículo escolhido. Confira com o colegiado se contam para o seu curso.";
+
+  it.each([
+    ["bcc", "2019"],
+    ["bsi", "2019"],
+    ["computacao", "2024"],
+  ])("finds DCC084 in %s %s when searching 'competitiva' and lets the student add it", (course, version) => {
+    const { plan, pathway } = realPlan(course, 2, [], version);
+    const { log } = open(plan.past!.length, plan, real, pathway);
+
+    // Hidden when nothing is typed (or only spaces).
+    expect(sections()).not.toContain(OUTSIDE_SECTION);
+    type("   ");
+    expect(sections()).not.toContain(OUTSIDE_SECTION);
+
+    type("competitiva");
+    expect(sections().at(-1)).toBe(OUTSIDE_SECTION);
+    const region = screen.getByRole("region", { name: OUTSIDE_SECTION });
+    expect(region.textContent).toContain(OUTSIDE_NOTICE);
+    expect(rows(OUTSIDE_SECTION)).toContain("Programação Competitiva");
+
+    // Item shows name, code and hours, with no "optativa", no period, and no invented prerequisite.
+    const item = within(region).getByRole("button", { name: "Adicionar Programação Competitiva" }).closest("li")!;
+    expect(item.textContent).toContain("DCC084 · 60 h");
+    expect(item.textContent).not.toContain("optativa");
+    expect(item.textContent).not.toContain("período");
+    expect(item.textContent).not.toContain("Pré-requisito");
+
+    // Live count and empty state account for outside subjects.
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.textContent).not.toContain("Nenhuma matéria encontrada.");
+    expect(dialog.querySelector('[aria-live="polite"]')?.textContent).toMatch(/1 matéria encontrada/);
+
+    add("Programação Competitiva");
+    expect(log.plan.semesters[0]).toContain("DCC084");
+    expect(log.messages).toEqual(["Programação Competitiva entrou no 2º período."]);
+  });
+
+  it("keeps DCC084 in Optativas for BCC 2024 without repeating it outside", () => {
+    const { plan, pathway } = realPlan("bcc", 2, [], "2024");
+    open(plan.past!.length, plan, real, pathway);
+    type("competitiva");
+    expect(sections()).toContain("Optativas");
+    expect(sections()).not.toContain(OUTSIDE_SECTION);
+    expect(rows("Optativas")).toContain("Programação Competitiva");
+  });
+
+  it("does not repeat an outside subject already in the plan or completed, except topics", () => {
+    const catalog = structuredClone(fake);
+    catalog.subjects.EXT101 = {
+      code: "EXT101",
+      name: "Robótica Externa",
+      hours: 60,
+      hoursSource: null,
+      syllabus: null,
+      isTopic: false,
+      offers: [],
+    };
+    catalog.subjects.EXT202 = {
+      code: "EXT202",
+      name: "Tópicos Externos",
+      hours: 60,
+      hoursSource: null,
+      syllabus: null,
+      isTopic: true,
+      offers: [],
+    };
+
+    const { log } = open(2, fakePlan(), catalog, fakePathway);
+    type("robotica");
+    expect(rows(OUTSIDE_SECTION)).toEqual(["Robótica Externa"]);
+    add("Robótica Externa");
+    expect(log.plan.semesters[0]).toContain("EXT101");
+    expect(screen.queryByRole("region", { name: OUTSIDE_SECTION })).toBeNull();
+    expect(screen.getByRole("dialog").textContent).toContain("O que você buscou já está no plano ou entre as cursadas.");
+
+    // Topics can still be added again.
+    type("topicos externos");
+    expect(rows(OUTSIDE_SECTION)).toEqual(["Tópicos Externos"]);
+    add("Tópicos Externos");
+    expect(rows(OUTSIDE_SECTION)).toEqual(["Tópicos Externos"]);
+    add("Tópicos Externos");
+    expect(log.plan.semesters[0]).toEqual(["EXT101", "EXT202", "EXT202"]);
+  });
+
+  it("works in a past period (adds as done) and handles prototype-named codes safely", () => {
+    const catalog = structuredClone(fake);
+    Object.defineProperty(catalog.subjects, "toString", {
+      enumerable: true,
+      configurable: true,
+      value: {
+        code: "toString",
+        name: "Matéria Estranha",
+        hours: null,
+        hoursSource: null,
+        syllabus: null,
+        isTopic: false,
+        offers: [],
+      },
+    });
+
+    const { log } = open(0, fakePlan({ past: [[], []], completed: [] }), catalog, fakePathway);
+    type("estranha");
+    expect(rows(OUTSIDE_SECTION)).toEqual(["Matéria Estranha"]);
+    const item = within(screen.getByRole("region", { name: OUTSIDE_SECTION }))
+      .getByRole("button", { name: "Adicionar Matéria Estranha" })
+      .closest("li")!;
+    expect(item.textContent).toContain("toString · carga não publicada");
+    add("Matéria Estranha");
+    expect(log.plan.past![0]).toContain("toString");
+    expect(log.plan.completed).toContain("toString");
+  });
+
+  it("round-trips CSV, builds PDF, and checks consistency with an added outside subject", async () => {
+    const { plan, pathway } = realPlan("bcc", 2, [], "2019");
+    const { log } = open(plan.past!.length, plan, real, pathway);
+    type("competitiva");
+    add("Programação Competitiva");
+
+    const csv = planToCsv(real, log.plan);
+    const parsed = planFromCsv(real, csv);
+    expect("plan" in parsed && parsed.plan).toEqual(log.plan);
+
+    const findings = checkConsistency(real, log.plan);
+    expect(
+      findings.some(
+        (finding) => finding.rule === "prerequisite" && finding.level === "check" && finding.codes.includes("DCC084"),
+      ),
+    ).toBe(true);
+
+    const origFonts = Object.getOwnPropertyDescriptor(document, "fonts");
+    const origDecode = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "decode");
+    Object.defineProperty(document, "fonts", { configurable: true, value: { load: async () => [] } });
+    Object.defineProperty(HTMLImageElement.prototype, "decode", { configurable: true, value: async () => {} });
+    try {
+      const doc = await buildDocument(real, log.plan);
+      expect(doc.host.shadowRoot!.textContent).toContain("DCC084");
+      doc.host.remove();
+      doc.style.remove();
+    } finally {
+      if (origFonts) Object.defineProperty(document, "fonts", origFonts);
+      else Reflect.deleteProperty(document, "fonts");
+      if (origDecode) Object.defineProperty(HTMLImageElement.prototype, "decode", origDecode);
+      else Reflect.deleteProperty(HTMLImageElement.prototype, "decode");
+    }
   });
 });

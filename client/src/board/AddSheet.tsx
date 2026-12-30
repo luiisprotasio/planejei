@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type JSX, type ReactNode } from "react";
 import { placeSubject, studentAt } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
-import type { Catalog, Pathway, Plan, Profile, Suggestion } from "../../../shared/types.ts";
+import type { Catalog, Entry, Pathway, Plan, Profile, Suggestion } from "../../../shared/types.ts";
 import { base } from "../data.ts";
 import { nameOf } from "../home/facade.ts";
 import { CORE } from "../plan/core.ts";
@@ -9,7 +9,7 @@ import { count } from "../plan/labels.ts";
 import { Notice } from "../plan/Notice.tsx";
 import { fit, needsReview, themes } from "../plan/suggestionsData.ts";
 import { Warning } from "../plan/Warning.tsx";
-import { filterRows, pathwayRows, type Row } from "../subjects/search.ts";
+import { filterRows, normalize, pathwayRows, type Row } from "../subjects/search.ts";
 import { codesIn, columnCount, doneBefore, isPast, missingFor, periodLabel } from "./columns.ts";
 import { Sheet } from "./Sheet.tsx";
 
@@ -30,7 +30,20 @@ const THEMES = 3;
 const SUGGESTED = 6;
 const LOCKED = 6;
 const UNPUBLISHED = "Pré-requisito não publicado; confira com o colegiado.";
+const OUTSIDE_NOTICE = "Não estão no currículo escolhido. Confira com o colegiado se contam para o seu curso.";
 const names = new Intl.ListFormat("pt-BR");
+
+type CatalogRow = Omit<Row, "entry"> & { entry?: Entry };
+
+function outsideRows(catalog: Catalog, pathway: Pathway): CatalogRow[] {
+  return Object.keys(catalog.subjects)
+    .filter((code) => !Object.hasOwn(pathway.subjects, code))
+    .map((code) => {
+      const name = nameOf(catalog, code);
+      return { code, name, keys: [normalize(code), normalize(name)] };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+}
 
 export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, onClose, notice }: Props): JSX.Element {
   const periodId = useId();
@@ -53,13 +66,20 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
   const done = doneBefore(plan, target);
   // To the past, nothing that is already in a column. Ahead, also what was taken and not passed.
   const inPlan = past ? codesIn(plan) : new Set(plan.semesters.flat());
-  const rows = pathwayRows(catalog, pathway).filter(({ code }) => {
+  const available = (code: string) => {
     if (!Object.hasOwn(catalog.subjects, code)) return false;
     // A topic can be taken again.
     if (catalog.subjects[code]!.isTopic) return true;
     return !inPlan.has(code) && (past || !plan.completed.includes(code));
-  });
+  };
+  const rows = pathwayRows(catalog, pathway).filter(({ code }) => available(code));
   const found = filterRows(rows, query, "all");
+  const searching = normalize(query) !== "";
+  const outsideAll = searching ? outsideRows(catalog, pathway) : [];
+  const outside: CatalogRow[] = searching
+    ? filterRows(outsideAll.filter(({ code }) => available(code)) as Row[], query, "all")
+    : [];
+  const totalFound = found.length + outside.length;
   const foundByCode = new Map(found.map((row) => [row.code, row]));
   const blocked = (row: Row) => missingFor(row.entry, done).length > 0;
   const withRows = (suggestions: Suggestion[]) =>
@@ -94,7 +114,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
   const sameTerm = required.filter((row) => row.entry.period === target + 1);
   const period = periodLabel(target);
 
-  function add({ code, name }: Row) {
+  function add({ code, name }: CatalogRow) {
     onChange(placeSubject(catalog, plan, code, target), `${name} entrou no ${period}.`);
     // The added subject leaves the list, so the keyboard goes back to the search.
     search.current?.focus();
@@ -109,11 +129,11 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
   function item({ row, suggestion }: Item) {
     const { code, name, entry } = row;
     const { hours } = catalog.subjects[code]!;
-    const missing = missingFor(entry, done);
+    const missing = entry ? missingFor(entry, done) : [];
     const meta = [
       code,
       hours === null ? "carga não publicada" : `${hours} h`,
-      entry.period === null ? "optativa" : `${entry.period}º período`,
+      ...(entry ? [entry.period === null ? "optativa" : `${entry.period}º período`] : []),
     ].join(" · ");
     return (
       <li key={code}>
@@ -134,7 +154,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
               ))}
             </>
           ) : (
-            !past && entry.prerequisites === null && <Warning>{UNPUBLISHED}</Warning>
+            entry && !past && entry.prerequisites === null && <Warning>{UNPUBLISHED}</Warning>
           )}
         </div>
         <button type="button" className="secondary" aria-label={`Adicionar ${name}`} onClick={() => add(row)}>
@@ -144,7 +164,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
     );
   }
 
-  const plain = (list: Row[]) => list.map((row) => ({ row }));
+  const plain = (list: CatalogRow[]) => list.map((row) => ({ row }));
 
   return (
     <Sheet
@@ -180,7 +200,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
         />
       </div>
       <p className="sheet-hidden" aria-live="polite">
-        {query && count(found.length, "matéria encontrada", "matérias encontradas")}
+        {searching && count(totalFound, "matéria encontrada", "matérias encontradas")}
       </p>
 
       {!query && !past && sameTerm.length > 1 && (
@@ -188,11 +208,12 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
           Adicionar as {sameTerm.length} obrigatórias do {period}
         </button>
       )}
-      {found.length === 0 && (
+      {totalFound === 0 && (
         <p>
-          {filterRows(pathwayRows(catalog, pathway), query, "all").length === 0
+          {filterRows(pathwayRows(catalog, pathway), query, "all").length === 0 &&
+          filterRows(outsideAll as Row[], query, "all").length === 0
             ? "Nenhuma matéria encontrada."
-            : query
+            : searching
               ? "O que você buscou já está no plano ou entre as cursadas."
               : "Todas as matérias já estão no plano ou entre as cursadas."}
         </p>
@@ -212,19 +233,22 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
         render={item}
       />
       <Section title="Falta pré-requisito" items={locked} limit={LOCKED} render={item} />
+      <Section title="Fora do seu currículo" notice={OUTSIDE_NOTICE} items={plain(outside)} limit={12} render={item} />
     </Sheet>
   );
 }
 
-type Item = { row: Row; suggestion?: Suggestion };
+type Item = { row: CatalogRow; suggestion?: Suggestion };
 
 function Section({
   title,
+  notice,
   items,
   limit,
   render,
 }: {
   title: string;
+  notice?: string;
   items: Item[];
   limit: number;
   render(item: Item): ReactNode;
@@ -234,6 +258,7 @@ function Section({
   return (
     <section aria-labelledby={id}>
       <h3 id={id}>{title}</h3>
+      {notice && <Notice>{notice}</Notice>}
       <ul className="sheet-list">{items.slice(0, limit).map(render)}</ul>
       {items.length > limit && <p className="sheet-more">Mais {items.length - limit}. Digite para achar.</p>}
     </section>
