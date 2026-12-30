@@ -7999,7 +7999,8 @@
      "sources": [
       "bmc-2025-geral",
       "bmc-2025-computacao",
-      "bmc-2025-matematica"
+      "bmc-2025-matematica",
+      "offers"
      ],
      "pathways": [
       {
@@ -8873,6 +8874,31 @@
          "group": "32",
          "period": null,
          "prerequisites": []
+        },
+        "DCC082": {
+         "group": "32",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC083": {
+         "group": "32",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC084": {
+         "group": "32",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC089": {
+         "group": "32",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC097": {
+         "group": "32",
+         "period": null,
+         "prerequisites": null
         }
        }
       },
@@ -9751,6 +9777,31 @@
          "group": "27",
          "period": null,
          "prerequisites": []
+        },
+        "DCC082": {
+         "group": "27",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC083": {
+         "group": "27",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC084": {
+         "group": "27",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC089": {
+         "group": "27",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC097": {
+         "group": "27",
+         "period": null,
+         "prerequisites": null
         }
        }
       },
@@ -10625,6 +10676,31 @@
          "group": "23",
          "period": null,
          "prerequisites": []
+        },
+        "DCC082": {
+         "group": "23",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC083": {
+         "group": "23",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC084": {
+         "group": "23",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC089": {
+         "group": "23",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC097": {
+         "group": "23",
+         "period": null,
+         "prerequisites": null
         }
        }
       }
@@ -13633,8 +13709,24 @@
      "TCC: Theory and Practice of SMT solving"
     ],
     "2025/1": [
-     "CC / MC",
-     "TCC: Mineração de Dados"
+     "TCC: Aprendizado Descritivo",
+     "TCC: Aprendizado por Reforço",
+     "TCC: Ciência de Dados Aplicada ao Futebol",
+     "TCC: Computação Quântica",
+     "TCC: Computação Social",
+     "TCC: Confiabilidade em Sistemas de Redes Distribuídos",
+     "TCC: Criptografia aplicada",
+     "TCC: Divulgação de Resultados Científicos",
+     "TCC: Inteligência Artificial em Negócios",
+     "TCC: Introdução ao Aprendizado Profundo",
+     "TCC: Introdução à Computação Visual",
+     "TCC: Manutenção e Evolução de Software",
+     "TCC: Mineração de Dados",
+     "TCC: Mineração de Dados Aplicada",
+     "TCC: Proteção da Privacidade em Aprendizado de Máquina",
+     "TCC: Redes sem fio",
+     "TCC: Verificação Automática para Sistemas Ciber-Físicos",
+     "TCC: Visão Computacional"
     ],
     "2025/2": [
      "Algoritmos Aproximativos",

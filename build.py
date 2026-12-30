@@ -263,7 +263,7 @@ def parse_offers():
             if not m or len(cells) < 3:
                 continue
             # some terms have a class/course column ("TW", "CC/SI/MC") before the title
-            title = cells[2] if len(cells[1]) <= 5 or re.fullmatch(r"[A-Z]+(/[A-Z]+)+", cells[1]) else cells[1]
+            title = cells[2] if len(cells[1]) <= 5 or re.fullmatch(r"[A-Za-z()\-]+(?:\s*/\s*[A-Za-z()\-]+)+", cells[1]) else cells[1]
             for number in re.findall(r"\d{3}", m[2]):
                 offers.setdefault(m[1] + number, {}).setdefault(term, set()).add(" ".join(title.split()))
     return {c: {t: sorted(n) for t, n in terms.items()} for c, terms in offers.items()}
@@ -273,6 +273,9 @@ TOPIC_CODES = {"DCC030", "DCC049", "DCC068", "DCC069", "DCC070", "DCC071"}
 COMPUTING_CORE_VERSION = "2024"
 COMPUTING_CORE_PERIODS = (1, 2, 3)
 COMPUTING_CORE_HOURS = 900
+# Offered to MC in sources/offer-2025-1.txt ("CC / MC / SI") but missing from the May 2025 PDFs.
+BMC_OFFERED_2025 = ("DCC082", "DCC083", "DCC084", "DCC089", "DCC097")
+BMC_GENERAL_ELECTIVES_GROUP = {"01-07": "32", "01-05": "27", "01-04": "23"}
 
 
 def core_entries(version, catalog):
@@ -356,6 +359,11 @@ def build():
     extra_bcc = [("G1", "Atividades Complementares", 240), ("G5", "Núcleo Avançado", 300), ("G8", "Complementares de Extensão", 120)]
     extra_bsi = [("G1", "Atividades Complementares", 180), ("G5", "Núcleo Avançado", 240), ("G8", "Complementares de Extensão", 120)]
     bmc = [parse_pathway_report(f"bmc-2025-{p}") for p in ("geral", "computacao", "matematica")]
+    for _, pathways in bmc:
+        for pathway in pathways:
+            group_id = BMC_GENERAL_ELECTIVES_GROUP[pathway["id"]]
+            for code in BMC_OFFERED_2025:
+                pathway["subjects"].setdefault(code, {"group": group_id, "period": None, "prerequisites": None})
     # course, name, version, current, total hours, sources, (subjects, pathways)
     versions = [
         ("bcc", "Ciência da Computação", "2024", True, 3210, ["ppc-bcc", "grade-bcc"], build_from_ppc("bcc", syllabi["bcc"], [
@@ -404,6 +412,7 @@ def build():
                 if entry["prerequisites"] is None and code in hints:
                     entry["prerequisitesHint"] = hints[code]
         course = courses.setdefault(key, {"id": key, "name": name, "versions": []})
+        version_sources = [*sources, "offers"] if key == "bmc" and version == "2025" else sources
         text_sources = [s for s in sources if not SOURCES[s].endswith(".png")]
         if current and key in syllabi and f"ppc-{key}" not in text_sources:
             text_sources.append(f"ppc-{key}")
@@ -414,7 +423,7 @@ def build():
             "minSemesters": min_semesters(text_sources),
             "maxSemesters": max_semesters(text_sources),
             **semester_hours(key),
-            "sources": sources,
+            "sources": version_sources,
             "pathways": pathways,
         })
     courses["computacao"] = build_computing_core(courses, catalog)

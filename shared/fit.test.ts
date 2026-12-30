@@ -112,7 +112,6 @@ const COVERAGE_EXCEPTIONS = new Set<string>([
   "bsi:hardware", // only DCC007, DCC041 and DCC042
   "bcd:software", // only DCC085, DCC089, DCC092 and DCC193
   "bec:math", // only MAT034, MAT047, MAT048 and DCC199
-  "bmc:product", // only DCC055, DCC072, DCC193 and DCC194
 ]);
 
 function readJson<T>(relativePath: string): T {
