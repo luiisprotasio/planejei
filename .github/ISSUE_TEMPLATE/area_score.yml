@@ -1,0 +1,66 @@
+name: Sugerir nota de uma matéria
+description: Discorda da nota de uma matéria em alguma área? Diga qual você daria e por quê.
+title: "Nota por área: "
+labels: ["nota-por-area"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta issue é pública. Não inclua matrícula, senha, suas notas na matéria nem dados de outra pessoa.
+
+        Antes de sugerir, veja [o que cada nota quer dizer](https://github.com/luiisprotasio/planejei/blob/main/docs/notas.md).
+
+  - type: input
+    id: materia
+    attributes:
+      label: Nome ou código da matéria
+      description: Em Tópicos, diga também o tema.
+      placeholder: "Ex.: DCC057, Mineração de Dados"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      description: Se a sugestão vale para mais de uma, marque todas.
+      multiple: true
+      options:
+        - Engenharia de Software
+        - Dados e IA
+        - Sistemas, Redes e Segurança
+        - Pesquisa e Teoria da Computação
+        - Matemática
+        - Produto, Gestão e Empreendedorismo
+        - Hardware e Embarcados
+    validations:
+      required: true
+
+  - type: input
+    id: nota
+    attributes:
+      label: Nota que você daria
+      description: De 0 a 10. Se marcou mais de uma área, diga a nota de cada uma.
+      placeholder: "Ex.: 8 em Dados e IA"
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Por quê
+      description: O que a matéria cobre e como isso ajuda, ou não, quem segue a área.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: relacao
+    attributes:
+      label: Sua relação com a matéria
+      options:
+        - Já cursei
+        - Estou cursando
+        - Dei monitoria
+        - Ensino ou já ensinei
+        - Conheço só pela ementa
+        - Prefiro não dizer

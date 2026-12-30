@@ -5,6 +5,7 @@ import { profiles as defaultProfiles } from "../data.ts";
 import { nameOf, readableName } from "../home/facade.ts";
 import { generalCoreName } from "../plan/issues.ts";
 import { fit as defaultFit, themes } from "../plan/suggestionsData.ts";
+import { ScoresLink } from "../plan/ScoresLink.tsx";
 import { Warning } from "../plan/Warning.tsx";
 import "./subjectCard.css";
 
@@ -348,6 +349,7 @@ function AreaScores({
             </div>
           ))}
         </div>
+        <ScoresLink />
       </>
     );
   }
@@ -367,6 +369,7 @@ function AreaScores({
         <Warning>Estas notas ainda não foram conferidas por alguém do curso.</Warning>
       )}
       <ScoreBars entry={entry} profilesList={profilesList} userAreaSet={userAreaSet} />
+      <ScoresLink />
     </>
   );
 }

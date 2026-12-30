@@ -42,7 +42,7 @@ Você escolhe o curso e o período em que está, e os períodos anteriores já v
 
 Na Consulta, procure por nome, código ou setor e abra a matéria para ver o que ela exige e o que ela libera. Quando há ementa publicada, você lê ali mesmo e pode abrir o documento original.
 
-O site também sugere matérias para até duas áreas de interesse, entre sete, e explica cada sugestão. As notas por trás disso são do projeto, e ninguém do curso conferiu ainda. Quem ainda não sabe a área recebe primeiro as matérias básicas e gerais: optativas que outros cursos da base cobram como obrigatórias.
+O site também sugere matérias para até duas áreas de interesse, entre sete, e explica cada sugestão. As notas por trás disso são do projeto, e ninguém do curso conferiu ainda. Veja [como elas funcionam](docs/notas.md) e sugira mudanças. Quem ainda não sabe a área recebe primeiro as matérias básicas e gerais: optativas que outros cursos da base cobram como obrigatórias.
 
 Matérias de outras escolas, como Inglês Instrumental, podem entrar no Núcleo Geral. Para levar o plano a outro aparelho, baixe o CSV. Para imprimir, use o PDF.
 
@@ -153,7 +153,7 @@ O `build.py` lê os documentos em `sources/` e gera a base, em `data/catalog.jso
 | `data/` | Base de matérias, áreas e notas |
 | `sources/` | Textos e transcrições dos documentos oficiais |
 | `brand/` | Logo, cores, grafismos, mascote e brandbook |
-| `docs/` | Decisões, planos, desenhos das telas e imagens |
+| `docs/` | Critérios das notas, decisões, planos, desenhos das telas e imagens |
 
 ## Rodar no seu computador
 
@@ -198,7 +198,7 @@ Para refazer o brandbook, rode `python3 brand/build_brandbook.py` e imprima em P
 
 ## Como ajudar
 
-Se algo quebrou ou um dado está errado, [relate o problema](https://github.com/luiisprotasio/planejei/issues/new?template=bug_report.yml). Você também pode [sugerir uma melhoria](https://github.com/luiisprotasio/planejei/issues/new?template=feature_request.yml) ou [pedir uma disciplina](https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml) do Núcleo Geral ou da Formação Livre.
+Se algo quebrou ou um dado está errado, [relate o problema](https://github.com/luiisprotasio/planejei/issues/new?template=bug_report.yml). Você também pode [sugerir uma melhoria](https://github.com/luiisprotasio/planejei/issues/new?template=feature_request.yml), [pedir uma disciplina](https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml) do Núcleo Geral ou da Formação Livre ou [sugerir outra nota](https://github.com/luiisprotasio/planejei/issues/new?template=area_score.yml) para uma matéria.
 
 As issues são públicas, então deixe matrícula, senha e notas de fora. Se for mexer no código, leia antes as convenções no [AGENTS.md](AGENTS.md).
 
