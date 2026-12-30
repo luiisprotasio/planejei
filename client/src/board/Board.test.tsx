@@ -82,7 +82,10 @@ describe("opening", () => {
     openApp(plan);
     // Only the write of the test itself.
     expect(write).toHaveBeenCalledTimes(1);
-    expect(periods()).toHaveLength(5);
+    // Completed with empty columns up to the minimum of the course, without a notice.
+    expect(periods()).toHaveLength(9);
+    expect([6, 7, 8, 9].flatMap(codesIn)).toEqual([]);
+    expect(screen.queryByText(/Não consegui ler/)).toBeNull();
     const past = [1, 2, 3].flatMap(codesIn);
     expect(past.sort()).toEqual([...old.completed].sort());
     expect(codesIn(4)).toEqual(["DCC206"]);
@@ -161,12 +164,12 @@ describe("periods", () => {
     expect(absent("Período já cursado")).toBe(true);
     expect(absent("Próximo período")).toBe(true);
     fireEvent.click(button("Período"));
-    expect(saved().semesters).toEqual([[], []]);
-    expect(periods()).toHaveLength(5);
-    expect(document.activeElement).toBe(button("Adicionar matéria ao 5º período"));
-    expect(announced()).toBe("5º período adicionado.");
+    expect(saved().semesters).toHaveLength(old.semesters.length + 1);
+    expect(periods()).toHaveLength(10);
+    expect(document.activeElement).toBe(button("Adicionar matéria ao 10º período"));
+    expect(announced()).toBe("10º período adicionado.");
     undo();
-    expect(saved().semesters).toEqual([[]]);
+    expect(saved()).toEqual(old);
   });
 
   test("at the limit of the course, Período says why not", () => {
@@ -211,14 +214,20 @@ describe("periods", () => {
     expect(document.activeElement).toBe(button(`Adicionar matéria ao ${period}º período`));
   });
 
-  test("taking out the only period empties it, and undoing brings it back", () => {
+  test("the only period cannot be taken out, only emptied, and undoing brings it back", () => {
     const start = fakePlan({ currentPeriod: 1, completed: [], past: [], semesters: [["DCC001"]] });
     const log = show(start);
-    fireEvent.click(button("Tirar o 1º período"));
+    expect(absent("Tirar o 1º período")).toBe(true);
+    // A single column has nowhere to move.
+    fireEvent.click(button("Opções do 1º período"));
+    expect(absent("Mover para antes")).toBe(true);
+    expect(absent("Excluir período")).toBe(true);
+    fireEvent.click(button("Esvaziar período"));
     expect(log.plan.semesters).toEqual([[]]);
     expect(announced()).toBe("As matérias do 1º período saíram do plano.");
-    // Nothing left to take out.
-    expect(absent("Tirar o 1º período")).toBe(true);
+    expect(document.activeElement).toBe(button("Desfazer"));
+    // Nothing left to do with it.
+    expect(absent("Opções do 1º período")).toBe(true);
     undo();
     expect(log.plan).toEqual(start);
   });
@@ -651,6 +660,42 @@ describe("double-tap guard and focus polish", () => {
   });
 });
 
+describe("the minimum of periods", () => {
+  /** In the fourth period, with one column more than the minimum of the course. */
+  function oneOver(course: string) {
+    const version = catalog.courses.find(({ id }) => id === course)!.versions.find(({ current }) => current)!;
+    const chosen = { course, version: version.id, pathway: version.pathways[0]!.id, profiles: [], currentPeriod: 4 };
+    const plan = startPlan(catalog, chosen, regularPast(catalog, chosen));
+    const semesters = Array.from({ length: version.minSemesters! + 1 - 3 }, (_, index) => plan.semesters[index] ?? []);
+    return { min: version.minSemesters!, plan: { ...plan, semesters } };
+  }
+
+  test.each(["bcc", "bmc"])("%s: only a period after the minimum has Excluir and the X", (course) => {
+    const { min, plan } = oneOver(course);
+    show(plan, catalog);
+    expect(periods()).toHaveLength(min + 1);
+    expect(absent(`Tirar o ${min}º período`)).toBe(true);
+    expect(absent("Tirar o 1º período")).toBe(true);
+    expect(button(`Tirar o ${min + 1}º período`)).toBeTruthy();
+    fireEvent.click(button(`Mover o ${min}º período`));
+    expect(absent("Excluir período")).toBe(true);
+    fireEvent.click(button(`Mover o ${min + 1}º período`));
+    expect(button("Excluir período")).toBeTruthy();
+  });
+
+  test("the rule is about the position: the period that moves past the minimum can be taken out", () => {
+    const { min, plan } = oneOver("bcc");
+    const marked = { ...plan, semesters: plan.semesters.map((codes, i) => (i === min - 4 ? ["DCC030"] : codes)) };
+    const log = show(marked, catalog);
+    fireEvent.click(button(`Mover o ${min}º período`));
+    fireEvent.click(button("Mover para depois"));
+    expect(codesIn(min + 1)).toEqual(["DCC030"]);
+    expect(absent(`Tirar o ${min}º período`)).toBe(true);
+    fireEvent.click(button(`Tirar o ${min + 1}º período`));
+    expect(log.plan.past!.length + log.plan.semesters.length).toBe(min);
+  });
+});
+
 describe("moving periods", () => {
   test("the handle menu moves a period by keyboard, announces changes, keeps focus on the handle, and undoes", () => {
     const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
@@ -750,7 +795,7 @@ describe("moving periods", () => {
     }
   });
 
-  test("Excluir período in the handle menu removes the period like X, and works on a single non-empty column", () => {
+  test("Excluir período in the handle menu removes the period like X", () => {
     const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
     const log = show(start);
 
@@ -761,17 +806,27 @@ describe("moving periods", () => {
     expect(document.activeElement).toBe(button("Desfazer"));
     undo();
     expect(log.plan).toEqual(start);
+  });
 
-    // Single column with subjects: handle exists with only Excluir período (no move buttons).
-    document.body.innerHTML = "";
-    const single = fakePlan({ currentPeriod: 1, completed: [], past: [], semesters: [["DCC001"]] });
-    const singleLog = show(single);
-    fireEvent.click(button("Opções do 1º período"));
-    expect(absent("Mover para antes")).toBe(true);
-    expect(absent("Mover para depois")).toBe(true);
-    fireEvent.click(button("Excluir período"));
-    expect(singleLog.plan.semesters).toEqual([[]]);
-    expect(absent("Opções do 1º período")).toBe(true);
+  test("Esvaziar período takes the subjects out, keeps the column, and undoes", () => {
+    const start = fakePlan({ semesters: [["DCC002"], []] });
+    const log = show(start);
+
+    fireEvent.click(button("Mover o 1º período"));
+    fireEvent.click(button("Esvaziar período"));
+    expect(log.plan.past).toEqual([[], []]);
+    expect(log.plan.completed).toEqual([]);
+    expect(periods()).toHaveLength(4);
+    expect(announced()).toContain("As matérias do 1º período saíram do plano.");
+    expect(document.activeElement).toBe(button("Desfazer"));
+    undo();
+    expect(log.plan).toEqual(start);
+    expect(document.activeElement).toBe(button("Adicionar matéria ao 1º período"));
+
+    // Not offered on a period that is already empty.
+    fireEvent.click(button("Mover o 2º período"));
+    expect(absent("Esvaziar período")).toBe(true);
+    expect(button("Excluir período")).toBeTruthy();
   });
 
   test("FAB and handle menus exit inert for 120 ms and handle rapid open/close cleanly", () => {

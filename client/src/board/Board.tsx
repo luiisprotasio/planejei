@@ -9,7 +9,9 @@ import {
 import { flushSync } from "react-dom";
 import {
   addNextPeriod,
+  canRemovePeriod,
   changeIntendedCourse,
+  emptyPeriod,
   isDone,
   movePeriod,
   removePeriod,
@@ -420,20 +422,20 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     });
   }
 
+  function empty(column: number) {
+    setMoveMenu(null);
+    setSelected(null);
+    change(emptyPeriod(catalog, plan, column), `As matérias do ${periodLabel(column)} saíram do plano.`, { column });
+    undoButton()?.focus();
+  }
+
   function remove(column: number) {
-    const name = periodLabel(column);
-    // The only current or future period is emptied, not taken out.
-    const emptied = column >= current && plan.semesters.length === 1;
     const renumbered = column < columns.length - 1 ? " Os outros foram renumerados." : "";
     setMoveMenu(null);
     setSelected(null);
     const next = removePeriod(catalog, plan, column);
     const shifted = column < current ? ` Agora você está no ${periodLabel(next.currentPeriod - 1)}.` : "";
-    change(
-      next,
-      emptied ? `As matérias do ${name} saíram do plano.` : `Tirei o ${name}.${renumbered}${shifted}`,
-      { column },
-    );
+    change(next, `Tirei o ${periodLabel(column)}.${renumbered}${shifted}`, { column });
     undoButton()?.focus();
   }
 
@@ -581,8 +583,10 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
           <Arrows board={board} links={[...links, ...ghostLinks]} />
           {columns.map((codes, column) => {
             const name = periodLabel(column);
-            const removable = past.length > 0 || plan.semesters.length > 1 || codes.length > 0;
-            const hasMenu = columns.length > 1 || removable;
+            const movable = columns.length > 1;
+            const emptiable = codes.length > 0;
+            const removable = canRemovePeriod(catalog, plan, column);
+            const hasMenu = movable || emptiable || removable;
             const menuHere = shownMoveMenu.value === column;
             const menuLeaving = menuHere && shownMoveMenu.leaving;
             return (
@@ -606,10 +610,10 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                       <button
                         type="button"
                         className="kol-handle"
-                        aria-label={columns.length > 1 ? `Mover o ${name}` : `Opções do ${name}`}
+                        aria-label={movable ? `Mover o ${name}` : `Opções do ${name}`}
                         aria-expanded={moveMenu === column}
                         onPointerDown={(event) => {
-                          if (columns.length > 1) pressHandle(event, column);
+                          if (movable) pressHandle(event, column);
                         }}
                         onClick={() => {
                           if (dragged.current) return;
@@ -631,7 +635,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                           inert={menuLeaving}
                           aria-hidden={menuLeaving || undefined}
                         >
-                          {columns.length > 1 && (
+                          {movable && (
                             <>
                               <button
                                 type="button"
@@ -654,12 +658,23 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                               </button>
                             </>
                           )}
-                          {columns.length > 1 && removable && <hr className="kol-move-sep" />}
+                          {movable && (emptiable || removable) && <hr className="kol-move-sep" />}
+                          {emptiable && (
+                            <button
+                              type="button"
+                              className="secondary pop"
+                              style={{ ["--pop-delay" as string]: movable ? "70ms" : "0ms" }}
+                              tabIndex={menuLeaving ? -1 : undefined}
+                              onClick={() => empty(column)}
+                            >
+                              Esvaziar período
+                            </button>
+                          )}
                           {removable && (
                             <button
                               type="button"
                               className="secondary kol-delete pop"
-                              style={columns.length > 1 ? { ["--pop-delay" as string]: "70ms" } : undefined}
+                              style={{ ["--pop-delay" as string]: `${((movable ? 2 : 0) + (emptiable ? 1 : 0)) * 35}ms` }}
                               tabIndex={menuLeaving ? -1 : undefined}
                               onClick={() => remove(column)}
                             >
