@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Catalog, Plan } from "../../../shared/types.ts";
@@ -321,4 +323,14 @@ test("what the mouse pointed at on the columns does not stay lit on the map", ()
   act(() => setMobile(true));
   fireEvent.click(document.querySelector('[data-subject="DCC005"]')!);
   expect(document.querySelector(".map-panel")!.textContent).not.toContain("Fora do plano");
+});
+
+test("the icons of a row have the size and the line of the ones on the board", () => {
+  show(fakePlan({ completed: ["DCC003"], past: [["DCC003"]], semesters: [["DCC005"]] }));
+  fireEvent.click(document.querySelector('[data-column="0"] .ml-toggle')!);
+  expect(document.querySelector(".ml-card-text .kard-state svg")).not.toBeNull();
+  // jsdom does not load the style sheets.
+  const css = readFileSync(join(import.meta.dirname, "board.css"), "utf8");
+  expect(css).toMatch(/\.ml-card-text svg,[^{}]*\{[^}]*width: 20px;[^}]*fill: none;/);
+  expect(css).toMatch(/\.ml-card \.warning \{/);
 });

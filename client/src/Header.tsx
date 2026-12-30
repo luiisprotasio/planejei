@@ -1,7 +1,9 @@
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import logoDark from "../../brand/planejei-logo-dark.svg";
 import logoLight from "../../brand/planejei-logo-light.svg";
 import type { Route } from "./route.ts";
+import { safely } from "./screen.ts";
+import { animate, duration, reducedMotion } from "./subjects/motion.ts";
 import type { Theme } from "./theme.ts";
 
 type Props = { route: Route; theme: Theme; onToggleTheme(): void };
@@ -16,12 +18,52 @@ function subscribe(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
+/** The line under the current link slides from the previous one, or grows when there was none. */
+function useSlidingLine(route: Route) {
+  const nav = useRef<HTMLElement>(null);
+  const last = useRef<{ link: HTMLElement | null; slide?: Animation }>(undefined);
+
+  useLayoutEffect(() => {
+    const link = nav.current?.querySelector<HTMLElement>("[aria-current]") ?? null;
+    const before = last.current;
+    if (before?.link === link) return;
+    last.current = { link };
+    if (!before || !link || reducedMotion()) {
+      before?.slide?.cancel();
+      return;
+    }
+
+    let from = { translate: "0px 0px", scale: "0 1" };
+    if (before.link) {
+      const old = before.link.getBoundingClientRect();
+      const now = link.getBoundingClientRect();
+      let [shift, width] = [0, 1];
+      // Changed again in the middle of the way: it leaves from where it is.
+      if (before.slide?.playState === "running") {
+        const line = getComputedStyle(before.link, "::after");
+        shift = parseFloat(line.translate) || 0;
+        width = parseFloat(line.scale) || 0;
+      }
+      const scale = now.width > 0 ? (old.width * width) / now.width : 1;
+      from = { translate: `${old.left + shift - now.left}px ${old.bottom - now.bottom}px`, scale: `${scale} 1` };
+    }
+    before.slide?.cancel();
+    const options = { duration: duration("--base") * 1.5, pseudoElement: "::after" };
+    last.current.slide = safely(() =>
+      animate(link, [from, { translate: "0px 0px", scale: "1 1" }], "--ease-in-out", options),
+    );
+  }, [route]);
+
+  return nav;
+}
+
 export function Header({ route, theme, onToggleTheme }: Props) {
   const narrow = useSyncExternalStore(subscribe, () => matchMedia(NARROW).matches);
+  const navRef = useSlidingLine(route);
   const current = (target: Route) => (route === target ? "page" : undefined);
 
   const nav = (
-    <nav key="nav" className="header-nav" aria-label="Principal">
+    <nav key="nav" ref={navRef} className="header-nav" aria-label="Principal">
       <a href="#/consulta" aria-current={current("subjects")}>
         Consulta
       </a>

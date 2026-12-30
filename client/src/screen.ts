@@ -103,7 +103,7 @@ export function useScreen<T extends string>(
 }
 
 /** A failure here must never stop the screen from changing. */
-function safely<T>(work: () => T): T | undefined {
+export function safely<T>(work: () => T): T | undefined {
   try {
     return work();
   } catch (error) {

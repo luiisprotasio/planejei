@@ -721,7 +721,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
       {mobile ? (
         <>
-          <div className="mobile-view-switch" role="group" aria-label="Visão do plano">
+          <div className="mobile-view-switch" data-view={mobileView} role="group" aria-label="Visão do plano">
             <button
               type="button"
               aria-pressed={mobileView === "list"}

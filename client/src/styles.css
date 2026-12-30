@@ -325,7 +325,6 @@ input {
   border-bottom: 3px solid;
   scale: 0 1;
   transform-origin: left;
-  transition: scale var(--fast) var(--ease-out);
 }
 
 .header-nav a[aria-current]::after {
@@ -686,10 +685,6 @@ body:has(.board-fab) .footer .container {
 
   .secondary:hover {
     background: var(--surface);
-  }
-
-  .header-nav a:hover::after {
-    scale: 1;
   }
 
   select:enabled:hover,

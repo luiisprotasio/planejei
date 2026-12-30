@@ -10,6 +10,11 @@ let calls: Call[];
 beforeEach(() => {
   vi.useFakeTimers();
   calls = fakeAnimations();
+  // The line of the menu moves too, and Header.test.tsx looks at it.
+  const fake = Element.prototype.animate;
+  Element.prototype.animate = function (this: Element, ...args) {
+    return this.closest("header") ? (undefined as unknown as Animation) : fake.apply(this, args);
+  };
   // The value of styles.css, which jsdom does not load.
   document.documentElement.style.setProperty("--screen", "480ms");
 });
