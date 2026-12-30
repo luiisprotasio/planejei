@@ -1433,3 +1433,52 @@ describe("stacked notices", () => {
     }
   });
 });
+
+describe("verify plan", () => {
+  test("opens VerifyPlan, returns focus on close, moves focus to period on Ver no quadro, and reflects plan changes", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    let current = start;
+    function Host() {
+      const [plan, setPlan] = useState(start);
+      return (
+        <Board
+          catalog={fake}
+          profiles={[]}
+          theme="light"
+          plan={plan}
+          verify={(_, p) =>
+            p.semesters.length > 1
+              ? [{ rule: "max_hours", level: "problem", column: 3, codes: ["DCC006"], hours: 510, limit: 480 }]
+              : []
+          }
+          onPlanChange={(next) => {
+            current = next;
+            setPlan(next);
+          }}
+        />
+      );
+    }
+    render(<Host />);
+
+    const verifyBtn = button("Verificar plano");
+    verifyBtn.focus();
+    fireEvent.click(verifyBtn);
+    expect(within(sheet()).getByText(/1 ponto para resolver/)).toBeTruthy();
+
+    // Closing returns focus to Verificar plano.
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
+    expect(document.activeElement).toBe(verifyBtn);
+
+    // "Ver no quadro" closes the sheet and focuses the target period column.
+    fireEvent.click(verifyBtn);
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Ver 4º período no quadro" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(column(4));
+
+    // After changing the plan (removing 4º período), verifying again shows the updated result.
+    fireEvent.click(button("Tirar o 4º período"));
+    expect(current.semesters).toHaveLength(1);
+    fireEvent.click(verifyBtn);
+    expect(within(sheet()).getByText("Nenhuma inconsistência encontrada.")).toBeTruthy();
+  });
+});

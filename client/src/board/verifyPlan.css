@@ -1,0 +1,162 @@
+/* VerifyPlan sheet styles. Uses only colors from brand/tokens.css. */
+.verify-clean {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--done-bg);
+  color: var(--done);
+}
+
+.verify-clean svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.verify-clean p {
+  margin: 0;
+}
+
+.verify-clean-title {
+  font-weight: 700;
+}
+
+.verify-clean-note {
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 0.9375rem;
+}
+
+.verify-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.verify-group {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.verify-group:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.verify-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.verify-group-head h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.verify-go {
+  min-height: 44px;
+  font-size: 0.9375rem;
+}
+
+.verify-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verify-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.verify-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.verify-badge svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.verify-problem .verify-badge {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.verify-check .verify-badge {
+  background: var(--check-bg);
+  color: var(--check);
+}
+
+.verify-text {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.verify-footer {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.verify-footer h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.verify-footer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.verify-sources {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verify-disclaimer {
+  margin-top: 10px;
+  color: var(--text);
+  font-weight: 600;
+}

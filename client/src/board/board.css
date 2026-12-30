@@ -36,11 +36,25 @@ html:has(.board-view .board-toast .undo) {
   letter-spacing: 0;
 }
 
+.board-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  width: 100%;
+}
+
 .board-summary {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 32px;
   margin: 0;
+}
+
+.board-verify {
+  min-height: max(44px, 2.75rem);
+  flex: none;
 }
 
 .board-summary dt {
