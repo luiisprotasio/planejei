@@ -1521,4 +1521,30 @@ describe("export and import", () => {
     expect(current).toEqual(initial);
     expect(document.querySelector(".board-course")?.textContent).toBe("Ciência da Computação");
   });
+
+  test("adding an outside subject shows the outside-curriculum warning and Desfazer removes it", () => {
+    const withOutside = structuredClone(fake);
+    withOutside.subjects.EXT101 = {
+      code: "EXT101",
+      name: "Robótica Externa",
+      hours: 60,
+      hoursSource: null,
+      syllabus: null,
+      isTopic: false,
+      offers: [],
+    };
+    const start = fakePlan();
+    const log = show(start, withOutside);
+
+    fireEvent.click(button("Adicionar matéria ao 3º período"));
+    const searchInput = within(sheet()).getByRole("searchbox", { name: "Buscar por nome ou código" });
+    fireEvent.change(searchInput, { target: { value: "robotica" } });
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Robótica Externa" }));
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
+
+    expect(log.plan.semesters[0]).toContain("EXT101");
+    expect(card("EXT101").textContent).toContain("Fora do currículo v de Ciência da Computação.");
+    undo();
+    expect(log.plan).toEqual(start);
+  });
 });
