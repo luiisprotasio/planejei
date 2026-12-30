@@ -35,12 +35,12 @@ const OUTSIDE_NOTICE = "Não estão no currículo escolhido. Confira com o coleg
 const GENERAL_CORE_NOTICE = "Matérias fora do seu percurso. Confira com o colegiado se contam e se há vaga para o seu curso.";
 const names = new Intl.ListFormat("pt-BR");
 
-const SUGGEST_URL = "https://github.com/luiisprotasio/planejei/issues/new?template=subject_request.yml";
+const SUGGEST_URL = "https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml";
 
-/** `title` and `materia` fill the form of .github/ISSUE_TEMPLATE/subject_request.yml. */
+/** `title` and `materia` fill the form of .github/ISSUE_TEMPLATE/general_subject.yml. */
 function suggestUrl(query: string) {
   const subject = query.trim().slice(0, 100);
-  return `${SUGGEST_URL}&${new URLSearchParams({ title: `Incluir matéria: ${subject}`, materia: subject })}`;
+  return `${SUGGEST_URL}&${new URLSearchParams({ title: `Disciplina Geral: ${subject}`, materia: subject })}`;
 }
 
 type CatalogRow = Omit<Row, "entry"> & { entry?: Entry };

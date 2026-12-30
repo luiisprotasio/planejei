@@ -264,13 +264,13 @@ describe("suggesting a subject", () => {
     const url = new URL(link()!.href);
     expect(url.origin + url.pathname).toBe("https://github.com/luiisprotasio/planejei/issues/new");
     expect(Object.fromEntries(url.searchParams)).toEqual({
-      template: "subject_request.yml",
-      title: "Incluir matéria: Química & vinho #1",
+      template: "general_subject.yml",
+      title: "Disciplina Geral: Química & vinho #1",
       materia: "Química & vinho #1",
     });
     expect(link()!.target).toBe("_blank");
     expect(link()!.rel).toBe("noopener");
-    const form = readFileSync(join(process.cwd(), "../.github/ISSUE_TEMPLATE/subject_request.yml"), "utf8");
+    const form = readFileSync(join(process.cwd(), "../.github/ISSUE_TEMPLATE/general_subject.yml"), "utf8");
     expect(form).toContain("id: materia\n");
   });
 
