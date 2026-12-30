@@ -49,9 +49,14 @@ function Back({ onBack }: { onBack(): void }) {
   );
 }
 
-type CourseProps = { catalog: Catalog; value: string | undefined; onAnswer(id: string): void };
+type CourseProps = {
+  catalog: Catalog;
+  value: string | undefined;
+  onAnswer(id: string): void;
+  onOpenImport?(): void;
+};
 
-export function CourseQuestion({ catalog, value, onAnswer }: CourseProps) {
+export function CourseQuestion({ catalog, value, onAnswer, onOpenImport }: CourseProps) {
   return (
     <>
       <Title>Qual é o seu curso?</Title>
@@ -63,6 +68,13 @@ export function CourseQuestion({ catalog, value, onAnswer }: CourseProps) {
           </Option>
         ))}
       </div>
+      {onOpenImport && (
+        <div className="start-import">
+          <button type="button" className="secondary" onClick={onOpenImport}>
+            Já tenho um plano salvo: importar CSV
+          </button>
+        </div>
+      )}
       <div className="start-actions">
         <a className="start-back" href="#/">
           Voltar

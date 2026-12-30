@@ -91,6 +91,15 @@
   width: 100%;
 }
 
+.start-import {
+  display: flex;
+  width: 100%;
+}
+
+.start-import button {
+  min-height: 44px;
+}
+
 .start-numbers {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(64px, 4.25rem)), 1fr));

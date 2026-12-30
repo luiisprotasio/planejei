@@ -510,4 +510,16 @@ describe("review", () => {
     expect(css).toMatch(/\n\.review-note:has\(button\) \{[^}]*min-height/);
     expect(css).not.toMatch(/\n\.review-note \{[^}]*min-height/);
   });
+
+  test("offers Já tenho um plano salvo: importar CSV on the first question and opens the import sheet", () => {
+    render(<App />);
+    const importBtn = screen.getByRole("button", { name: "Já tenho um plano salvo: importar CSV" });
+    importBtn.focus();
+    fireEvent.click(importBtn);
+    const dialog = screen.getByRole("dialog", { name: "Importar CSV" });
+    expect(dialog.textContent).toContain("Escolha um arquivo CSV salvo pelo Planejei");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(importBtn);
+  });
 });

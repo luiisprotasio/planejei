@@ -1,6 +1,8 @@
-import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { regularPast, startPlan } from "../../../shared/plan.ts";
 import type { Catalog, Plan, Profile } from "../../../shared/types.ts";
+import type { ExportImportDeps } from "../board/exportImportContracts.ts";
+import { ExportImportSheet } from "../board/ExportImportSheet.tsx";
 import { CORE } from "../plan/core.ts";
 import { duration } from "../subjects/motion.ts";
 import {
@@ -24,6 +26,8 @@ type Props = {
   step: Answers["step"];
   answers: Answers;
   onAnswersChange: Dispatch<SetStateAction<Answers>>;
+  /** Temporary injection hook until #96 and #97 land on main. */
+  exportImportDeps?: Partial<ExportImportDeps>;
   onCreate(plan: Plan): void;
 };
 
@@ -43,8 +47,9 @@ export function Start(props: Props) {
   );
 }
 
-function Question({ catalog, profiles, step, answers, onAnswersChange, onCreate }: Props) {
+function Question({ catalog, profiles, step, answers, onAnswersChange, exportImportDeps, onCreate }: Props) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [importing, setImporting] = useState(false);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   /** The choice shows before the screen leaves. */
@@ -79,11 +84,25 @@ function Question({ catalog, profiles, step, answers, onAnswersChange, onCreate 
   switch (step) {
     case "course":
       return (
-        <CourseQuestion
-          catalog={catalog}
-          value={courseOf(answers.chosen)}
-          onAnswer={(id) => answer(answerCourse(catalog, answers, id), id === CORE ? "intended" : "period")}
-        />
+        <>
+          <CourseQuestion
+            catalog={catalog}
+            value={courseOf(answers.chosen)}
+            onAnswer={(id) => answer(answerCourse(catalog, answers, id), id === CORE ? "intended" : "period")}
+            onOpenImport={() => setImporting(true)}
+          />
+          {importing && (
+            <ExportImportSheet
+              catalog={catalog}
+              deps={exportImportDeps}
+              onImport={(plan) => {
+                setImporting(false);
+                onCreate(plan);
+              }}
+              onClose={() => setImporting(false)}
+            />
+          )}
+        </>
       );
     case "intended":
       return (
