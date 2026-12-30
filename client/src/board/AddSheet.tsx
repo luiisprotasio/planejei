@@ -5,7 +5,6 @@ import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Entry, Pathway, Plan, Profile, Suggestion } from "../../../shared/types.ts";
 import { base } from "../data.ts";
 import { nameOf } from "../home/facade.ts";
-import { addManual, isManual } from "../manual.ts";
 import { CORE } from "../plan/core.ts";
 import { count } from "../plan/labels.ts";
 import { Notice } from "../plan/Notice.tsx";
@@ -13,7 +12,6 @@ import { fit, needsReview, themes } from "../plan/suggestionsData.ts";
 import { Warning } from "../plan/Warning.tsx";
 import { filterRows, normalize, pathwayRows, type Row } from "../subjects/search.ts";
 import { codesIn, columnCount, doneBefore, isPast, missingFor, periodLabel } from "./columns.ts";
-import { ManualSubject } from "./ManualSubject.tsx";
 import { Sheet } from "./Sheet.tsx";
 
 type Props = {
@@ -37,11 +35,19 @@ const OUTSIDE_NOTICE = "Não estão no currículo escolhido. Confira com o coleg
 const GENERAL_CORE_NOTICE = "Matérias fora do seu percurso. Confira com o colegiado se contam e se há vaga para o seu curso.";
 const names = new Intl.ListFormat("pt-BR");
 
+const SUGGEST_URL = "https://github.com/luiisprotasio/planejei/issues/new?template=subject_request.yml";
+
+/** `title` and `materia` fill the form of .github/ISSUE_TEMPLATE/subject_request.yml. */
+function suggestUrl(query: string) {
+  const subject = query.trim().slice(0, 100);
+  return `${SUGGEST_URL}&${new URLSearchParams({ title: `Incluir matéria: ${subject}`, materia: subject })}`;
+}
+
 type CatalogRow = Omit<Row, "entry"> & { entry?: Entry };
 
 function outsideRows(catalog: Catalog, pathway: Pathway, codes: string[]): CatalogRow[] {
   return codes
-    .filter((code) => !Object.hasOwn(pathway.subjects, code) && !isManual(code))
+    .filter((code) => !Object.hasOwn(pathway.subjects, code))
     .map((code) => {
       const name = nameOf(catalog, code);
       return { code, name, keys: [normalize(code), normalize(name)] };
@@ -126,13 +132,6 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
   function add({ code, name }: CatalogRow) {
     onChange(placeSubject(catalog, plan, code, target), `${name} entrou no ${period}.`);
     // The added subject leaves the list, so the keyboard goes back to the search.
-    search.current?.focus();
-  }
-
-  function addTyped(name: string, hours: number | null) {
-    const code = addManual(catalog, name, hours);
-    onChange(placeSubject(catalog, plan, code, target), `${name} entrou no ${period}, só até você fechar o site.`);
-    setQuery("");
     search.current?.focus();
   }
 
@@ -253,7 +252,17 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
         limit={12}
         render={item}
       />
-      {searching && <ManualSubject found={exists} query={query} period={period} onAdd={addTyped} />}
+      {searching && (
+        <section className="sheet-suggest" aria-label="Sugerir disciplina">
+          <p>
+            {exists ? "Não achou a disciplina?" : "Disciplina não incluída nesta versão."} Sugira a inclusão no GitHub. É
+            preciso ter conta lá, e a sugestão fica pública.
+          </p>
+          <a href={suggestUrl(query)} target="_blank" rel="noopener">
+            Sugerir inclusão
+          </a>
+        </section>
+      )}
     </Sheet>
   );
 }
