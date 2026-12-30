@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /** Only Chromium has it, and TypeScript does not know it. */
 type InstallEvent = Event & { prompt(): Promise<unknown> };
@@ -34,25 +34,15 @@ function isInstalled() {
   );
 }
 
-let installedNow = false;
-
 function wayNow(): Way | null {
   const phone = phoneOf(navigator.userAgent, navigator.maxTouchPoints);
-  if (phone === null || installedNow || isInstalled()) return null;
+  if (phone === null || isInstalled()) return null;
   return phone === "android" && window.installEvent ? "button" : phone;
 }
 
 function subscribe(onChange: () => void) {
-  const onInstalled = () => {
-    installedNow = true;
-    onChange();
-  };
   window.addEventListener("planejei:install", onChange);
-  window.addEventListener("appinstalled", onInstalled);
-  return () => {
-    window.removeEventListener("planejei:install", onChange);
-    window.removeEventListener("appinstalled", onInstalled);
-  };
+  return () => window.removeEventListener("planejei:install", onChange);
 }
 
 function wasSeen() {
@@ -68,22 +58,33 @@ function markSeen() {
   try {
     localStorage.setItem(SEEN_KEY, "seen");
   } catch {
-    // Storage is blocked or full: wasSeen() deals with it.
+    // Storage is blocked or full: wasSeen() deals with the first, `closed` with the second.
   }
 }
 
 /** The window opens by itself once, when `ready`; after that, only when the person asks. */
 export function useInstall(ready: boolean) {
-  const way = useSyncExternalStore(subscribe, wayNow);
+  const [installed, setInstalled] = useState(false);
+  const offered = useSyncExternalStore(subscribe, wayNow);
+  const way = installed ? null : offered;
   const [open, setOpen] = useState(false);
+  // For when the storage is full and cannot keep the answer.
+  const closed = useRef(false);
 
   useEffect(() => {
-    if (!ready || way === null || wasSeen()) return;
+    const onInstalled = () => setInstalled(true);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => window.removeEventListener("appinstalled", onInstalled);
+  }, []);
+
+  useEffect(() => {
+    if (!ready || way === null || closed.current || wasSeen()) return;
     const timer = setTimeout(() => setOpen(true), way === "android" ? WAIT : 0);
     return () => clearTimeout(timer);
   }, [ready, way]);
 
   function close() {
+    closed.current = true;
     markSeen();
     setOpen(false);
   }

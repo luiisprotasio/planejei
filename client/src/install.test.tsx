@@ -158,6 +158,19 @@ test("the plan and the subjects are not interrupted, and blocked storage does no
   expect(screen.getByRole("button", { name: "Adicionar à Tela de Início" })).toBeTruthy();
 });
 
+test("with the storage full, the answer lasts until the page closes", () => {
+  using(CHROME);
+  offer();
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("full", "QuotaExceededError");
+  });
+  render(<App />);
+  wait(0);
+  click("Instalar");
+  wait(5000);
+  expect(popup()).toBeNull();
+});
+
 test("once installed, the option leaves", () => {
   using(CHROME);
   render(<App />);

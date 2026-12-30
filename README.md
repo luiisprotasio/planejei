@@ -44,7 +44,7 @@ Na Consulta, procure por nome, código ou setor e abra a matéria para ver o que
 
 O site também sugere matérias para até duas áreas de interesse, entre sete, e explica cada sugestão. As notas por trás disso são do projeto, e ninguém do curso conferiu ainda. Quem ainda não sabe a área recebe primeiro as matérias básicas e gerais: optativas que outros cursos da base cobram como obrigatórias.
 
-Matérias de outras escolas, como Inglês Instrumental, podem entrar no Núcleo Geral. Para levar o plano a outro aparelho, baixe o CSV. Para imprimir, use o PDF. No celular, dá para instalar o Planejei como app; ele ainda precisa de internet para abrir.
+Matérias de outras escolas, como Inglês Instrumental, podem entrar no Núcleo Geral. Para levar o plano a outro aparelho, baixe o CSV. Para imprimir, use o PDF.
 
 <table>
   <tr>
@@ -84,6 +84,21 @@ Use a Lista para arrastar e editar. O Mapa mostra todos os períodos juntos, com
     <img src="docs/imagens/celular-light.webp" alt="Meu plano no celular, nas visões Lista e Mapa" width="620">
   </picture>
 </p>
+
+### Como app
+
+Instale o Planejei para ele ganhar um ícone no celular e abrir em tela cheia. O convite aparece na página inicial na primeira visita, e a opção continua no rodapé.
+
+No Android, toque em Instalar. Se o navegador não oferecer o botão, o convite mostra o caminho pelo menu. No iPhone e no iPad, siga os passos para adicionar à Tela de Início.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/instalar-dark.webp">
+    <img src="docs/imagens/instalar-light.webp" alt="Convite na página inicial: botão Instalar no Android e passos para adicionar à Tela de Início no iPhone" width="620">
+  </picture>
+</p>
+
+O app precisa de internet para abrir. No iPhone, ele pode começar sem o plano que você montou no navegador: baixe o CSV antes e importe no app.
 
 ### Em PDF
 

@@ -638,6 +638,7 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
 .footer .container {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 8px 40px;
   padding-block: 28px;
@@ -649,7 +650,7 @@ body:has(.board-fab) .footer .container {
 }
 
 .footer :is(a, .footer-install) {
-  /* 44 px to touch, without making the line taller. */
+  /* 44 px to touch. In a link it does not make the line taller. */
   padding-block: 13px;
   font-weight: 600;
   text-decoration: underline;
