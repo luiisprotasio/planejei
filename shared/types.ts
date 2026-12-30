@@ -38,6 +38,15 @@ export type Version = {
   totalHours: number;
   minSemesters: number | null;
   maxSemesters: number | null;
+  /** Hours per semester; null or absent means unknown. */
+  minSemesterHours?: number | null;
+  maxSemesterHours?: number | null;
+  /** Key in `Catalog.sources`. */
+  semesterHoursSource?: string;
+  /** Maximum of a semester that has the mandatory internship. */
+  internshipSemesterHours?: number;
+  /** Ids of the groups that stay outside the semester hour limits. */
+  hoursExemptGroups?: string[];
   sources: string[];
   pathways: Pathway[];
 };
@@ -135,4 +144,25 @@ export type Result = {
 export type BaseSubjects = {
   all: string[];
   courses: Record<string, string[]>;
+};
+
+export type Finding = {
+  rule:
+    | "max_hours"
+    | "min_hours"
+    | "max_semesters"
+    | "prerequisite"
+    | "three_periods"
+    | "pending_required"
+    | "missing_required"
+    | "group_hours"
+    | "unknown_subject";
+  level: "problem" | "check";
+  /** Board column, from 0; null when it is about the whole plan. */
+  column: number | null;
+  codes: string[];
+  missing?: string[];
+  hours?: number;
+  limit?: number;
+  group?: string;
 };
