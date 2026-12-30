@@ -179,15 +179,6 @@ Para refazer o brandbook, rode `python3 brand/build_brandbook.py` e imprima em P
 
 </details>
 
-<details>
-<summary><b>Publicação</b></summary>
-
-<br>
-
-Juntar na `main` não publica o site. Para publicar, abra **Actions**, escolha **Deploy GitHub Pages** e clique em **Run workflow** na branch `main`.
-
-</details>
-
 ## Como ajudar
 
 Se algo quebrou ou um dado está errado, [relate o problema](https://github.com/luiisprotasio/planejei/issues/new?template=bug_report.yml). Você também pode [sugerir uma melhoria](https://github.com/luiisprotasio/planejei/issues/new?template=feature_request.yml) ou [pedir uma disciplina](https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml) do Núcleo Geral ou da Formação Livre.
