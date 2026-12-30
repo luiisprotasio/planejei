@@ -20,14 +20,6 @@ test.each(sheets)("%s has no fixed height in px for a field, so large text is no
   expect(fields).toEqual([]);
 });
 
-test("the facade of the home screen grows with its text", () => {
-  const styles = read("styles.css");
-  expect(read("home/Facade.tsx")).not.toMatch(/--width[^,}]*px`/);
-  expect(styles).not.toMatch(/column-gap:\s*32px/);
-  expect(styles).not.toMatch(/minmax\(96px/);
-  expect(read("home/Facade.tsx")).not.toContain("minmax(96px");
-});
-
 // "Empreendedorismo" alone is wider than a phone with text at 200%, and it would push the page sideways.
 test("the name of an area breaks instead of widening the page", () => {
   expect(read("start/start.css")).toMatch(/\n\.start-option \{[^}]*overflow-wrap:\s*anywhere/);

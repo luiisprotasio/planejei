@@ -18,7 +18,7 @@ TypeScript 7, React 19 e Vite 8 em `client/`, com Vitest, Testing Library e jsdo
 - Dado desconhecido vira aviso na tela. Nunca inventar pré-requisito, carga, limite ou oferta. `null` é "desconhecido"; `[]` é "não tem".
 - Cores só pelas variáveis de `brand/tokens.css`. Um botão vermelho e uma cena do mascote por tela.
 - Controles com ao menos 44 px, tudo por teclado, estado com cor, ícone e palavra, `prefers-reduced-motion` respeitado.
-- Sem logo nem brasão da UFMG: o topo diz `para cursos da UFMG`. Rodapé: `Projeto independente, sem vínculo oficial com a UFMG.`
+- Sem logo nem brasão da UFMG: o topo diz `para cursos da UFMG`. Rodapé: `Projeto independente, sem vínculo oficial com a UFMG.` e o crédito `developed by luiisprotasio`, com link para o GitHub.
 - Sem "Entrar" e sem "Conectar minha IA" nesta versão.
 
 ## Segurança

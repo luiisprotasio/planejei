@@ -19,7 +19,7 @@ O estudante vê as matérias do curso, simula os próximos semestres e recebe su
 
 ## Telas
 
-1. **Início:** chamada, um botão "Montar meu plano" (ou "Abrir meu plano", se já houver um) e a fachada, que tem o próprio seletor de curso. A escolha de áreas saiu daqui: ela é feita uma vez só, nas perguntas.
+1. **Início:** chamada, um botão "Montar meu plano" (ou "Abrir meu plano", se já houver um) e o mascote. Mais nada: a fachada de janelas saiu a pedido do usuário em 29/12/2026, e curso e áreas são escolhidos nas perguntas.
 2. **Meu plano:** perguntas, conferência e quadro, como descrito em "Fluxo do plano".
 3. **Consulta** (antes "Matérias"), pedida pelo usuário em 29/12/2026: a pessoa escolhe o curso e vê todas as matérias dele numa lista simples, com busca por nome ou código e filtro por setor (DCC, ICEx etc.). O setor vem das letras do código. O nome por extenso só aparece com fonte oficial. Currículo e percurso ficam em "Mais opções". Tocar numa matéria abre o card dela, o mesmo de "Meu plano". Por enquanto, só os cursos ligados ao DCC.
 
