@@ -1,0 +1,89 @@
+name: Relatar um problema
+description: Algo não funciona, falta uma matéria ou há um dado errado.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta issue é pública. Não inclua matrícula, senha, notas nem dados de outra pessoa.
+
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo de problema
+      options:
+        - Algo não funciona
+        - Matéria faltando ou com dado errado
+        - Problema visual
+        - Outro
+    validations:
+      required: true
+
+  - type: textarea
+    id: o-que-aconteceu
+    attributes:
+      label: O que aconteceu e o que você esperava
+      placeholder: Conte em poucas linhas o que deu errado e o que deveria aparecer.
+    validations:
+      required: true
+
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passo a passo para repetir
+      description: Se souber, diga como chegar ao problema.
+      placeholder: |
+        Ex.:
+        1. Abri Meu plano.
+        2. Toquei em Verificar plano.
+        3. O aviso não apareceu.
+
+  - type: dropdown
+    id: onde
+    attributes:
+      label: Onde no site
+      options:
+        - Início
+        - Perguntas
+        - Meu plano
+        - Consulta
+        - Verificar plano
+        - Exportar e importar
+        - PDF
+        - Outro
+
+  - type: dropdown
+    id: curso
+    attributes:
+      label: Curso e currículo
+      options:
+        - Ciência da Computação, currículo 2024 (atual)
+        - Ciência da Computação, currículo 2019
+        - Sistemas de Informação, currículo 2024 (atual)
+        - Sistemas de Informação, currículo 2019
+        - Ciência de Dados, currículo 2026 (atual)
+        - Matemática Computacional, currículo 2025 (atual)
+        - Engenharia de Computação, currículo 2025 (atual)
+        - Computação (tronco comum), currículo 2024 (atual)
+        - Não se aplica
+    validations:
+      required: true
+
+  - type: textarea
+    id: materia-fonte
+    attributes:
+      label: Matéria e fonte oficial
+      description: Preencha se for dado errado ou matéria faltando. Informe código, nome e link ou documento oficial.
+      placeholder: "Ex.: DCC203, Programação e Desenvolvimento de Software I, link da grade ou regulamento"
+
+  - type: textarea
+    id: aparelho
+    attributes:
+      label: Aparelho e navegador
+      placeholder: "Ex.: Android, Chrome"
+
+  - type: textarea
+    id: prints
+    attributes:
+      label: Prints
+      description: Cole ou anexe imagens aqui. Antes de enviar, esconda matrícula, nome ou notas se aparecerem.

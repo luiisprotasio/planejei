@@ -1,0 +1,65 @@
+name: Sugerir uma melhoria
+description: Conte uma dificuldade ou algo que o site poderia fazer.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta issue é pública. Não inclua matrícula, senha, notas nem dados de outra pessoa.
+
+  - type: textarea
+    id: dificuldade
+    attributes:
+      label: Que dificuldade você tem hoje
+      placeholder: Conte o que atrapalha ou dá trabalho ao usar o site.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sugestao
+    attributes:
+      label: O que você gostaria que o site fizesse
+      placeholder: Descreva sua ideia de forma simples.
+    validations:
+      required: true
+
+  - type: textarea
+    id: como-resolve
+    attributes:
+      label: Como você resolve isso hoje
+      placeholder: "Ex.: anoto em uma planilha, tiro print ou pergunto no grupo."
+
+  - type: dropdown
+    id: onde
+    attributes:
+      label: Onde no site
+      options:
+        - Início
+        - Perguntas
+        - Meu plano
+        - Consulta
+        - Verificar plano
+        - Exportar e importar
+        - PDF
+        - Outro
+
+  - type: dropdown
+    id: curso
+    attributes:
+      label: Curso e currículo
+      options:
+        - Ciência da Computação, currículo 2024 (atual)
+        - Ciência da Computação, currículo 2019
+        - Sistemas de Informação, currículo 2024 (atual)
+        - Sistemas de Informação, currículo 2019
+        - Ciência de Dados, currículo 2026 (atual)
+        - Matemática Computacional, currículo 2025 (atual)
+        - Engenharia de Computação, currículo 2025 (atual)
+        - Computação (tronco comum), currículo 2024 (atual)
+        - Todos
+
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Referências ou prints
+      description: Links ou imagens que ajudem a entender a ideia. Não inclua dados pessoais.
