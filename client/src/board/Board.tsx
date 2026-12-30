@@ -39,6 +39,7 @@ import { watchPlan } from "./boardMotion.ts";
 import { columnCount, moveSubject, periodLabel } from "./columns.ts";
 import { checkConsistency } from "../../../shared/consistency.ts";
 import { startColumnDrag, startDrag } from "./drag.ts";
+import { ExportImportSheet } from "./ExportImportSheet.tsx";
 import { prerequisitePath } from "./path.ts";
 import { SubjectSheet } from "./SubjectSheet.tsx";
 import { type Note, Undo, useUndoNote } from "./Undo.tsx";
@@ -93,6 +94,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const [card, setCard] = useState<Open | null>(null);
   const [adding, setAdding] = useState<{ column: number | null } | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   /** Under the mouse, or focused by the keyboard. On a touch screen the path is of the selected one. */
   const [pointed, setPointed] = useState<string | null>(null);
@@ -536,6 +538,13 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     focusOn(columnElement(column));
   }
 
+  function importPlan(next: Plan) {
+    const importedCourse = catalog.courses.find(({ id }) => id === next.course)?.name ?? next.course;
+    flushSync(() => setExporting(false));
+    change(next, `Plano de ${importedCourse} importado.`);
+    undoButton()?.focus();
+  }
+
   function closeMenu() {
     setMenuOpen(false);
     fab.current?.focus();
@@ -548,7 +557,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     return Object.hasOwn(pathway.subjects, code) ? null : outsideText(catalog, plan);
   }
 
-  const sheetOpen = card !== null || adding !== null || verifying;
+  const sheetOpen = card !== null || adding !== null || verifying || exporting;
   const toast = <Undo stack={stack} onUndo={undo} onExpire={expireNote} />;
 
   return (
@@ -613,16 +622,28 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
             <dd data-number>{toPlan}</dd>
           </div>
         </dl>
-        <button
-          type="button"
-          className="secondary board-verify"
-          onClick={() => {
-            hush();
-            setVerifying(true);
-          }}
-        >
-          Verificar plano
-        </button>
+        <div className="board-summary-actions">
+          <button
+            type="button"
+            className="secondary board-verify"
+            onClick={() => {
+              hush();
+              setVerifying(true);
+            }}
+          >
+            Verificar plano
+          </button>
+          <button
+            type="button"
+            className="secondary board-export"
+            onClick={() => {
+              hush();
+              setExporting(true);
+            }}
+          >
+            Exportar e importar
+          </button>
+        </div>
       </div>
       {overLimit && (
         <Notice>
@@ -907,6 +928,15 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
           findings={checkConsistency(catalog, plan)}
           onShowColumn={showColumn}
           onClose={() => setVerifying(false)}
+          notice={toast}
+        />
+      )}
+      {exporting && (
+        <ExportImportSheet
+          catalog={catalog}
+          plan={plan}
+          onImport={importPlan}
+          onClose={() => setExporting(false)}
           notice={toast}
         />
       )}

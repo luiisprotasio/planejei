@@ -52,9 +52,32 @@ html:has(.board-view .board-toast .undo) {
   margin: 0;
 }
 
-.board-verify {
+.board-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.board-verify,
+.board-export {
   min-height: max(44px, 2.75rem);
+  padding-inline: 14px;
   flex: none;
+}
+
+@media (max-width: 600px) {
+  .board-summary-actions {
+    width: 100%;
+  }
+
+  .board-summary-actions .board-verify,
+  .board-summary-actions .board-export {
+    width: auto;
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    font-size: 0.9375rem;
+  }
 }
 
 .board-summary dt {

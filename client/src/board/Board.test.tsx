@@ -6,6 +6,7 @@ import type { Catalog, Plan } from "../../../shared/types.ts";
 import { App } from "../App.tsx";
 import { catalog, profiles } from "../data.ts";
 import { fakeAnimations, preferReducedMotion, removeFakeAnimations } from "../subjects/motionFake.ts";
+import { planToCsv } from "../planCsv.ts";
 import { Board } from "./Board.tsx";
 import { fake, fakePlan } from "./sheetsFake.tsx";
 
@@ -1459,5 +1460,65 @@ describe("verify plan", () => {
     fireEvent.click(button("Tirar o 3º período"));
     fireEvent.click(verifyBtn);
     expect(within(sheet()).queryByText(/Algoritmos pede Estruturas de Dados antes/)).toBeNull();
+  });
+});
+
+describe("export and import", () => {
+  test("importing a CSV of another course replaces the plan and Desfazer restores the exact previous plan", async () => {
+    const twoCourses = structuredClone(fake);
+    const bccCourse = twoCourses.courses[0]!;
+    twoCourses.courses.push({
+      id: "bsi",
+      name: "Sistemas de Informação",
+      versions: structuredClone(bccCourse.versions),
+    });
+
+    const initial = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    const imported: Plan = {
+      schema: 1,
+      course: "bsi",
+      version: initial.version,
+      pathway: initial.pathway,
+      profiles: [],
+      currentPeriod: 2,
+      completed: ["DCC001"],
+      past: [["DCC001"]],
+      semesters: [["DCC002"]],
+    };
+    const csv = planToCsv(twoCourses, imported);
+    let current = initial;
+    function Host() {
+      const [plan, setPlan] = useState(initial);
+      return (
+        <Board
+          catalog={twoCourses}
+          profiles={[]}
+          theme="light"
+          plan={plan}
+          onPlanChange={(next) => {
+            current = next;
+            setPlan(next);
+          }}
+        />
+      );
+    }
+    render(<Host />);
+
+    fireEvent.click(button("Exportar e importar"));
+    const input = sheet().querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [new File([csv], "plano-bsi.csv", { type: "text/csv" })] } });
+
+    await screen.findByRole("button", { name: "Substituir plano" });
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Substituir plano" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(current).toEqual(imported);
+    expect(document.querySelector(".board-course")?.textContent).toBe("Sistemas de Informação");
+    expect(announced()).toContain("Plano de Sistemas de Informação importado.");
+
+    // Desfazer restores the exact previous plan, including the original course.
+    fireEvent.click(button("Desfazer"), { detail: 0 });
+    expect(current).toEqual(initial);
+    expect(document.querySelector(".board-course")?.textContent).toBe("Ciência da Computação");
   });
 });

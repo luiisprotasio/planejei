@@ -6,6 +6,7 @@ import { regularPast, startPlan } from "../../../shared/plan.ts";
 import type { Plan, Setup } from "../../../shared/types.ts";
 import { App } from "../App.tsx";
 import { catalog, profiles } from "../data.ts";
+import { planToCsv } from "../planCsv.ts";
 import { fakeAnimations, removeFakeAnimations, type Call } from "../subjects/motionFake.ts";
 
 const KEY = "planejei.plan";
@@ -509,5 +510,33 @@ describe("review", () => {
     const css = readFileSync(join(import.meta.dirname, "start.css"), "utf8");
     expect(css).toMatch(/\n\.review-note:has\(button\) \{[^}]*min-height/);
     expect(css).not.toMatch(/\n\.review-note \{[^}]*min-height/);
+  });
+
+  test("offers Já tenho um plano salvo: importar CSV on the first question and imports straight to the board", async () => {
+    const plan = startPlan(catalog, BCC, regularPast(catalog, BCC));
+    const csv = planToCsv(catalog, plan);
+
+    render(<App />);
+    const importBtn = screen.getByRole("button", { name: "Já tenho um plano salvo: importar CSV" });
+    importBtn.focus();
+    fireEvent.click(importBtn);
+    const dialog = screen.getByRole("dialog", { name: "Importar CSV" });
+    expect(dialog.textContent).toContain("Escolha um arquivo CSV salvo pelo Planejei");
+
+    // Closing returns focus to the button.
+    fireEvent.click(within(dialog).getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(importBtn);
+
+    // Reopening and importing a real CSV takes the user straight to the board.
+    fireEvent.click(importBtn);
+    const reopened = screen.getByRole("dialog", { name: "Importar CSV" });
+    const input = reopened.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [new File([csv], "planejei-bcc.csv", { type: "text/csv" })] } });
+
+    const confirm = await within(reopened).findByRole("button", { name: "Importar plano" });
+    fireEvent.click(confirm);
+    await screen.findByRole("heading", { level: 1, name: "Meu plano" });
+    expect(saved()).toEqual(plan);
   });
 });
