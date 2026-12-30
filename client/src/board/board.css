@@ -359,7 +359,8 @@ html:has(.board-view .board-toast .undo) {
   font-weight: 600;
 }
 
-.kard .warning {
+.kard .warning,
+.ml-card .warning {
   display: flex;
   align-items: flex-start;
   gap: 6px;
@@ -373,6 +374,7 @@ html:has(.board-view .board-toast .undo) {
 }
 
 .kard svg,
+.ml-card-text svg,
 .kol-remove svg,
 .fab svg {
   flex: none;
@@ -385,7 +387,8 @@ html:has(.board-view .board-toast .undo) {
   stroke-linejoin: round;
 }
 
-.kard .warning svg {
+.kard .warning svg,
+.ml-card .warning svg {
   margin-top: 0.15em;
 }
 

@@ -1,4 +1,5 @@
 .mobile-view-switch {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: 100%;
@@ -7,7 +8,22 @@
   background: var(--surface);
 }
 
+/* One pill for both, so that it can slide from one to the other. */
+.mobile-view-switch::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: 8px;
+  background: var(--text);
+}
+
+.mobile-view-switch[data-view="map"]::before {
+  translate: 100%;
+}
+
 .mobile-view-switch button {
+  position: relative;
   min-height: 44px;
   padding: 8px 12px;
   border: 0;
@@ -18,7 +34,6 @@
 }
 
 .mobile-view-switch button.on {
-  background: var(--text);
   color: var(--bg);
 }
 
@@ -212,6 +227,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .mobile-view-switch::before {
+    transition: translate calc(var(--base) * 1.5) var(--ease-in-out);
+  }
+
+  .mobile-view-switch button {
+    transition:
+      color calc(var(--base) * 1.5) var(--ease-in-out),
+      scale var(--fast) var(--ease-out);
+  }
+
   .ml-lift {
     rotate: 1.5deg;
   }
