@@ -141,8 +141,6 @@
 .subjects-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   width: 100%;
   min-height: max(52px, 3.25rem);
   padding: 10px 4px;
@@ -154,18 +152,6 @@
   text-align: left;
   cursor: pointer;
   transition: background-color var(--fast) var(--ease-out);
-}
-
-.subjects-row svg {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: translate var(--fast) var(--ease-out);
 }
 
 .subjects-item summary {
@@ -240,8 +226,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .subjects-item summary:hover svg,
-  .subjects-row:hover svg {
+  .subjects-item summary:hover svg {
     translate: 3px;
   }
 }

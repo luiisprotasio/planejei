@@ -329,6 +329,8 @@ test("the icons of a row have the size and the line of the ones on the board", (
   show(fakePlan({ completed: ["DCC003"], past: [["DCC003"]], semesters: [["DCC005"]] }));
   fireEvent.click(document.querySelector('[data-column="0"] .ml-toggle')!);
   expect(document.querySelector(".ml-card-text .kard-state svg")).not.toBeNull();
+  // No arrow at the end: it would promise a list that opens in place.
+  expect(document.querySelector(".ml-card > svg")).toBeNull();
   // jsdom does not load the style sheets.
   const css = readFileSync(join(import.meta.dirname, "board.css"), "utf8");
   expect(css).toMatch(/\.ml-card-text svg,[^{}]*\{[^}]*width: 20px;[^}]*fill: none;/);
