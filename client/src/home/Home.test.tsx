@@ -32,6 +32,13 @@ describe("opening", () => {
   });
 });
 
+test("the footer credits the author, with a link to GitHub", () => {
+  render(<App />);
+  const footer = within(screen.getByRole("contentinfo"));
+  expect(footer.getByText(/^developed by/).textContent).toBe("developed by luiisprotasio");
+  expect(footer.getByRole("link", { name: "luiisprotasio" }).getAttribute("href")).toBe("https://github.com/luiisprotasio");
+});
+
 describe("the way to the plan", () => {
   const main = () => within(screen.getByRole("main"));
 

@@ -620,6 +620,14 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   padding-block: 28px;
 }
 
+.footer a {
+  /* 44 px to touch, without making the line taller. */
+  padding-block: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 480px) {
   .header {
     gap: 8px 20px;
