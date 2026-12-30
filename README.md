@@ -124,16 +124,12 @@ O plano fica no seu navegador. O site não tem conta, não usa cookies de rastre
 
 ## Como funciona
 
-```mermaid
-flowchart LR
-    A["Documentos da UFMG<br><code>sources/</code>"] --> B["Gerador em Python<br><code>build.py</code>"]
-    B --> C["Base de matérias<br><code>data/catalog.json</code>"]
-    C --> D["Regras do plano<br><code>shared/</code>"]
-    D --> E["Site em React<br><code>client/</code>"]
-    C --> E
-```
+É um site estático: não há API nem banco de dados.
 
-É um site estático: não há API nem banco de dados. O build junta tudo e o GitHub Pages serve os arquivos.
+1. Os textos dos documentos da UFMG ficam em `sources/`.
+2. O `build.py` lê esses textos e gera a base, em `data/catalog.json`.
+3. As regras em `shared/` usam a base para montar, conferir e sugerir.
+4. O site em `client/` junta tudo no build, e o GitHub Pages serve os arquivos.
 
 | Pasta | Conteúdo |
 |---|---|
