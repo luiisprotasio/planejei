@@ -1,19 +1,50 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { durationOf, Undo, type Note } from "./Undo.tsx";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { setNarrowScreen } from "../test-setup.ts";
 import { fakePlan } from "./sheetsFake.tsx";
+import { durationOf, Undo, useUndoNote } from "./Undo.tsx";
 
 const plan = fakePlan();
+const onUndo = vi.fn();
+const onExpire = vi.fn();
+let api: ReturnType<typeof useUndoNote>;
 
-function makeNote(overrides: Partial<Note> = {}): Note {
-  return {
-    id: 1,
-    text: "Tirei o 4º período.",
-    visible: true,
-    before: plan,
-    ...overrides,
-  };
+function Harness({ quiet }: { quiet?: boolean }) {
+  api = useUndoNote();
+  return (
+    <Undo
+      stack={api.stack}
+      quiet={quiet}
+      onUndo={(note, byKeyboard) => {
+        onUndo(note, byKeyboard);
+        api.undone(note.id);
+      }}
+      onExpire={(note, reason) => {
+        onExpire(note, reason);
+        api.leave(note.id);
+      }}
+    />
+  );
 }
+
+const say = (text: string) => act(() => api.say(text, plan));
+const info = (text: string) => act(() => api.say(text));
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const cards = () => [...document.querySelectorAll<HTMLElement>(".toast-slot:not(.leaving) .undo")];
+const texts = () => cards().map((card) => card.querySelector("p")!.textContent);
+const stackBox = () => document.querySelector<HTMLElement>(".toasts")!;
+const heard = () => document.querySelector("[data-announcer]")!.textContent;
+const undoButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Desfazer" });
+const noUndo = () => screen.queryByRole("button", { name: "Desfazer" }) === null;
+const tap = () => fireEvent.click(undoButton(), { detail: 1 });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  onUndo.mockClear();
+  onExpire.mockClear();
+});
 
 afterEach(() => {
   vi.useRealTimers();
@@ -33,232 +64,277 @@ describe("notice duration", () => {
   });
 });
 
-describe("Undo notice behavior", () => {
-  test("dismisses after text-based duration without Desfazer (3 s for short text)", () => {
-    vi.useFakeTimers();
-    const onExpire = vi.fn();
-    render(<Undo note={makeNote({ text: "Desfeito.", before: undefined })} onUndo={() => {}} onExpire={onExpire} />);
-    act(() => vi.advanceTimersByTime(2900));
+describe("one notice", () => {
+  test("dismisses after the time of its text without Desfazer (3 s for a short one)", () => {
+    render(<Harness />);
+    info("Desfeito.");
+    wait(2900);
     expect(onExpire).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(200));
+    wait(200);
     expect(onExpire).toHaveBeenCalledTimes(1);
   });
 
   test("pauses on hover and resumes from remaining time instead of restarting", () => {
-    vi.useFakeTimers();
-    const onExpire = vi.fn();
-    const { container } = render(<Undo note={makeNote()} onUndo={() => {}} onExpire={onExpire} />);
-    const box = container.querySelector(".undo")!;
-    const bar = container.querySelector<HTMLElement>(".undo-bar");
-    expect(bar).toBeTruthy();
-
-    // Run 3000 ms of 8000 ms -> 5000 ms remaining.
-    act(() => vi.advanceTimersByTime(3000));
-    fireEvent.pointerEnter(box, { pointerType: "mouse" });
-    expect(box.classList.contains("undo-paused")).toBe(true);
-
-    // Stay hovered for 10 s: must not expire.
-    act(() => vi.advanceTimersByTime(10000));
+    render(<Harness />);
+    say("Tirei o 4º período.");
+    wait(3000);
+    fireEvent.pointerEnter(stackBox(), { pointerType: "mouse" });
+    expect(cards()[0]!.classList.contains("undo-paused")).toBe(true);
+    wait(10000);
     expect(onExpire).not.toHaveBeenCalled();
-
-    // Leave: should resume with 5000 ms remaining, NOT 8000 ms.
-    fireEvent.pointerLeave(box, { pointerType: "mouse" });
-    expect(box.classList.contains("undo-paused")).toBe(false);
-    act(() => vi.advanceTimersByTime(4500));
+    fireEvent.pointerLeave(stackBox(), { pointerType: "mouse" });
+    expect(cards()[0]!.classList.contains("undo-paused")).toBe(false);
+    wait(4500);
     expect(onExpire).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(600));
+    wait(600);
     expect(onExpire).toHaveBeenCalledTimes(1);
   });
 
   test("pauses on keyboard focus and resumes from remaining time on blur", () => {
-    vi.useFakeTimers();
-    const onExpire = vi.fn();
-    const { container } = render(<Undo note={makeNote()} onUndo={() => {}} onExpire={onExpire} />);
-    const box = container.querySelector(".undo")!;
-    const undoBtn = screen.getByRole("button", { name: "Desfazer" });
-
-    act(() => vi.advanceTimersByTime(2000));
-    undoBtn.focus();
-    fireEvent.focus(undoBtn);
-    expect(box.classList.contains("undo-paused")).toBe(true);
-
-    act(() => vi.advanceTimersByTime(10000));
+    render(<Harness />);
+    say("Tirei o 4º período.");
+    wait(2000);
+    act(() => undoButton().focus());
+    expect(cards()[0]!.classList.contains("undo-paused")).toBe(true);
+    wait(10000);
     expect(onExpire).not.toHaveBeenCalled();
-
-    undoBtn.blur();
-    fireEvent.blur(undoBtn);
-    expect(box.classList.contains("undo-paused")).toBe(false);
-    // 6000 ms remaining.
-    act(() => vi.advanceTimersByTime(5500));
+    act(() => undoButton().blur());
+    wait(5500);
     expect(onExpire).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(600));
+    wait(600);
+    expect(onExpire).toHaveBeenCalledTimes(1);
+  });
+
+  test("blurring Desfazer while the timer is already running does not restart it", () => {
+    const query = Element.prototype.querySelector;
+    // Focus that came with a mouse click does not match :focus-visible, so the timer runs.
+    vi.spyOn(Element.prototype, "querySelector").mockImplementation(function (this: Element, selector: string) {
+      return selector === ":focus-visible" ? null : query.call(this, selector);
+    });
+    render(<Harness />);
+    say("Tirei o 4º período.");
+    act(() => undoButton().focus());
+    wait(5000);
+    act(() => undoButton().blur());
+    wait(3200);
+    expect(onExpire).toHaveBeenCalledTimes(1);
+  });
+
+  test("pauses while the tab is hidden", () => {
+    let isHidden = false;
+    vi.spyOn(document, "hidden", "get").mockImplementation(() => isHidden);
+    const visibility = (hidden: boolean) => {
+      isHidden = hidden;
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+    };
+    render(<Harness />);
+    say("Tirei o 4º período.");
+    wait(3000);
+    visibility(true);
+    expect(cards()[0]!.classList.contains("undo-paused")).toBe(true);
+    wait(15000);
+    expect(onExpire).not.toHaveBeenCalled();
+    visibility(false);
+    wait(4500);
+    expect(onExpire).not.toHaveBeenCalled();
+    wait(600);
     expect(onExpire).toHaveBeenCalledTimes(1);
   });
 
   test("close button × closes without calling onUndo", () => {
-    const onUndo = vi.fn();
-    const onExpire = vi.fn();
-    render(<Undo note={makeNote()} onUndo={onUndo} onExpire={onExpire} />);
+    render(<Harness />);
+    say("Tirei o 4º período.");
     fireEvent.click(screen.getByRole("button", { name: "Fechar aviso" }));
     expect(onUndo).not.toHaveBeenCalled();
-    expect(onExpire).toHaveBeenCalledTimes(1);
+    expect(onExpire).toHaveBeenCalledWith(expect.objectContaining({ text: "Tirei o 4º período." }), "close");
   });
 
-  test("a new notice replaces the previous one immediately with its own timer", () => {
-    vi.useFakeTimers();
-    const onExpire = vi.fn();
-    const { rerender, container } = render(
-      <Undo note={makeNote({ id: 1, text: "Primeiro aviso." })} onUndo={() => {}} onExpire={onExpire} />,
-    );
-    act(() => vi.advanceTimersByTime(5000));
-    rerender(<Undo note={makeNote({ id: 2, text: "Segundo aviso." })} onUndo={() => {}} onExpire={onExpire} />);
-
-    expect(container.querySelectorAll(".undo")).toHaveLength(1);
-    expect(screen.getByText("Segundo aviso.")).toBeTruthy();
-    expect(screen.queryByText("Primeiro aviso.")).toBeNull();
-
-    // 4000 ms later (9000 ms from first, 4000 ms from second): still alive!
-    act(() => vi.advanceTimersByTime(4000));
-    expect(onExpire).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(4100));
-    expect(onExpire).toHaveBeenCalledTimes(1);
-    expect(onExpire).toHaveBeenLastCalledWith(expect.objectContaining({ id: 2 }), "timeout");
-  });
-
-  test("keeps buttons present and inert during the 320 ms exit, blocks Desfazer, and unmounts them after", () => {
-    vi.useFakeTimers();
-    const onUndo = vi.fn();
-    const note = makeNote();
-    const { rerender, container } = render(<Undo note={note} onUndo={onUndo} onExpire={() => {}} />);
-
-    // Transition to leaving (as expire() does: visible false, before undefined).
-    rerender(<Undo note={{ ...note, visible: false, before: undefined }} onUndo={onUndo} onExpire={() => {}} />);
-
-    const box = container.querySelector(".undo")!;
-    expect(box.classList.contains("undo-leaving")).toBe(true);
-    const actions = container.querySelector<HTMLElement>(".undo-actions");
-    expect(actions).toBeTruthy();
-    expect(actions!.hasAttribute("inert")).toBe(true);
-    expect(actions!.getAttribute("aria-hidden")).toBe("true");
-    const undoBtn = actions!.querySelector<HTMLButtonElement>(".undo-action")!;
-    const closeBtn = actions!.querySelector<HTMLButtonElement>(".undo-close")!;
-    expect(undoBtn).toBeTruthy();
-    expect(closeBtn).toBeTruthy();
-    expect(container.querySelector(".undo-bar")).toBeTruthy();
-
-    // Hidden from accessibility tree and cannot trigger onUndo during exit.
-    expect(screen.queryByRole("button", { name: "Desfazer" })).toBeNull();
-    fireEvent.click(undoBtn);
+  test("ignores pointer clicks on Desfazer during the first 300 ms, while keyboard works at once", () => {
+    render(<Harness />);
+    say("Tirei o 4º período.");
+    wait(150);
+    tap();
     expect(onUndo).not.toHaveBeenCalled();
-
-    // Still present mid-exit, then removed from DOM after 320 ms.
-    act(() => vi.advanceTimersByTime(200));
-    expect(container.querySelector(".undo-actions")).toBeTruthy();
-    act(() => vi.advanceTimersByTime(150));
-    expect(container.querySelector(".undo-actions")).toBeNull();
-    expect(container.querySelector(".undo-bar")).toBeNull();
-    expect(box.classList.contains("undo-quiet")).toBe(true);
+    fireEvent.click(undoButton(), { detail: 0 });
+    expect(onUndo).toHaveBeenCalledWith(expect.anything(), true);
   });
 
-  test("ignores pointer clicks on Desfazer during the first 300 ms, while keyboard works immediately", () => {
-    vi.useFakeTimers();
-    const onUndo = vi.fn();
-    render(<Undo note={makeNote()} onUndo={onUndo} onExpire={() => {}} />);
-    const undoBtn = screen.getByRole("button", { name: "Desfazer" });
+  test("a held Enter does not undo one change after another", () => {
+    render(<Harness />);
+    say("Tirei o 4º período.");
+    // A prevented keydown means no click from the browser.
+    expect(fireEvent.keyDown(undoButton(), { key: "Enter", repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(undoButton(), { key: "Enter" })).toBe(true);
+  });
 
-    // Pointer click at 150 ms is ignored (accidental second tap).
-    act(() => vi.advanceTimersByTime(150));
-    fireEvent.click(undoBtn, { detail: 1 });
+  test("stays inert during the 320 ms exit and then leaves the page", () => {
+    render(<Harness />);
+    say("Tirei o 4º período.");
+    const button = undoButton();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar aviso" }));
+    const card = document.querySelector<HTMLElement>(".toast-slot.leaving .undo")!;
+    expect(card.classList.contains("undo-leaving")).toBe(true);
+    expect(card.querySelector(".undo-actions")!.hasAttribute("inert")).toBe(true);
+    expect(card.querySelector(".undo-actions")!.getAttribute("aria-hidden")).toBe("true");
+    expect(noUndo()).toBe(true);
+    fireEvent.click(button);
     expect(onUndo).not.toHaveBeenCalled();
+    wait(200);
+    expect(document.querySelector(".toast-slot")).not.toBeNull();
+    wait(150);
+    expect(document.querySelector(".toast-slot")).toBeNull();
+  });
+});
 
-    // Keyboard (detail: 0) works even inside 300 ms.
-    fireEvent.click(undoBtn, { detail: 0 });
+describe("stacked notices", () => {
+  const three = () => {
+    say("Um.");
+    say("Dois.");
+    say("Três.");
+  };
+
+  test("three changes show three notices, the newest at the bottom and only it with Desfazer", () => {
+    render(<Harness />);
+    three();
+    expect(texts()).toEqual(["Um.", "Dois.", "Três."]);
+    expect(cards().map((card) => card.querySelector(".undo-action") !== null)).toEqual([false, false, true]);
+    expect(undoButton().closest(".undo")).toBe(cards()[2]);
+    expect(document.getElementById(undoButton().getAttribute("aria-describedby")!)!.textContent).toBe("Três.");
+    expect(screen.getAllByRole("button", { name: "Fechar aviso" })).toHaveLength(3);
+  });
+
+  test("on a phone there are two, also after the screen turns narrow", () => {
+    setNarrowScreen(true);
+    render(<Harness />);
+    three();
+    expect(texts()).toEqual(["Dois.", "Três."]);
+    act(() => setNarrowScreen(false));
+    say("Quatro.");
+    expect(texts()).toEqual(["Dois.", "Três.", "Quatro."]);
+    act(() => setNarrowScreen(true));
+    expect(texts()).toEqual(["Três.", "Quatro."]);
+  });
+
+  test("a screen reader hears only the newest, from one live region", () => {
+    render(<Harness />);
+    three();
+    expect(document.querySelectorAll("[aria-live]")).toHaveLength(1);
+    expect(heard()).toBe("Três.");
+    act(() => api.hush());
+    expect(heard()).toBe("");
+    expect(texts()).toHaveLength(3);
+  });
+
+  test("the one that gets Desfazer has 8 s again, and the double tap stops at one", () => {
+    render(<Harness />);
+    three();
+    wait(7000);
+    tap();
+    tap();
     expect(onUndo).toHaveBeenCalledTimes(1);
-
-    // Pointer click after 300 ms works.
-    act(() => vi.advanceTimersByTime(200));
-    fireEvent.click(undoBtn, { detail: 1 });
+    expect(texts()).toEqual(["Um.", "Dois."]);
+    expect(undoButton().closest(".undo")).toBe(cards()[1]);
+    expect(cards()[1]!.querySelector<HTMLElement>(".undo-bar")!.style.animationDelay).toBe("");
+    wait(400);
+    tap();
     expect(onUndo).toHaveBeenCalledTimes(2);
+    wait(7900);
+    expect(texts()).toContain("Um.");
+    wait(200);
+    expect(texts()).not.toContain("Um.");
   });
 
-  test("pauses timer and bar when tab is hidden and resumes from remaining time when visible again", () => {
-    vi.useFakeTimers();
-    const onExpire = vi.fn();
-    let isHidden = false;
-    const hiddenSpy = vi.spyOn(document, "hidden", "get").mockImplementation(() => isHidden);
-    try {
-      const { container } = render(<Undo note={makeNote()} onUndo={() => {}} onExpire={onExpire} />);
-      const box = container.querySelector(".undo")!;
-
-      // 3000 ms elapsed -> 5000 ms remaining.
-      act(() => vi.advanceTimersByTime(3000));
-      isHidden = true;
-      act(() => {
-        document.dispatchEvent(new Event("visibilitychange"));
-      });
-      expect(box.classList.contains("undo-paused")).toBe(true);
-
-      // Hidden for 15 s: must not expire.
-      act(() => vi.advanceTimersByTime(15000));
-      expect(onExpire).not.toHaveBeenCalled();
-
-      // Visible again: resumes for remaining 5000 ms.
-      isHidden = false;
-      act(() => {
-        document.dispatchEvent(new Event("visibilitychange"));
-      });
-      expect(box.classList.contains("undo-paused")).toBe(false);
-      act(() => vi.advanceTimersByTime(4500));
-      expect(onExpire).not.toHaveBeenCalled();
-      act(() => vi.advanceTimersByTime(600));
-      expect(onExpire).toHaveBeenCalledTimes(1);
-    } finally {
-      hiddenSpy.mockRestore();
-    }
+  test("each runs its own time, and the newest running out takes Desfazer from the others", () => {
+    render(<Harness />);
+    say("Um aviso bem mais comprido, para durar mais do que os outros. ".repeat(3));
+    say("Dois.");
+    wait(8100);
+    expect(texts()).toHaveLength(1);
+    expect(noUndo()).toBe(true);
   });
 
-  test("blurring Desfazer while the timer is already running does not restart the timer", () => {
-    vi.useFakeTimers();
-    const onExpire = vi.fn();
-    const query = Element.prototype.querySelector;
-    // Simulate mouse focus (activeElement is Desfazer, but :focus-visible is false so timer runs).
-    const spy = vi.spyOn(Element.prototype, "querySelector").mockImplementation(function (this: Element, selector: string) {
-      if (selector === ":focus-visible") return null;
-      return query.call(this, selector);
+  test("focus on one stops the time of all", () => {
+    render(<Harness />);
+    three();
+    act(() => undoButton().focus());
+    expect(cards().every((card) => card.classList.contains("undo-paused"))).toBe(true);
+    wait(20000);
+    expect(texts()).toHaveLength(3);
+  });
+
+  test("the bar of each keeps its time after a redraw and after a window covers it", () => {
+    const { rerender } = render(<Harness />);
+    say("Um.");
+    wait(1000);
+    say("Dois.");
+    wait(2000);
+    const delays = () => cards().map((card) => card.querySelector<HTMLElement>(".undo-bar")!.style.animationDelay);
+    rerender(<Harness />);
+    expect(delays()).toEqual(["", ""]);
+    rerender(<Harness quiet />);
+    expect(cards()).toHaveLength(0);
+    rerender(<Harness />);
+    expect(delays()).toEqual(["-3000ms", "-2000ms"]);
+  });
+
+  test("hides the older ones that would pass a third of the screen, never the newest", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(100);
+    const height = vi.spyOn(window, "innerHeight", "get").mockReturnValue(740);
+    render(<Harness />);
+    three();
+    const crowded = () =>
+      [...document.querySelectorAll(".toast-slot")].map((slot) => slot.hasAttribute("data-crowded"));
+    expect(crowded()).toEqual([true, false, false]);
+    height.mockReturnValue(200);
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
     });
-    try {
-      render(<Undo note={makeNote()} onUndo={() => {}} onExpire={onExpire} />);
-      const undoBtn = screen.getByRole("button", { name: "Desfazer" });
-      undoBtn.focus();
-
-      // 5 s elapsed out of 8 s -> 3 s remaining.
-      act(() => vi.advanceTimersByTime(5000));
-      // Clicking outside blurs Desfazer: must NOT restart to 8 s!
-      undoBtn.blur();
-      fireEvent.blur(undoBtn);
-
-      act(() => vi.advanceTimersByTime(3200));
-      expect(onExpire).toHaveBeenCalledTimes(1);
-    } finally {
-      spy.mockRestore();
-    }
+    expect(crowded()).toEqual([true, true, false]);
   });
 
-  test("keeps animationDelay fixed across re-renders and hover while the notice is visible", () => {
-    vi.useFakeTimers();
-    const note = makeNote();
-    const clock = { current: { id: note.id, total: 8000, remaining: 8000, runningSince: null as number | null } };
-    const { container, rerender } = render(<Undo note={note} clock={clock} onUndo={() => {}} />);
-    const bar = () => container.querySelector<HTMLElement>(".undo-bar")!;
-    expect(bar().style.animationDelay).toBe("");
+  test("measures again when a card changes size, as when the window that holds it opens", () => {
+    const observed = new Map<Element, () => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        changed: () => void;
+        constructor(changed: () => void) {
+          this.changed = changed;
+        }
+        observe(card: Element) {
+          observed.set(card, this.changed);
+        }
+        disconnect() {}
+      },
+    );
+    // A closed dialog has no layout.
+    const size = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(0);
+    vi.spyOn(window, "innerHeight", "get").mockReturnValue(740);
+    render(<Harness />);
+    three();
+    expect(document.querySelectorAll("[data-crowded]")).toHaveLength(0);
+    size.mockReturnValue(160);
+    act(() => observed.get(cards().at(-1)!)!());
+    expect(document.querySelectorAll("[data-crowded]")).toHaveLength(2);
+    vi.unstubAllGlobals();
+  });
+});
 
-    // 3 s pass, then board re-renders (e.g. clicking "+") and user hovers the notice:
-    // animationDelay must stay fixed so the running CSS bar does not jump ahead.
-    act(() => vi.advanceTimersByTime(3000));
-    rerender(<Undo note={note} clock={clock} onUndo={() => {}} />);
-    expect(bar().style.animationDelay).toBe("");
+describe("the look of the stack", () => {
+  const css = readFileSync(join(import.meta.dirname, "board.css"), "utf8");
+  const [before, motion] = css.split("@media (prefers-reduced-motion: no-preference)") as [string, string];
 
-    fireEvent.pointerEnter(container.querySelector(".undo")!, { pointerType: "mouse" });
-    expect(bar().style.animationDelay).toBe("");
+  test("who arrives and who leaves move the others only for those who accept motion", () => {
+    expect(before).not.toMatch(/\.toast-slot[^{]*\{[^}]*transition/);
+    expect(motion).toMatch(/\.toast-slot \{[^}]*transition: grid-template-rows/);
+    expect(motion).toMatch(/\.toast-slot\.leaving \{[^}]*grid-template-rows: 0fr/);
+    expect(motion).toMatch(/@starting-style \{[^@]*\.toast-slot \{[^}]*grid-template-rows: 0fr/);
+  });
+
+  test("a long notice never takes more than a third of the screen by itself", () => {
+    expect(css).toMatch(/\.toasts \.undo p \{[^}]*max-height:[^;}]*100dvh \/ 3[^}]*\}/);
+    expect(css).toMatch(/\.toasts \.undo p \{[^}]*overflow-y: auto/);
   });
 });

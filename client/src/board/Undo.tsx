@@ -1,318 +1,352 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Plan } from "../../../shared/types.ts";
 
 const MIN_MS = 3000;
 const MAX_MS = 10000;
 /** With "Desfazer", at least eight seconds to think it over. */
 const UNDO_MIN_MS = 8000;
-/** Ignore accidental pointer taps on "Desfazer" right as the notice appears. */
+/** Ignore accidental pointer taps on "Desfazer" right as it appears. */
 const UNDO_GUARD_MS = 300;
 const EXIT_MS = 320;
+/** The same width as the phone layout of board.css. */
+const NARROW = "(max-width: 600px)";
+/** As the padding of .toast-gap. */
+const GAP = 8;
 
 export function durationOf(text: string, hasUndo: boolean) {
   const byLength = Math.min(MAX_MS, Math.max(MIN_MS, 2000 + text.length * 60));
   return hasUndo ? Math.max(UNDO_MIN_MS, byLength) : byLength;
 }
 
+/** The time of one notice. It is kept outside the card, which leaves the page while a window covers it. */
+export type Clock = { round: number; total: number; remaining: number; runningSince: number | null };
+
 export type Note = {
   id: number;
   text: string;
-  visible: boolean;
   /** The whole plan of before. Without it there is nothing to undo. */
   before?: Plan;
   /** Where the focus goes after undoing or closing. */
   focus?: { column: number; code?: string; handle?: boolean } | "course" | "period";
+  clock: Clock;
 };
 
-/** Shared remaining-time state so closing a sheet continues timer and bar from where they stopped. */
-export type UndoClock = RefObject<{ id: number; total: number; remaining: number; runningSince: number | null }>;
+/** `notes` goes from the oldest to the newest. `heard` is what the screen reader gets, and counts the ids. */
+export type Stack = { notes: Note[]; heard: { id: number; text: string } };
 
-function liveRemaining(clock: UndoClock | undefined, id: number, total: number) {
-  if (!clock || clock.current.id !== id) return total;
-  const { remaining, runningSince } = clock.current;
-  if (runningSince === null) return Math.max(0, Math.min(total, remaining));
-  return Math.max(0, Math.min(total, remaining - (Date.now() - runningSince)));
+export const emptyStack: Stack = { notes: [], heard: { id: 0, text: "" } };
+
+const newClock = (round: number, text: string, hasUndo: boolean): Clock => {
+  const total = durationOf(text, hasUndo);
+  return { round, total, remaining: total, runningSince: null };
+};
+
+/** The changes are undone from the newest back, so only the newest one has the button. */
+export function undoableId(notes: Note[]) {
+  return notes.findLast((note) => note.before)?.id;
 }
 
-/** Only the last change can be undone. */
-export function useUndoNote() {
-  const [note, setNote] = useState<Note>({ id: 0, text: "", visible: false });
-  const clock = useRef<{ id: number; total: number; remaining: number; runningSince: number | null }>({
-    id: 0,
-    total: MIN_MS,
-    remaining: MIN_MS,
-    runningSince: null,
+export function pushed(
+  { notes, heard }: Stack,
+  text: string,
+  before: Plan | undefined,
+  focus: Note["focus"],
+  max: number,
+): Stack {
+  const id = heard.id + 1;
+  const last = notes.at(-1);
+  const clock = newClock(id, text, Boolean(before));
+  // The same phrase again renews the notice. Its plan of before is the older one, which goes back before both.
+  const renews = last !== undefined && last.text === text && Boolean(last.before) === Boolean(before);
+  const next = renews
+    ? [...notes.slice(0, -1), { ...last, focus, clock }]
+    : [...notes, { id, text, before, focus, clock }];
+  return { notes: next.slice(-max), heard: { id, text } };
+}
+
+/** It ran out of time or was closed: its change stays, so the older ones can no longer go back past it. */
+export function left(stack: Stack, id: number): Stack {
+  const index = stack.notes.findIndex((note) => note.id === id);
+  if (index < 0) return stack;
+  const changed = Boolean(stack.notes[index]!.before);
+  const notes = stack.notes.flatMap((note, at) => {
+    if (at === index) return [];
+    return changed && at < index ? [{ ...note, before: undefined }] : [note];
   });
+  return { ...stack, notes };
+}
+
+export function undone(stack: Stack, id: number): Stack {
+  if (id !== undoableId(stack.notes)) return stack;
+  const heard = { id: stack.heard.id + 1, text: "Desfeito." };
+  const rest = stack.notes.filter((note) => note.id !== id);
+  const next = undoableId(rest);
+  const notes = rest.map((note) => (note.id === next ? { ...note, clock: newClock(heard.id, note.text, true) } : note));
+  // With nothing else on the screen, it also says so to the eyes.
+  if (notes.length === 0) notes.push({ ...heard, clock: newClock(heard.id, heard.text, false) });
+  return { notes, heard };
+}
+
+const narrowScreen = () => matchMedia(NARROW).matches;
+const maxNotes = () => (narrowScreen() ? 2 : 3);
+
+function watchWidth(listener: () => void) {
+  const query = matchMedia(NARROW);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
+
+export function useUndoNote() {
+  const [stack, setStack] = useState(emptyStack);
+  const narrow = useSyncExternalStore(watchWidth, narrowScreen);
+
+  // Who left because of the width does not come back when it grows again.
+  useLayoutEffect(() => {
+    setStack((now) => (now.notes.length > maxNotes() ? { ...now, notes: now.notes.slice(-maxNotes()) } : now));
+  }, [narrow]);
+
   return {
-    note,
-    clock,
+    stack,
     say(text: string, before?: Plan, focus?: Note["focus"]) {
-      const total = durationOf(text, Boolean(before));
-      setNote(({ id }) => {
-        const nextId = id + 1;
-        clock.current = { id: nextId, total, remaining: total, runningSince: null };
-        return { id: nextId, text, visible: true, before, focus };
-      });
+      setStack((now) => pushed(now, text, before, focus, maxNotes()));
     },
-    dismiss() {
-      setNote(({ id }) => ({ id, text: "", visible: false }));
+    leave(id: number) {
+      setStack((now) => left(now, id));
     },
-    expire(expiredId: number) {
-      setNote((current) =>
-        current.id === expiredId ? { ...current, visible: false, before: undefined } : current,
-      );
+    undone(id: number) {
+      setStack((now) => undone(now, id));
+    },
+    /** Empties only what is read aloud, so that closing a window does not read it again. */
+    hush() {
+      setStack((now) => ({ ...now, heard: { ...now.heard, text: "" } }));
     },
   };
 }
 
+const NONE: Note[] = [];
+
+/** Who left the stack stays in the page for the time of its exit. */
+function useLeaving(notes: Note[]) {
+  const [state, setState] = useState({ notes, gone: NONE });
+  let { gone } = state;
+  if (state.notes !== notes) {
+    const here = new Set(notes.map(({ id }) => id));
+    gone = notes === NONE ? NONE : [...state.notes, ...state.gone].filter(({ id }) => !here.has(id));
+    setState({ notes, gone });
+  }
+  useEffect(() => {
+    if (gone.length === 0) return;
+    const timer = setTimeout(() => setState((now) => ({ ...now, gone: NONE })), EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [gone]);
+  // The ids only grow, so sorting by them keeps each one in its place.
+  return [...notes.map((note) => ({ note, leaving: false })), ...gone.map((note) => ({ note, leaving: true }))].sort(
+    (first, second) => first.note.id - second.note.id,
+  );
+}
+
+/** The stack of notices. A `quiet` one is behind a modal window: it shows nothing and reads nothing. */
 export function Undo({
-  note,
-  clock,
+  stack,
+  quiet = false,
   onUndo,
   onExpire,
 }: {
-  note: Note;
-  clock?: UndoClock;
-  onUndo(note: Note): void;
-  onExpire?(note: Note, reason: "timeout" | "close"): void;
+  stack: Stack;
+  quiet?: boolean;
+  onUndo(note: Note, byKeyboard: boolean): void;
+  onExpire(note: Note, reason: "timeout" | "close"): void;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const remaining = useRef(0);
-  const startedAt = useRef(0);
-  const shownAt = useRef(0);
-  const hovered = useRef(false);
-  const focused = useRef(false);
-  const hidden = useRef(false);
-  const wasVisible = useRef(false);
-  const hadUndo = useRef(false);
-  const lastDuration = useRef(MIN_MS);
-  const lastDelay = useRef(0);
-  const onExpireRef = useRef(onExpire);
-  onExpireRef.current = onExpire;
-
-  const [paused, setPaused] = useState(false);
-  const [leaving, setLeaving] = useState<{ hasUndo: boolean; duration: number; delay: number } | null>(null);
-  const total = durationOf(note.text, Boolean(note.before));
-
-  // Latch the bar's initial negative delay once per (id, visible) transition so
-  // subsequent re-renders or hover do not shift a running CSS animation ahead.
-  const mountedBar = useRef<{ id: number; visible: boolean; delay: number }>({
-    id: 0,
-    visible: false,
-    delay: 0,
-  });
-  if (note.visible && (mountedBar.current.id !== note.id || !mountedBar.current.visible)) {
-    const startRemaining = liveRemaining(clock, note.id, total);
-    mountedBar.current = { id: note.id, visible: true, delay: Math.max(0, total - startRemaining) };
-  } else if (!note.visible && mountedBar.current.visible) {
-    mountedBar.current = { id: note.id, visible: false, delay: mountedBar.current.delay };
-  }
-  const elapsedAtMount = mountedBar.current.delay;
-
-  function syncClock(running: boolean) {
-    if (clock && clock.current.id === note.id) {
-      clock.current.remaining = remaining.current;
-      clock.current.runningSince = running ? startedAt.current : null;
-    }
-  }
-
-  function clear() {
-    if (timer.current !== undefined) {
-      clearTimeout(timer.current);
-      timer.current = undefined;
-    }
-  }
-
-  function start(ms: number) {
-    clear();
-    if (ms <= 0) {
-      remaining.current = 0;
-      syncClock(false);
-      onExpireRef.current?.(note, "timeout");
-      return;
-    }
-    startedAt.current = Date.now();
-    syncClock(true);
-    timer.current = setTimeout(() => {
-      timer.current = undefined;
-      remaining.current = 0;
-      syncClock(false);
-      onExpireRef.current?.(note, "timeout");
-    }, ms);
-  }
-
-  function pause() {
-    if (timer.current !== undefined) {
-      remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current));
-      syncClock(false);
-      clear();
-    }
-    setPaused(true);
-  }
-
-  function resume() {
-    if (!note.visible || hovered.current || focused.current || hidden.current) return;
-    setPaused(false);
-    if (timer.current === undefined) start(remaining.current);
-  }
-
-  // Starts/clears leaving before paint so the box never shrinks for a frame on exit.
-  useLayoutEffect(() => {
-    if (note.visible) {
-      wasVisible.current = true;
-      hadUndo.current = Boolean(note.before);
-      lastDuration.current = total;
-      lastDelay.current = elapsedAtMount;
-      shownAt.current = Date.now();
-      setLeaving(null);
-      return;
-    }
-    if (wasVisible.current && note.text) {
-      wasVisible.current = false;
-      setLeaving({ hasUndo: hadUndo.current, duration: lastDuration.current, delay: lastDelay.current });
-      const leaveTimer = setTimeout(() => setLeaving(null), EXIT_MS);
-      return () => clearTimeout(leaveTimer);
-    }
-    wasVisible.current = false;
-    setLeaving(null);
-  }, [note.id, note.visible, note.text, note.before, total]);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [hidden, setHidden] = useState(() => document.hidden);
+  const shown = useLeaving(quiet ? NONE : stack.notes);
+  const undoable = undoableId(stack.notes);
 
   useEffect(() => {
-    if (note.visible) {
-      const startMs = liveRemaining(clock, note.id, total);
-      remaining.current = startMs;
-      hovered.current = isHovered(box.current);
-      focused.current = hasFocusVisible(box.current);
-      hidden.current = document.hidden;
-      if (hovered.current || focused.current || hidden.current) {
-        setPaused(true);
-        syncClock(false);
-        clear();
-      } else {
-        setPaused(false);
-        start(startMs);
-      }
-      const onVisibility = () => {
-        hidden.current = document.hidden;
-        if (hidden.current) pause();
-        else resume();
-      };
-      document.addEventListener("visibilitychange", onVisibility);
-      return () => {
-        document.removeEventListener("visibilitychange", onVisibility);
-        if (timer.current !== undefined) {
-          remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current));
-          syncClock(false);
-        }
-        clear();
-      };
-    }
+    const visibility = () => setHidden(document.hidden);
+    visibility();
+    document.addEventListener("visibilitychange", visibility);
+    return () => document.removeEventListener("visibilitychange", visibility);
+  }, []);
 
-    clear();
-    setPaused(false);
-    hovered.current = false;
-    focused.current = false;
-    hidden.current = false;
-  }, [note.id, note.visible, total]);
+  // A notice may arrive under a still mouse, or take the focused button away with it, without any event.
+  const ids = quiet ? "" : stack.notes.map(({ id }) => id).join();
+  useLayoutEffect(() => {
+    // After a touch the browser keeps :hover until the next one, and the time would never run.
+    setHovered(matchMedia("(hover: hover)").matches && matches(box.current, ":hover"));
+    setFocused(hasFocusVisible(box.current));
+  }, [ids]);
 
-  const isLeaving = !note.visible && (leaving !== null || (wasVisible.current && Boolean(note.text)));
-  const shown = note.visible || isLeaving;
-  const showUndo = note.visible ? Boolean(note.before) : (leaving?.hasUndo ?? hadUndo.current);
-  const barDuration = note.visible ? total : (leaving?.duration ?? lastDuration.current);
-  const barDelay = note.visible ? elapsedAtMount : (leaving?.delay ?? lastDelay.current);
-
-  const className = note.visible
-    ? paused
-      ? "undo undo-paused"
-      : "undo"
-    : isLeaving
-      ? "undo undo-leaving"
-      : "undo undo-quiet";
+  // At most a third of the screen: the older ones that do not fit stay out of sight, with their time running.
+  const fit = useCallback(() => {
+    const slots = [...(box.current?.querySelectorAll<HTMLElement>(".toast-slot:not(.leaving)") ?? [])].reverse();
+    let used = 0;
+    slots.forEach((slot, index) => {
+      used += (slot.querySelector<HTMLElement>(".undo")?.offsetHeight ?? 0) + GAP;
+      slot.toggleAttribute("data-crowded", index > 0 && used > window.innerHeight / 3);
+    });
+  }, []);
+  useLayoutEffect(fit);
+  // A window shows its cards only after this first measure, and larger text changes their height.
+  // The cards are watched, not the box: setting a card aside does not change its size.
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    box.current?.querySelectorAll(".undo").forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  });
+  useEffect(() => {
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [fit]);
 
   return (
     <div
       ref={box}
-      className={className}
+      className="toasts"
       onPointerEnter={(event) => {
-        if (!note.visible || event.pointerType === "touch") return;
-        hovered.current = true;
-        pause();
+        if (event.pointerType !== "touch") setHovered(true);
       }}
       onPointerLeave={(event) => {
-        if (!note.visible || event.pointerType === "touch") return;
-        hovered.current = false;
-        resume();
+        if (event.pointerType !== "touch") setHovered(false);
       }}
       onFocus={() => {
-        if (!note.visible || !hasFocusVisible(box.current)) return;
-        focused.current = true;
-        pause();
+        if (hasFocusVisible(box.current)) setFocused(true);
       }}
       onBlur={(event) => {
-        if (!note.visible || box.current?.contains(event.relatedTarget as Node | null)) return;
-        focused.current = false;
-        resume();
+        if (!box.current?.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      <p aria-live="polite" data-announcer>
+      {/* Only this is read, so a new notice does not repeat the whole stack. */}
+      <p className="toasts-said" aria-live="polite" data-announcer>
         {/* A new key makes the same text be read again. */}
-        <span key={note.id}>{note.text}</span>
+        {!quiet && <span key={stack.heard.id}>{stack.heard.text}</span>}
       </p>
-      {shown && (
-        <div
-          className="undo-actions"
-          inert={isLeaving}
-          aria-hidden={isLeaving || undefined}
-        >
-          {showUndo && (
-            <button
-              type="button"
-              className="undo-action pop"
-              tabIndex={isLeaving ? -1 : undefined}
-              onClick={(event) => {
-                if (!note.visible) return;
-                if (event.detail > 0 && Date.now() - shownAt.current < UNDO_GUARD_MS) return;
-                onUndo(note);
-              }}
-            >
-              Desfazer
-            </button>
-          )}
-          <button
-            type="button"
-            className="undo-close pop"
-            style={showUndo ? { ["--pop-delay" as string]: "35ms" } : undefined}
-            aria-label="Fechar aviso"
-            tabIndex={isLeaving ? -1 : undefined}
-            onClick={() => {
-              if (note.visible) onExpire?.(note, "close");
-            }}
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+      {shown.map(({ note, leaving }) => (
+        <div key={note.id} className={leaving ? "toast-slot leaving" : "toast-slot"}>
+          <div className="toast-gap">
+            <Card
+              note={note}
+              leaving={leaving}
+              undoable={note.id === undoable}
+              held={hovered || focused || hidden}
+              onUndo={onUndo}
+              onExpire={onExpire}
+            />
+          </div>
         </div>
-      )}
-      {shown && (
-        <span
-          key={note.id}
-          className="undo-bar"
-          style={{
-            animationDuration: `${barDuration}ms`,
-            animationDelay: barDelay > 0 ? `-${barDelay}ms` : undefined,
-          }}
-          aria-hidden="true"
-        />
-      )}
+      ))}
     </div>
   );
 }
 
-function isHovered(element: Element | null) {
+function liveRemaining({ remaining, runningSince }: Clock) {
+  return runningSince === null ? remaining : Math.max(0, remaining - (Date.now() - runningSince));
+}
+
+function Card({
+  note,
+  leaving,
+  undoable,
+  held,
+  onUndo,
+  onExpire,
+}: {
+  note: Note;
+  leaving: boolean;
+  undoable: boolean;
+  held: boolean;
+  onUndo(note: Note, byKeyboard: boolean): void;
+  onExpire(note: Note, reason: "timeout" | "close"): void;
+}) {
+  const { clock } = note;
+  const textId = useId();
+  const latest = useRef({ note, onExpire });
+  latest.current = { note, onExpire };
+
+  // On the way out it keeps the button that it had.
+  const had = useRef(undoable);
+  if (!leaving) had.current = undoable;
+  const showUndo = had.current;
+
+  // The bar starts where the time is. Latched, so that a running bar does not jump on a re-render.
+  const start = () => ({ clock, delay: clock.total - liveRemaining(clock) });
+  const [bar, setBar] = useState(start);
+  if (bar.clock !== clock) setBar(start());
+
+  useEffect(() => {
+    if (leaving || held) return;
+    clock.runningSince = Date.now();
+    const timer = setTimeout(() => latest.current.onExpire(latest.current.note, "timeout"), clock.remaining);
+    return () => {
+      clearTimeout(timer);
+      clock.remaining = liveRemaining(clock);
+      clock.runningSince = null;
+    };
+  }, [clock, leaving, held]);
+
+  const shownAt = useRef(0);
+  useLayoutEffect(() => {
+    if (showUndo) shownAt.current = Date.now();
+  }, [showUndo, clock]);
+
+  return (
+    <div className={leaving ? "undo undo-leaving" : held ? "undo undo-paused" : "undo"} data-note={note.id}>
+      <p id={textId}>{note.text}</p>
+      <div className="undo-actions" inert={leaving} aria-hidden={leaving || undefined}>
+        {showUndo && (
+          <button
+            type="button"
+            className="undo-action pop"
+            aria-describedby={textId}
+            tabIndex={leaving ? -1 : undefined}
+            // A held key would undo one change after another.
+            onKeyDown={(event) => {
+              if (event.repeat && event.key === "Enter") event.preventDefault();
+            }}
+            onClick={(event) => {
+              if (leaving) return;
+              const byKeyboard = event.detail === 0;
+              if (!byKeyboard && Date.now() - shownAt.current < UNDO_GUARD_MS) return;
+              onUndo(note, byKeyboard);
+            }}
+          >
+            Desfazer
+          </button>
+        )}
+        <button
+          type="button"
+          className="undo-close pop"
+          style={showUndo ? { ["--pop-delay" as string]: "35ms" } : undefined}
+          aria-label="Fechar aviso"
+          tabIndex={leaving ? -1 : undefined}
+          onClick={() => {
+            if (!leaving) onExpire(note, "close");
+          }}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <span
+        key={clock.round}
+        className="undo-bar"
+        style={{
+          animationDuration: `${clock.total}ms`,
+          animationDelay: bar.delay > 0 ? `-${bar.delay}ms` : undefined,
+        }}
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
+function matches(element: Element | null, selector: string) {
   try {
-    return element?.matches(":hover") ?? false;
+    return element?.matches(selector) ?? false;
   } catch {
     return false;
   }
@@ -320,7 +354,7 @@ function isHovered(element: Element | null) {
 
 function hasFocusVisible(element: Element | null) {
   try {
-    return element?.querySelector(":focus-visible") !== null;
+    return Boolean(element?.querySelector(":focus-visible"));
   } catch {
     return false;
   }

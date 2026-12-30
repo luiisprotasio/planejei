@@ -268,7 +268,7 @@ describe("subjects", () => {
     fireEvent.click(within(sheet()).getByRole("checkbox", { name: "Já cursei" }));
     expect(log.plan.completed).toEqual(["MAT001"]);
     expect(card("DCC002").textContent).toContain("Falta cursar Programação antes.");
-    expect(within(sheet()).getByText(/1 aviso novo no plano\./)).toBeTruthy();
+    expect(within(sheet()).getAllByText(/1 aviso novo no plano\./)).not.toHaveLength(0);
     fireEvent.click(within(sheet()).getByRole("button", { name: "Desfazer" }));
     expect(log.plan).toEqual(start);
     expect(sheet()).toBeTruthy();
@@ -313,7 +313,7 @@ describe("subjects", () => {
     try {
       show();
       fireEvent.click(button("Tirar o 4º período"));
-      button("Desfazer").blur();
+      act(() => button("Desfazer").blur());
       act(() => vi.advanceTimersByTime(6000));
       expect(button("Desfazer")).toBeTruthy();
       act(() => vi.advanceTimersByTime(10000));
@@ -1297,5 +1297,118 @@ describe("path of prerequisites", () => {
     expect(ghosts()).toEqual([]);
     fireEvent.click(card("MAT002"));
     expect(ghosts()).toHaveLength(2);
+  });
+});
+
+describe("stacked notices", () => {
+  const start = () => fakePlan({ semesters: [["DCC002"], ["DCC006"], ["DCC005"]] });
+  const texts = (root: ParentNode = document) =>
+    [...root.querySelectorAll(".toast-slot:not(.leaving) .undo p")].map((item) => item.textContent);
+  const threeChanges = () => {
+    fireEvent.click(button("Tirar o 5º período"));
+    fireEvent.click(button("Tirar o 4º período"));
+    fromMenu("Período");
+  };
+  /** As the browser does for Enter: a click without a detail. */
+  const enter = () => {
+    button("Desfazer").focus();
+    fireEvent.click(button("Desfazer"), { detail: 0 });
+  };
+
+  test("three changes show three notices, and undoing three times gives back the same plan", () => {
+    const log = show(start());
+    threeChanges();
+    expect(texts()).toEqual([
+      "Tirei o 5º período.",
+      "Tirei o 4º período.",
+      "4º período adicionado.",
+    ]);
+    for (let left = 3; left > 0; left--) undo();
+    expect(log.plan).toEqual(start());
+    expect(announced()).toBe("Desfeito.");
+    expect(absent("Desfazer")).toBe(true);
+  });
+
+  test("from the keyboard the focus goes to the next Desfazer, and after the last one to the board", () => {
+    const log = show(start());
+    threeChanges();
+    enter();
+    expect(document.activeElement).toBe(button("Desfazer"));
+    expect(texts().at(-1)).toBe("Tirei o 4º período.");
+    enter();
+    expect(document.activeElement).toBe(button("Desfazer"));
+    enter();
+    expect(log.plan).toEqual(start());
+    expect(document.activeElement).toBe(button("Adicionar matéria ao 5º período"));
+  });
+
+  test("with the pointer the focus goes to what came back, not to the next Desfazer", () => {
+    vi.useFakeTimers();
+    try {
+      show(start());
+      fireEvent.click(button("Tirar o 5º período"));
+      fireEvent.click(button("Tirar o 4º período"));
+      act(() => vi.advanceTimersByTime(400));
+      fireEvent.click(button("Desfazer"), { detail: 1 });
+      expect(document.activeElement).toBe(button("Adicionar matéria ao 4º período"));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("the field of the current period gets the focus back without scrolling the page", () => {
+    show(start());
+    const select = screen.getByLabelText("Período atual");
+    fireEvent.change(select, { target: { value: "1" } });
+    const focus = vi.spyOn(select, "focus");
+    undo();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  test("an open window shows the stack, and it is the same after closing", () => {
+    show(start());
+    fireEvent.click(button("Tirar o 5º período"));
+    fireEvent.click(button("Adicionar matéria ao 3º período"));
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Redes" }));
+    const before = texts(sheet());
+    expect(before).toEqual(["Tirei o 5º período.", "Redes entrou no 3º período."]);
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
+    expect(texts()).toEqual(before);
+  });
+
+  test("closing an older notice keeps its change, and the newest keeps Desfazer", () => {
+    const log = show(start());
+    fireEvent.click(button("Tirar o 5º período"));
+    fireEvent.click(button("Tirar o 4º período"));
+    const older = screen.getAllByRole("button", { name: "Fechar aviso" })[0]!;
+    older.focus();
+    fireEvent.click(older);
+    expect(texts()).toEqual(["Tirei o 4º período."]);
+    expect(log.plan.semesters).toEqual([["DCC002"]]);
+    expect(document.querySelector(".board-view")?.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement?.closest(".undo")).toBeNull();
+    undo();
+    expect(log.plan.semesters).toEqual([["DCC002"], ["DCC006"]]);
+    expect(absent("Desfazer")).toBe(true);
+  });
+
+  test("closing a window brings the focus out from under the notices of a phone", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("board-toast") ? window.innerWidth : 0;
+    });
+    try {
+      show(fakePlan());
+      const opener = button("Adicionar matéria ao 3º período");
+      opener.focus();
+      fireEvent.click(opener);
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Adicionar Redes" }));
+      const brought = vi.fn();
+      opener.scrollIntoView = brought;
+      fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
+      expect(document.activeElement).toBe(opener);
+      expect(brought).toHaveBeenCalled();
+    } finally {
+      width.mockRestore();
+    }
   });
 });
