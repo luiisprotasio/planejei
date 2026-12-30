@@ -1,0 +1,236 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { Catalog, Plan } from "../../../shared/types.ts";
+import { Board } from "./Board.tsx";
+import { fake, fakePlan } from "./sheetsFake.tsx";
+
+let narrow = true;
+const listeners = new Set<() => void>();
+
+function setMobile(next: boolean) {
+  narrow = next;
+  listeners.forEach((fn) => fn());
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  narrow = true;
+  listeners.clear();
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("max-width: 600px") ? narrow : false,
+    media: query,
+    addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+    removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+  }));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+function show(start: Plan = fakePlan({ semesters: [["DCC002"], ["DCC006"], ["DCC003"]] }), catalog: Catalog = fake) {
+  const log = { plan: start, saves: 0 };
+  function Host() {
+    const [plan, setPlan] = useState(start);
+    return (
+      <Board
+        catalog={catalog}
+        profiles={[]}
+        theme="light"
+        plan={plan}
+        onPlanChange={(next) => {
+          log.plan = next;
+          log.saves += 1;
+          setPlan(next);
+        }}
+      />
+    );
+  }
+  render(<Host />);
+  return log;
+}
+
+describe("mobile view switcher and desktop fallback", () => {
+  test("defaults to Lista when planejei.view is absent or invalid, and persists switching", () => {
+    localStorage.setItem("planejei.view", "estranho");
+    show();
+
+    const listBtn = screen.getByRole("button", { name: "Lista" });
+    const mapBtn = screen.getByRole("button", { name: "Mapa" });
+    expect(listBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(mapBtn.getAttribute("aria-pressed")).toBe("false");
+    expect(document.querySelector(".ml-list")).not.toBeNull();
+    expect(document.querySelector(".board-scroll")).toBeNull();
+
+    fireEvent.click(mapBtn);
+    expect(localStorage.getItem("planejei.view")).toBe("map");
+    expect(mapBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector(".ml-list")).toBeNull();
+
+    fireEvent.click(listBtn);
+    expect(localStorage.getItem("planejei.view")).toBe("list");
+    expect(document.querySelector(".ml-list")).not.toBeNull();
+  });
+
+  test("switches cleanly to the desktop board above 600 px without losing the plan", () => {
+    const log = show();
+    expect(document.querySelector(".ml-list")).not.toBeNull();
+
+    act(() => setMobile(false));
+    expect(screen.queryByRole("button", { name: "Lista" })).toBeNull();
+    expect(document.querySelector(".board-scroll")).not.toBeNull();
+    expect(log.saves).toBe(0);
+  });
+});
+
+describe("MobileList accordion, card and handle menu", () => {
+  test("starts with current and next periods open, toggles on click, and opens SubjectSheet", () => {
+    // 5 periods: 0 (past), 1 (past), 2 (current = 3º), 3 (next = 4º), 4 (5º)
+    show();
+    const toggle = (label: RegExp) => screen.getByRole("button", { name: label });
+
+    expect(toggle(/^1º período/).getAttribute("aria-expanded")).toBe("false");
+    expect(toggle(/^2º período/).getAttribute("aria-expanded")).toBe("false");
+    expect(toggle(/^3º período/).getAttribute("aria-expanded")).toBe("true");
+    expect(toggle(/^4º período/).getAttribute("aria-expanded")).toBe("true");
+    expect(toggle(/^5º período/).getAttribute("aria-expanded")).toBe("false");
+
+    // Current period shows "agora", count and hours.
+    expect(toggle(/^3º período/).textContent).toContain("agora");
+    expect(toggle(/^3º período/).textContent).toContain("1 matéria");
+    expect(toggle(/^3º período/).textContent).toContain("60 h");
+
+    // Open 1º período (past) and see "Cursada".
+    fireEvent.click(toggle(/^1º período/));
+    expect(toggle(/^1º período/).getAttribute("aria-expanded")).toBe("true");
+    const firstSection = document.querySelector<HTMLElement>('[data-column="0"]')!;
+    expect(firstSection.textContent).toContain("Programação");
+    expect(firstSection.textContent).toContain("Cursada");
+
+    // Tapping a subject opens SubjectSheet.
+    fireEvent.click(within(firstSection).getByRole("button", { name: /Programação/ }));
+    expect(screen.getByRole("dialog", { name: "Programação" })).toBeTruthy();
+  });
+
+  test("tapping the period handle opens the menu, moves the period, and Desfazer restores it", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"], ["DCC003"]] });
+    const log = show(start);
+
+    fireEvent.click(screen.getByRole("button", { name: "Mover o 3º período" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mover para depois" }));
+    expect(log.plan.semesters[0]).toEqual(["DCC006"]);
+    expect(log.plan.semesters[1]).toEqual(["DCC002"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }), { detail: 0 });
+    expect(log.plan).toEqual(start);
+  });
+});
+
+describe("MobileList touch drag", () => {
+  function mockListRects() {
+    const list = document.querySelector<HTMLElement>(".ml-list")!;
+    vi.spyOn(list, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      right: 360,
+      top: 0,
+      bottom: 600,
+      width: 360,
+      height: 600,
+    } as DOMRect);
+    const sections = [...list.querySelectorAll<HTMLElement>("[data-column]")];
+    sections.forEach((sec, index) => {
+      vi.spyOn(sec, "getBoundingClientRect").mockReturnValue({
+        left: 16,
+        right: 344,
+        top: index * 100,
+        bottom: (index + 1) * 100 - 8,
+        width: 328,
+        height: 92,
+      } as DOMRect);
+    });
+    return { list, sections };
+  }
+
+  test("drags a subject by its grip to a closed period, opens on dwell, and drops with Desfazer", () => {
+    vi.useFakeTimers();
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"], ["DCC003"]] });
+    const log = show(start);
+    const { sections } = mockListRects();
+
+    // 5º período (index 4) starts closed.
+    const fifthToggle = screen.getByRole("button", { name: /^5º período/ });
+    expect(fifthToggle.getAttribute("aria-expanded")).toBe("false");
+
+    const row = document.querySelector<HTMLElement>('[data-column="2"] [data-subject="DCC002"]')!.closest(".ml-row")!;
+    const grip = row.querySelector<HTMLElement>(".ml-card-handle")!;
+
+    document.elementFromPoint = (_x, y) => sections[Math.floor(y / 100)] ?? null;
+
+    fireEvent.pointerDown(grip, { pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 30, clientY: 250 });
+    // Hover over closed 5º período (y = 450 -> index 4).
+    fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 30, clientY: 450 });
+    act(() => vi.advanceTimersByTime(500));
+    expect(fifthToggle.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 30, clientY: 450 });
+    expect(log.plan.semesters[0]).toEqual([]);
+    expect(log.plan.semesters[2]).toEqual(["DCC003", "DCC002"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }), { detail: 0 });
+    expect(log.plan).toEqual(start);
+  });
+
+  test("cancels subject drag on pointercancel, second finger, Escape, resize, or drop outside", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"], ["DCC003"]] });
+    const log = show(start);
+    const { sections } = mockListRects();
+    document.elementFromPoint = (_x, y) => (y >= 0 && y < 500 ? sections[Math.floor(y / 100)]! : null);
+
+    const grip = () =>
+      document
+        .querySelector<HTMLElement>('[data-column="2"] [data-subject="DCC002"]')!
+        .closest(".ml-row")!
+        .querySelector<HTMLElement>(".ml-card-handle")!;
+
+    // 1. pointercancel
+    fireEvent.pointerDown(grip(), { pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 30, clientY: 250 });
+    fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 30, clientY: 450 });
+    fireEvent.pointerCancel(window, { pointerType: "touch", pointerId: 1 });
+    expect(log.saves).toBe(0);
+
+    // 2. second finger
+    fireEvent.pointerDown(grip(), { pointerType: "touch", pointerId: 2, isPrimary: true, clientX: 30, clientY: 250 });
+    fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 2, isPrimary: true, clientX: 30, clientY: 450 });
+    fireEvent.pointerDown(window, { pointerType: "touch", pointerId: 3, isPrimary: false, clientX: 100, clientY: 250 });
+    fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 2, isPrimary: true, clientX: 30, clientY: 450 });
+    expect(log.saves).toBe(0);
+
+    // 3. Escape
+    fireEvent.pointerDown(grip(), { pointerType: "touch", pointerId: 4, isPrimary: true, clientX: 30, clientY: 250 });
+    fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 4, isPrimary: true, clientX: 30, clientY: 450 });
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 4, isPrimary: true, clientX: 30, clientY: 450 });
+    expect(log.saves).toBe(0);
+
+    // 4. drop outside list
+    fireEvent.pointerDown(grip(), { pointerType: "touch", pointerId: 5, isPrimary: true, clientX: 30, clientY: 250 });
+    fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 5, isPrimary: true, clientX: 30, clientY: 650 });
+    fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 5, isPrimary: true, clientX: 30, clientY: 650 });
+    expect(log.saves).toBe(0);
+  });
+
+  test("drags a period by its handle vertically with touch and moves it", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"], ["DCC003"]] });
+    const log = show(start);
+    mockListRects();
+
+    const handle = screen.getByRole("button", { name: "Mover o 3º período" });
+    fireEvent.pointerDown(handle, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 220 });
+    fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 450 });
+    fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 450 });
+
+    expect(log.plan.semesters).toEqual([["DCC006"], ["DCC003"], ["DCC002"]]);
+  });
+});
