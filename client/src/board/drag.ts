@@ -94,6 +94,7 @@ export function startDrag(
       moving = true;
       // Not a class: React rewrites those when it redraws the card.
       card.dataset.dragging = "";
+      scroller.classList.add("dragging");
       if (typeof requestAnimationFrame === "function") frame = requestAnimationFrame(tick);
     }
     event.preventDefault();
@@ -113,6 +114,7 @@ export function startDrag(
     if (!moving) return;
     moving = false;
     delete card.dataset.dragging;
+    scroller.classList.remove("dragging");
     card.style.translate = "";
     over?.classList.remove("over");
     events.dragged();
@@ -222,6 +224,7 @@ export function startColumnDrag(
       moving = true;
       board.classList.add("dragging-column");
       columnEl.classList.add("kol-dragging");
+      scroller.classList.add("dragging");
       if (typeof requestAnimationFrame === "function") frame = requestAnimationFrame(tick);
     }
     event.preventDefault();
@@ -242,6 +245,7 @@ export function startColumnDrag(
     moving = false;
     board.classList.remove("dragging-column");
     columnEl.classList.remove("kol-dragging");
+    scroller.classList.remove("dragging");
     for (const col of cols) col.style.translate = "";
     events.dragged();
     if (stillPressed) suppressClickAfterCancel(events.dragged);

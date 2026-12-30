@@ -136,13 +136,13 @@ describe("opening", () => {
 
   test("opens with the current column in sight", () => {
     const scrolled = vi.spyOn(Element.prototype, "scrollLeft", "set");
-    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(360);
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      const at = Number((this as HTMLElement).dataset.column ?? 0) * 250;
-      return { left: at, width: this.hasAttribute("data-column") ? 200 : 360 } as DOMRect;
+      const at = Number((this as HTMLElement).dataset.column ?? 0) * 500;
+      return { left: at, width: this.hasAttribute("data-column") ? 200 : 800 } as DOMRect;
     });
     show();
-    expect(scrolled).toHaveBeenLastCalledWith(500 + 200 + 16 - 360);
+    expect(scrolled).toHaveBeenLastCalledWith(1000 + 200 + 16 - 800);
   });
 
   test("17 full columns show every card", () => {
@@ -1546,5 +1546,63 @@ describe("export and import", () => {
     expect(card("EXT101").textContent).toContain("Fora do currículo v de Ciência da Computação.");
     undo();
     expect(log.plan).toEqual(start);
+  });
+});
+
+describe("mobile board layout and scroll snap", () => {
+  test("aligns the current period to the left on narrow screens (<= 600 px) so the next column peeks", () => {
+    const origGetRect = HTMLElement.prototype.getBoundingClientRect;
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("board-scroll") ? 360 : 0;
+      },
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList?.contains("board-scroll")) {
+        return { left: 0, right: 360, top: 0, bottom: 500, width: 360, height: 500 } as DOMRect;
+      }
+      if (this.dataset?.column === "2") {
+        // 3rd period (current): 24 + 2 * (272 + 38) = 644
+        return { left: 644, right: 916, top: 0, bottom: 400, width: 272, height: 400 } as DOMRect;
+      }
+      return origGetRect.call(this);
+    });
+
+    try {
+      show();
+      const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+      // Left-aligned with 24 px padding (644 - 24 = 620), not right-aligned (572).
+      expect(scroller.scrollLeft).toBe(620);
+    } finally {
+      vi.restoreAllMocks();
+      if (origClientWidth) Object.defineProperty(HTMLElement.prototype, "clientWidth", origClientWidth);
+      else Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
+    }
+  });
+
+  test("toggles the dragging class on the scroller during card and period drags to disable scroll-snap", () => {
+    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
+    show(start);
+    const scroller = document.querySelector<HTMLElement>(".board-scroll")!;
+    document.elementFromPoint = () => column(4);
+
+    // Card drag (mouse)
+    const subject = card("DCC002");
+    expect(scroller.classList.contains("dragging")).toBe(false);
+    fireEvent.pointerDown(subject, { pointerType: "mouse", button: 0, clientX: 50, clientY: 50 });
+    fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 90, clientY: 50 });
+    expect(scroller.classList.contains("dragging")).toBe(true);
+    fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 90, clientY: 50 });
+    expect(scroller.classList.contains("dragging")).toBe(false);
+
+    // Period drag (touch)
+    const handle = button("Mover o 4º período");
+    fireEvent.pointerDown(handle, { pointerType: "touch", pointerId: 2, isPrimary: true, clientX: 200, clientY: 50 });
+    fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 2, clientX: 140, clientY: 50 });
+    expect(scroller.classList.contains("dragging")).toBe(true);
+    fireEvent.pointerCancel(window, { pointerType: "touch", pointerId: 2 });
+    expect(scroller.classList.contains("dragging")).toBe(false);
   });
 });

@@ -237,7 +237,11 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     if (!column) return;
     const at = column.getBoundingClientRect();
     const left = at.left - box.getBoundingClientRect().left + box.scrollLeft;
-    box.scrollLeft = Math.max(0, Math.min(left - 16, left + at.width + 16 - box.clientWidth));
+    // On phones (<= 600 px), align the current period to the left so the next column peeks on the right.
+    box.scrollLeft =
+      box.clientWidth > 0 && box.clientWidth <= 600
+        ? Math.max(0, left - 24)
+        : Math.max(0, Math.min(left - 16, left + at.width + 16 - box.clientWidth));
     // Only when the board opens.
   }, []);
 

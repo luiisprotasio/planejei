@@ -728,9 +728,18 @@ html:has(.board-view .board-toast .undo) {
 }
 
 @media (max-width: 600px) {
+  .board-scroll {
+    scroll-snap-type: x proximity;
+  }
+
+  .board-scroll.dragging {
+    scroll-snap-type: none;
+  }
+
   .kol,
   .board .intended-invite {
-    width: min(11rem, calc(100vw - 64px));
+    width: min(19rem, calc(100vw - 88px));
+    scroll-snap-align: start;
   }
 
   .kol-head {
