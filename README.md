@@ -7,7 +7,7 @@
 
 <br>
 
-Consulte as matérias do seu curso na UFMG, monte os próximos semestres<br>e veja o que combina com a área que você quer seguir.
+Veja as matérias do seu curso na UFMG e planeje os próximos semestres.
 
 [![Checagens](https://github.com/luiisprotasio/planejei/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/luiisprotasio/planejei/actions/workflows/check.yml)
 ![TypeScript 7](https://img.shields.io/badge/TypeScript-7-141414)
@@ -25,23 +25,26 @@ Consulte as matérias do seu curso na UFMG, monte os próximos semestres<br>e ve
 
 ## O que é
 
-O Planejei é um site gratuito para estudantes da UFMG organizarem o próprio percurso. Ele reúne grade, pré-requisitos, ementas e ofertas que hoje estão espalhados em vários documentos. Funciona no computador e no celular, sem cadastro, e começa pelos cursos ligados ao Departamento de Ciência da Computação (DCC).
+A grade, os pré-requisitos, as ementas e as ofertas de cada curso ficam em documentos separados. O Planejei junta tudo em um quadro com um período por coluna.
+
+É gratuito, abre no computador e no celular e não pede cadastro. Por enquanto, só entram cursos com matérias do Departamento de Ciência da Computação (DCC).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/plano-dark.webp">
   <img src="docs/imagens/plano-light.webp" alt="Meu plano no computador: períodos lado a lado e, em destaque, o caminho de pré-requisitos até Algoritmos I">
 </picture>
 
-<p align="center"><sub>Passe o mouse sobre uma matéria e veja todo o caminho de pré-requisitos até ela.</sub></p>
+<p align="center"><sub>Com o mouse em Algoritmos I, o quadro destaca os pré-requisitos desde o 1º período.</sub></p>
 
 ## O que dá para fazer
 
-- **Montar o plano** arrastando matérias e períodos. O que você já cursou começa preenchido pela grade regular.
-- **Consultar as matérias** do curso por nome, código ou setor, com a ementa e o link para o documento, quando publicados.
-- **Receber sugestões** para até duas áreas de interesse, entre sete, com o motivo de cada uma.
-- **Verificar o plano** e achar pré-requisito fora de ordem, obrigatória faltando ou carga acima do limite.
-- **Incluir matérias do Núcleo Geral**, como Inglês Instrumental e disciplinas de outras escolas.
-- **Levar o plano com você** em CSV, para outro aparelho, ou em PDF, para imprimir e mostrar.
+Você escolhe o curso e o período em que está, e os períodos anteriores já vêm preenchidos pela grade regular. Dali em diante, arraste matérias e períodos. Se uma matéria ficar antes do pré-requisito, se faltar uma obrigatória ou se a carga passar do limite, o Verificar plano mostra onde.
+
+Na Consulta, procure por nome, código ou setor e abra a matéria para ver o que ela exige e o que ela libera. Quando há ementa publicada, você lê ali mesmo e pode abrir o documento original.
+
+O site também sugere matérias para até duas áreas de interesse, entre sete, e explica cada sugestão. As notas por trás disso são do projeto, e ninguém do curso conferiu ainda.
+
+Matérias de outras escolas, como Inglês Instrumental, podem entrar no Núcleo Geral. Para levar o plano a outro aparelho, baixe o CSV. Para imprimir, use o PDF.
 
 <table>
   <tr>
@@ -65,15 +68,15 @@ O Planejei é um site gratuito para estudantes da UFMG organizarem o próprio pe
     </td>
   </tr>
   <tr>
-    <td align="center"><b>Matéria em detalhe</b><br>O que ela exige e o que ela libera</td>
-    <td align="center"><b>Sugestões</b><br>Pelas áreas que você escolheu</td>
-    <td align="center"><b>Verificar plano</b><br>O que resolver e o que conferir</td>
+    <td align="center">Detalhes da matéria</td>
+    <td align="center">Sugestões por área</td>
+    <td align="center">Verificar plano</td>
   </tr>
 </table>
 
 ### No celular
 
-O plano tem duas visões: **Lista**, para arrastar e editar, e **Mapa**, para ver o curso inteiro de uma vez.
+Use a Lista para arrastar e editar. O Mapa mostra todos os períodos juntos, com as setas de pré-requisito.
 
 <p align="center">
   <picture>
@@ -88,7 +91,7 @@ O plano tem duas visões: **Lista**, para arrastar e editar, e **Mapa**, para ve
   <img src="docs/imagens/pdf.webp" alt="Plano de Estudos em PDF, com dez períodos, matérias cursadas e horas" width="820">
 </p>
 
-<sub>O plano das imagens é um exemplo, não uma recomendação.</sub>
+<sub>O plano destas imagens é só um exemplo.</sub>
 
 ## Cursos disponíveis
 
@@ -110,26 +113,21 @@ A base tem 516 matérias, 71 delas na lista do Núcleo Geral. Falta alguma? [Sug
   <img src="brand/mascote/no-conferir-light.svg" alt="Nó examina um ponto de atenção com a lupa" width="130" align="right">
 </picture>
 
-Grades, cargas, pré-requisitos e ofertas saem de documentos publicados pela UFMG, e cada fonte fica registrada na base.
+Grades, cargas, pré-requisitos e ofertas vêm de documentos que a UFMG publicou, e a base guarda a fonte deles. Quando falta um dado, o site avisa.
 
-Quando um dado não foi encontrado, o site avisa em vez de adivinhar. As notas por área são do projeto e ainda não foram conferidas por alguém do curso.
-
-O Planejei ajuda a planejar, mas não substitui o SIGA nem o colegiado. Confira sempre antes da matrícula. Os limites conhecidos estão em [data/README.md](data/README.md).
+Antes da matrícula, confira no SIGA ou com o colegiado. O [data/README.md](data/README.md) lista os limites que já conhecemos.
 
 <br clear="right">
 
 ## Privacidade
 
-O plano fica no seu navegador. O site não tem conta, não usa cookies de rastreamento nem ferramentas de análise e não envia seu plano a nenhum servidor.
+Seu plano fica salvo no navegador e não vai para nenhum servidor. O site não tem conta, cookies de rastreamento nem ferramentas de análise.
+
+Se você limpar os dados do navegador, o plano some. Baixe o CSV antes.
 
 ## Como funciona
 
-É um site estático: não há API nem banco de dados.
-
-1. Os textos e as transcrições dos documentos da UFMG ficam em `sources/`.
-2. O `build.py` lê esses textos e gera a base, em `data/catalog.json`.
-3. As regras em `shared/` usam a base para montar, conferir e sugerir.
-4. O site em `client/` junta tudo no build, e o GitHub Pages serve os arquivos.
+O `build.py` lê os documentos em `sources/` e gera a base, em `data/catalog.json`. O site usa essa base no próprio navegador, sem API nem banco de dados, e o GitHub Pages serve os arquivos.
 
 | Pasta | Conteúdo |
 |---|---|
@@ -142,7 +140,7 @@ O plano fica no seu navegador. O site não tem conta, não usa cookies de rastre
 
 ## Rodar no seu computador
 
-Você precisa do Node.js 24 ou mais recente e, para gerar a base, do Python 3.
+Instale o Node.js 24 ou mais recente. Para gerar a base, você também precisa do Python 3.
 
 ```bash
 git clone https://github.com/luiisprotasio/planejei.git
@@ -175,7 +173,9 @@ npm run build
 npm run preview
 ```
 
-O build sai em `client/dist/`. O brandbook é gerado por `python3 brand/build_brandbook.py` e impresso em PDF pelo Chromium. As checagens da base, das regras e do site rodam em toda PR e na `main`.
+O build sai em `client/dist/`. O GitHub Actions repete as checagens da base, das regras e do site em toda PR e na `main`.
+
+Para refazer o brandbook, rode `python3 brand/build_brandbook.py` e imprima em PDF pelo Chromium.
 
 </details>
 
@@ -190,15 +190,13 @@ Juntar na `main` não publica o site. Para publicar, abra **Actions**, escolha *
 
 ## Como ajudar
 
-- [Relatar um problema](https://github.com/luiisprotasio/planejei/issues/new?template=bug_report.yml), como algo que não funciona ou um dado errado.
-- [Sugerir uma melhoria](https://github.com/luiisprotasio/planejei/issues/new?template=feature_request.yml) para o site.
-- [Sugerir uma disciplina](https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml) do Núcleo Geral ou da Formação Livre.
+Se algo quebrou ou um dado está errado, [relate o problema](https://github.com/luiisprotasio/planejei/issues/new?template=bug_report.yml). Você também pode [sugerir uma melhoria](https://github.com/luiisprotasio/planejei/issues/new?template=feature_request.yml) ou [pedir uma disciplina](https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml) do Núcleo Geral ou da Formação Livre.
 
-As issues são públicas: não inclua matrícula, senha nem notas. Para mexer no código, leia antes o [AGENTS.md](AGENTS.md), com as convenções do projeto.
+As issues são públicas, então deixe matrícula, senha e notas de fora. Se for mexer no código, leia antes as convenções no [AGENTS.md](AGENTS.md).
 
 ## Conheça o Nó
 
-Em um grafo, cada ponto se chama nó. O nosso tem rosto, capelo e já se enrolou com pré-requisito. Foi desenhado para os momentos em que dá para travar e, claro, para comemorar o plano pronto.
+Em um grafo, cada ponto se chama nó. O mascote do Planejei é um deles, usa capelo e já se enrolou com pré-requisito.
 
 <table align="center">
   <tr>
