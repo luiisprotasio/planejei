@@ -17,6 +17,15 @@ body:
       required: true
 
   - type: input
+    id: origem
+    attributes:
+      label: De onde é a disciplina
+      description: Escola, instituto, faculdade ou departamento que oferece.
+      placeholder: "Ex.: Faculdade de Letras"
+    validations:
+      required: true
+
+  - type: input
     id: carga
     attributes:
       label: Carga em horas
@@ -30,8 +39,36 @@ body:
       description: Link ou documento da UFMG com o código e a carga. A disciplina só entra no site depois de conferida, e a fonte adianta isso.
       placeholder: "Ex.: link da oferta do semestre ou do projeto do curso"
 
+  - type: dropdown
+    id: curso
+    attributes:
+      label: Seu curso e currículo
+      options:
+        - Ciência da Computação, currículo 2024 (atual)
+        - Ciência da Computação, currículo 2019
+        - Sistemas de Informação, currículo 2024 (atual)
+        - Sistemas de Informação, currículo 2019
+        - Ciência de Dados, currículo 2026 (atual)
+        - Matemática Computacional, currículo 2025 (atual)
+        - Engenharia de Computação, currículo 2025 (atual)
+        - Computação (tronco comum), currículo 2024 (atual)
+        - Outro
+    validations:
+      required: true
+
+  - type: dropdown
+    id: conta-como
+    attributes:
+      label: Como ela conta no seu curso
+      options:
+        - Núcleo Geral
+        - Formação Livre
+        - Não sei
+    validations:
+      required: true
+
   - type: textarea
     id: detalhes
     attributes:
       label: Algo mais
-      description: Por exemplo, o seu curso e se a disciplina conta como Núcleo Geral nele.
+      description: Por exemplo, o semestre em que ela foi ofertada ou se tem pré-requisito.
