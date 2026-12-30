@@ -37,10 +37,9 @@ const names = new Intl.ListFormat("pt-BR");
 
 const SUGGEST_URL = "https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml";
 
-/** `title` and `materia` fill the form of .github/ISSUE_TEMPLATE/general_subject.yml. */
+/** `materia` is a field of .github/ISSUE_TEMPLATE/general_subject.yml. */
 function suggestUrl(query: string) {
-  const subject = query.trim().slice(0, 100);
-  return `${SUGGEST_URL}&${new URLSearchParams({ title: `Disciplina Geral: ${subject}`, materia: subject })}`;
+  return `${SUGGEST_URL}&${new URLSearchParams({ materia: query.trim().slice(0, 100) })}`;
 }
 
 type CatalogRow = Omit<Row, "entry"> & { entry?: Entry };
