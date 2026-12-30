@@ -9,7 +9,7 @@ export function Home({ theme, plan }: Props) {
   return (
     <section className="container opening">
       <div className="opening-text">
-        <h1>O curso inteiro num só plano.</h1>
+        <h1>E o próximo semestre?</h1>
         <p>
           Veja as matérias do seu curso na UFMG, simule os próximos semestres e receba sugestões para a área que
           você quer seguir.

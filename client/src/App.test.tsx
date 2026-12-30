@@ -22,13 +22,13 @@ function blockStorage() {
 
 describe("routes", () => {
   test.each([
-    ["", "O curso inteiro num só plano."],
-    ["#/", "O curso inteiro num só plano."],
+    ["", "E o próximo semestre?"],
+    ["#/", "E o próximo semestre?"],
     ["#/plano", "Qual é o seu curso?"],
     ["#/consulta", "Consulta"],
     ["#/materias", "Consulta"],
-    ["#/nao-existe", "O curso inteiro num só plano."],
-    ["#constructor", "O curso inteiro num só plano."],
+    ["#/nao-existe", "E o próximo semestre?"],
+    ["#constructor", "E o próximo semestre?"],
   ])("%s opens its screen", (hash, title) => {
     location.hash = hash;
     render(<App />);
@@ -86,7 +86,7 @@ describe("routes", () => {
     for (const [hash, title] of [
       ["#/plano", "Qual é o seu curso?"],
       ["#/consulta", "Consulta"],
-      ["#/", "O curso inteiro num só plano."],
+      ["#/", "E o próximo semestre?"],
     ] as const) {
       screen.getAllByRole("link")[0]!.focus();
       document.documentElement.scrollTop = 300;
