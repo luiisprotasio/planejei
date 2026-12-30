@@ -52,22 +52,26 @@ export function checkConsistency(catalog: Catalog, input: Plan): Finding[] {
 
     if (semester <= lastUsed) {
       const counted = codes.filter((code) => !version?.hoursExemptGroups?.includes(subjects.get(code)?.group ?? ""));
-      const { known, unknown } = semesterHours(catalog, counted);
-      const internship = counted.some((code) => groups.get(subjects.get(code)?.group ?? "")?.name === "Estágio Obrigatório");
+      // Subjects already done stay in the minimum, but there is nothing left to request for them
+      const left = codes.filter((code) => !isDone(plan, code, column));
+      const load = counted.filter((code) => left.includes(code));
+      const { known, unknown } = semesterHours(catalog, load);
+      const internship = load.some((code) => groups.get(subjects.get(code)?.group ?? "")?.name === "Estágio Obrigatório");
       const max = (internship ? version?.internshipSemesterHours : undefined) ?? version?.maxSemesterHours ?? undefined;
       const min = version?.minSemesterHours ?? undefined;
 
       if (max !== undefined && known > max) {
-        add({ rule: "max_hours", level: "problem", codes: counted, hours: known, limit: max });
+        add({ rule: "max_hours", level: "problem", codes: load, hours: known, limit: max });
       } else if (max === undefined || unknown > 0) {
-        const unsure = counted.filter((code) => semesterHours(catalog, [code]).unknown > 0);
+        const unsure = load.filter((code) => semesterHours(catalog, [code]).unknown > 0);
         add({ rule: "max_hours", level: "check", codes: unsure, hours: known, ...(max !== undefined && { limit: max }) });
       }
-      if (semester < lastUsed && (min === undefined || known < min)) {
-        add({ rule: "min_hours", level: "check", codes: counted, hours: known, ...(min !== undefined && { limit: min }) });
+      const total = semesterHours(catalog, counted).known;
+      if (semester < lastUsed && (min === undefined || total < min)) {
+        add({ rule: "min_hours", level: "check", codes: counted, hours: total, ...(min !== undefined && { limit: min }) });
       }
-      if (maxSemesters !== undefined && codes.length > 0 && plan.currentPeriod + semester > maxSemesters) {
-        add({ rule: "max_semesters", level: "problem", codes, limit: maxSemesters });
+      if (maxSemesters !== undefined && left.length > 0 && plan.currentPeriod + semester > maxSemesters) {
+        add({ rule: "max_semesters", level: "problem", codes: left, limit: maxSemesters });
       }
     }
 
