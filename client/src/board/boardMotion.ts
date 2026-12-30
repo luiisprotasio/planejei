@@ -118,8 +118,8 @@ function settle(before: Look, after: Look, run: (...args: Parameters<typeof anim
     const x = old.rect.left - rect.left;
     const y = old.rect.top - rect.top;
     if (x === 0 && y === 0) continue;
-    // It would cross more than the screen: it only fades in.
-    if (Math.abs(y) > window.innerHeight) {
+    // On a phone it may come from more than a screen away: then it only fades in.
+    if (!after.board.matches(".board") && Math.abs(y) > window.innerHeight) {
       run(element, FADE, "--ease-out", { duration: base });
       continue;
     }

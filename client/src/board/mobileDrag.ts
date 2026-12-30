@@ -6,6 +6,8 @@ const STEP = 14;
 /** Dwell time over a closed period before opening it automatically. */
 const DWELL_MS = 450;
 
+// The period under the finger gets data-over, not a class: React writes the class again when the period opens.
+
 function suppressClickAfterCancel(onRelease: () => void) {
   const finish = () => {
     window.removeEventListener("pointerup", finish);
@@ -114,9 +116,9 @@ export function startMobileCardDrag(
     if (lift) lift.style.top = `${lastY - offsetY}px`;
     const hit = sectionAt(listEl, lastX, lastY);
     if (hit !== over) {
-      over?.classList.remove("over");
+      over?.removeAttribute("data-over");
       over = hit;
-      over?.classList.add("over");
+      over?.setAttribute("data-over", "");
       clearDwell();
       if (over && over.dataset.open !== "true") {
         const col = Number(over.dataset.column);
@@ -171,7 +173,7 @@ export function startMobileCardDrag(
     lift?.remove();
     lift = null;
     const targetCol = over ? Number(over.dataset.column) : null;
-    over?.classList.remove("over");
+    over?.removeAttribute("data-over");
     over = null;
     events.dragged();
     if (stillPressed) suppressClickAfterCancel(events.dragged);
@@ -221,7 +223,7 @@ export function startMobilePeriodDrag(
   function updateTarget() {
     const inside = isInsideRect(listEl.getBoundingClientRect(), lastX, lastY);
     if (!inside) {
-      over?.classList.remove("over");
+      over?.removeAttribute("data-over");
       over = null;
       target = null;
       return;
@@ -248,9 +250,9 @@ export function startMobilePeriodDrag(
       }
     }
     if (hit !== over) {
-      over?.classList.remove("over");
+      over?.removeAttribute("data-over");
       over = hit;
-      if (over && Number(over.dataset.column) !== from) over.classList.add("over");
+      if (over && Number(over.dataset.column) !== from) over.setAttribute("data-over", "");
     }
     target = over ? Number(over.dataset.column) : null;
   }
@@ -293,7 +295,7 @@ export function startMobilePeriodDrag(
     if (!moving) return;
     moving = false;
     delete sectionEl.dataset.dragging;
-    over?.classList.remove("over");
+    over?.removeAttribute("data-over");
     over = null;
     const to = target;
     target = null;

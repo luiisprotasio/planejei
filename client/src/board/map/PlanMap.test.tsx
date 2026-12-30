@@ -92,6 +92,8 @@ describe("PlanMap", () => {
     expect(document.activeElement).toBe(cell(/^Estruturas de Dados/));
 
     fireEvent.click(cell(/^Estruturas de Dados/));
+    fireEvent.click(document.querySelector(".map-name")!);
+    expect(panel()).not.toBeNull();
     fireEvent.click(document.querySelector(".board-course")!);
     expect(panel()).toBeNull();
   });

@@ -117,6 +117,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const [openPeriods, setOpenPeriods] = useState<Set<number>>(
     () => new Set([current, ...(current + 1 < columns.length ? [current + 1] : [])]),
   );
+  /** Which periods were open before a change that renumbered them, for Desfazer. */
+  const openBefore = useRef(new WeakMap<Plan, Set<number>>());
   const fabMenu = usePresence(menuOpen);
   const shownMoveMenu = usePresenceValue(moveMenu);
   const { stack, say, leave, undone, hush } = useUndoNote();
@@ -143,6 +145,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   function reorderOpen(reorder: (order: number[]) => void) {
     const order = columns.map((_, column) => column);
     reorder(order);
+    openBefore.current.set(stored, openPeriods);
     setOpenPeriods((prev) => new Set(order.flatMap((before, now) => (prev.has(before) ? [now] : []))));
   }
 
@@ -282,6 +285,9 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     box.scrollLeft = Math.max(0, Math.min(left - 16, left + at.width + 16 - box.clientWidth));
     // When the board opens or returns from mobile to desktop columns.
   }, [mobile]);
+
+  // The card that was pointed at left with the other view, and says nothing as it goes.
+  useLayoutEffect(() => setPointed(null), [mobile]);
 
   // Below the cards of its period, or over the last ones when there is no room in sight.
   useLayoutEffect(() => {
@@ -425,6 +431,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     flushSync(() => {
       onPlanChange(before!);
       undone(id);
+      const wereOpen = openBefore.current.get(before!);
+      if (wereOpen) setOpenPeriods(wereOpen);
       if (typeof focus === "object" && focus.code !== undefined) ensurePeriodOpen(focus.column);
       // The window may be about something that the undone change brought.
       if (card && !restored.past!.concat(restored.semesters)[card.column]?.includes(card.code)) setCard(null);
@@ -561,7 +569,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     // Not the document: iOS Safari does not take a tap on plain text that far.
     const page = root.current!.closest("main") ?? document.body;
     const clear = (event: Event) => {
-      if (!(event.target as Element).closest("button, a, input, select, label, summary, dialog, .toasts")) setSelected(null);
+      if (!(event.target as Element).closest("button, a, input, select, label, summary, dialog, .toasts, .map-panel")) setSelected(null);
     };
     page.addEventListener("click", clear);
     return () => page.removeEventListener("click", clear);

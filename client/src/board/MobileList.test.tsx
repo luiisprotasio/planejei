@@ -158,6 +158,10 @@ describe("what follows a change on the list", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mover para depois" }));
     expect(isOpen(/^4º período/)).toBe("false");
     expect(isOpen(/^5º período/)).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }), { detail: 0 });
+    expect(isOpen(/^4º período/)).toBe("true");
+    expect(isOpen(/^5º período/)).toBe("false");
   });
 
   test("the new current period opens", () => {
@@ -212,6 +216,8 @@ describe("MobileList touch drag", () => {
     fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 30, clientY: 450 });
     act(() => vi.advanceTimersByTime(500));
     expect(fifthToggle.getAttribute("aria-expanded")).toBe("true");
+    // Still marked as where it will land.
+    expect(sections[4]!.hasAttribute("data-over")).toBe(true);
 
     fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 30, clientY: 450 });
     expect(log.plan.semesters[0]).toEqual([]);
@@ -253,7 +259,18 @@ describe("MobileList touch drag", () => {
     fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 4, isPrimary: true, clientX: 30, clientY: 450 });
     expect(log.saves).toBe(0);
 
-    // 4. drop outside list
+    // 4. the screen turns
+    const width = window.innerWidth;
+    fireEvent.pointerDown(grip(), { pointerType: "touch", pointerId: 6, isPrimary: true, clientX: 30, clientY: 250 });
+    fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 6, isPrimary: true, clientX: 30, clientY: 450 });
+    vi.stubGlobal("innerWidth", width + 200);
+    fireEvent(window, new Event("resize"));
+    fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 6, isPrimary: true, clientX: 30, clientY: 450 });
+    vi.stubGlobal("innerWidth", width);
+    expect(log.saves).toBe(0);
+    expect(document.querySelector(".ml-lift, [data-over], [data-dragging]")).toBeNull();
+
+    // 5. drop outside list
     fireEvent.pointerDown(grip(), { pointerType: "touch", pointerId: 5, isPrimary: true, clientX: 30, clientY: 250 });
     fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 5, isPrimary: true, clientX: 30, clientY: 650 });
     fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 5, isPrimary: true, clientX: 30, clientY: 650 });
@@ -272,4 +289,36 @@ describe("MobileList touch drag", () => {
 
     expect(log.plan.semesters).toEqual([["DCC006"], ["DCC003"], ["DCC002"]]);
   });
+
+  test("cancels a period drag on pointercancel, second finger, Escape or drop outside", () => {
+    const log = show();
+    mockListRects();
+    const handle = screen.getByRole("button", { name: "Mover o 3º período" });
+    const touch = { pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 30 };
+    const interruptions = [
+      () => fireEvent.pointerCancel(window, touch),
+      () => fireEvent.pointerDown(window, { ...touch, pointerId: 2, isPrimary: false }),
+      () => fireEvent.keyDown(window, { key: "Escape" }),
+      () => fireEvent.pointerMove(window, { ...touch, clientY: 900 }),
+    ];
+    for (const interrupt of interruptions) {
+      fireEvent.pointerDown(handle, { ...touch, clientY: 220 });
+      fireEvent.pointerMove(window, { ...touch, clientY: 450 });
+      interrupt();
+      fireEvent.pointerUp(window, { ...touch, clientY: 900 });
+      expect(log.saves).toBe(0);
+      expect(document.querySelector("[data-over], [data-dragging]")).toBeNull();
+    }
+  });
+});
+
+test("what the mouse pointed at on the columns does not stay lit on the map", () => {
+  localStorage.setItem("planejei.view", "map");
+  narrow = false;
+  show(fakePlan({ completed: [], past: [[], []], semesters: [["DCC003", "DCC005"]] }));
+  fireEvent.pointerEnter(document.querySelector('[data-subject="DCC003"]')!, { pointerType: "mouse", buttons: 0 });
+  expect(document.querySelector(".kard-ghost")).not.toBeNull();
+  act(() => setMobile(true));
+  fireEvent.click(document.querySelector('[data-subject="DCC005"]')!);
+  expect(document.querySelector(".map-panel")!.textContent).not.toContain("Fora do plano");
 });
