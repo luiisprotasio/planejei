@@ -1433,3 +1433,31 @@ describe("stacked notices", () => {
     }
   });
 });
+
+describe("verify plan", () => {
+  test("opens VerifyPlan with real checkConsistency, focuses period on Ver no quadro, and updates after plan changes", () => {
+    // DCC003 in 3º período (col 2) is missing DCC002, and DCC006 is in 4º período (col 3).
+    const start = fakePlan({ semesters: [["DCC003"], ["DCC006"]] });
+    show(start);
+
+    const verifyBtn = button("Verificar plano");
+    verifyBtn.focus();
+    fireEvent.click(verifyBtn);
+    expect(within(sheet()).getByText(/Algoritmos pede Estruturas de Dados antes/)).toBeTruthy();
+
+    // Closing returns focus to Verificar plano.
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
+    expect(document.activeElement).toBe(verifyBtn);
+
+    // "Ver no quadro" closes the sheet and focuses the target period column.
+    fireEvent.click(verifyBtn);
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Ver 3º período no quadro" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(column(3));
+
+    // After removing 3º período (DCC003), verifying again reflects the updated plan.
+    fireEvent.click(button("Tirar o 3º período"));
+    fireEvent.click(verifyBtn);
+    expect(within(sheet()).queryByText(/Algoritmos pede Estruturas de Dados antes/)).toBeNull();
+  });
+});

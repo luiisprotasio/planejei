@@ -37,10 +37,12 @@ import { Arrows } from "./Arrows.tsx";
 import { prerequisiteLinks } from "./arrows.ts";
 import { watchPlan } from "./boardMotion.ts";
 import { columnCount, moveSubject, periodLabel } from "./columns.ts";
+import { checkConsistency } from "../../../shared/consistency.ts";
 import { startColumnDrag, startDrag } from "./drag.ts";
 import { prerequisitePath } from "./path.ts";
 import { SubjectSheet } from "./SubjectSheet.tsx";
 import { type Note, Undo, useUndoNote } from "./Undo.tsx";
+import { VerifyPlan } from "./VerifyPlan.tsx";
 import "./board.css";
 
 type Props = {
@@ -90,6 +92,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
   const [card, setCard] = useState<Open | null>(null);
   const [adding, setAdding] = useState<{ column: number | null } | null>(null);
+  const [verifying, setVerifying] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   /** Under the mouse, or focused by the keyboard. On a touch screen the path is of the selected one. */
   const [pointed, setPointed] = useState<string | null>(null);
@@ -528,6 +531,11 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     setAdding({ column });
   }
 
+  function showColumn(column: number) {
+    flushSync(() => setVerifying(false));
+    focusOn(columnElement(column));
+  }
+
   function closeMenu() {
     setMenuOpen(false);
     fab.current?.focus();
@@ -540,7 +548,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     return Object.hasOwn(pathway.subjects, code) ? null : outsideText(catalog, plan);
   }
 
-  const sheetOpen = card !== null || adding !== null;
+  const sheetOpen = card !== null || adding !== null || verifying;
   const toast = <Undo stack={stack} onUndo={undo} onExpire={expireNote} />;
 
   return (
@@ -558,52 +566,64 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
           />
         </div>
       )}
-      <dl className="board-summary">
-        <div className="board-period">
-          <dt>
-            <label htmlFor="board-current-period">Período atual</label>
-          </dt>
-          <dd>
-            <select
-              ref={period}
-              id="board-current-period"
-              value={plan.currentPeriod}
-              // On a closed list the arrows choose at once, and here choosing changes the current period.
-              onKeyDown={(event) => {
-                const select = event.currentTarget;
-                if (!event.key.startsWith("Arrow") || event.altKey || !select.showPicker) return;
-                event.preventDefault();
-                select.showPicker();
-              }}
-              onChange={(event) => changeCurrentPeriod(Number(event.target.value))}
-            >
-              {columns.map((_, index) => (
-                <option key={index} value={index + 1}>
-                  {periodLabel(index)}
-                </option>
-              ))}
-            </select>
-          </dd>
-        </div>
-        <div>
-          <dt>Currículo</dt>
-          <dd>
-            {version.id}, {readableName(pathway.name)}
-          </dd>
-        </div>
-        <div>
-          <dt>Cursadas</dt>
-          <dd data-number>{plan.completed.length}</dd>
-        </div>
-        <div>
-          <dt>No plano</dt>
-          <dd data-number>{planned}</dd>
-        </div>
-        <div>
-          <dt>Obrigatórias por planejar</dt>
-          <dd data-number>{toPlan}</dd>
-        </div>
-      </dl>
+      <div className="board-summary-row">
+        <dl className="board-summary">
+          <div className="board-period">
+            <dt>
+              <label htmlFor="board-current-period">Período atual</label>
+            </dt>
+            <dd>
+              <select
+                ref={period}
+                id="board-current-period"
+                value={plan.currentPeriod}
+                // On a closed list the arrows choose at once, and here choosing changes the current period.
+                onKeyDown={(event) => {
+                  const select = event.currentTarget;
+                  if (!event.key.startsWith("Arrow") || event.altKey || !select.showPicker) return;
+                  event.preventDefault();
+                  select.showPicker();
+                }}
+                onChange={(event) => changeCurrentPeriod(Number(event.target.value))}
+              >
+                {columns.map((_, index) => (
+                  <option key={index} value={index + 1}>
+                    {periodLabel(index)}
+                  </option>
+                ))}
+              </select>
+            </dd>
+          </div>
+          <div>
+            <dt>Currículo</dt>
+            <dd>
+              {version.id}, {readableName(pathway.name)}
+            </dd>
+          </div>
+          <div>
+            <dt>Cursadas</dt>
+            <dd data-number>{plan.completed.length}</dd>
+          </div>
+          <div>
+            <dt>No plano</dt>
+            <dd data-number>{planned}</dd>
+          </div>
+          <div>
+            <dt>Obrigatórias por planejar</dt>
+            <dd data-number>{toPlan}</dd>
+          </div>
+        </dl>
+        <button
+          type="button"
+          className="secondary board-verify"
+          onClick={() => {
+            hush();
+            setVerifying(true);
+          }}
+        >
+          Verificar plano
+        </button>
+      </div>
       {overLimit && (
         <Notice>
           O plano vai até o {periodLabel(columns.length - 1)}, e o máximo de {courseName} é {version.maxSemesters}. Não
@@ -625,7 +645,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
             const menuHere = shownMoveMenu.value === column;
             const menuLeaving = menuHere && shownMoveMenu.leaving;
             return (
-              <section key={column} className="kol" data-column={column} aria-label={name}>
+              <section key={column} className="kol" data-column={column} aria-label={name} tabIndex={-1}>
                 <div className="kol-head">
                   {hasMenu && (
                     <div
@@ -876,6 +896,17 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
           column={adding.column}
           onChange={change}
           onClose={closeAdd}
+          notice={toast}
+        />
+      )}
+      {verifying && (
+        <VerifyPlan
+          catalog={catalog}
+          pathway={pathway}
+          plan={plan}
+          findings={checkConsistency(catalog, plan)}
+          onShowColumn={showColumn}
+          onClose={() => setVerifying(false)}
           notice={toast}
         />
       )}

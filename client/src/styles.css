@@ -96,9 +96,27 @@
   initial-value: transparent;
 }
 
+@property --error-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --done {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --done-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 /* theme.ts sets this attribute during the change only. */
 :root[data-theme-fade] {
-  transition-property: --bg, --surface, --text, --muted, --line, --control, --accent-text, --check, --check-bg, --error;
+  transition-property: --bg, --surface, --text, --muted, --line, --control, --accent-text, --check, --check-bg, --error, --error-bg, --done, --done-bg;
   transition-duration: var(--base);
   transition-timing-function: var(--ease-out);
 }
