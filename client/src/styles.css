@@ -341,7 +341,13 @@ input {
   color: var(--muted);
 }
 
-.theme-toggle {
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-icon {
   display: grid;
   place-items: center;
   width: 44px;
@@ -633,9 +639,8 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
 .footer .container {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px 40px;
+  gap: 8px 40px;
   padding-block: 28px;
 }
 
@@ -650,26 +655,6 @@ body:has(.board-fab) .footer .container {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.footer a.footer-report {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 44px;
-  max-width: 100%;
-  padding: 10px 18px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.footer-report svg {
-  width: 1.15em;
-  height: auto;
-  aspect-ratio: 98 / 96;
-  flex-shrink: 0;
-  fill: currentColor;
 }
 
 @media (max-width: 480px) {
@@ -701,10 +686,6 @@ body:has(.board-fab) .footer .container {
 
   .secondary:hover {
     background: var(--surface);
-  }
-
-  .footer a.footer-report:hover {
-    color: var(--text);
   }
 
   .header-nav a:hover::after {

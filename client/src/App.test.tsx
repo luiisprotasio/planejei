@@ -199,11 +199,23 @@ test("keeps the keyboard order equal to the screen order at each width", () => {
     [...screen.getByRole("banner").querySelectorAll("a, button")].map(
       (control) => control.getAttribute("aria-label") ?? control.textContent,
     );
-  expect(order()).toEqual(["Planejei, início", "Consulta", "Meu plano", "Usar tema escuro"]);
+  expect(order()).toEqual([
+    "Planejei, início",
+    "Consulta",
+    "Meu plano",
+    "Relatar problema ou sugerir (abre no GitHub em outra aba)",
+    "Usar tema escuro",
+  ]);
   expect(header.getByText("para cursos da UFMG")).toBeTruthy();
 
   act(() => setNarrowScreen(true));
-  expect(order()).toEqual(["Planejei, início", "Usar tema escuro", "Consulta", "Meu plano"]);
+  expect(order()).toEqual([
+    "Planejei, início",
+    "Relatar problema ou sugerir (abre no GitHub em outra aba)",
+    "Usar tema escuro",
+    "Consulta",
+    "Meu plano",
+  ]);
   expect(header.queryByText("para cursos da UFMG")).toBeNull();
 });
 
