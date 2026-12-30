@@ -6,6 +6,8 @@ Conferência: `python3 test_build.py`.
 
 - `courses[].versions[].minSemesters`: mínimo de semestres para integralização, o único declarado pelos textos oficiais do currículo (fontes que se contradizem param o `build.py`); fica `null` quando nenhum declara, como em `computacao`. O quadro sempre mostra do 1º período até o mínimo e só deixa excluir períodos depois dele. Com `null`, qualquer um pode ser excluído, menos o único que sobra de agora em diante.
 - `courses[].versions[].maxSemesters`: limite máximo de semestres para integralização, lido dos textos oficiais; fica `null` se um curso futuro não tiver limite publicado.
+- `courses[].versions[].minSemesterHours` e `maxSemesterHours`: carga por período em horas (1 crédito = 15 h), copiada à mão do regulamento de cada curso e válida para todos os currículos dele. `semesterHoursSource` aponta a fonte em `sources`. Ciência de Dados usa o relatório curricular de 2026, porque o regulamento não foi encontrado. O relatório do currículo 2019 de Ciência da Computação diz 195 a 360; vale o regulamento (210 a 480), mais novo.
+- `courses[].versions[].internshipSemesterHours`: máximo no período com estágio obrigatório (Engenharia de Computação). `hoursExemptGroups`: grupos fora da conta de carga por período (atividades complementares em Matemática Computacional).
 - `courses[].versions[].pathways[]`: curso, versão curricular e percurso, com `groups` e `subjects`.
 - `groups[].kind`: `list` (tem disciplinas), `free` (livre escolha) ou `container` (soma outros grupos; não contar duas vezes).
 - `period`: preenchido só nas obrigatórias.
