@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useId, useRef } from "react";
-import { arrowPaths, type Box, type Link } from "./arrows.ts";
+import { type Arrow, arrowPaths, type Link, type Place } from "./arrows.ts";
 import "./arrows.css";
 
 const heads = ["plain", "on", "late"] as const;
@@ -18,9 +18,9 @@ function position(element: HTMLElement) {
   return { left, top };
 }
 
-function cardBoxes(board: HTMLElement): Map<string, Box> {
+function cardBoxes(board: HTMLElement): Map<string, Place> {
   const origin = position(board);
-  const boxes = new Map<string, Box>();
+  const boxes = new Map<string, Place>();
   for (const card of board.querySelectorAll<HTMLElement>("[data-subject], [data-ghost]")) {
     const code = (card.dataset.subject ?? card.dataset.ghost)!;
     const { offsetWidth: width, offsetHeight: height } = card;
@@ -28,8 +28,8 @@ function cardBoxes(board: HTMLElement): Map<string, Box> {
     if (boxes.has(code) || (width === 0 && height === 0)) continue;
     const at = position(card);
     const left = at.left - origin.left - board.clientLeft;
-    const middle = at.top - origin.top - board.clientTop + height / 2;
-    boxes.set(code, { left, right: left + width, middle });
+    const top = at.top - origin.top - board.clientTop;
+    boxes.set(code, { left, right: left + width, middle: top + height / 2, top, bottom: top + height });
   }
   return boxes;
 }
@@ -38,9 +38,12 @@ function cardBoxes(board: HTMLElement): Map<string, Box> {
 export function Arrows({
   board,
   links,
+  paths: toPaths = arrowPaths,
 }: {
   board: RefObject<HTMLElement | null>;
   links: Link[];
+  /** How the arrows go from one card to the other. */
+  paths?: (links: Link[], boxes: ReadonlyMap<string, Place>) => Arrow[];
 }) {
   const layer = useRef<SVGSVGElement>(null);
   const group = useRef<SVGGElement>(null);
@@ -58,7 +61,7 @@ export function Arrows({
 
     const draw = () => {
       // Layout size, not scrollWidth/scrollHeight: those include cards still sliding via translate.
-      const arrows = arrowPaths(links, cardBoxes(root));
+      const arrows = toPaths(links, cardBoxes(root));
       svg.setAttribute("width", String(root.offsetWidth));
       svg.setAttribute("height", String(root.offsetHeight));
       svg.classList.toggle("some", arrows.some((arrow) => arrow.on));

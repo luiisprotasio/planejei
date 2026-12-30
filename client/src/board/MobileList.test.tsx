@@ -128,6 +128,45 @@ describe("MobileList accordion, card and handle menu", () => {
   });
 });
 
+describe("what follows a change on the list", () => {
+  const isOpen = (label: RegExp) => screen.getByRole("button", { name: label }).getAttribute("aria-expanded");
+
+  test("animates without looking for the desktop board", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Mover o 3º período" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mover para depois" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }), { detail: 0 });
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  test("a subject moved by its card stays in sight, in an open period", () => {
+    show();
+    expect(isOpen(/^5º período/)).toBe("false");
+    fireEvent.click(document.querySelector('[data-column="2"] [data-subject="DCC002"]')!);
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "4" } });
+    expect(isOpen(/^5º período/)).toBe("true");
+    expect(document.querySelector('[data-column="4"] [data-subject="DCC002"]')).not.toBeNull();
+  });
+
+  test("a period keeps open or closed when it moves", () => {
+    show();
+    // The 4th, open, changes places with the 5th, closed.
+    fireEvent.click(screen.getByRole("button", { name: "Mover o 4º período" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mover para depois" }));
+    expect(isOpen(/^4º período/)).toBe("false");
+    expect(isOpen(/^5º período/)).toBe("true");
+  });
+
+  test("the new current period opens", () => {
+    show();
+    fireEvent.change(screen.getByRole("combobox", { name: "Período atual" }), { target: { value: "5" } });
+    expect(isOpen(/^5º período/)).toBe("true");
+  });
+});
+
 describe("MobileList touch drag", () => {
   function mockListRects() {
     const list = document.querySelector<HTMLElement>(".ml-list")!;

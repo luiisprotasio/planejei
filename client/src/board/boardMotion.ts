@@ -32,13 +32,15 @@ const sceneOf = (view: Element) => view.querySelector<HTMLElement>(".plan-status
 
 /** Places are counted from the board, so scrolling and what is above it do not count. */
 function look(view: Element, measured: boolean) {
-  const board = view.querySelector(".board")!;
+  const board = view.querySelector(".board, .ml-list, .plan-map")!;
   const origin = measured ? board.getBoundingClientRect() : null;
   const cards = new Map<Element, Card>();
-  for (const element of board.querySelectorAll<HTMLElement>("[data-subject]")) {
+  for (const subject of board.querySelectorAll<HTMLElement>("[data-subject]")) {
+    // On the phone list, the whole row moves, with its grip.
+    const element = subject.closest<HTMLElement>(".ml-row") ?? subject;
     const rect = origin ? element.getBoundingClientRect() : null;
     cards.set(element, {
-      code: element.dataset.subject!,
+      code: subject.dataset.subject!,
       rect: rect && ({ left: rect.left - origin!.left, top: rect.top - origin!.top } as DOMRect),
       warned: element.querySelector(".warning") !== null,
     });
@@ -116,6 +118,11 @@ function settle(before: Look, after: Look, run: (...args: Parameters<typeof anim
     const x = old.rect.left - rect.left;
     const y = old.rect.top - rect.top;
     if (x === 0 && y === 0) continue;
+    // It would cross more than the screen: it only fades in.
+    if (Math.abs(y) > window.innerHeight) {
+      run(element, FADE, "--ease-out", { duration: base });
+      continue;
+    }
     slid = true;
     const over = { zIndex: 3 };
     run(

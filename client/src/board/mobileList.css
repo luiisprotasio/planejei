@@ -130,6 +130,7 @@
 }
 
 .ml-row {
+  position: relative;
   display: flex;
   align-items: stretch;
   min-height: 48px;
@@ -198,11 +199,6 @@
   z-index: 20;
   pointer-events: none;
   filter: drop-shadow(0 8px 14px #0004);
-}
-
-.ml-map-pending {
-  margin: 0;
-  color: var(--muted);
 }
 
 @media (hover: hover) and (pointer: fine) {

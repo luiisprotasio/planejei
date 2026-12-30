@@ -42,6 +42,7 @@ import { checkConsistency } from "../../../shared/consistency.ts";
 import { startColumnDrag, startDrag } from "./drag.ts";
 import { ExportImportSheet } from "./ExportImportSheet.tsx";
 import { MobileList, readMobileView, saveMobileView, type MobileView } from "./MobileList.tsx";
+import { PlanMap } from "./map/PlanMap.tsx";
 import { prerequisitePath } from "./path.ts";
 import { SubjectSheet } from "./SubjectSheet.tsx";
 import { type Note, Undo, useUndoNote } from "./Undo.tsx";
@@ -122,6 +123,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
   function chooseMobileView(next: MobileView) {
     setMobileView(next);
+    setSelected(null);
     saveMobileView(next);
   }
 
@@ -136,6 +138,12 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
   function ensurePeriodOpen(column: number) {
     setOpenPeriods((prev) => (prev.has(column) ? prev : new Set([...prev, column])));
+  }
+
+  function reorderOpen(reorder: (order: number[]) => void) {
+    const order = columns.map((_, column) => column);
+    reorder(order);
+    setOpenPeriods((prev) => new Set(order.flatMap((before, now) => (prev.has(before) ? [now] : []))));
   }
 
   const issues = planIssues(catalog, pathway, plan);
@@ -377,6 +385,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     guarded.current = performance.now();
     flushSync(() => {
       onPlanChange(next);
+      if (landed.current !== undefined) ensurePeriodOpen(landed.current);
       say(message + suffix, stored, focus);
     });
     settle?.();
@@ -416,6 +425,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     flushSync(() => {
       onPlanChange(before!);
       undone(id);
+      if (typeof focus === "object" && focus.code !== undefined) ensurePeriodOpen(focus.column);
       // The window may be about something that the undone change brought.
       if (card && !restored.past!.concat(restored.semesters)[card.column]?.includes(card.code)) setCard(null);
       if (adding?.column != null && adding.column >= columnCount(restored)) setAdding(null);
@@ -457,6 +467,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   function changeCurrentPeriod(period: number) {
     const next = setCurrentPeriod(catalog, plan, period);
     if (next === plan) return;
+    ensurePeriodOpen(period - 1);
     change(next, currentPeriodMessage(plan, next), "period");
     reveal(columnElement(period - 1), true);
   }
@@ -466,6 +477,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     setMoveMenu(null);
     const next = movePeriod(catalog, plan, from, to);
     if (next === plan) return;
+    // Open or closed goes along with the period.
+    reorderOpen((order) => order.splice(to, 0, ...order.splice(from, 1)));
     change(next, movePeriodMessage(plan, next, from, to), { column: from, handle: true });
     focusOn(handleOf(to) ?? addButton(to));
   }
@@ -500,6 +513,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     setMoveMenu(null);
     setSelected(null);
     const next = removePeriod(catalog, plan, column);
+    reorderOpen((order) => order.splice(column, 1));
     const shifted = column < current ? ` Agora você está no ${periodLabel(next.currentPeriod - 1)}.` : "";
     change(next, `Tirei o ${periodLabel(column)}.${renumbered}${shifted}`, { column });
     undoButton()?.focus();
@@ -744,7 +758,23 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
               onFocusIntended={() => intended.current?.focus()}
             />
           ) : (
-            <p className="ml-map-pending">Mapa em breve.</p>
+            <PlanMap
+              catalog={catalog}
+              plan={plan}
+              pathway={pathway}
+              columns={columns}
+              current={current}
+              mapRef={board}
+              links={[...links, ...ghostLinks]}
+              missing={(path?.ghosts ?? []).filter(({ hint }) => !hint).map(({ code }) => code)}
+              selected={selected}
+              warningOf={warningOf}
+              onSelect={(code) => {
+                hush();
+                setSelected(code);
+              }}
+              onOpen={open}
+            />
           )}
         </>
       ) : (
