@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -40,6 +41,8 @@ import { columnCount, moveSubject, periodLabel } from "./columns.ts";
 import { checkConsistency } from "../../../shared/consistency.ts";
 import { startColumnDrag, startDrag } from "./drag.ts";
 import { ExportImportSheet } from "./ExportImportSheet.tsx";
+import { MobileList, readMobileView, saveMobileView, type MobileView } from "./MobileList.tsx";
+import { PlanMap } from "./map/PlanMap.tsx";
 import { prerequisitePath } from "./path.ts";
 import { SubjectSheet } from "./SubjectSheet.tsx";
 import { type Note, Undo, useUndoNote } from "./Undo.tsx";
@@ -71,12 +74,22 @@ export function Board(props: Props) {
 type ColumnsProps = Props & { courseName: string; version: Version; pathway: Pathway };
 type Open = { code: string; column: number };
 
+const MOBILE = "(max-width: 600px)";
+const isMobileScreen = () => (typeof matchMedia === "function" ? matchMedia(MOBILE).matches : false);
+function subscribeMobile(onChange: () => void) {
+  if (typeof matchMedia !== "function") return () => {};
+  const query = matchMedia(MOBILE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseName, version, pathway }: ColumnsProps) {
   // Plans of the version on the air have no past columns. Nothing is written until a change.
   const plan = withPast(catalog, stored);
   const past = plan.past!;
   const columns = [...past, ...plan.semesters];
   const current = past.length;
+  const mobile = useSyncExternalStore(subscribeMobile, isMobileScreen);
 
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -100,9 +113,41 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const [pointed, setPointed] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moveMenu, setMoveMenu] = useState<number | null>(null);
+  const [mobileView, setMobileView] = useState<MobileView>(() => readMobileView());
+  const [openPeriods, setOpenPeriods] = useState<Set<number>>(
+    () => new Set([current, ...(current + 1 < columns.length ? [current + 1] : [])]),
+  );
+  /** Which periods were open before a change that renumbered them, for Desfazer. */
+  const openBefore = useRef(new WeakMap<Plan, Set<number>>());
   const fabMenu = usePresence(menuOpen);
   const shownMoveMenu = usePresenceValue(moveMenu);
   const { stack, say, leave, undone, hush } = useUndoNote();
+
+  function chooseMobileView(next: MobileView) {
+    setMobileView(next);
+    setSelected(null);
+    saveMobileView(next);
+  }
+
+  function togglePeriod(column: number) {
+    setOpenPeriods((prev) => {
+      const next = new Set(prev);
+      if (next.has(column)) next.delete(column);
+      else next.add(column);
+      return next;
+    });
+  }
+
+  function ensurePeriodOpen(column: number) {
+    setOpenPeriods((prev) => (prev.has(column) ? prev : new Set([...prev, column])));
+  }
+
+  function reorderOpen(reorder: (order: number[]) => void) {
+    const order = columns.map((_, column) => column);
+    reorder(order);
+    openBefore.current.set(stored, openPeriods);
+    setOpenPeriods((prev) => new Set(order.flatMap((before, now) => (prev.has(before) ? [now] : []))));
+  }
 
   const issues = planIssues(catalog, pathway, plan);
   const target = pointed ?? selected;
@@ -232,18 +277,22 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
   // Before the first paint: the current period must be in sight, whole.
   useLayoutEffect(() => {
-    const box = scroller.current!;
+    const box = scroller.current;
     const column = columnElement(current);
-    if (!column) return;
+    if (!box || !column) return;
     const at = column.getBoundingClientRect();
     const left = at.left - box.getBoundingClientRect().left + box.scrollLeft;
     box.scrollLeft = Math.max(0, Math.min(left - 16, left + at.width + 16 - box.clientWidth));
-    // Only when the board opens.
-  }, []);
+    // When the board opens or returns from mobile to desktop columns.
+  }, [mobile]);
+
+  // The card that was pointed at left with the other view, and says nothing as it goes.
+  useLayoutEffect(() => setPointed(null), [mobile]);
 
   // Below the cards of its period, or over the last ones when there is no room in sight.
   useLayoutEffect(() => {
-    const height = board.current!.style.minHeight;
+    if (!board.current || !scroller.current) return;
+    const height = board.current.style.minHeight;
     if (ghosts.length === 0) {
       if (!height) return;
       board.current!.style.minHeight = "";
@@ -308,7 +357,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 
   // The room goes only after the exit animation, or the leaving menu would be cut.
   useLayoutEffect(() => {
-    if (shownMoveMenu.value === null) scroller.current!.style.minHeight = "";
+    if (shownMoveMenu.value === null && scroller.current) scroller.current.style.minHeight = "";
   }, [shownMoveMenu.value]);
 
   useEffect(() => {
@@ -342,6 +391,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     guarded.current = performance.now();
     flushSync(() => {
       onPlanChange(next);
+      if (landed.current !== undefined) ensurePeriodOpen(landed.current);
       say(message + suffix, stored, focus);
     });
     settle?.();
@@ -381,6 +431,9 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     flushSync(() => {
       onPlanChange(before!);
       undone(id);
+      const wereOpen = openBefore.current.get(before!);
+      if (wereOpen) setOpenPeriods(wereOpen);
+      if (typeof focus === "object" && focus.code !== undefined) ensurePeriodOpen(focus.column);
       // The window may be about something that the undone change brought.
       if (card && !restored.past!.concat(restored.semesters)[card.column]?.includes(card.code)) setCard(null);
       if (adding?.column != null && adding.column >= columnCount(restored)) setAdding(null);
@@ -413,13 +466,16 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       say(`O máximo de ${courseName} é de ${version.maxSemesters} períodos. Não dá para acrescentar outro.`);
       return;
     }
-    change(addNextPeriod(catalog, plan), `${periodLabel(columns.length)} adicionado.`);
-    focusOn(addButton(columns.length));
+    const nextIndex = columns.length;
+    ensurePeriodOpen(nextIndex);
+    change(addNextPeriod(catalog, plan), `${periodLabel(nextIndex)} adicionado.`);
+    focusOn(addButton(nextIndex));
   }
 
   function changeCurrentPeriod(period: number) {
     const next = setCurrentPeriod(catalog, plan, period);
     if (next === plan) return;
+    ensurePeriodOpen(period - 1);
     change(next, currentPeriodMessage(plan, next), "period");
     reveal(columnElement(period - 1), true);
   }
@@ -429,6 +485,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     setMoveMenu(null);
     const next = movePeriod(catalog, plan, from, to);
     if (next === plan) return;
+    // Open or closed goes along with the period.
+    reorderOpen((order) => order.splice(to, 0, ...order.splice(from, 1)));
     change(next, movePeriodMessage(plan, next, from, to), { column: from, handle: true });
     focusOn(handleOf(to) ?? addButton(to));
   }
@@ -463,6 +521,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     setMoveMenu(null);
     setSelected(null);
     const next = removePeriod(catalog, plan, column);
+    reorderOpen((order) => order.splice(column, 1));
     const shifted = column < current ? ` Agora você está no ${periodLabel(next.currentPeriod - 1)}.` : "";
     change(next, `Tirei o ${periodLabel(column)}.${renumbered}${shifted}`, { column });
     undoButton()?.focus();
@@ -510,7 +569,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     // Not the document: iOS Safari does not take a tap on plain text that far.
     const page = root.current!.closest("main") ?? document.body;
     const clear = (event: Event) => {
-      if (!(event.target as Element).closest("button, a, input, select, label, summary, dialog, .toasts")) setSelected(null);
+      if (!(event.target as Element).closest("button, a, input, select, label, summary, dialog, .toasts, .map-panel")) setSelected(null);
     };
     page.addEventListener("click", clear);
     return () => page.removeEventListener("click", clear);
@@ -534,7 +593,13 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }
 
   function showColumn(column: number) {
-    flushSync(() => setVerifying(false));
+    flushSync(() => {
+      setVerifying(false);
+      if (mobile) {
+        if (mobileView !== "list") chooseMobileView("list");
+        setOpenPeriods((prev) => (prev.has(column) ? prev : new Set([...prev, column])));
+      }
+    });
     focusOn(columnElement(column));
   }
 
@@ -654,8 +719,75 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       {version.maxSemesters === null && <UnknownLimit />}
       <PlanStatus catalog={catalog} pathway={pathway} plan={plan} theme={theme} />
 
-      <div ref={scroller} className="board-scroll">
-        <div ref={board} className="board">
+      {mobile ? (
+        <>
+          <div className="mobile-view-switch" role="group" aria-label="Visão do plano">
+            <button
+              type="button"
+              aria-pressed={mobileView === "list"}
+              className={mobileView === "list" ? "on" : undefined}
+              onClick={() => chooseMobileView("list")}
+            >
+              Lista
+            </button>
+            <button
+              type="button"
+              aria-pressed={mobileView === "map"}
+              className={mobileView === "map" ? "on" : undefined}
+              onClick={() => chooseMobileView("map")}
+            >
+              Mapa
+            </button>
+          </div>
+          {mobileView === "list" ? (
+            <MobileList
+              catalog={catalog}
+              plan={plan}
+              columns={columns}
+              current={current}
+              listRef={board}
+              openPeriods={openPeriods}
+              moveMenu={moveMenu}
+              shownMoveMenu={shownMoveMenu}
+              dragged={dragged}
+              warningOf={warningOf}
+              onTogglePeriod={togglePeriod}
+              onEnsureOpen={ensurePeriodOpen}
+              onSetMoveMenu={setMoveMenu}
+              onOpenCard={(code, column) => {
+                if (dragged.current) return;
+                setCard({ code, column });
+              }}
+              onOpenAdd={openAdd}
+              onDropCard={drop}
+              onMovePeriod={moveCol}
+              onEmptyPeriod={empty}
+              onRemovePeriod={remove}
+              onFocusIntended={() => intended.current?.focus()}
+            />
+          ) : (
+            <PlanMap
+              catalog={catalog}
+              plan={plan}
+              pathway={pathway}
+              columns={columns}
+              current={current}
+              mapRef={board}
+              links={[...links, ...ghostLinks]}
+              missing={(path?.ghosts ?? []).filter(({ hint }) => !hint).map(({ code }) => code)}
+              selected={selected}
+              warningOf={warningOf}
+              onSelect={(code) => {
+                hush();
+                setSelected(code);
+              }}
+              onOpen={open}
+            />
+          )}
+        </>
+      ) : (
+        <div ref={scroller} className="board-scroll">
+          <div ref={board} className="board">
           <Arrows board={board} links={[...links, ...ghostLinks]} />
           {columns.map((codes, column) => {
             const name = periodLabel(column);
@@ -837,6 +969,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
           {plan.course === CORE && <IntendedCourseInvite onChoose={() => intended.current?.focus()} />}
         </div>
       </div>
+      )}
 
       <div
         className="board-fab"

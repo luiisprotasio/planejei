@@ -6,6 +6,9 @@ export type Link = { from: string; to: string; late: boolean; on?: boolean; ghos
 /** A card inside the board content: its sides and the height where arrows touch it. */
 export type Box = { left: number; right: number; middle: number };
 
+/** With its top and bottom, for the arrows of the map, which go down. */
+export type Place = Box & { top: number; bottom: number };
+
 export type Arrow = Link & { d: string };
 
 /** One link for each prerequisite on the board. A repeated subject counts where it first appears. */

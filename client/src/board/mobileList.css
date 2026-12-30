@@ -1,0 +1,218 @@
+.mobile-view-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.mobile-view-switch button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mobile-view-switch button.on {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.ml-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ml-period {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ml-period.open {
+  padding-bottom: 10px;
+}
+
+.ml-period[data-over] {
+  outline: 3px solid var(--brand);
+}
+
+.ml-period[data-dragging] {
+  opacity: 0.45;
+}
+
+.ml-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+}
+
+.ml-toggle {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.ml-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ml-now {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.ml-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ml-chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ml-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ml-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ml-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 48px;
+  border: 1.5px solid var(--control);
+  border-radius: 10px;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.ml-row.done {
+  border-color: var(--line);
+}
+
+.ml-row[data-dragging] {
+  opacity: 0.35;
+}
+
+/* Only the grips block vertical page scroll so touching anywhere else scrolls normally. */
+.ml-handle,
+.ml-card-handle {
+  touch-action: none;
+}
+
+.ml-card-handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  color: var(--muted);
+  user-select: none;
+}
+
+.ml-card-handle svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.ml-card {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 10px 10px 2px;
+  border: 0;
+  border-radius: 0 8px 8px 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.ml-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ml-lift {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px #0004);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ml-card-handle {
+    cursor: grab;
+  }
+
+  .ml-row:hover {
+    border-color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ml-lift {
+    rotate: 1.5deg;
+  }
+}
