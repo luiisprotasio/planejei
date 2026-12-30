@@ -81,6 +81,36 @@ Pedido pelo usuário em 29/12/2026, no lugar da página única com configuraçã
 - Trocar curso, versão ou percurso, ou recomeçar, pede confirmação antes de apagar o plano. A exceção é o curso pretendido de quem está no tronco comum.
 - Plano salvo ilegível ou de versão desconhecida: o site guarda uma cópia, avisa e começa outro.
 
+## Verificar plano
+
+Pedido do usuário em 29/12/2026. Segue a função "Verificar consistência" do SIGA, descrita no [manual do Plano de Estudos](https://www.ufmg.br/prograd/arquivos/docs/PlanodeEstudoGrad.pdf) (itens 2.13 e 2.14), a [Resolução CEPE 01/2018](https://www.ufmg.br/prograd/wp-content/uploads/2024/07/ResCepe012018.pdf) (arts. 3º e 4º) e o art. 49 das [Normas Gerais de Graduação](https://www.ufmg.br/prograd/wp-content/uploads/2024/07/ResCepeComp0118.pdf).
+
+Um botão "Verificar plano" no quadro abre a lista do que foi encontrado. Só o período atual e os futuros são verificados; o que já passou é histórico. Dois níveis: **para resolver** (a regra não é cumprida) e **para conferir** (depende de algo que o site não sabe). O site nunca diz "aprovado", "válido" ou "recusado": quem avalia é o colegiado.
+
+| Regra | Nível | Fonte |
+|---|---|---|
+| Horas do período acima do máximo do curso | resolver | manual, I |
+| Horas do período abaixo do mínimo. Não vale para o último período com matérias, em que a pessoa pode pedir só o que falta (art. 4º, parágrafo único) | conferir, porque o Núcleo Geral e outras matérias livres não entram no quadro | manual, II |
+| Períodos além do tempo máximo | resolver | manual, III |
+| Pré-requisito faltando; não publicado é "conferir" | resolver | manual, IV |
+| Obrigatórias de um mesmo período do plano espalhadas por mais de três períodos consecutivos da grade | resolver | manual, V |
+| Matéria de um período da grade sem pedir junto a obrigatória atrasada, de período anterior, que já poderia ser cursada | conferir, porque depende da oferta | Resolução 01/2018, art. 3º, § 2º |
+| Obrigatória fora do plano | resolver | manual, 2.1 e 2.10 |
+| Carga por grupo que a base não consegue confirmar, inclusive Núcleo Geral e Complementar | conferir | manual, 2.14 |
+
+Horas por período (1 crédito = 15 h). O máximo é definido no regulamento do curso (art. 49, § 3º).
+
+| Curso | Mínimo | Máximo | Fonte |
+|---|---|---|---|
+| Ciência da Computação | 210 | 480 | [regulamento](https://www.ufmg.br/drca/wp-content/uploads/2026/04/CIENCIA-DA-COMPUTACAO.pdf), art. 20, "em todos os percursos" |
+| Sistemas de Informação | 210 | 480 | [regulamento](https://www.ufmg.br/drca/wp-content/uploads/2026/04/SISTEMAS-DE-INFORMACAO.pdf), art. 20 |
+| Matemática Computacional | 180 | 420 | [regulamento](https://www.icex.ufmg.br/icex_novo/wp-content/uploads/2025/01/Regulamento-MATCOMP-2024.pdf), art. 11; atividades complementares não contam |
+| Engenharia de Computação | 225 | 450 | [regulamento](https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegEngenhariaComp), art. 34; 480 no período com o estágio obrigatório |
+| Ciência de Dados | 210 | 360 | relatório da versão curricular 2026; regulamento não encontrado |
+| Tronco comum | 180 | 480 | [regulamento](https://www.ufmg.br/prograd/wp-content/uploads/2026/11/Regulamento_EFTCC.pdf), art. 7º |
+
+O relatório do currículo 2019 de Ciência da Computação, de 2024, traz 195 e 360. Vale o regulamento, que é mais novo e cobre todos os percursos.
+
 ## Tronco comum em Computação
 
 Decidido em 29/12/2026. Desde o SiSU 2025, Ciência da Computação e Sistemas de Informação têm entrada única. O tronco comum dura três períodos, com 900 h obrigatórias, e a escolha entre os dois cursos é livre ([regulamento](https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegTroncoCom_SI_CC.pdf), arts. 3º, 19 e 20). Na base, os três primeiros períodos dos currículos 2024 são idênticos: 15 matérias, 900 h e os mesmos pré-requisitos.
