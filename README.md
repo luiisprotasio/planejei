@@ -228,7 +228,7 @@ Logo, cores e regras de uso estão no [brandbook](brand/Planejei_Brandbook_2026_
 
 ## Licença
 
-O código está sob a [licença MIT](LICENSE). A logo, o mascote e o resto da marca têm [direitos reservados](brand/LICENCA.md). Os documentos da UFMG em `sources/` continuam sendo dos autores deles.
+O código está sob a [licença MIT](LICENSE). A logo, o mascote e o resto da marca têm [direitos reservados](brand/LICENCA.md). Os documentos da UFMG em `sources/`, e os trechos deles em `data/`, continuam sendo dos autores.
 
 ---
 
