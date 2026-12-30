@@ -507,6 +507,19 @@ test("separates topics from available and blocked and uses only the latest term"
   assert.deepEqual(result.topics.map((item) => item.code), ["TOP002", "TOP001"]);
 });
 
+test("with two areas, the score of a topic subject comes from one theme only", () => {
+  const { catalog, fit, student } = makeFixture();
+  const result = recommend(catalog, fit, PROFILES, {
+    ...student,
+    profiles: ["data-ai", "software"],
+  });
+
+  // "Tema Recente A" is 7 in data-ai; "Tema Recente B" is 2 there and 8 in software.
+  const top1 = result.topics.find((item) => item.code === "TOP001")!;
+  assert.deepEqual(top1.scores, { "data-ai": 2, software: 8 });
+  assert.deepEqual(top1.topics, ["Tema Recente A", "Tema Recente B"]);
+});
+
 test("topics remain candidates even when already completed", () => {
   const { catalog, fit, student } = makeFixture();
   const result = recommend(catalog, fit, PROFILES, {

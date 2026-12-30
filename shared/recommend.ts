@@ -158,42 +158,19 @@ function evaluateSubject(
     return { level: null, scores: {}, topics: [] };
   }
 
-  const uniqueTitles = [...new Set(subject.topicTitles?.[term] ?? [])].sort(comparePtBr);
-  const scores: Record<string, number> = {};
-  const values: number[] = [];
-
-  for (const profile of selectedProfiles) {
-    let best = 0;
-    for (const title of uniqueTitles) {
-      const entry = Object.hasOwn(fit.topics, title) ? fit.topics[title] ?? null : null;
-      const value = scoreOf(entry, profile.id);
-      if (value > best) {
-        best = value;
-      }
-    }
-    scores[profile.id] = best;
-    values.push(best);
-  }
-
-  const level = scoresToLevel(values);
-  if (level === null) {
-    return { level: null, scores, topics: [], topicTerm: term };
-  }
-
-  const matchingTitles = uniqueTitles.filter((title) => {
+  const themes = [...new Set(subject.topicTitles?.[term] ?? [])].sort(comparePtBr).map((title) => {
     const entry = Object.hasOwn(fit.topics, title) ? fit.topics[title] ?? null : null;
-    if (!entry) return false;
-    const titleValues = selectedProfiles.map((profile) => scoreOf(entry, profile.id));
-    return scoresToLevel(titleValues) !== null;
+    return { title, values: selectedProfiles.map((profile) => scoreOf(entry, profile.id)) };
   });
 
-  const topics =
-    matchingTitles.length > 0
-      ? matchingTitles
-      : uniqueTitles.filter((title) => {
-          const entry = Object.hasOwn(fit.topics, title) ? fit.topics[title] ?? null : null;
-          return selectedProfiles.some((profile) => scoreOf(entry, profile.id) > 0);
-        });
+  // The subject is as good as its best theme: with two areas, both scores come from that one.
+  const best =
+    themes.map(({ values }) => values).sort(compareScores)[0] ?? selectedProfiles.map(() => 0);
+  const scores = Object.fromEntries(selectedProfiles.map((profile, i) => [profile.id, best[i]!]));
+  const level = scoresToLevel(best);
+  const topics = level === null
+    ? []
+    : themes.filter(({ values }) => scoresToLevel(values) !== null).map(({ title }) => title);
 
   return { level, scores, topics, topicTerm: term };
 }
