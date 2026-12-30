@@ -37,8 +37,8 @@ O Planejei é um site gratuito para estudantes da UFMG organizarem o próprio pe
 ## O que dá para fazer
 
 - **Montar o plano** arrastando matérias e períodos. O que você já cursou começa preenchido pela grade regular.
-- **Consultar as matérias** do curso por nome, código ou setor, com ementa e link para o documento de origem.
-- **Receber sugestões** para até sete áreas de interesse, com o motivo de cada uma.
+- **Consultar as matérias** do curso por nome, código ou setor, com a ementa e o link para o documento, quando publicados.
+- **Receber sugestões** para até duas áreas de interesse, entre sete, com o motivo de cada uma.
 - **Verificar o plano** e achar pré-requisito fora de ordem, obrigatória faltando ou carga acima do limite.
 - **Incluir matérias do Núcleo Geral**, como Inglês Instrumental e disciplinas de outras escolas.
 - **Levar o plano com você** em CSV, para outro aparelho, ou em PDF, para imprimir e mostrar.
@@ -112,7 +112,7 @@ A base tem 516 matérias, 71 delas na lista do Núcleo Geral. Falta alguma? [Sug
 
 Grades, cargas, pré-requisitos e ofertas saem de documentos publicados pela UFMG, e cada fonte fica registrada na base.
 
-Quando um dado não foi encontrado, o site avisa em vez de adivinhar. As notas por área são do projeto e ainda estão em revisão por pessoas dos cursos.
+Quando um dado não foi encontrado, o site avisa em vez de adivinhar. As notas por área são do projeto e ainda não foram conferidas por alguém do curso.
 
 O Planejei ajuda a planejar, mas não substitui o SIGA nem o colegiado. Confira sempre antes da matrícula. Os limites conhecidos estão em [data/README.md](data/README.md).
 
@@ -126,7 +126,7 @@ O plano fica no seu navegador. O site não tem conta, não usa cookies de rastre
 
 É um site estático: não há API nem banco de dados.
 
-1. Os textos dos documentos da UFMG ficam em `sources/`.
+1. Os textos e as transcrições dos documentos da UFMG ficam em `sources/`.
 2. O `build.py` lê esses textos e gera a base, em `data/catalog.json`.
 3. As regras em `shared/` usam a base para montar, conferir e sugerir.
 4. O site em `client/` junta tudo no build, e o GitHub Pages serve os arquivos.
@@ -136,7 +136,7 @@ O plano fica no seu navegador. O site não tem conta, não usa cookies de rastre
 | `client/` | Site em React, TypeScript e Vite |
 | `shared/` | Regras do plano e da recomendação, em funções puras e sem dependências |
 | `data/` | Base de matérias, áreas e notas |
-| `sources/` | Textos oficiais de onde a base sai |
+| `sources/` | Textos e transcrições dos documentos oficiais |
 | `brand/` | Logo, cores, grafismos, mascote e brandbook |
 | `docs/` | Decisões, planos, desenhos das telas e imagens |
 
@@ -175,7 +175,7 @@ npm run build
 npm run preview
 ```
 
-O build sai em `client/dist/`. As mesmas checagens rodam em toda PR e na `main`.
+O build sai em `client/dist/`. O brandbook é gerado por `python3 brand/build_brandbook.py` e impresso em PDF pelo Chromium. As checagens da base, das regras e do site rodam em toda PR e na `main`.
 
 </details>
 
@@ -198,7 +198,7 @@ As issues são públicas: não inclua matrícula, senha nem notas. Para mexer no
 
 ## Conheça o Nó
 
-Em um grafo, cada ponto se chama nó. O nosso tem rosto, capelo e já se enrolou com pré-requisito. Ele aparece nos momentos em que dá para travar: no começo do plano, em um bloqueio, na espera e, claro, na comemoração.
+Em um grafo, cada ponto se chama nó. O nosso tem rosto, capelo e já se enrolou com pré-requisito. Foi desenhado para os momentos em que dá para travar e, claro, para comemorar o plano pronto.
 
 <table align="center">
   <tr>
