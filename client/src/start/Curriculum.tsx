@@ -1,7 +1,8 @@
 import type { Catalog } from "../../../shared/types.ts";
 import { readableName } from "../home/facade.ts";
-import { CORE } from "../plan/core.ts";
 import { Chevron } from "../plan/Chevron.tsx";
+import { CORE } from "../plan/core.ts";
+import { versionOptions } from "../plan/labels.ts";
 import type { Chosen } from "./answers.ts";
 
 function find(catalog: Catalog, chosen: Chosen) {
@@ -53,9 +54,9 @@ export function Curriculum({ catalog, chosen, onChange }: Props) {
                 onChange({ ...chosen, version: next.id, pathway: next.pathways[0]!.id });
               }}
             >
-              {versions.map(({ id, current, startUnknown }) => (
+              {versionOptions(versions).map(({ id, label }) => (
                 <option key={id} value={id}>
-                  {`${id}${current ? " (atual)" : startUnknown ? " (novo)" : ""}`}
+                  {label}
                 </option>
               ))}
             </select>

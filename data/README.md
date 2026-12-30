@@ -10,7 +10,7 @@ Conferência: `python3 test_build.py`.
 - `courses[].versions[].internshipSemesterHours`: máximo no período com estágio obrigatório (Engenharia de Computação). `hoursExemptGroups`: grupos fora da conta de carga por período (atividades complementares em Matemática Computacional).
 - `courses[].versions[].pathways[]`: curso, versão curricular e percurso, com `groups` e `subjects`.
 - `groups[].kind`: `list` (tem disciplinas), `free` (livre escolha) ou `container` (soma outros grupos; não contar duas vezes).
-- `courses[].versions[].startUnknown`: o documento publicado não diz a partir de quando a versão vale nem para quem. O site avisa quem a escolhe, e o padrão continua sendo a versão com `current`.
+- `courses[].versions[].startUnknown`: o documento publicado não diz a partir de quando a versão vale nem para quem. A revisão do plano avisa quem a escolhe, a Consulta a marca como "(novo)", e o padrão continua sendo a versão com `current`.
 - `period`: preenchido só nas obrigatórias.
 - `prerequisites: null` significa **desconhecido**; `[]` significa que não há. `prerequisitesHint` traz o pré-requisito em outro curso ou versão, só como referência.
 - `offers`: semestres em que o DCC listou a disciplina, de 2021/2 a 2026/1. Vazio não quer dizer que não é ofertada: outros departamentos não estão na lista.

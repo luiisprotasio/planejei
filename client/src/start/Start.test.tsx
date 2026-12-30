@@ -303,7 +303,7 @@ describe("curriculum and pathway", () => {
     render(<App />);
     click("Computação", "Sistemas de Informação", "3º", "Pular");
     fold(BOTH);
-    expect([...select("Currículo").options].map(({ text }) => text)).toEqual(["2024 (atual)", "2026 (novo)"]);
+    expect([...select("Currículo").options].map(({ text }) => text)).toEqual(["2026 (novo)", "2024 (atual)"]);
   });
 });
 

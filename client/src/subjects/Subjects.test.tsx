@@ -89,6 +89,13 @@ const answer = (item: ReturnType<typeof within>, title: string) =>
   item.getByText(title, { selector: "dt" }).nextElementSibling!.textContent;
 
 describe("list", () => {
+  test("lists the curricula from the newest, and tells which one is new", () => {
+    render(<Subjects />);
+    const options = [...screen.getByRole<HTMLSelectElement>("combobox", { name: "Currículo" }).options];
+    expect(options.map(({ text }) => text)).toEqual(["2026 (novo)", "2024 (atual)", "2019"]);
+    expect(options.find(({ selected }) => selected)!.value).toBe("2024");
+  });
+
   test("starts on the current version, required subjects first, by period and name", () => {
     render(<SubjectBrowser catalog={fixture} />);
     expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Currículo" }).value).toBe("2024");
