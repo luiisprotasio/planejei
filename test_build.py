@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from build import (
+    BMC_OFFERED_2025,
     COMPUTING_CORE_VERSION,
     ROW,
     build,
@@ -75,6 +76,8 @@ class CatalogTest(unittest.TestCase):
     def test_no_report_row_is_lost(self):
         for key, names in REPORTS.items():
             raw = {m[1] for n in names for line in read(n).splitlines() if (m := ROW.match(line))}
+            if key == ("bmc", "2025"):
+                raw |= set(BMC_OFFERED_2025)
             found = {c for course, version, p in pathways() if (course, version) == key for c in p["subjects"]}
             self.assertEqual(raw, found, key)
 
@@ -301,6 +304,34 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_computing_core(base_courses, missing_hours)
 
+
+    def test_bmc_includes_offered_subjects_in_general_electives(self):
+        expected_groups = {"01-07": "32", "01-05": "27", "01-04": "23"}
+        expected_codes = ("DCC082", "DCC083", "DCC084", "DCC089", "DCC097")
+        bmc = next(c for c in DATA["courses"] if c["id"] == "bmc")
+        version = next(v for v in bmc["versions"] if v["id"] == "2025")
+        self.assertIn("offers", version["sources"])
+        for pathway in version["pathways"]:
+            group_id = expected_groups[pathway["id"]]
+            for code in expected_codes:
+                self.assertIn(code, pathway["subjects"], (pathway["id"], code))
+                entry = pathway["subjects"][code]
+                self.assertEqual(entry["group"], group_id, (pathway["id"], code))
+                self.assertIsNone(entry["period"], (pathway["id"], code))
+                self.assertIsNone(entry["prerequisites"], (pathway["id"], code))
+
+    def test_no_offer_title_is_a_course_list(self):
+        import re
+        course_list_re = re.compile(r"^[A-Za-z()\-]+(?:\s*/\s*[A-Za-z()\-]+)+$")
+        for code, subject in DATA["subjects"].items():
+            for term, titles in subject.get("topicTitles", {}).items():
+                for title in titles:
+                    self.assertIsNone(
+                        course_list_re.fullmatch(title),
+                        f"{code} {term} has course list as title: {title!r}",
+                    )
+        dcc030_2025_1 = DATA["subjects"]["DCC030"]["topicTitles"]["2025/1"]
+        self.assertNotIn("CC / MC", dcc030_2025_1)
 
 if __name__ == "__main__":
     unittest.main()
