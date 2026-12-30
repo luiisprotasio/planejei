@@ -1,0 +1,30 @@
+/* Goes into the page only while printing. The document itself is styled in sheet.css, in its own tree. */
+
+/* No margin: the browser does not add its own date and address. The margins are inside the document. */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media screen {
+  [data-planejei-print] {
+    display: none !important;
+  }
+}
+
+@media print {
+  :root,
+  body {
+    color-scheme: light !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+
+  body > :not([data-planejei-print]) {
+    display: none !important;
+  }
+}
