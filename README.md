@@ -5,7 +5,7 @@
   <img src="brand/planejei-logo-light.svg" alt="Planejei" width="380">
 </picture>
 
-<br><br>
+<br>
 
 Consulte as matérias do seu curso na UFMG, monte os próximos semestres<br>e veja o que combina com a área que você quer seguir.
 
@@ -107,7 +107,7 @@ A base tem 516 matérias, 71 delas na lista do Núcleo Geral. Falta alguma? [Sug
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-conferir-dark.svg">
-  <img src="brand/mascote/no-conferir-light.svg" alt="Nó examina um ponto de atenção com a lupa" width="190" align="right">
+  <img src="brand/mascote/no-conferir-light.svg" alt="Nó examina um ponto de atenção com a lupa" width="130" align="right">
 </picture>
 
 Grades, cargas, pré-requisitos e ofertas saem de documentos publicados pela UFMG, e cada fonte fica registrada na base.
@@ -204,18 +204,38 @@ As issues são públicas: não inclua matrícula, senha nem notas. Para mexer no
 
 Em um grafo, cada ponto se chama nó. O nosso tem rosto, capelo e já se enrolou com pré-requisito. Ele aparece nos momentos em que dá para travar: no começo do plano, em um bloqueio, na espera e, claro, na comemoração.
 
-<table>
+<table align="center">
   <tr>
-    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-comeco-dark.svg"><img src="brand/mascote/no-comeco-light.svg" alt="Nó olha para o primeiro ponto da trilha" width="170"></picture></td>
-    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-pre-requisito-dark.svg"><img src="brand/mascote/no-pre-requisito-light.svg" alt="Nó coça a cabeça diante de um cadeado" width="170"></picture></td>
-    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-espera-dark.svg"><img src="brand/mascote/no-espera-light.svg" alt="Nó descansa sentado na trilha" width="170"></picture></td>
-    <td align="center" width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-concluido-dark.svg"><img src="brand/mascote/no-concluido-light.svg" alt="Nó pula sobre a trilha completa, com o capelo no ar" width="170"></picture></td>
+    <td align="center" width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-comeco-dark.svg">
+        <img src="brand/mascote/no-comeco-light.svg" alt="Nó olha para o primeiro ponto da trilha" width="200">
+      </picture>
+      <br>Por onde começo?
+    </td>
+    <td align="center" width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-pre-requisito-dark.svg">
+        <img src="brand/mascote/no-pre-requisito-light.svg" alt="Nó coça a cabeça diante de um cadeado" width="200">
+      </picture>
+      <br>Falta pré-requisito
+    </td>
   </tr>
   <tr>
-    <td align="center">Por onde começo?</td>
-    <td align="center">Falta pré-requisito</td>
-    <td align="center">Só um instante</td>
-    <td align="center">Plano concluído</td>
+    <td align="center" width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-espera-dark.svg">
+        <img src="brand/mascote/no-espera-light.svg" alt="Nó descansa sentado na trilha" width="200">
+      </picture>
+      <br>Só um instante
+    </td>
+    <td align="center" width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="brand/mascote/no-concluido-dark.svg">
+        <img src="brand/mascote/no-concluido-light.svg" alt="Nó pula sobre a trilha completa, com o capelo no ar" width="200">
+      </picture>
+      <br>Plano concluído
+    </td>
   </tr>
 </table>
 
