@@ -11,7 +11,8 @@ const ACTIVITY_NAME =
   /est[aá]gio|monitoria|inicia[cç][aã]o (cient[ií]fica|[aà] (pesquisa|doc[eê]ncia|extens[aã]o))|participa[cç][aã]o|representa[cç][aã]o em|discuss[oõ]es tem[aá]ticas|atividades (de extens[aã]o|pr[aá]ticas)|publica[cç][aã]o|organiza[cç][aã]o de evento|cursos? (complementar|de capacita)|experi[eê]ncia t[eé]cnica|viv[eê]ncia profissional|divulga[cç][aã]o d[eo]|forma[cç][aã]o avan[cç]ada|mobilidade acad[eê]mica/i;
 
 // "Empreendedorismo" (ICE028) is credit for running a company, not a class.
-const ACTIVITY_CODES = new Set(["ICE028"]);
+// DCCXXX has no published syllabus yet.
+const ACTIVITY_CODES = new Set(["ICE028", "DCCXXX"]);
 
 // Supervised work whose subject each student picks.
 const SUPERVISED_WORK_NAME = /^monografia|^projeto orientado em computa|^projeto final de curso/i;

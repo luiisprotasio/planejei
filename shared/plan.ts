@@ -600,9 +600,12 @@ export function changeIntendedCourse(
     throw new Error(`Unknown course: ${course}`);
   }
 
-  const version = targetCourse.versions.find((v) => v.id === COMPUTING_CORE_VERSION);
+  // The curriculum stays when the core has it too.
+  const inCore = catalog.courses.find((c) => c.id === "computacao")?.versions.some((v) => v.id === plan.version);
+  const versionId = inCore ? plan.version : COMPUTING_CORE_VERSION;
+  const version = targetCourse.versions.find((v) => v.id === versionId);
   if (!version) {
-    throw new Error(`Unknown version: ${COMPUTING_CORE_VERSION}`);
+    throw new Error(`Unknown version: ${versionId}`);
   }
 
   const pathway = version.pathways[0];

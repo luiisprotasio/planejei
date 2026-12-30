@@ -1,0 +1,171 @@
+ Tempo padrão de integralização (semestres):                    Modalidade: Bacharelado
+ Mínimo: 9                                                        Formato Pedagógico: presencial,
+ Máximo: 15                                                       com 2% de carga horária a distância.
+
+                                                                  Subgrupos de Optativas
+                                              G1a       G1b       G1c      G1        G5            G8         G9
+            Percurso Curricular             Mín. Máx. Mín. Máx. Mín. Máx. Mín. Máx. Mín. Máx. Mín. Máx. Mín. Máx.
+  Percurso 01 – Bacharelado - NE/NG/NA       0   180   0    120   0   60   0   180   0   240   0    120   0    750
+Percurso 02 – Bacharelado – NE/NG/NC/NA      0   180   0    120   0   60   0   180   0   240   0    120   0    390
+
+Descrição dos subgrupos de optativas:
+
+    ● G1 - Atividades Complementares: A soma dos aproveitamentos G1 não pode passar de 12 créditos.
+           ○ G1a - Atividades Complementares A: estágio, iniciação científica, empresa júnior, monitoria
+                - até 12 créditos.
+           ○ G1b - Atividades Complementares B: empreendedorismo e eventos - até 8 créditos.
+           ○ G1c - Atividades Complementares C: representação, curso de capacitação - até 4 créditos.
+    ● G5 - Núcleo Avançado
+    ● G8 - Atividades Complementares de Extensão
+    ● G9 - Optativas Gerais
+
+O currículo do Bacharel em Sistemas de Informação compreende 3.000 horas/aula. O currículo foi projetado
+de forma a balancear as várias unidades de estudo. Assim, a formação básica em computação corresponde
+a 35% da carga horária, enquanto a formação básica em matemática corresponde a 9% da carga horária e a
+formação básica em ciências humanas corresponde a 16% da carga horária.
+
+Disciplinas Optativas
+
+    ● Ciência da Computação:
+           ○ Algoritmos II
+           ○ Análise Estática de Programas
+           ○ Armazéns de Dados
+           ○ Bancos de Dados Geográficos
+           ○ Bioinformática
+           ○ Cibersegurança
+           ○ Fundamentos Estatísticos de Ciência dos Dados A
+           ○ Fundamentos Estatísticos de Ciência dos Dados B
+           ○ Fundamentos da Teoria da Computação
+           ○ Gestão de Equipes
+           ○ Heurísticas e Metaheurísticas
+           ○ Introdução à Ciência dos Dados
+           ○ Introdução à Computação Visual
+           ○ Introdução à Inteligência Artificial
+           ○ Introdução à Robótica
+           ○ Mineração de Dados
+           ○ Métodos Quantitativos de Pesquisa Experimental em Ciência da Computação
+           ○ Organização de Computadores II
+           ○ Programação Competitiva
+           ○ Programação Paralela
+           ○ Programação em Lógica
+           ○ Prática do Desenvolvimento de Software
+           ○ Redes Complexas
+           ○ Robótica Móvel
+           ○ Métodos Qualitativos aplicados em Computação
+           ○ Sistemas em Redes
+           ○ Teste de Software
+           ○ Teoria da Informação
+           ○ Fluxo de Informação Quantitativo
+                                                  20
+
+○   Métodos Formais
+○   Sistemas de Recomendação
+○   Recuperação de Informação
+○   Computação Gráfica
+○   Inteligência Artificial
+○   Processamento Digital de Imagens
+○   Pesquisa Operacional
+○   Tópicos em Sistemas de Informação
+○   Compiladores I
+○   Empreendimentos em Informática
+○   Projetos e Conceitos de Sistemas Paralelos e Distribuídos
+○   Tópicos Especiais em Informática I
+○   Tópicos Especiais em Informática II
+○   Tópicos Especiais em Informática III
+○   Tópicos Especiais em Informática IV
+○   Algoritmos para Bioinformática I
+○   Análise e Modelagem de Desempenho de Sistemas Computacionais
+○   Bibliotecas Digitais
+○   Computação Natural
+○   Desenvolvimento de Jogos Digitais
+○   Engenharia de Usabilidade
+○   Redes Complexas em Computação: Modelagem, Algoritmos e Aplicações
+○   Teoria dos Grafos
+○   Fundamentos de Sistemas Paralelos e Distribuídos
+○   Participação em Eventos I
+○   Iniciação Científica
+○   Estágio
+○   Participação em Empresa Júnior I
+○   Participação em Empresa Júnior II
+○   Participação em Empresa Júnior III
+○   Participação em Empresa Júnior IV
+○   Empreendedorismo
+○   Cursos de Capacitação
+○   Monitoria I
+○   Monitoria II
+○   Representação em Órgãos Colegiados
+○   Discussões Temáticas
+○   Atividades Práticas Integradoras
+○   Formação Avançada I
+○   Formação Avançada II
+○   Formação Avançada III
+○   Formação Avançada IV
+○   Participação em Atividade de Extensão I
+○   Participação em Atividade de Extensão II
+
+                                     21
+
+       ○ Participação em Atividade de Extensão III
+       ○ Participação em Atividade de Extensão IV
+       ○ Atividades de Extensão em Computação I
+       ○ Atividades de Extensão em Computação II
+       ○ Atividades de Extensão em Computação III
+       ○ Atividades de Extensão em Computação IV
+       ○ Empreendedorismo Social
+       ○ Divulgação do Conhecimento
+● Matemática:
+       ○ Álgebra A
+       ○ Álgebra Linear I
+       ○ Cálculo Diferencial e Integral III
+       ○ Equações Diferenciais A
+       ○ Equações Diferenciais B
+       ○ Álgebra Linear II
+       ○ Análise I
+       ○ Variável complexa
+       ○ Análise combinatória
+       ○ Grupos e corpos
+       ○ Anéis e módulos
+       ○ Introdução a topologia
+       ○ Teoria dos números
+       ○ Introdução às curvas algébricas
+       ○ Introdução à teoria da medida
+       ○ Introdução à probabilidade
+● Administração, Economia e Ciências Contábeis:
+       ○ Tópicos em Administração
+       ○ Administração Tributária
+       ○ Administ. de Cargos, Salários e Carreira
+       ○ Gestão da Qualidade
+       ○ Tópicos em Administração A
+       ○ Comportamento Humano nas Organizações
+       ○ Gestão de Custos
+       ○ Pesquisa Mercadológica
+       ○ Pesquisa Operacional em Administração
+       ○ Mercado De Capitais
+       ○ Análise de Investimento e Financiamento
+       ○ Planejamento e Controle Orçamentário
+       ○ Relações de Trabalho
+● Ciência da Informação:
+       ○ Análise de Assunto
+       ○ Linguagens de Indexação
+       ○ Fundamentos da Organização da Informação
+       ○ Competência informacional
+       ○ Tópicos em Ontologias D (Introdução às Ontologias)
+                                             22
+
+          ○   Serviços de Disseminação da Informação
+          ○   Introdução às Fontes de Informação
+          ○   Fontes Inf. Pesquisadores e Profissionais
+          ○   Organização Bibliográfica Nacional
+          ○   Tópicos em Indexação da Informação D
+          ○   Top. Serviços Comunidades Específicas D
+          ○   Top. Uso Tec. Org. Trat. Informação D
+          ○   Top. Fontes Inform. em Áreas Específicas D
+          ○   Cultura e informação
+          ○   Gestão da informação e do conhecimento
+          ○   Tópicos em Gest. da Inf. e do Conhecimento
+          ○   Tópicos Gestão Informação Conhecimento D
+          ○   Tópicos Gestão Unidades de Informação D
+          ○   Tópicos em Informação e Cultura D
+          ○   Tópicos em Usuários da Informação D
+   ● Letras
+          ○   Fundamentos de Libras

@@ -4,6 +4,7 @@ import { regularPast, semesterHours } from "../../../shared/plan.ts";
 import type { Catalog } from "../../../shared/types.ts";
 import { nameOf } from "../home/facade.ts";
 import { hoursText } from "../plan/labels.ts";
+import { Notice } from "../plan/Notice.tsx";
 import { SubjectPicker } from "../plan/SubjectPicker.tsx";
 import { setupOf, type Answers, type Chosen } from "./answers.ts";
 import { Curriculum, gridName } from "./Curriculum.tsx";
@@ -123,6 +124,12 @@ export function Review({ catalog, answers, onPastChange, onCurriculumChange, onC
           redo.current?.showModal();
         }}
       />
+      {version.startUnknown && (
+        <Notice>
+          O currículo {version.id} é novo, e não encontrei a partir de quando ele vale. Confira com o colegiado se ele é o
+          seu.
+        </Notice>
+      )}
 
       <Slide className="review">
         {past.map((codes, period) => (

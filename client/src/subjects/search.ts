@@ -23,9 +23,9 @@ export function pathwayRows(catalog: Catalog, pathway: Pathway): Row[] {
     );
 }
 
-/** The letters at the start of the code. */
+/** The letters at the start of the code. A subject without a definitive code comes as "DCCXXX". */
 export function sectorOf(code: string) {
-  return /^([A-Z]+)\d/.exec(code)?.[1] ?? "Outros";
+  return /^([A-Z]+?)(?:\d|XXX$)/.exec(code)?.[1] ?? "Outros";
 }
 
 /** How many subjects each sector has in these rows: DCC first, then from the largest to the smallest. */

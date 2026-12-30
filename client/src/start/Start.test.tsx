@@ -293,10 +293,17 @@ describe("curriculum and pathway", () => {
 
   test("with a single curriculum, only the pathway is there to change", () => {
     render(<App />);
-    click("Computação", "Sistemas de Informação", "3º", "Pular");
+    click("Ciência de Dados", "3º", "Pular");
     const details = fold("Mudar percurso");
     expect(details.open).toBe(false);
     expect(within(details).getAllByRole("combobox", { hidden: true })).toHaveLength(1);
+  });
+
+  test("who entered through the core only gets the curricula of the core", () => {
+    render(<App />);
+    click("Computação", "Sistemas de Informação", "3º", "Pular");
+    fold(BOTH);
+    expect([...select("Currículo").options].map(({ text }) => text)).toEqual(["2026 (novo)", "2024 (atual)"]);
   });
 });
 
@@ -498,11 +505,26 @@ describe("review", () => {
     expect(screen.queryByRole("button", { name: "Desfazer" })).toBeNull();
   });
 
-  test("the core has nothing to change, and its names are the ones of the core", () => {
+  test("warns that the start of the 2026 curriculum is unknown, and saves a plan of it", () => {
+    const NEW = /^O currículo 2026 é novo, e não encontrei a partir de quando ele vale\./;
+    render(<App />);
+    review();
+    expect(screen.queryByText(NEW)).toBeNull();
+    choose("Currículo", "2026");
+    expect(screen.getByText(NEW)).toBeTruthy();
+    expect(linesOf(3).map(({ textContent }) => textContent)).toContain("Orientação Profissional e de Carreira");
+    click("Cursei assim");
+    const setup = { ...BCC, version: "2026" };
+    expect(saved()).toEqual(startPlan(catalog, setup, regularPast(catalog, setup)));
+  });
+
+  test("the core has only the curriculum to change, and its names are the ones of the core", () => {
     render(<App />);
     click("Computação", "Ainda não sei", "3º", "Pular");
     expect(screen.getByText(/^Preenchi com a grade do tronco comum de Computação, currículo 2024\./)).toBeTruthy();
-    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(within(fold("Mudar currículo")).getAllByRole("combobox", { hidden: true })).toHaveLength(1);
+    choose("Currículo", "2026");
+    expect(screen.getByText(/^Preenchi com a grade do tronco comum de Computação, currículo 2026\./)).toBeTruthy();
   });
 
   // On a phone that empty space hid the first subject.

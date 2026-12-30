@@ -1,0 +1,213 @@
+  Tempo de Integralização: 10 períodos                 Modalidade: Bacharelado
+  Mínimo: 10 períodos                                  Formato Pedagógico: presencial, com 2% de
+  Máximo: 17 períodos                                  carga horária a distância.
+
+Percursos
+
+O curso de Bacharelado em Ciência da Computação tem uma carga horária total de de 3210 horas,
+divididas em 10 períodos. No momento da implementação deste projeto, o curso passará a contar com
+dois percursos curriculares:
+    ● Percurso 01 - Bacharelado - NE/NG/NA: que contará com Núcleos Específico (NE), Geral (NE) e
+        Avançado (NA); e
+    ● Percurso 02 - Bacharelado - NE/NG/NC/NA: que contará com os núcleos do Percurso 1, além das
+        atividades acadêmicas do Núcleo Complementar (NC).
+
+                                                                                    Núcleos Curriculares
+                                          Carga Horária
+                                                               Núcleo Específico             Núcleo
+                                Tempo     p/ matrícula                                                   Núcleo        Núcleo
+                                                                                           Compleme
+                               Padrão     por semestre Obrigatório Optativo      Estágio                  Geral       Avançado
+     Percurso Curricular                                                                      ntar
+                                  em                                                                                               Total
+                                                                     C.Horária   C.Horária   C.Horária   C. Horária   C. Horária
+                              Semestres
+                                          Min     Max   C. Horária               Mi
+                                                                     Min Max     n Max Min Max Min Max Min Max
+Percurso 01 - Bacharelado -
+NE/NG/NA                            10      210   480        2010 780 1080         0    0      0     0 120     120      0 300 3210
+Percurso 02 - Bacharelado -
+NE/NG/NC/NA                         10      210   480        2010 480      780     0    0    300 300 120       120      0 300 3210
+
+A seguir detalhamos cada um desses núcleos no âmbito do Bacharelado em Ciência da Computação
+
+Descrição dos subgrupos de optativas:
+   ● G1 - Atividades Complementares, tais como estágio, IC, empresa júnior, monitoria,
+        empreendedorismo, participação em eventos, representação discente, e em cursos de
+        capacitação.
+   ● G5 - Núcleo Avançado
+   ● G8 - Atividades Complementares de Extensão
+   ● G9 - Optativas Gerais
+
+                                                15
+
+                                                                        Subgrupos de Optativas
+                                                       G1                 G5                 G8                 G9
+Percurso Curricular                             Mín.        Máx.   Mín.        Máx.   Mín.        Máx.   Mín.        Máx.
+Percurso 01 – Bacharelado - NE/NG/NA             0          240     0          300     0          120     0          1080
+Percurso 02 – Bacharelado – NE/NG/NC/NA          0          240     0          300     0          120     0          780
+
+Disciplinas Optativas
+
+A lista de disciplinas optativas, agrupada por área do conhecimento:
+
+    ● Ciência da Computação:
+           ○ Interação Humano-Computador
+           ○ Engenharia de Software II
+           ○ Tópicos em Ciência da Computação
+           ○ Análise Estática de Programas
+           ○ Armazéns de Dados
+           ○ Bancos de Dados Geográficos
+           ○ Bioinformática
+           ○ Cibersegurança
+           ○ Fundamentos Estatísticos de Ciência dos Dados A
+           ○ Fundamentos Estatísticos de Ciência dos Dados B
+           ○ Gestão de Equipes
+           ○ Heurísticas e Metaheurísticas
+           ○ Introdução à Computação Visual
+           ○ Introdução à Robótica
+           ○ Mineração de Dados
+           ○ Métodos Quantitativos de Pesquisa Experimental em Ciência da Computação
+           ○ Organização de Computadores II
+           ○ Programação Competitiva
+           ○ Programação Paralela
+
+                                                   17
+
+○   Programação em Lógica
+○   Prática do Desenvolvimento de Software
+○   Redes Complexas
+○   Robótica Móvel
+○   Sistemas em Redes
+○   Teste de Software
+○   Teoria da Informação
+○   Fluxo de Informação Quantitativo
+○   Métodos Formais
+○   Sistemas de Recomendação
+○   Recuperação de Informação
+○   Computação Gráfica
+○   Inteligência Artificial
+○   Processamento Digital de Imagens
+○   Tópicos em Sistemas de Informação
+○   Empreendimentos em Informática
+○   Projetos e Conceitos de Sistemas Paralelos e Distribuídos
+○   Tópicos Especiais em Informática I
+○   Tópicos Especiais em Informática II
+○   Tópicos Especiais em Informática III
+○   Tópicos Especiais em Informática IV
+○   Algoritmos para Bioinformática I
+○   Análise e Modelagem de Desempenho de Sistemas Computacionais
+○   Bibliotecas Digitais
+○   Computação Natural
+○   Desenvolvimento de Jogos Digitais
+○   Engenharia de Usabilidade
+○   Redes Complexas em Computação: Modelagem, Algoritmos e Aplicações
+○   Teoria dos Grafos
+○   Métodos Qualitativos aplicados em Computação
+○   Participação em Eventos I
+○   Iniciação Científica
+○   Estágio
+○   Participação em Empresa Júnior I
+○   Participação em Empresa Júnior II
+○   Participação em Empresa Júnior III
+○   Participação em Empresa Júnior IV
+○   Empreendedorismo
+○   Cursos de Capacitação
+○   Monitoria I
+○   Monitoria II
+○   Representação em Órgãos Colegiados
+○   Discussões Temáticas
+○   Atividades Práticas Integradoras
+                                         18
+
+        ○ Formação Avançada I
+        ○ Formação Avançada II
+        ○ Formação Avançada III
+        ○ Formação Avançada IV
+        ○ Participação em Atividade de Extensão I
+        ○ Participação em Atividade de Extensão II
+        ○ Participação em Atividade de Extensão III
+        ○ Participação em Atividade de Extensão IV
+        ○ Atividades de Extensão em Computação I
+        ○ Atividades de Extensão em Computação II
+        ○ Atividades de Extensão em Computação III
+        ○ Atividades de Extensão em Computação IV
+        ○ Empreendedorismo Social
+        ○ Divulgação do Conhecimento
+● Matemática:
+        ○ Álgebra Linear I
+        ○ Cálculo Diferencial e Integral III
+        ○ Equações Diferenciais A
+        ○ Equações Diferenciais B
+        ○ Álgebra Linear II
+        ○ Análise I
+        ○ Variável complexa
+        ○ Análise combinatória
+        ○ Grupos e corpos
+        ○ Anéis e módulos
+        ○ Introdução a topologia
+        ○ Teoria dos números
+        ○ Introdução às curvas algébricas
+        ○ Introdução à teoria da medida
+        ○ Introdução à probabilidade
+● Física:
+        ○ Introdução à Física Estatística Computacional
+        ○ Fundamentos de Mecânica
+        ○ Fundamentos de Eletromagnetismo
+        ○ Fundamentos de Oscilações, Ondas e Óptica
+        ○ Fundamentos de Oscilações e Ondas
+        ○ Fundamentos de Física Quântica
+        ○ Física Experimental Básica: Mecânica
+        ○ Fundamentos de Mecânica dos Fluídos e Termodinâmica
+        ○ Física Experimental Básica: Eletromagnetismo
+        ○ Física Experimental Básica: Termodinâmica
+        ○ Física Experimental Básica: Ondas e Óptica
+● Administração, Economia e Ciências Contábeis:
+        ○ Administração de Recursos Humanos
+                                              19
+
+       ○ Introdução à Contabilidade
+       ○ Administração de Custos
+       ○ Administração da Produção
+       ○ Administração Financeira
+       ○ Administração Mercadológica
+       ○ Tópicos em Administração
+       ○ Administração Tributária
+       ○ Administ. de Cargos, Salários e Carreira
+       ○ Gestão da Qualidade
+       ○ Tópicos em Administração A
+       ○ Comportamento Humano nas Organizações
+       ○ Gestão de Custos
+       ○ Pesquisa Mercadológica
+       ○ Pesquisa Operacional em Administração
+       ○ Mercado De Capitais
+       ○ Análise de Investimento e Financiamento
+       ○ Planejamento e Controle Orçamentário
+       ○ Relações de Trabalho
+● Ciência da Informação:
+       ○ Organização e Tratamento da Informação
+       ○ Usuários da Informação
+       ○ Análise de Assunto
+       ○ Linguagens de Indexação
+       ○ Fundamentos da Organização da Informação
+       ○ Competência informacional
+       ○ Tópicos em Ontologias D (Introdução às Ontologias)
+       ○ Serviços de Disseminação da Informação
+       ○ Introdução às Fontes de Informação
+       ○ Fontes Inf. Pesquisadores e Profissionais
+       ○ Organização Bibliográfica Nacional
+       ○ Tópicos em Indexação da Informação D
+       ○ Top. Serviços Comunidades Específicas D
+       ○ Top. Uso Tec. Org. Trat. Informação D
+       ○ Top. Fontes Inform. em Áreas Específicas D
+       ○ Cultura e informação
+       ○ Gestão da informação e do conhecimento
+       ○ Tópicos em Gest. da Inf. e do Conhecimento
+       ○ Tópicos Gestão Informação Conhecimento D
+       ○ Tópicos Gestão Unidades de Informação D
+       ○ Tópicos em Informação e Cultura D
+       ○ Tópicos em Usuários da Informação D
+● Letras:
+       ○ Fundamentos de Libras
+
+                                            20

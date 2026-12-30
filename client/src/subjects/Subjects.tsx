@@ -4,6 +4,7 @@ import sceneLight from "../../../brand/mascote/no-espera-light.svg";
 import type { Catalog, Fit, Profile } from "../../../shared/types.ts";
 import { catalog } from "../data.ts";
 import { readableName } from "../home/facade.ts";
+import { versionOptions } from "../plan/labels.ts";
 import { animate, duration } from "./motion.ts";
 import { filterRows, normalize, pathwayRows, sectorsOf, type Kind } from "./search.ts";
 import { sectorLabel } from "./sectors.ts";
@@ -180,9 +181,9 @@ export function SubjectBrowser({
               value={version.id}
               onChange={(event) => setChoice({ course: course.id, version: event.target.value })}
             >
-              {course.versions.map(({ id, current }) => (
+              {versionOptions(course.versions).map(({ id, label }) => (
                 <option key={id} value={id}>
-                  {current ? `${id} (atual)` : id}
+                  {label}
                 </option>
               ))}
             </select>

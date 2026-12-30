@@ -35,6 +35,8 @@ export type Pathway = {
 export type Version = {
   id: string;
   current: boolean;
+  /** The source does not say from when, or for whom, this version is valid. */
+  startUnknown?: boolean;
   totalHours: number;
   minSemesters: number | null;
   maxSemesters: number | null;
