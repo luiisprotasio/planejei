@@ -265,7 +265,6 @@ describe("suggesting a subject", () => {
     expect(url.origin + url.pathname).toBe("https://github.com/luiisprotasio/planejei/issues/new");
     expect(Object.fromEntries(url.searchParams)).toEqual({
       template: "general_subject.yml",
-      title: "Disciplina Geral: Química & vinho #1",
       materia: "Química & vinho #1",
     });
     expect(link()!.target).toBe("_blank");
