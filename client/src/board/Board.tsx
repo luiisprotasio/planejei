@@ -837,10 +837,6 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
           {plan.course === CORE && <IntendedCourseInvite onChoose={() => intended.current?.focus()} />}
         </div>
       </div>
-      <p className="board-note">
-        A seta sai do pré-requisito e chega na matéria que ele libera. Passe o mouse ou toque numa matéria para ver o
-        caminho até ela. O que aparece tracejado ainda falta no plano.
-      </p>
 
       <div
         className="board-fab"
