@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Pathway } from "../../../shared/types.ts";
 import { catalog } from "../data.ts";
-import { arrowPaths, prerequisiteLinks, type Box } from "./arrows.ts";
+import { arrowPaths, type Box, type Link, prerequisiteLinks } from "./arrows.ts";
 
 const pathwayOf = (subjects: Record<string, string[] | null>): Pathway => ({
   id: "01",
@@ -74,8 +74,7 @@ describe("prerequisiteLinks", () => {
 describe("arrowPaths", () => {
   const box = (left: number, middle: number): Box => ({ left, right: left + 100, middle });
   const link = (from: string, to: string, late = false) => ({ from, to, late });
-  const paths = (links: ReturnType<typeof link>[], boxes: Record<string, Box>, selected: string | null = null) =>
-    arrowPaths(links, new Map(Object.entries(boxes)), selected);
+  const paths = (links: Link[], boxes: Record<string, Box>) => arrowPaths(links, new Map(Object.entries(boxes)));
 
   it("goes forward from the right side to the left side", () => {
     expect(paths([link("A", "B")], { A: box(0, 50), B: box(160, 90) })[0].d).toBe(
@@ -125,10 +124,10 @@ describe("arrowPaths", () => {
     expect(arrows[0].d.startsWith("M100 100C")).toBe(true);
   });
 
-  it("turns on the arrows of the selected subject", () => {
-    const links = [link("A", "B"), link("B", "C"), link("A", "C")];
-    const boxes = { A: box(0, 0), B: box(200, 0), C: box(400, 0) };
-    expect(paths(links, boxes, "B").map((arrow) => arrow.on)).toEqual([true, true, false]);
-    expect(paths(links, boxes).map((arrow) => arrow.on)).toEqual([false, false, false]);
+  it("does not move the other arrows when a ghost arrives at the same card", () => {
+    const boxes = { A: box(0, 100), G: box(0, 200), B: box(200, 100) };
+    const [alone] = paths([link("A", "B")], boxes);
+    const [same] = paths([link("A", "B"), { ...link("G", "B"), ghost: true }], boxes);
+    expect(same.d).toBe(alone.d);
   });
 });

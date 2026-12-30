@@ -54,6 +54,17 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   overflow-wrap: anywhere;
 }
 
+.board-period select {
+  min-height: max(44px, 2.75rem);
+  padding: 0 12px;
+  border: 1.5px solid var(--control);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+  max-width: 100%;
+}
+
 /* Up to the edges of the page, with room inside for the focus outline. */
 .board-scroll {
   align-self: stretch;
@@ -70,9 +81,12 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   align-items: flex-start;
   gap: 52px;
   width: max-content;
+  /* Room for what floats when every period is short. */
+  min-height: 24rem;
 }
 
 .kol {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -244,13 +258,46 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
   color: var(--muted);
 }
 
+.kard.path {
+  border-color: var(--text);
+}
+
+/* A missing prerequisite: floats over the period where it would fit, and takes no room. */
+.kard-ghost {
+  position: absolute;
+  inset-inline: 10px;
+  top: 100%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1.5px dashed var(--control);
+  border-radius: 10px;
+  background: var(--bg);
+  /* Pale by color, not by opacity: over another card, both would be unreadable. */
+  color: color-mix(in srgb, var(--muted) 85%, var(--bg));
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out), translate 220ms var(--ease-out);
+}
+
+.kard-ghost.leaving {
+  opacity: 0;
+}
+
+@starting-style {
+  .kard-ghost {
+    opacity: 0;
+  }
+}
+
 .kard.sel {
   border-color: var(--text);
   box-shadow: 0 0 0 1px var(--text);
 }
 
 /* Follows the pointer: nothing on the way may delay it. */
-.board .kard.dragging {
+.board .kard[data-dragging] {
   z-index: 4;
   cursor: grabbing;
   pointer-events: none;
@@ -648,6 +695,16 @@ html:has(.board-view .board-toast .undo:not(.undo-quiet)) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .kard-ghost.leaving {
+    translate: 0 6px;
+  }
+
+  @starting-style {
+    .kard-ghost {
+      translate: 0 6px;
+    }
+  }
+
   .board.dragging-column .kol:not(.kol-dragging) {
     transition: translate var(--base) var(--ease-out);
   }

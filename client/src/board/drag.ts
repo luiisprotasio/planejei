@@ -92,7 +92,8 @@ export function startDrag(
     if (!moving && Math.hypot(x, y) < SLACK) return;
     if (!moving) {
       moving = true;
-      card.classList.add("dragging");
+      // Not a class: React rewrites those when it redraws the card.
+      card.dataset.dragging = "";
       if (typeof requestAnimationFrame === "function") frame = requestAnimationFrame(tick);
     }
     event.preventDefault();
@@ -111,7 +112,7 @@ export function startDrag(
     frame = 0;
     if (!moving) return;
     moving = false;
-    card.classList.remove("dragging");
+    delete card.dataset.dragging;
     card.style.translate = "";
     over?.classList.remove("over");
     events.dragged();

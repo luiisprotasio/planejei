@@ -337,6 +337,26 @@ describe("dragging with the mouse", () => {
     expect(document.activeElement).toBe(card("DCC002", 4));
   });
 
+  test("what the mouse passes over on the way does not redraw the card and end the drag", () => {
+    show();
+    document.elementFromPoint = () => column(4);
+    const item = card("DCC002");
+    fireEvent.pointerEnter(item, { pointerType: "mouse" });
+    fireEvent.pointerDown(item, { pointerType: "mouse", button: 0, clientX: 10, clientY: 10, isPrimary: true });
+    // A fast mouse leaves the card, and enters another, before its first move arrives.
+    fireEvent.pointerLeave(item, { buttons: 1 });
+    fireEvent.pointerEnter(card("DCC001"), { pointerType: "mouse", buttons: 1 });
+    fireEvent.pointerMove(window, { pointerType: "mouse", clientX: 90, clientY: 40 });
+    expect(item.dataset).toHaveProperty("dragging");
+    expect(card("DCC001").classList).not.toContain("path");
+    fireEvent.pointerLeave(item);
+    fireEvent.pointerEnter(card("DCC001"), { pointerType: "mouse" });
+    expect(item.dataset).toHaveProperty("dragging");
+    expect(card("DCC001").classList).not.toContain("path");
+    fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 90, clientY: 40 });
+    expect(codesIn(4)).toEqual(["DCC002"]);
+  });
+
   test("in the same column changes nothing", () => {
     const log = show(fakePlan({ semesters: [["DCC002", "DCC005"], []] }));
     drag(card("DCC002"), column(3));
@@ -636,14 +656,14 @@ describe("moving periods", () => {
     const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
     const log = show(start);
 
-    // Move 4th period (future) before 3rd (agora): becomes 3rd, já cursado, with DCC006 marked completed.
+    // Move 4th period (future) before 3rd (agora): currentPeriod stays 3, so both stay in future.
     fireEvent.click(button("Mover o 4º período"));
     expect(button("Mover para depois").hasAttribute("disabled")).toBe(true);
     fireEvent.click(button("Mover para antes"));
-    expect(log.plan.past).toEqual([["DCC001", "MAT001"], [], ["DCC006"]]);
-    expect(log.plan.semesters).toEqual([["DCC002"]]);
-    expect(log.plan.completed).toContain("DCC006");
-    expect(announced()).toContain("O 4º período virou o 3º, já cursado. 1 matéria marcada como cursada.");
+    expect(log.plan.past).toEqual([["DCC001", "MAT001"], []]);
+    expect(log.plan.semesters).toEqual([["DCC006"], ["DCC002"]]);
+    expect(log.plan.currentPeriod).toBe(3);
+    expect(announced()).toContain("O 4º período virou o 3º.");
     expect(document.activeElement).toBe(button("Mover o 3º período"));
 
     // Undo restores the exact plan and focus returns to the handle.
@@ -677,8 +697,9 @@ describe("moving periods", () => {
     fireEvent.pointerUp(window, { pointerType, pointerId: 1, clientX: 100, clientY: 20 });
     fireEvent.click(handle, { detail: 1 });
 
-    expect(log.plan.past).toEqual([["DCC006"], ["DCC001", "MAT001"], []]);
-    expect(log.plan.semesters).toEqual([["DCC002"]]);
+    expect(log.plan.past).toEqual([["DCC006"], ["DCC001", "MAT001"]]);
+    expect(log.plan.semesters).toEqual([[], ["DCC002"]]);
+    expect(log.plan.currentPeriod).toBe(3);
     expect(log.plan.completed).toContain("DCC006");
     expect(absent("Mover para antes")).toBe(true);
     expect(document.activeElement).toBe(button("Mover o 1º período"));
@@ -833,7 +854,7 @@ describe("moving periods", () => {
     }
   });
 
-  test("moving agora left at the course limit refuses and announces why", () => {
+  test("moving agora left at the course limit reorders without creating a period", () => {
     const limited = structuredClone(fake);
     limited.courses[0]!.versions[0]!.maxSemesters = 3;
     const start = fakePlan({ semesters: [["DCC002"]] });
@@ -841,8 +862,77 @@ describe("moving periods", () => {
 
     fireEvent.click(button("Mover o 3º período"));
     fireEvent.click(button("Mover para antes"));
-    expect(log.saves).toBe(0);
-    expect(announced()).toBe("O máximo de Ciência da Computação é de 3 períodos. Não dá para acrescentar outro.");
+    expect(log.plan.currentPeriod).toBe(3);
+    expect(log.plan.past!.length + log.plan.semesters.length).toBe(3);
+    expect(log.plan.past![1]).toEqual(["DCC002"]);
+    expect(log.plan.semesters).toEqual([[]]);
+  });
+
+  test("choosing the current period brings its column sideways and leaves the page where it is", () => {
+    show();
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(2000);
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(300);
+    const page = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    fireEvent.change(screen.getByLabelText("Período atual"), { target: { value: "1" } });
+    expect(within(column(1)).getByText("agora")).toBeTruthy();
+    expect(page).not.toHaveBeenCalled();
+  });
+
+  test.each(["Desfazer", "Fechar aviso"])("%s after choosing the period returns to the field and leaves the page", (name) => {
+    show();
+    const select = screen.getByLabelText("Período atual");
+    fireEvent.change(select, { target: { value: "1" } });
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    button(name).focus();
+    fireEvent.click(button(name));
+    expect(document.activeElement).toBe(screen.getByLabelText("Período atual"));
+  });
+
+  test("Período atual select advances, rewinds, keeps focus, and undoes preserving unchecked past subjects", () => {
+    const start = fakePlan({
+      currentPeriod: 3,
+      completed: ["MAT001"], // DCC001 in past period 1 is unchecked
+      past: [["DCC001", "MAT001"], []],
+      semesters: [["DCC002"], ["DCC006"]],
+    });
+    const log = show(start);
+    const select = screen.getByLabelText("Período atual") as HTMLSelectElement;
+    expect(select.value).toBe("3");
+
+    // Advance 3 -> 4: DCC002 becomes completed, unchecked DCC001 stays unchecked
+    select.focus();
+    fireEvent.change(select, { target: { value: "4" } });
+    expect(log.plan.currentPeriod).toBe(4);
+    expect(log.plan.completed).toContain("DCC002");
+    expect(log.plan.completed).not.toContain("DCC001");
+    expect(announced()).toContain("Período atual: 4º período.");
+    expect(announced()).toContain("1 matéria marcada como cursada");
+    expect(document.activeElement).toBe(select);
+
+    // Undo restores exact plan including unchecked DCC001
+    undo();
+    expect(log.plan).toEqual(start);
+
+    // Arrow key opens picker instead of immediately changing the plan
+    const showPicker = vi.fn();
+    Object.defineProperty(select, "showPicker", { configurable: true, value: showPicker });
+    fireEvent.keyDown(select, { key: "ArrowDown" });
+    expect(showPicker).toHaveBeenCalledTimes(1);
+    expect(log.plan.currentPeriod).toBe(3);
+  });
+
+  test("removing a past period announces the new current period", () => {
+    const start = fakePlan({
+      currentPeriod: 3,
+      past: [["DCC001"], ["MAT001"]],
+      semesters: [["DCC002"]],
+    });
+    const log = show(start);
+    fireEvent.click(button("Mover o 1º período"));
+    fireEvent.click(button("Excluir período"));
+    expect(log.plan.currentPeriod).toBe(2);
+    expect(announced()).toContain("Agora você está no 2º período.");
   });
 
   test("tabbing out of the handle menu closes it", () => {
@@ -1065,7 +1155,7 @@ describe("resizing the window during a drag", () => {
 
     resizeTo(740, 360);
     expect(target.style.translate).toBe("");
-    expect(document.querySelector(".dragging, .over")).toBeNull();
+    expect(document.querySelector("[data-dragging], .over")).toBeNull();
 
     fireEvent.pointerUp(window, at(350));
     fireEvent.click(target, { detail: 1 });
@@ -1101,5 +1191,56 @@ describe("resizing the window during a drag", () => {
     resizeTo(360, 680);
     fireEvent.pointerUp(window, at(350));
     expect(log.saves).toBe(1);
+  });
+});
+
+describe("path of prerequisites", () => {
+  const calculus = () =>
+    ({ ...startPlan(catalog, { course: "bcc", version: "2024", pathway: "01", profiles: [], currentPeriod: 1 }, []), semesters: [[], [], [], ["MAT002", "DCC203"]] }) as Plan;
+  const enter = (code: string, pointerType = "mouse") => fireEvent.pointerEnter(card(code), { pointerType });
+  const ghosts = () =>
+    [...document.querySelectorAll<HTMLElement>("[data-ghost]:not(.leaving)")].map((item) => [
+      item.dataset.ghost,
+      Number(item.closest<HTMLElement>("[data-column]")!.dataset.column) + 1,
+    ]);
+
+  test("the mouse over a subject shows all that is missing, and takes it away without touching the plan", () => {
+    vi.useFakeTimers();
+    try {
+      const log = show(calculus(), catalog);
+      expect(ghosts()).toEqual([]);
+      enter("MAT002");
+      expect(ghosts()).toEqual([["MAT001", 2], ["MAT039", 3]]);
+      expect(document.querySelector('[data-ghost="MAT001"]')!.textContent).toContain("Falta no plano");
+      // Its curriculum publishes nothing: another one says it.
+      expect(document.querySelector('[data-ghost="MAT039"]')!.textContent).toContain("Pedida em outro currículo");
+      expect(card("MAT002").classList).toContain("path");
+
+      fireEvent.pointerLeave(card("MAT002"));
+      expect(document.querySelectorAll("[data-ghost].leaving")).toHaveLength(2);
+      act(() => void vi.advanceTimersByTime(220));
+      expect(document.querySelectorAll("[data-ghost]")).toHaveLength(0);
+      expect(log.saves).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("coming back in the middle of the fade keeps the same card", () => {
+    show(calculus(), catalog);
+    enter("MAT002");
+    const ghost = document.querySelector('[data-ghost="MAT001"]');
+    fireEvent.pointerLeave(card("MAT002"));
+    enter("MAT002");
+    expect(document.querySelector('[data-ghost="MAT001"]')).toBe(ghost);
+    expect(ghost!.classList).not.toContain("leaving");
+  });
+
+  test("a finger does not count as passing over, but the touched subject keeps its path", () => {
+    show(calculus(), catalog);
+    enter("MAT002", "touch");
+    expect(ghosts()).toEqual([]);
+    fireEvent.click(card("MAT002"));
+    expect(ghosts()).toHaveLength(2);
   });
 });

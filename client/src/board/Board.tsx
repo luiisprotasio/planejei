@@ -15,6 +15,7 @@ import {
   removePeriod,
   semesterHours,
   semesterLimit,
+  setCurrentPeriod,
   withPast,
 } from "../../../shared/plan.ts";
 import type { Catalog, Pathway, Plan, Profile, Version } from "../../../shared/types.ts";
@@ -35,6 +36,7 @@ import { prerequisiteLinks } from "./arrows.ts";
 import { watchPlan } from "./boardMotion.ts";
 import { columnCount, moveSubject, periodLabel } from "./columns.ts";
 import { startColumnDrag, startDrag } from "./drag.ts";
+import { prerequisitePath } from "./path.ts";
 import { SubjectSheet } from "./SubjectSheet.tsx";
 import { type Note, Undo, useUndoNote } from "./Undo.tsx";
 import "./board.css";
@@ -77,6 +79,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const fab = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const intended = useRef<HTMLSelectElement>(null);
+  const period = useRef<HTMLSelectElement>(null);
   const dragged = useRef(false);
   /** When the last change happened: blocks the second tap of an accidental double tap. */
   const guarded = useRef(-Infinity);
@@ -86,6 +89,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const [card, setCard] = useState<Open | null>(null);
   const [adding, setAdding] = useState<{ column: number | null } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  /** Under the mouse, or focused by the keyboard. On a touch screen the path is of the selected one. */
+  const [pointed, setPointed] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moveMenu, setMoveMenu] = useState<number | null>(null);
   const fabMenu = usePresence(menuOpen);
@@ -93,12 +98,28 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const { note, clock, say, dismiss, expire } = useUndoNote();
 
   const issues = planIssues(catalog, pathway, plan);
+  const target = pointed ?? selected;
+  const path = target === null ? null : prerequisitePath(pathway, columns, target, current, new Set(plan.completed));
+  const onPath = new Set(path?.edges.flatMap(({ from, to }) => [from, to]));
+  const inPath = new Set(path?.edges.map(({ from, to }) => `${from}>${to}`));
+  const ghosts = useFading(path?.ghosts ?? [], ({ code, column }) => `${code}/${column}`);
+  const ghostEdges = useFading(path?.edges.filter(({ ghost }) => ghost) ?? [], ({ from, to }) => `${from}>${to}`);
   const links = prerequisiteLinks(pathway, columns).map((link) => ({
     ...link,
+    on: inPath.has(`${link.from}>${link.to}`),
     // Dashed exactly when the plan says that it is missing, wherever the two cards are.
     late: issues.some(
       (issue) => issue.code === link.to && issue.kind === "missing_prerequisite" && issue.missing.includes(link.from),
     ),
+  }));
+
+  const ghostLinks = ghostEdges.map(({ item: { from, to }, leaving }) => ({
+    from,
+    to,
+    late: false,
+    on: !leaving,
+    ghost: true,
+    leaving,
   }));
 
   const limit = semesterLimit(catalog, plan);
@@ -124,7 +145,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   const handleOf = (column: number) => columnElement(column)?.querySelector<HTMLElement>(".kol-handle");
   const undoButton = () => root.current?.querySelector<HTMLElement>(".undo button");
 
-  function reveal(element: HTMLElement | null | undefined) {
+  /** `sideways`: only the board scrolls, and the page stays where it is. */
+  function reveal(element: HTMLElement | null | undefined, sideways = false) {
     if (!element) return;
     const behavior: ScrollBehavior = reducedMotion() ? "auto" : "smooth";
     // Without layout (e.g. jsdom), fall back to scrollIntoView.
@@ -150,6 +172,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
         else box.scrollLeft = target;
       }
     }
+    if (sideways) return;
     const top = el.top;
     const bottom = top + element.offsetHeight;
     const topMargin = 24;
@@ -193,6 +216,39 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     box.scrollLeft = Math.max(0, Math.min(left - 16, left + at.width + 16 - box.clientWidth));
     // Only when the board opens.
   }, []);
+
+  // Below the cards of its period, or over the last ones when there is no room in sight.
+  useLayoutEffect(() => {
+    const height = board.current!.style.minHeight;
+    if (ghosts.length === 0) {
+      if (!height) return;
+      board.current!.style.minHeight = "";
+      // At the end of the page, shrinking would scroll it and take the card from under the mouse.
+      const page = document.documentElement;
+      if (page.scrollHeight < window.scrollY + window.innerHeight) board.current!.style.minHeight = height;
+      return;
+    }
+    const box = scroller.current!;
+    const floating = [...board.current!.querySelectorAll<HTMLElement>("[data-column]")].flatMap((column) => {
+      const cards = [...column.querySelectorAll<HTMLElement>(".kard-ghost:not(.leaving)")];
+      const height = cards.reduce((total, card) => total + card.offsetHeight + 10, 0);
+      return cards.length > 0 ? [{ column, cards, height }] : [];
+    });
+    const needed = Math.max(0, ...floating.map(({ column, height }) => column.offsetHeight + 10 + height));
+    if (needed > board.current!.offsetHeight) board.current!.style.minHeight = `${needed}px`;
+    const visible = box.getBoundingClientRect();
+    const bottom = Math.min(visible.top + box.clientTop + box.clientHeight, window.innerHeight) - 12;
+    for (const { column, cards, height } of floating) {
+      const below = column.offsetHeight + 10;
+      const inSight = Math.max(0, bottom - column.getBoundingClientRect().top - height);
+      // Never over the subject that needs them.
+      let top = column.querySelector(`[data-subject="${CSS.escape(target ?? "")}"]`) ? below : Math.min(below, inSight);
+      for (const card of cards) {
+        card.style.top = `${top}px`;
+        top += card.offsetHeight + 10;
+      }
+    }
+  });
 
   useLayoutEffect(() => {
     if (moveMenu === null) return;
@@ -277,11 +333,13 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     const target =
       focus === "course"
         ? intended.current
-        : !focus
-          ? fab.current
-          : focus.handle
-            ? (handleOf(focus.column) ?? addButton(focus.column) ?? fab.current)
-            : ((focus.code === undefined ? undefined : cardIn(focus.column, focus.code)) ??
+        : focus === "period"
+          ? period.current
+          : !focus
+            ? fab.current
+            : focus.handle
+              ? (handleOf(focus.column) ?? addButton(focus.column) ?? fab.current)
+              : ((focus.code === undefined ? undefined : cardIn(focus.column, focus.code)) ??
               addButton(focus.column) ??
               addButton(Math.max(0, focus.column - 1)) ??
               fab.current);
@@ -305,6 +363,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     settle?.();
     if (inSheet?.isConnected) return inSheet.querySelector<HTMLElement>("input, button")?.focus();
     if (focus === "course") return intended.current?.focus();
+    if (focus === "period") return period.current?.focus();
     if (!focus) return fab.current?.focus();
     if (focus.handle) return focusOn(handleOf(focus.column) ?? addButton(focus.column) ?? fab.current);
     const item = focus.code === undefined ? undefined : cardIn(focus.column, focus.code);
@@ -330,16 +389,18 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     focusOn(addButton(columns.length));
   }
 
+  function changeCurrentPeriod(period: number) {
+    const next = setCurrentPeriod(catalog, plan, period);
+    if (next === plan) return;
+    change(next, currentPeriodMessage(plan, next), "period");
+    reveal(columnElement(period - 1), true);
+  }
+
   function moveCol(from: number, to: number) {
     if (from === to) return;
     setMoveMenu(null);
     const next = movePeriod(catalog, plan, from, to);
-    if (next === plan) {
-      if (version.maxSemesters !== null && columns.length >= version.maxSemesters) {
-        say(`O máximo de ${courseName} é de ${version.maxSemesters} períodos. Não dá para acrescentar outro.`);
-      }
-      return;
-    }
+    if (next === plan) return;
     change(next, movePeriodMessage(plan, next, from, to), { column: from, handle: true });
     focusOn(handleOf(to) ?? addButton(to));
   }
@@ -366,9 +427,11 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     const renumbered = column < columns.length - 1 ? " Os outros foram renumerados." : "";
     setMoveMenu(null);
     setSelected(null);
+    const next = removePeriod(catalog, plan, column);
+    const shifted = column < current ? ` Agora você está no ${periodLabel(next.currentPeriod - 1)}.` : "";
     change(
-      removePeriod(catalog, plan, column),
-      emptied ? `As matérias do ${name} saíram do plano.` : `Tirei o ${name}.${renumbered}`,
+      next,
+      emptied ? `As matérias do ${name} saíram do plano.` : `Tirei o ${name}.${renumbered}${shifted}`,
       { column },
     );
     undoButton()?.focus();
@@ -396,12 +459,18 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     startDrag(event.nativeEvent, event.currentTarget, scroller.current!, {
       dragged: () => {
         dragged.current = true;
+        setPointed(null);
         setTimeout(() => (dragged.current = false));
       },
       drop: (to) => {
         if (to !== column) drop(code, column, to);
       },
     });
+  }
+
+  function point(code: string | null) {
+    // What a drag passes over is not being pointed at.
+    if (!board.current?.querySelector("[data-dragging], .kol-dragging")) setPointed(code);
   }
 
   function open(code: string, column: number) {
@@ -447,6 +516,32 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
         </div>
       )}
       <dl className="board-summary">
+        <div className="board-period">
+          <dt>
+            <label htmlFor="board-current-period">Período atual</label>
+          </dt>
+          <dd>
+            <select
+              ref={period}
+              id="board-current-period"
+              value={plan.currentPeriod}
+              // On a closed list the arrows choose at once, and here choosing changes the current period.
+              onKeyDown={(event) => {
+                const select = event.currentTarget;
+                if (!event.key.startsWith("Arrow") || event.altKey || !select.showPicker) return;
+                event.preventDefault();
+                select.showPicker();
+              }}
+              onChange={(event) => changeCurrentPeriod(Number(event.target.value))}
+            >
+              {columns.map((_, index) => (
+                <option key={index} value={index + 1}>
+                  {periodLabel(index)}
+                </option>
+              ))}
+            </select>
+          </dd>
+        </div>
         <div>
           <dt>Currículo</dt>
           <dd>
@@ -483,7 +578,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
         }}
       >
         <div ref={board} className="board">
-          <Arrows board={board} links={links} selected={selected} />
+          <Arrows board={board} links={[...links, ...ghostLinks]} />
           {columns.map((codes, column) => {
             const name = periodLabel(column);
             const removable = past.length > 0 || plan.semesters.length > 1 || codes.length > 0;
@@ -598,8 +693,12 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                       <li key={`${code}/${codes.slice(0, position).filter((other) => other === code).length}`}>
                         <button
                           type="button"
-                          className={`kard${done ? " done" : ""}${selected === code ? " sel" : ""}`}
+                          className={`kard${done ? " done" : ""}${onPath.has(code) ? " path" : ""}${selected === code ? " sel" : ""}`}
                           data-subject={code}
+                          onPointerEnter={(event) => event.pointerType === "mouse" && event.buttons === 0 && point(code)}
+                          onPointerLeave={() => point(null)}
+                          onFocus={(event) => event.currentTarget.matches(":focus-visible") && point(code)}
+                          onBlur={() => point(null)}
                           onPointerDown={(event) => press(event, code, column)}
                           onClick={() => open(code, column)}
                         >
@@ -631,6 +730,16 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                 >
                   Adicionar
                 </button>
+                {/* The card that needs it already says in words what is missing. */}
+                {ghosts
+                  .filter(({ item }) => item.column === column)
+                  .map(({ item: { code, hint }, leaving }) => (
+                    <div key={code} className={`kard-ghost${leaving ? " leaving" : ""}`} data-ghost={code} aria-hidden="true">
+                      <span className="kard-name">{nameOf(catalog, code)}</span>
+                      <span className="kard-meta">{code}</span>
+                      <span className="kard-state">{hint ? "Pedida em outro currículo" : "Falta no plano"}</span>
+                    </div>
+                  ))}
               </section>
             );
           })}
@@ -638,7 +747,8 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
         </div>
       </div>
       <p className="board-note">
-        A seta sai do pré-requisito e chega na matéria que ele libera. Toque numa matéria para ver os detalhes.
+        A seta sai do pré-requisito e chega na matéria que ele libera. Passe o mouse ou toque numa matéria para ver o
+        caminho até ela. O que aparece tracejado ainda falta no plano.
       </p>
 
       <div
@@ -729,6 +839,28 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
 }
 
 const MENU_EXIT_MS = 120;
+/** The same as the transitions of .kard-ghost and of the arrows. */
+const FADE_MS = 220;
+
+/** What left the list stays in it for the time of its fade. What comes back in the meantime only turns around. */
+function useFading<T>(items: T[], keyOf: (item: T) => string) {
+  const signature = items.map(keyOf).join();
+  const [state, setState] = useState({ signature, items, gone: [] as T[] });
+  let { gone } = state;
+  if (state.signature !== signature) {
+    const here = new Set(items.map(keyOf));
+    const left = [...state.items, ...gone].filter((item) => !here.has(keyOf(item)));
+    gone = [...new Map(left.map((item) => [keyOf(item), item])).values()];
+    setState({ signature, items, gone });
+  }
+  useEffect(() => {
+    if (gone.length === 0) return;
+    const timer = setTimeout(() => setState((now) => ({ ...now, gone: [] })), FADE_MS);
+    return () => clearTimeout(timer);
+  }, [gone]);
+  return [...items.map((item) => ({ item, leaving: false })), ...gone.map((item) => ({ item, leaving: true }))];
+}
+
 /** In pixels, under the menu. */
 const MENU_SHADOW = 14;
 
@@ -779,19 +911,26 @@ function usePresenceValue<T>(value: T | null) {
   return { value: leaving, leaving: leaving !== null };
 }
 
+function completedChangeMessage(before: Plan, after: Plan) {
+  const marked = after.completed.filter((code) => !before.completed.includes(code)).length;
+  const unmarked = before.completed.filter((code) => !after.completed.includes(code)).length;
+  const parts: string[] = [];
+  if (marked > 0) parts.push(count(marked, "matéria marcada como cursada", "matérias marcadas como cursadas"));
+  if (unmarked > 0) {
+    parts.push(count(unmarked, "matéria deixou de contar como cursada", "matérias deixaram de contar como cursadas"));
+  }
+  return parts.length > 0 ? ` ${parts.join("; ")}.` : "";
+}
+
+function currentPeriodMessage(before: Plan, after: Plan) {
+  return `Período atual: ${periodLabel(after.currentPeriod - 1)}.${completedChangeMessage(before, after)}`;
+}
+
 function movePeriodMessage(before: Plan, after: Plan, from: number, to: number) {
   const wasPast = from < (before.past?.length ?? 0);
   const isPastAfter = to < (after.past?.length ?? 0);
   const side = !wasPast && isPastAfter ? ", já cursado" : wasPast && !isPastAfter ? ", para cursar" : "";
-  const marked = after.completed.filter((code) => !before.completed.includes(code)).length;
-  const unmarked = before.completed.filter((code) => !after.completed.includes(code)).length;
-  const extra =
-    marked > 0
-      ? ` ${count(marked, "matéria marcada como cursada", "matérias marcadas como cursadas")}.`
-      : unmarked > 0
-        ? ` ${count(unmarked, "matéria deixou de contar como cursada", "matérias deixaram de contar como cursadas")}.`
-        : "";
-  return `O ${from + 1}º período virou o ${to + 1}º${side}.${extra}`;
+  return `O ${from + 1}º período virou o ${to + 1}º${side}.${completedChangeMessage(before, after)}`;
 }
 
 /** Layout position, ignoring scrolling and transforms of an active slide animation. */
