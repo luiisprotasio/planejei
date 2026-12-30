@@ -24,7 +24,7 @@ const done = () => screen.getByText("Cursadas", { selector: "dt" }).nextElementS
 const inQuestions = () => screen.queryByRole("heading", { level: 1, name: "Qual é o seu curso?" }) !== null;
 
 function create(course = "Ciência da Computação") {
-  for (const name of [course, "4º", "Pular", "Cursei assim"]) fireEvent.click(button(name));
+  for (const name of [course, "4º", "Continuar", "Cursei assim"]) fireEvent.click(button(name));
 }
 
 beforeEach(() => {
@@ -87,7 +87,7 @@ describe("unreadable plan", () => {
       throw new DOMException("full", "QuotaExceededError");
     });
     render(<App />);
-    for (const name of ["Engenharia de Computação", "4º", "Pular"]) fireEvent.click(button(name));
+    for (const name of ["Engenharia de Computação", "4º", "Continuar"]) fireEvent.click(button(name));
     expect(screen.getByText(NO_COPY)).toBeTruthy();
     expect(localStorage.getItem(KEY)).toBe("{broken");
 

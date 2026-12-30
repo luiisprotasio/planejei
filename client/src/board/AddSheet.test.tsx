@@ -168,7 +168,7 @@ describe("AddSheet", () => {
   it("limits each list and says how many are left", () => {
     const { plan, pathway } = realPlan("bcc", 1);
     open(0, plan, real, pathway);
-    const optional = screen.getByRole("region", { name: "Optativas" });
+    const optional = screen.getByRole("region", { name: "Outras optativas" });
     expect(within(optional).getAllByRole("button")).toHaveLength(4);
     expect(optional.textContent).toMatch(/Mais \d+\. Digite para achar\./);
   });
@@ -196,18 +196,40 @@ describe("AddSheet", () => {
     expect(notice()).not.toBeNull();
   });
 
-  it("invites to choose an area when there is none", () => {
-    const { plan, pathway } = realPlan("bcc", 5);
+  it("suggests what other courses require when there is no area, and says which ones", () => {
+    const { plan, pathway } = realPlan("bsi", 5);
     open(4, plan, real, pathway);
     expect(sections()).not.toContain("Das suas áreas");
-    expect(screen.getByRole("dialog").textContent).toContain("Escolha uma área para ver sugestões de optativas.");
+    expect(sections().indexOf("Básicas e gerais")).toBeLessThan(sections().indexOf("Outras optativas"));
+    expect(rows("Básicas e gerais")[0]).toBe("Fundamentos da Teoria da Computação");
+    const card = screen.getByRole("button", { name: "Adicionar Fundamentos da Teoria da Computação" }).closest("li")!;
+    expect(card.textContent).toContain(
+      "Obrigatória em Ciência da Computação, Matemática Computacional e Engenharia de Computação.",
+    );
+    const all = sections().flatMap((section) => rows(section));
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("a search shows more of the general ones", () => {
+    const { plan, pathway } = realPlan("bmc", 5);
+    open(4, plan, real, pathway);
+    expect(rows("Básicas e gerais")).toHaveLength(6);
+    type("DCC");
+    expect(rows("Básicas e gerais").length).toBeGreaterThan(6);
+  });
+
+  it("with an area, keeps only its suggestions", () => {
+    const { plan, pathway } = realPlan("bsi", 5, ["theory"]);
+    open(4, plan, real, pathway);
+    expect(sections()).toContain("Das suas áreas");
+    expect(sections()).not.toContain("Básicas e gerais");
   });
 
   it("works in the common core, without suggestions", () => {
     const { plan, pathway } = realPlan("computacao", 2, [profiles[0]!.id]);
     const { log } = open(1, plan, real, pathway);
     expect(sections()).not.toContain("Das suas áreas");
-    expect(screen.getByRole("dialog").textContent).not.toContain("Escolha uma área");
+    expect(sections()).not.toContain("Básicas e gerais");
     const first = within(screen.getByRole("region", { name: "Obrigatórias liberadas" })).getAllByRole("button")[0]!;
     fireEvent.click(first);
     expect(log.messages).toHaveLength(1);

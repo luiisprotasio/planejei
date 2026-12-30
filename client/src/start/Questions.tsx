@@ -215,7 +215,7 @@ export function AreasQuestion(props: AreasProps) {
   return (
     <>
       <Title>Que áreas você quer seguir?</Title>
-      <p className="start-hint">Escolha até duas, ou pule. Elas mudam as sugestões.</p>
+      <p className="start-hint">Escolha até duas. Elas mudam as sugestões.</p>
       <div className="start-list">
         {profiles.map(({ id, name }) => (
           <Option key={id} selected={value.includes(id)} onPick={() => toggle(id)}>
@@ -223,7 +223,16 @@ export function AreasQuestion(props: AreasProps) {
             <Check />
           </Option>
         ))}
+        {/* No area is an answer too, and it is the one until the person picks some. */}
+        <Option selected={value.length === 0} onPick={() => onAreasChange([])}>
+          Ainda não sei minha área
+          <Check />
+        </Option>
       </div>
+      {/* The common core has no electives to suggest. */}
+      {value.length === 0 && chosen.course !== CORE && (
+        <p className="start-hint">Vou sugerir primeiro as matérias básicas e gerais.</p>
+      )}
       {/* The others see it in the review. */}
       {answers.period === 1 && (
         <>
@@ -233,7 +242,7 @@ export function AreasQuestion(props: AreasProps) {
       )}
       <div className="start-actions">
         <button type="button" className="primary" onClick={onAnswer}>
-          {value.length > 0 ? "Continuar" : "Pular"}
+          Continuar
         </button>
         <Back onBack={onBack} />
       </div>
