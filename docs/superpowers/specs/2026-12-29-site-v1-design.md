@@ -148,7 +148,7 @@ Decidido em 29/12/2026. Desde o SiSU 2025, Ciência da Computação e Sistemas d
 
 ## Visual
 
-Brandbook v1.3 e `brand/tokens.css`. Sem a logo da UFMG: o topo diz "para cursos da UFMG" em texto. Um botão vermelho por tela, até uma cena do mascote por tela (o quadro só tem a do plano concluído), toque mínimo de 44 px, estado com cor, ícone e palavra. Tema segue o sistema e pode ser trocado no topo.
+Brandbook v1.4 e `brand/tokens.css`. Sem a logo da UFMG: o topo diz "para cursos da UFMG" em texto. Um botão vermelho por tela, até uma cena do mascote por tela (o quadro só tem a do plano concluído), toque mínimo de 44 px, estado com cor, ícone e palavra. Tema segue o sistema e pode ser trocado no topo.
 
 ## Movimento
 
