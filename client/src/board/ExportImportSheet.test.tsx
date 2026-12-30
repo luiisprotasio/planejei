@@ -1,19 +1,32 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
-import type { Catalog, Plan } from "../../../shared/types.ts";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Plan } from "../../../shared/types.ts";
 import { MAX_CSV_BYTES, planToCsv } from "../planCsv.ts";
+import { preparePrint, printPlan } from "../print/printPlan.ts";
 import { exportCsvFilename, ExportImportSheet } from "./ExportImportSheet.tsx";
 import { fake, fakePlan } from "./sheetsFake.tsx";
+
+vi.mock("../print/printPlan.ts", () => ({
+  preparePrint: vi.fn(async () => {}),
+  printPlan: vi.fn(async () => {}),
+}));
+
+const preparePrintMock = vi.mocked(preparePrint);
+const printPlanMock = vi.mocked(printPlan);
+
+beforeEach(() => {
+  preparePrintMock.mockReset().mockResolvedValue(undefined);
+  printPlanMock.mockReset().mockResolvedValue(undefined);
+  vi.stubGlobal("print", vi.fn());
+});
 
 function open(
   {
     plan = fakePlan(),
-    printPlan,
     onImport = vi.fn(),
   }: {
     plan?: Plan;
-    printPlan?(catalog: Catalog, plan: Plan): Promise<void>;
     onImport?(plan: Plan): void;
   } = {},
 ) {
@@ -28,7 +41,6 @@ function open(
           <ExportImportSheet
             catalog={fake}
             plan={plan}
-            printPlan={printPlan}
             onImport={(next) => {
               onImport(next);
               setShown(false);
@@ -72,9 +84,8 @@ describe("exportCsvFilename", () => {
 });
 
 describe("ExportImportSheet", () => {
-  it("exports real CSV with the expected filename and calls printPlan for PDF", async () => {
+  it("exports real CSV with the expected filename, prepares print on open, and calls printPlan for PDF", async () => {
     const plan = fakePlan();
-    const printPlan = vi.fn(async () => {});
     let downloadedBlob: Blob | undefined;
     const createUrl = vi.fn((blob: Blob) => {
       downloadedBlob = blob;
@@ -88,7 +99,12 @@ describe("ExportImportSheet", () => {
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
     try {
-      const { dialog } = open({ plan, printPlan });
+      const { dialog } = open({ plan });
+      expect(preparePrintMock).toHaveBeenCalledOnce();
+      expect(dialog().textContent).toContain(
+        "Abre a impressão do navegador. Escolha Salvar como PDF, com a folha deitada.",
+      );
+
       fireEvent.click(within(dialog()).getByRole("button", { name: "Baixar em CSV" }));
       expect(createUrl).toHaveBeenCalledOnce();
       expect(downloadedBlob).toBeInstanceOf(Blob);
@@ -98,12 +114,70 @@ describe("ExportImportSheet", () => {
       expect(revokeUrl).not.toHaveBeenCalled();
 
       fireEvent.click(within(dialog()).getByRole("button", { name: "Salvar em PDF" }));
-      await waitFor(() => expect(printPlan).toHaveBeenCalledWith(fake, plan));
+      await waitFor(() => expect(printPlanMock).toHaveBeenCalledWith(fake, plan));
     } finally {
       URL.createObjectURL = origCreate;
       URL.revokeObjectURL = origRevoke;
       clickSpy.mockRestore();
     }
+  });
+
+  it("ignores preparePrint failure and passes the updated plan to printPlan after reopening", async () => {
+    preparePrintMock.mockRejectedValueOnce(new Error("preload failed"));
+    const first = fakePlan({ semesters: [["DCC002"]] });
+    const updated = fakePlan({ semesters: [["DCC002", "DCC006"]] });
+
+    function Host() {
+      const [plan, setPlan] = useState(first);
+      const [shown, setShown] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setShown(true)}>
+            Exportar e importar
+          </button>
+          <button type="button" onClick={() => setPlan(updated)}>
+            Mudar plano
+          </button>
+          {shown && (
+            <ExportImportSheet
+              catalog={fake}
+              plan={plan}
+              onImport={() => {}}
+              onClose={() => setShown(false)}
+            />
+          )}
+        </>
+      );
+    }
+
+    render(<Host />);
+    fireEvent.click(screen.getByRole("button", { name: "Exportar e importar" }));
+    expect(preparePrintMock).toHaveBeenCalledTimes(1);
+    // Preload failure is silent and button still prints the current plan.
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Salvar em PDF" }));
+    await waitFor(() => expect(printPlanMock).toHaveBeenLastCalledWith(fake, first));
+
+    // Close, change the plan, reopen, and print again: printPlan gets the updated plan.
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fechar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mudar plano" }));
+    fireEvent.click(screen.getByRole("button", { name: "Exportar e importar" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Salvar em PDF" }));
+    await waitFor(() => expect(printPlanMock).toHaveBeenLastCalledWith(fake, updated));
+  });
+
+  it("shows the print guidance when printPlan rejects or window.print is unavailable", async () => {
+    const expected = "Este navegador não conseguiu abrir a impressão. Tente pelo Chrome ou pelo Safari.";
+    printPlanMock.mockRejectedValueOnce(new Error("no print"));
+    const { dialog } = open();
+
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Salvar em PDF" }));
+    await waitFor(() => expect(within(dialog()).getByRole("alert").textContent).toBe(expected));
+
+    // Also when window.print itself is missing.
+    vi.stubGlobal("print", undefined);
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Salvar em PDF" }));
+    await waitFor(() => expect(within(dialog()).getByRole("alert").textContent).toBe(expected));
   });
 
   it("revokes the CSV object URL only after 60 seconds", () => {
@@ -281,6 +355,9 @@ describe("ExportImportSheet", () => {
     fireEvent.change(input, { target: { files: [makeCsvFile(content)] } });
 
     await waitFor(() => expect(within(dialog()).getByRole("alert").textContent).toMatch(pattern));
+    if (content.includes("curso inexistente")) {
+      expect(within(dialog()).getByRole("alert").textContent).not.toMatch(/área/i);
+    }
     expect(onImport).not.toHaveBeenCalled();
   });
 
@@ -306,6 +383,7 @@ describe("ExportImportSheet", () => {
     const onImport = vi.fn();
 
     render(<ExportImportSheet catalog={fake} onImport={onImport} onClose={() => {}} />);
+    expect(preparePrintMock).not.toHaveBeenCalled();
     const dialog = screen.getByRole("dialog", { name: "Importar CSV" });
     expect(within(dialog).queryByRole("button", { name: "Baixar em CSV" })).toBeNull();
     expect(within(dialog).queryByRole("button", { name: "Salvar em PDF" })).toBeNull();

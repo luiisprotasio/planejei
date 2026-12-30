@@ -5,21 +5,15 @@ import { readableName } from "../home/facade.ts";
 import { MAX_CSV_BYTES, planFromCsv, planToCsv, type CsvError } from "../planCsv.ts";
 import { count } from "../plan/labels.ts";
 import { Warning } from "../plan/Warning.tsx";
+import { preparePrint, printPlan } from "../print/printPlan.ts";
 import { periodLabel } from "./columns.ts";
 import { Sheet } from "./Sheet.tsx";
 import "./exportImport.css";
-
-type PrintPlan = (catalog: Catalog, plan: Plan) => Promise<void>;
-
-/** Placeholder until issue #97 (client/src/print/) lands on main. */
-const defaultPrintPlan: PrintPlan = async () => {};
 
 export type ExportImportSheetProps = {
   catalog: Catalog;
   /** Present when opened from the board; omitted when importing before creating a plan. */
   plan?: Plan;
-  /** Temporary hook until #97 (print/) lands on main. */
-  printPlan?: PrintPlan;
   onImport(plan: Plan): void;
   onClose(): void;
   notice?: ReactNode;
@@ -35,7 +29,6 @@ export function exportCsvFilename(plan: Plan, now = new Date()) {
 export function ExportImportSheet({
   catalog,
   plan,
-  printPlan = defaultPrintPlan,
   onImport,
   onClose,
   notice,
@@ -47,6 +40,8 @@ export function ExportImportSheet({
   const [error, setError] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
 
+  const hasPlan = plan !== undefined;
+
   useEffect(
     () => () => {
       readSeq.current++;
@@ -54,7 +49,10 @@ export function ExportImportSheet({
     [],
   );
 
-  const hasPlan = plan !== undefined;
+  useEffect(() => {
+    if (!hasPlan) return;
+    void preparePrint().catch(() => {});
+  }, [hasPlan]);
 
   function downloadCsv() {
     if (!plan) return;
@@ -75,11 +73,15 @@ export function ExportImportSheet({
   async function savePdf() {
     if (!plan || printing) return;
     setError(null);
+    if (typeof window.print !== "function") {
+      setError(PRINT_ERROR);
+      return;
+    }
     setPrinting(true);
     try {
       await printPlan(catalog, plan);
     } catch {
-      setError("Não deu para preparar o PDF agora. Tente novamente.");
+      setError(PRINT_ERROR);
     } finally {
       setPrinting(false);
     }
@@ -145,7 +147,7 @@ export function ExportImportSheet({
 
             <section className="ei-card">
               <h3>Salvar em PDF</h3>
-              <p>Abre a impressão em A4 deitado, no tema claro, para escolher Salvar como PDF.</p>
+              <p>Abre a impressão do navegador. Escolha Salvar como PDF, com a folha deitada.</p>
               <button type="button" className="secondary ei-btn" disabled={printing} onClick={savePdf}>
                 {printing ? "Preparando PDF..." : "Salvar em PDF"}
               </button>
@@ -250,6 +252,8 @@ function summarizePlan(catalog: Catalog, raw: Plan) {
   return { courseName, curriculum, currentPeriod, subjects };
 }
 
+const PRINT_ERROR = "Este navegador não conseguiu abrir a impressão. Tente pelo Chrome ou pelo Safari.";
+
 function csvErrorMessage(code: CsvError) {
   switch (code) {
     case "too_big":
@@ -261,7 +265,7 @@ function csvErrorMessage(code: CsvError) {
     case "broken":
       return "Não deu para ler este arquivo: ele está vazio, cortado, corrompido ou foi editado à mão com dados que não combinam. Exporte o plano de novo e tente outra vez.";
     case "unknown_course":
-      return "O curso, currículo, percurso ou área deste arquivo não existe na base atual. Confira se o arquivo é do Planejei.";
+      return "O curso, currículo ou percurso deste arquivo não existe na base atual. Confira se o arquivo é do Planejei.";
   }
 }
 
