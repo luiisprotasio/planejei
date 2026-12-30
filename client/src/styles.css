@@ -260,6 +260,12 @@ input {
   padding-block: 24px;
 }
 
+@media (min-width: 900px) {
+  .container.header {
+    max-width: none;
+  }
+}
+
 .header-logo {
   display: grid;
   align-items: center;
