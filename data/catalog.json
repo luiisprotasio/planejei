@@ -17,7 +17,15 @@
   "reg-bsi": "https://www.ufmg.br/drca/wp-content/uploads/2026/04/SISTEMAS-DE-INFORMACAO.pdf",
   "reg-bmc": "https://www.icex.ufmg.br/icex_novo/wp-content/uploads/2025/01/Regulamento-MATCOMP-2024.pdf",
   "reg-bec": "https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegEngenhariaComp",
-  "reg-tc": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/Regulamento_EFTCC.pdf"
+  "reg-tc": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/Regulamento_EFTCC.pdf",
+  "ft-2026-2": "https://www.ufmg.br/prograd/arquivos/FT/20262/QuadroOfertaFT",
+  "face-2026-2": "https://face.ufmg.br/noticias/todas-as-noticias/1232-oferta-de-disciplinas-dos-cursos-de-gradua%C3%A7%C3%A3o-para-o-2%C2%BA-semestre-de-2026.html",
+  "ppc-soc": "https://www.ufmg.br/prograd/arquivos/cursos/projeto/PPCLicCienciasSoc.pdf",
+  "letras-2022": "https://grad.letras.ufmg.br/arquivos/_D20212%20BACHARELADO%20EM%20ESTUDOS%20LITER%C3%81RIOS%20FORMA%C3%87%C3%83O%20LIVRE.pdf",
+  "letras-uni001": "https://grad.letras.ufmg.br/arquivos/UNI001%20SEI.pdf",
+  "fil028-2024-1": "https://www.fafich.ufmg.br/cich/wp-content/uploads/2025/04/FIL028-Introducao-a-Filosofia-Etica-2024-1-turma-TN-profa.-Fernanda-Belo-Gontijo.pdf",
+  "eeffto": "https://www.eeffto.ufmg.br/eeffto/institucional/departamento/2/disciplinas",
+  "eeffto-2": "https://www.eeffto.ufmg.br/eeffto/institucional/departamento/2/disciplinas/lista/2"
  },
  "offerTerms": [
   "2021/2",
@@ -13178,6 +13186,79 @@
    ]
   }
  ],
+ "generalCore": [
+  "UNI001",
+  "UNI002",
+  "LET223",
+  "FIL028",
+  "ECN059",
+  "CAD152",
+  "CAD059",
+  "SOA069",
+  "EST082",
+  "FIS156",
+  "ESP070",
+  "UNI279",
+  "UNI003",
+  "FIL035",
+  "SOA030",
+  "DCP029",
+  "FIL029",
+  "SOA048",
+  "DCP023",
+  "ECN061",
+  "ECN020",
+  "ECN181",
+  "ECN206",
+  "CAD048",
+  "CAD050",
+  "CAD249",
+  "CIC010",
+  "LET541",
+  "LET318",
+  "ESP079",
+  "ESP068",
+  "ESP090",
+  "ESP077",
+  "ESP066",
+  "QUI628",
+  "DCC055",
+  "ECN101",
+  "ECN075",
+  "ECN212",
+  "EEE051",
+  "EPD068",
+  "EPD073",
+  "FAE493",
+  "UNI053",
+  "UNI096",
+  "UNI100",
+  "UNI101",
+  "UNI111",
+  "UNI174",
+  "UNI176",
+  "UNI187",
+  "UNI204",
+  "UNI209",
+  "UNI215",
+  "UNI228",
+  "UNI230",
+  "UNI249",
+  "UNI256",
+  "UNI258",
+  "UNI261",
+  "UNI270",
+  "UNI273",
+  "UNI284",
+  "UNI285",
+  "UNI295",
+  "UNI296",
+  "UNI300",
+  "UNI301",
+  "UNI309",
+  "UNI310",
+  "ZOO004"
+ ],
  "subjects": {
   "CAD001": {
    "code": "CAD001",
@@ -13251,8 +13332,8 @@
   "CAD048": {
    "code": "CAD048",
    "name": "Comportamento Humano nas Organizações",
-   "hours": null,
-   "hoursSource": null,
+   "hours": 60,
+   "hoursSource": "face-2026-2",
    "syllabus": "comportamento humano nas organizações fundamentos. o indivíduo e a organização. fundamentos do comportamento grupal. comunicação interpessoal e organizacional. percepção atitudes e diferenças individuais. motivação humana no trabalho. liderança e gerência. administração de conflitos. tendências.",
    "syllabusSource": "ppc-bcc",
    "isTopic": false,
@@ -13268,6 +13349,15 @@
    "isTopic": false,
    "offers": []
   },
+  "CAD050": {
+   "code": "CAD050",
+   "name": "Marketing Estratégico",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
   "CAD055": {
    "code": "CAD055",
    "name": "Pesquisa Mercadológica",
@@ -13275,6 +13365,15 @@
    "hoursSource": null,
    "syllabus": "pesquisa mercadológica. conceitos e distinções básicas. sistema de informações de marketing relação entre pesquisa mercadológica e inteligente de marketing. papel das pesquisas na tomada de decisão gerencial. ética na pesquisa. classificação das pesquisas de mercado. pesquisa de mercado internacional. técnicas de pesquisa. processo de pesquisa: definição do problema de pesquisa, abordagem e método; coleta de dados; análise de dados; comunicação de resultados.exemplos de pesquisa de mercado.",
    "syllabusSource": "ppc-bcc",
+   "isTopic": false,
+   "offers": []
+  },
+  "CAD059": {
+   "code": "CAD059",
+   "name": "Empreendedorismo",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
    "isTopic": false,
    "offers": []
   },
@@ -13314,6 +13413,15 @@
    "hoursSource": null,
    "syllabus": "Estrutura e funcionamento do mercado de capitais no Brasil: aspectos teóricos; práticos e legislação.",
    "syllabusSource": "ppc-bcc",
+   "isTopic": false,
+   "offers": []
+  },
+  "CAD152": {
+   "code": "CAD152",
+   "name": "Teoria da Administração I",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
    "isTopic": false,
    "offers": []
   },
@@ -13383,6 +13491,15 @@
    "hoursSource": null,
    "syllabus": "Relações de trabalho: conflito; manifestação e reivindicação. Políticas associadas da função de pessoal. Sistema brasileiro de relações profissionais. Processos de negociação coletiva: estratégias patronais e sindicais.",
    "syllabusSource": "ppc-bcc",
+   "isTopic": false,
+   "offers": []
+  },
+  "CAD249": {
+   "code": "CAD249",
+   "name": "Administração Financeira I",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
    "isTopic": false,
    "offers": []
   },
@@ -15453,6 +15570,24 @@
     "2026/1"
    ]
   },
+  "DCP023": {
+   "code": "DCP023",
+   "name": "Estado Moderno e Capitalismo",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "DCP029": {
+   "code": "DCP029",
+   "name": "Política I",
+   "hours": 60,
+   "hoursSource": "ppc-soc",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
   "ECI046": {
    "code": "ECI046",
    "name": "Tópicos em Ontologias D (Introdução às Ontologias)",
@@ -15468,6 +15603,42 @@
    "name": "ECONOMIA MATEMATICA",
    "hours": 90,
    "hoursSource": "bmc-2025-matematica",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ECN020": {
+   "code": "ECN020",
+   "name": "Macroeconomia I",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ECN059": {
+   "code": "ECN059",
+   "name": "Fundamentos de Economia",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ECN061": {
+   "code": "ECN061",
+   "name": "Microeconomia A I",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ECN075": {
+   "code": "ECN075",
+   "name": "Economia para Engenharia",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
    "syllabus": null,
    "isTopic": false,
    "offers": []
@@ -15488,6 +15659,33 @@
    "hoursSource": "bcc-2019",
    "syllabus": "Noções de funcionamento de economia moderna capitalista do ponto de vista global, incluindo as relações externas com destaque às dificuldades estruturais que uma economia subdesenvolvida enfrenta.",
    "syllabusSource": "ppc-bcc",
+   "isTopic": false,
+   "offers": []
+  },
+  "ECN181": {
+   "code": "ECN181",
+   "name": "História Econômica Geral",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ECN206": {
+   "code": "ECN206",
+   "name": "Economia e Sociedade",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ECN212": {
+   "code": "ECN212",
+   "name": "Microeconomia IV",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
    "isTopic": false,
    "offers": []
   },
@@ -15514,6 +15712,15 @@
    "name": "INSTRUMENTAÇÃO BIOMÉDICA",
    "hours": 60,
    "hoursSource": "bec-2025",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "EEE051": {
+   "code": "EEE051",
+   "name": "Laboratório de Gerenciamento de Sistemas",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
    "syllabus": null,
    "isTopic": false,
    "offers": []
@@ -16328,11 +16535,83 @@
    "isTopic": false,
    "offers": []
   },
+  "EPD068": {
+   "code": "EPD068",
+   "name": "Organização do Trabalho",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "EPD073": {
+   "code": "EPD073",
+   "name": "Projeto do Produto",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
   "ESA137": {
    "code": "ESA137",
    "name": "CIÊNCIAS DO AMBIENTE",
    "hours": 30,
    "hoursSource": "bec-2025",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ESP066": {
+   "code": "ESP066",
+   "name": "Atividade Física e Saúde",
+   "hours": 30,
+   "hoursSource": "eeffto",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ESP068": {
+   "code": "ESP068",
+   "name": "Ensino do Voleibol",
+   "hours": 30,
+   "hoursSource": "eeffto-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ESP070": {
+   "code": "ESP070",
+   "name": "Musculação",
+   "hours": 60,
+   "hoursSource": "eeffto-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ESP077": {
+   "code": "ESP077",
+   "name": "Ensino de Basquetebol",
+   "hours": 30,
+   "hoursSource": "eeffto",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ESP079": {
+   "code": "ESP079",
+   "name": "Ensino de Natação",
+   "hours": 30,
+   "hoursSource": "eeffto-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ESP090": {
+   "code": "ESP090",
+   "name": "Ensino de Futebol",
+   "hours": 30,
+   "hoursSource": "eeffto",
    "syllabus": null,
    "isTopic": false,
    "offers": []
@@ -16760,6 +17039,42 @@
    "hoursSource": "bec-2025",
    "syllabus": "Introdução à Estatística e Ciência de Dados. Visualização de dados: tipos de variáveis, gráficos e tabelas, medidas de posição e variabilidade. Fundamentos de probabilidade e modelos probabilísticos: tipos de eventos, probabilidade condicional e independência de eventos, variáveis aleatórias discretas e contínuas. Tomada de decisão com base em evidências: estimação pontual e intervalar, conceitos de testes de hipóteses, testes para amostras dependentes e independentes. Prática computacional.",
    "syllabusSource": "ppc-bec",
+   "isTopic": false,
+   "offers": []
+  },
+  "FAE493": {
+   "code": "FAE493",
+   "name": "Fundamentos de Educação Especial e Inclusiva",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "FIL028": {
+   "code": "FIL028",
+   "name": "Introdução à Filosofia: Ética",
+   "hours": 60,
+   "hoursSource": "fil028-2024-1",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "FIL029": {
+   "code": "FIL029",
+   "name": "Introdução à Filosofia: Filosofia da Ciência e Epistemologia",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "FIL035": {
+   "code": "FIL035",
+   "name": "Introdução à Filosofia: Filosofia das Ciências Sociais",
+   "hours": 60,
+   "hoursSource": "ppc-soc",
+   "syllabus": null,
    "isTopic": false,
    "offers": []
   },
@@ -17932,6 +18247,24 @@
    "isTopic": false,
    "offers": []
   },
+  "LET318": {
+   "code": "LET318",
+   "name": "Análise do Discurso",
+   "hours": 60,
+   "hoursSource": "letras-2022",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "LET541": {
+   "code": "LET541",
+   "name": "Introdução aos Estudos Literários",
+   "hours": 60,
+   "hoursSource": "letras-2022",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
   "MAT001": {
    "code": "MAT001",
    "name": "Cálculo Diferencial e Integral I",
@@ -18417,6 +18750,33 @@
    "isTopic": false,
    "offers": []
   },
+  "SOA030": {
+   "code": "SOA030",
+   "name": "Antropologia I",
+   "hours": 60,
+   "hoursSource": "ppc-soc",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "SOA048": {
+   "code": "SOA048",
+   "name": "Fundamentos de Análise Sociológica",
+   "hours": 60,
+   "hoursSource": "face-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "SOA069": {
+   "code": "SOA069",
+   "name": "Sociologia I",
+   "hours": 60,
+   "hoursSource": "ppc-soc",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
   "TGI002": {
    "code": "TGI002",
    "name": "Cultura e informação",
@@ -18494,6 +18854,296 @@
    "hoursSource": null,
    "syllabus": "Conteúdo variável.",
    "syllabusSource": "ppc-bcc",
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI001": {
+   "code": "UNI001",
+   "name": "Inglês Instrumental I",
+   "hours": 60,
+   "hoursSource": "letras-uni001",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI002": {
+   "code": "UNI002",
+   "name": "Inglês Instrumental II",
+   "hours": 60,
+   "hoursSource": "letras-2022",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI003": {
+   "code": "UNI003",
+   "name": "Oficina de Língua Portuguesa: Leitura e Produção de Textos",
+   "hours": 60,
+   "hoursSource": "ppc-soc",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI053": {
+   "code": "UNI053",
+   "name": "Saberes Tradicionais: Cosmociências",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI096": {
+   "code": "UNI096",
+   "name": "Oficina de Projetos, Empreendedorismo e Inovação",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI100": {
+   "code": "UNI100",
+   "name": "Transtornos do Espectro do Autismo: Recursos para Inclusão Escolar",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI101": {
+   "code": "UNI101",
+   "name": "História da Deficiência e o Processo de Inclusão",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI111": {
+   "code": "UNI111",
+   "name": "Tópicos em Direitos Humanos: Perspectivas Contemporâneas B",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI174": {
+   "code": "UNI174",
+   "name": "Topics in International Studies II",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI176": {
+   "code": "UNI176",
+   "name": "Topics in International Studies IV",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI187": {
+   "code": "UNI187",
+   "name": "Tópicos em Empreendedorismo e Inovação C",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI204": {
+   "code": "UNI204",
+   "name": "Tópicos em Comunicação Pública da Ciência A",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI209": {
+   "code": "UNI209",
+   "name": "Saberes Tradicionais: Artes e Poéticas Ancestrais",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI215": {
+   "code": "UNI215",
+   "name": "Tópicos em Comunicação Pública da Ciência C",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI228": {
+   "code": "UNI228",
+   "name": "Tópicos sobre Racismo e Antirracismo no Brasil",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI230": {
+   "code": "UNI230",
+   "name": "Tópicos em Comunicação Pública da Ciência B",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI249": {
+   "code": "UNI249",
+   "name": "Tópicos em Culturas em Movimento D2",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI256": {
+   "code": "UNI256",
+   "name": "Tópicos em Processos Criativos B2",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI258": {
+   "code": "UNI258",
+   "name": "Tópicos em Processos Criativos C2",
+   "hours": 45,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI261": {
+   "code": "UNI261",
+   "name": "Tópicos em Processos Criativos D3",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI270": {
+   "code": "UNI270",
+   "name": "Tópicos em Gênero e Sexualidade D: Ciclo de Debates sobre Diversidade Sexual e de Gênero",
+   "hours": 15,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI273": {
+   "code": "UNI273",
+   "name": "Tópicos Especiais em Gênero e Sexualidade C",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI279": {
+   "code": "UNI279",
+   "name": "Gestão de Empresas Juniores I",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": [
+    "2026/1"
+   ]
+  },
+  "UNI284": {
+   "code": "UNI284",
+   "name": "Agroecossistemas Alimentares",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI285": {
+   "code": "UNI285",
+   "name": "Acessibilidade e Inclusão no Ensino Superior",
+   "hours": 15,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI295": {
+   "code": "UNI295",
+   "name": "Seminários em Empreendedorismo e Inovação B: Inovação na Prática",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI296": {
+   "code": "UNI296",
+   "name": "Seminários no Ecossistema de Empreendedorismo e Inovação",
+   "hours": 15,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI300": {
+   "code": "UNI300",
+   "name": "Tópicos em Agricultura Familiar e Agroecologia III",
+   "hours": 45,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI301": {
+   "code": "UNI301",
+   "name": "Tópicos em Agricultura Familiar e Agroecologia IV",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI309": {
+   "code": "UNI309",
+   "name": "Educação Interprofissional e Direito à Saúde",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "UNI310": {
+   "code": "UNI310",
+   "name": "Sustentabilidade e Alimentos",
+   "hours": 60,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
+  },
+  "ZOO004": {
+   "code": "ZOO004",
+   "name": "Setor Agrário e Organização Social no Brasil",
+   "hours": 30,
+   "hoursSource": "ft-2026-2",
+   "syllabus": null,
    "isTopic": false,
    "offers": []
   }

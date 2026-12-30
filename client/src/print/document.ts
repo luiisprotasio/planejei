@@ -5,6 +5,7 @@ import type { Catalog, Pathway, Plan } from "../../../shared/types.ts";
 import { profiles } from "../data.ts";
 import { nameOf, readableName } from "../home/facade.ts";
 import { CORE, startedInCore } from "../plan/core.ts";
+import { generalCoreName } from "../plan/issues.ts";
 import { count } from "../plan/labels.ts";
 import pageStyle from "./page.css?inline";
 import sheetStyle from "./sheet.css?inline";
@@ -160,6 +161,7 @@ function periodsRow(catalog: Catalog, pathway: Pathway, columns: Column[]) {
   const subject = ({ code, done }: Column["cards"][number], state: string) => {
     const hours = Object.hasOwn(catalog.subjects, code) ? catalog.subjects[code]!.hours : null;
     const elective = Object.hasOwn(pathway.subjects, code) && pathway.subjects[code]!.period === null;
+    const tag = elective ? "Optativa" : generalCoreName(catalog, pathway, code);
     const card = element(
       "li",
       done ? "done" : "",
@@ -167,8 +169,8 @@ function periodsRow(catalog: Catalog, pathway: Pathway, columns: Column[]) {
       element(
         "span",
         "meta",
-        `${code} · ${hours === null ? "carga não publicada" : `${hours} h`}${elective ? " · " : ""}`,
-        elective && element("em", "", "Optativa"),
+        `${code} · ${hours === null ? "carga não publicada" : `${hours} h`}${tag ? " · " : ""}`,
+        tag && element("em", "", tag),
         done ? element("i", "", "✓ Cursada") : state === "past" && element("i", "left", "Não cursada"),
       ),
     );

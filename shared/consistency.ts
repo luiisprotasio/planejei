@@ -1,5 +1,5 @@
 import { checkPlan, isDone, semesterHours, withPast } from "./plan.ts";
-import type { Catalog, Finding, Pathway, Plan, Version } from "./types.ts";
+import type { Catalog, Finding, Group, Pathway, Plan, Version } from "./types.ts";
 
 export type { Finding } from "./types.ts";
 
@@ -15,10 +15,20 @@ export function hasClearHours({ groups }: Pathway, { totalHours }: Version): boo
   );
 }
 
-/** Hours that the subjects in `placed` add to each group. */
+/** The group that takes subjects of any course. The older curricula call it "Formação Livre". */
+export function generalCoreOf({ groups }: Pathway): Group | undefined {
+  return groups.find(({ kind, name }) => kind === "free" && /Núcleo Geral|Formação Livre/.test(name));
+}
+
+/** Hours that the subjects in `placed` add to each group. What is outside the pathway goes to the general core. */
 export function groupHours(catalog: Catalog, pathway: Pathway, placed: Set<string>) {
   const entries = Object.entries(pathway.subjects);
+  const generalCore = generalCoreOf(pathway);
+  const outside = [...placed].filter(
+    (code) => Object.hasOwn(catalog.subjects, code) && !Object.hasOwn(pathway.subjects, code),
+  );
   return pathway.groups.map((group) => {
+    if (group === generalCore) return { group, codes: outside, ...semesterHours(catalog, outside) };
     const codes = entries.filter(([code, entry]) => entry.group === group.id && placed.has(code)).map(([code]) => code);
     return { group, codes, ...semesterHours(catalog, codes) };
   });
@@ -117,10 +127,17 @@ export function checkConsistency(catalog: Catalog, input: Plan): Finding[] {
     addPlanWide({ rule: "missing_required", level: "problem", codes: missing });
   }
   if (version && pathway) {
+    const generalCore = generalCoreOf(pathway);
+    // With another free group, the hours above the maximum may belong to it
+    const onlyFree = pathway.groups.filter(({ kind }) => kind === "free").length === 1;
     for (const { group, codes, known } of groupHours(catalog, pathway, placed)) {
-      // Free and container groups never have their subjects listed well enough to confirm
-      if (group.minHours > 0 && (group.kind !== "list" || known < group.minHours)) {
-        addPlanWide({ rule: "group_hours", level: "check", codes, group: group.id, hours: known, limit: group.minHours });
+      const finding = { rule: "group_hours", level: "check", codes, group: group.id, hours: known } as const;
+      const counted = group.kind === "list" || group === generalCore;
+      // Other free groups and containers never have their subjects listed well enough to confirm
+      if (group.minHours > 0 && (!counted || known < group.minHours)) {
+        addPlanWide({ ...finding, limit: group.minHours });
+      } else if (group === generalCore && onlyFree && known > group.maxHours) {
+        addPlanWide({ ...finding, limit: group.maxHours });
       }
     }
   }

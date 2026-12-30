@@ -41,6 +41,7 @@ type Props = {
   shownMoveMenu: { value: number | null; leaving: boolean };
   dragged: RefObject<boolean>;
   warningOf(code: string, column: number): string | null;
+  metaOf(code: string): string;
   onTogglePeriod(column: number): void;
   onEnsureOpen(column: number): void;
   onSetMoveMenu(column: number | null): void;
@@ -64,6 +65,7 @@ export function MobileList({
   shownMoveMenu,
   dragged,
   warningOf,
+  metaOf,
   onTogglePeriod,
   onEnsureOpen,
   onSetMoveMenu,
@@ -259,8 +261,6 @@ export function MobileList({
                     {codes.map((code, position) => {
                       const done = isDone(plan, code, column);
                       const warning = warningOf(code, column);
-                      const inCatalog = Object.hasOwn(catalog.subjects, code);
-                      const hours = inCatalog ? catalog.subjects[code]!.hours : null;
                       return (
                         <li
                           key={`${code}/${codes.slice(0, position).filter((other) => other === code).length}`}
@@ -289,9 +289,7 @@ export function MobileList({
                             <span className="ml-card-text">
                               <span className="kard-name">{nameOf(catalog, code)}</span>
                               {warning && <Warning>{warning}</Warning>}
-                              <span className="kard-meta">
-                                {code} · {hours === null ? "carga não publicada" : `${hours} h`}
-                              </span>
+                              <span className="kard-meta">{metaOf(code)}</span>
                               {done ? (
                                 <span className="kard-state">
                                   <svg aria-hidden="true" viewBox="0 0 24 24">

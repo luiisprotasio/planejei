@@ -1,4 +1,5 @@
 import copy
+import json
 import re
 import unittest
 from unittest.mock import patch
@@ -7,6 +8,8 @@ from build import (
     BMC_OFFERED_2025,
     COMPUTING_CORE_VERSION,
     ROW,
+    SOURCES,
+    SRC,
     build,
     build_computing_core,
     max_semesters,
@@ -388,6 +391,24 @@ class CatalogTest(unittest.TestCase):
                 if norm(item) not in catalog_names and norm(item) not in allowed_wording and norm(item) not in gaps
             ]
             self.assertEqual(missing, [], (course_id, missing))
+
+    def test_general_core_subjects_have_hours_and_a_source(self):
+        rows = json.loads((SRC / "general-core.json").read_text())
+        codes = [row["code"] for row in rows]
+        self.assertEqual(DATA["generalCore"], codes)
+        self.assertEqual(len(codes), len(set(codes)))
+        for row in rows:
+            self.assertRegex(row["code"], r"^[A-Z]{3}\d{3}$")
+            self.assertIn(row["source"], SOURCES, row["code"])
+            # A curriculum already in the catalog wins; the two must still agree.
+            self.assertEqual(DATA["subjects"][row["code"]]["hours"], row["hours"], row["code"])
+            self.assertGreater(row["hours"], 0)
+
+    def test_general_core_fills_only_the_hours_that_the_curricula_do_not_have(self):
+        self.assertEqual(DATA["subjects"]["LET223"]["hoursSource"], "bcc-2019")
+        self.assertEqual(DATA["subjects"]["CAD048"]["hours"], 60)
+        self.assertEqual(DATA["subjects"]["CAD048"]["hoursSource"], "face-2026-2")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -155,7 +155,7 @@ describe("VerifyPlan", () => {
     expect(bcc19Dialog().textContent).toContain("Não dá para confirmar pelo quadro:");
   });
 
-  it("reports an outside-curriculum subject with outsideText instead of unpublished prerequisite", () => {
+  it("counts an outside-curriculum subject in the general core instead of an unpublished prerequisite", () => {
     const { pathway, plan } = realRegularPlan("bcc", 4);
     // Add a subject from catalog that is NOT in bcc/2024/01 (e.g. an administration/other course subject).
     const outsideCode = Object.keys(realCatalog.subjects).find((code) => !Object.hasOwn(pathway.subjects, code))!;
@@ -167,8 +167,18 @@ describe("VerifyPlan", () => {
     const { dialog } = open(findings, { catalog: realCatalog, pathway, plan: modified });
     const text = dialog().textContent!;
 
-    expect(text).toContain("Fora do currículo 2024 de Ciência da Computação.");
+    expect(text).toContain("entra como Núcleo Geral. Confira no SIGA se ela conta e se tem pré-requisito.");
+    expect(text).toMatch(/Núcleo Geral: \d+ h de 120 h planejadas\./);
     expect(text).not.toContain("tem pré-requisito não publicado na base");
+  });
+
+  it("says when the general core has subjects without known hours", () => {
+    const { pathway, plan } = realRegularPlan("bcc", 4);
+    const catalog = structuredClone(realCatalog);
+    catalog.subjects.UNI001!.hours = null;
+    const modified: Plan = { ...plan, semesters: [["UNI001"], ...plan.semesters.slice(1)] };
+    const { dialog } = open(checkConsistency(catalog, modified), { catalog, pathway, plan: modified });
+    expect(dialog().textContent).toContain("Núcleo Geral: 0 h de 120 h planejadas. Mais 1 matéria sem carga conhecida.");
   });
 
   it("does not repeat the period prefix inside each item of a period group", () => {

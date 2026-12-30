@@ -1,9 +1,11 @@
 import { useId, useRef, useState, type JSX, type ReactNode } from "react";
+import { generalCoreOf } from "../../../shared/consistency.ts";
 import { placeSubject, studentAt } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Entry, Pathway, Plan, Profile, Suggestion } from "../../../shared/types.ts";
 import { base } from "../data.ts";
 import { nameOf } from "../home/facade.ts";
+import { addManual, isManual } from "../manual.ts";
 import { CORE } from "../plan/core.ts";
 import { count } from "../plan/labels.ts";
 import { Notice } from "../plan/Notice.tsx";
@@ -11,6 +13,7 @@ import { fit, needsReview, themes } from "../plan/suggestionsData.ts";
 import { Warning } from "../plan/Warning.tsx";
 import { filterRows, normalize, pathwayRows, type Row } from "../subjects/search.ts";
 import { codesIn, columnCount, doneBefore, isPast, missingFor, periodLabel } from "./columns.ts";
+import { ManualSubject } from "./ManualSubject.tsx";
 import { Sheet } from "./Sheet.tsx";
 
 type Props = {
@@ -31,18 +34,18 @@ const SUGGESTED = 6;
 const LOCKED = 6;
 const UNPUBLISHED = "Pré-requisito não publicado; confira com o colegiado.";
 const OUTSIDE_NOTICE = "Não estão no currículo escolhido. Confira com o colegiado se contam para o seu curso.";
+const GENERAL_CORE_NOTICE = "Matérias fora do seu percurso. Confira com o colegiado se contam e se há vaga para o seu curso.";
 const names = new Intl.ListFormat("pt-BR");
 
 type CatalogRow = Omit<Row, "entry"> & { entry?: Entry };
 
-function outsideRows(catalog: Catalog, pathway: Pathway): CatalogRow[] {
-  return Object.keys(catalog.subjects)
-    .filter((code) => !Object.hasOwn(pathway.subjects, code))
+function outsideRows(catalog: Catalog, pathway: Pathway, codes: string[]): CatalogRow[] {
+  return codes
+    .filter((code) => !Object.hasOwn(pathway.subjects, code) && !isManual(code))
     .map((code) => {
       const name = nameOf(catalog, code);
       return { code, name, keys: [normalize(code), normalize(name)] };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    });
 }
 
 export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, onClose, notice }: Props): JSX.Element {
@@ -75,11 +78,17 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
   const rows = pathwayRows(catalog, pathway).filter(({ code }) => available(code));
   const found = filterRows(rows, query, "all");
   const searching = normalize(query) !== "";
-  const outsideAll = searching ? outsideRows(catalog, pathway) : [];
-  const outside: CatalogRow[] = searching
-    ? filterRows(outsideAll.filter(({ code }) => available(code)) as Row[], query, "all")
-    : [];
+  const generalCore = generalCoreOf(pathway);
+  // Without a search, only what people often take for the general core, in the order of the list.
+  const outsideAll = searching
+    ? outsideRows(catalog, pathway, Object.keys(catalog.subjects)).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+    : outsideRows(catalog, pathway, (generalCore && catalog.generalCore) ?? []);
+  const outside: CatalogRow[] = filterRows(outsideAll.filter(({ code }) => available(code)) as Row[], query, "all");
   const totalFound = found.length + outside.length;
+  const exists =
+    totalFound > 0 ||
+    filterRows(pathwayRows(catalog, pathway), query, "all").length > 0 ||
+    filterRows(outsideAll as Row[], query, "all").length > 0;
   const foundByCode = new Map(found.map((row) => [row.code, row]));
   const blocked = (row: Row) => missingFor(row.entry, done).length > 0;
   const withRows = (suggestions: Suggestion[]) =>
@@ -117,6 +126,13 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
   function add({ code, name }: CatalogRow) {
     onChange(placeSubject(catalog, plan, code, target), `${name} entrou no ${period}.`);
     // The added subject leaves the list, so the keyboard goes back to the search.
+    search.current?.focus();
+  }
+
+  function addTyped(name: string, hours: number | null) {
+    const code = addManual(catalog, name, hours);
+    onChange(placeSubject(catalog, plan, code, target), `${name} entrou no ${period}, só até você fechar o site.`);
+    setQuery("");
     search.current?.focus();
   }
 
@@ -208,14 +224,11 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
           Adicionar as {sameTerm.length} obrigatórias do {period}
         </button>
       )}
-      {totalFound === 0 && (
+      {totalFound === 0 && exists && (
         <p>
-          {filterRows(pathwayRows(catalog, pathway), query, "all").length === 0 &&
-          filterRows(outsideAll as Row[], query, "all").length === 0
-            ? "Nenhuma matéria encontrada."
-            : searching
-              ? "O que você buscou já está no plano ou entre as cursadas."
-              : "Todas as matérias já estão no plano ou entre as cursadas."}
+          {searching
+            ? "O que você buscou já está no plano ou entre as cursadas."
+            : "Todas as matérias já estão no plano ou entre as cursadas."}
         </p>
       )}
       <Section title="Base do curso" items={plain(baseUnlocked)} limit={12} render={item} />
@@ -233,7 +246,14 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
         render={item}
       />
       <Section title="Falta pré-requisito" items={locked} limit={LOCKED} render={item} />
-      <Section title="Fora do seu currículo" notice={OUTSIDE_NOTICE} items={plain(outside)} limit={12} render={item} />
+      <Section
+        title={generalCore?.name ?? "Fora do seu currículo"}
+        notice={generalCore ? GENERAL_CORE_NOTICE : OUTSIDE_NOTICE}
+        items={plain(outside)}
+        limit={12}
+        render={item}
+      />
+      {searching && <ManualSubject found={exists} query={query} period={period} onAdd={addTyped} />}
     </Sheet>
   );
 }

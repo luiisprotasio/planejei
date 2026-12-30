@@ -62,6 +62,8 @@ export type Catalog = {
   offerTerms: string[];
   courses: Course[];
   subjects: Record<string, Subject>;
+  /** Codes that people often take for the general core, the best known first. */
+  generalCore?: string[];
 };
 
 export type FitEntry = {
