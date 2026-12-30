@@ -334,3 +334,11 @@ test("the icons of a row have the size and the line of the ones on the board", (
   expect(css).toMatch(/\.ml-card-text svg,[^{}]*\{[^}]*width: 20px;[^}]*fill: none;/);
   expect(css).toMatch(/\.ml-card \.warning \{/);
 });
+
+test("the pill of the switch is told which view is on", () => {
+  show();
+  const pill = () => screen.getByRole("group", { name: "Visão do plano" }).dataset.view;
+  expect(pill()).toBe("list");
+  fireEvent.click(screen.getByRole("button", { name: "Mapa" }));
+  expect(pill()).toBe("map");
+});

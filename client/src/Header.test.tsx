@@ -85,6 +85,25 @@ describe("the line under the current link", () => {
     expect(calls[0]!.options.pseudoElement).toBe("::after");
   });
 
+  it("leaves from where it is when the screen changes again on the way", () => {
+    setNarrow(false);
+    const calls = fakeAnimations();
+    const { rerender } = render(page("subjects"));
+    at(link("Consulta"), 10, 60);
+    at(link("Meu plano"), 100, 80);
+    rerender(page("plan"));
+    Object.assign(calls[0]!.animation, { playState: "running" });
+    const real = window.getComputedStyle;
+    vi.stubGlobal("getComputedStyle", (element: Element, pseudo?: string) =>
+      pseudo ? { translate: "-45px", scale: "0.875 1" } : real(element),
+    );
+
+    rerender(page("subjects"));
+    // It was at 55, with 70 of width.
+    expect(calls[1]!.keyframes[0]).toEqual({ translate: "45px 0px", scale: `${70 / 60} 1` });
+    expect(calls[0]!.animation.cancel).toHaveBeenCalled();
+  });
+
   it("grows when it comes from the first screen, and stops when it goes back there", () => {
     setNarrow(false);
     const calls = fakeAnimations();

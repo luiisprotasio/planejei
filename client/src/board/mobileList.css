@@ -232,7 +232,9 @@
   }
 
   .mobile-view-switch button {
-    transition: color calc(var(--base) * 1.5) var(--ease-in-out);
+    transition:
+      color calc(var(--base) * 1.5) var(--ease-in-out),
+      scale var(--fast) var(--ease-out);
   }
 
   .ml-lift {
