@@ -20,6 +20,7 @@ Conferência: `python3 test_build.py`.
 - Computação e Sistemas 2024: as obrigatórias foram transcritas da grade em imagem (`sources/manual-grades.json`). Falta a carga de parte das optativas e o pré-requisito oficial de todas elas.
 - Nessas duas versões, os subgrupos das optativas foram deduzidos do nome, conforme a descrição do projeto pedagógico. A faixa de optativas de Sistemas foi calculada a partir da carga total.
 - Matemática Computacional 2025: `DCC082`, `DCC083`, `DCC084`, `DCC089` e `DCC097` constam na oferta de 2025/1 para MC (`CC / MC / SI`), mas não nos PDFs de maio de 2025; foram incluídas nos três percursos no grupo "Optativas Gerais" (`32`, `27` e `23`), deduzido por ser a única lista de optativas do percurso, com `period: null` e `prerequisites: null`.
+- CC e SI 2024: `DCC077` (Introdução à Computação Visual) consta na lista de optativas dos dois PPCs sem ficha com código; foi incluída nos dois percursos de cada curso em `OP`, com `prerequisites: null`. Em SI 2024, nove optativas aparecem só pelo nome no PPC, sem código em nenhuma fonte nossa, e ficam fora da base: Análise Financeira; Gerência de Comunicação Mercadológica; Gestão Competitividade e Produtividade; Mercado Internacional; Mudança Organizacional; Planejamento e Controle da Produção; Análise de Custos; Desenvolvimento de Recursos Humanos; Gerência de Produtos, Distribuição, Preços.
 - Ofertas de 2026/2 e 2027/1 não foram encontradas no site do DCC.
 
 ## Outros arquivos

@@ -239,6 +239,9 @@ def build_from_ppc(key, syllabi, specific_optional):
     for code, s in syllabi.items():
         # null = unknown: the PPC does not publish prerequisites of optional subjects
         entries.setdefault(code, {"group": optional_group(s["name"]), "period": None, "prerequisites": None})
+    for code in PPC_EXTRA_ELECTIVES.get(key, ()):
+        subjects.setdefault(code, {"name": code, "hours": None})
+        entries.setdefault(code, {"group": "OP", "period": None, "prerequisites": None})
     required = sum(r[2] for r in rows)
     pathways = []
     for pid, title, complementary, optional in specific_optional:
@@ -276,6 +279,10 @@ COMPUTING_CORE_HOURS = 900
 # Offered to MC in sources/offer-2025-1.txt ("CC / MC / SI") but missing from the May 2025 PDFs.
 BMC_OFFERED_2025 = ("DCC082", "DCC083", "DCC084", "DCC089", "DCC097")
 BMC_GENERAL_ELECTIVES_GROUP = {"01-07": "32", "01-05": "27", "01-04": "23"}
+# Listed in the CC/SI 2024 PPCs without a syllabus sheet.
+PPC_EXTRA_ELECTIVES = {"bcc": ("DCC077",), "bsi": ("DCC077",)}
+# Portuguese name from the PPC elective list where the syllabus sheet only has English.
+PORTUGUESE_NAMES = {"TGI061": "Tópicos em Informação e Cultura D"}
 
 
 def core_entries(version, catalog):
@@ -395,6 +402,9 @@ def build():
                 catalog[code] |= {"name": s["name"], "syllabus": s["syllabus"], "syllabusSource": f"ppc-{key}"}
             elif catalog[code]["name"] == catalog[code]["name"].upper():
                 catalog[code]["name"] = s["name"]
+    for code, pt_name in PORTUGUESE_NAMES.items():
+        if code in catalog:
+            catalog[code]["name"] = pt_name
     for code, item in catalog.items():
         item.setdefault("syllabus", None)
         item["isTopic"] = code in TOPIC_CODES
