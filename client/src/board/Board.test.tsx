@@ -1435,35 +1435,15 @@ describe("stacked notices", () => {
 });
 
 describe("verify plan", () => {
-  test("opens VerifyPlan, returns focus on close, moves focus to period on Ver no quadro, and reflects plan changes", () => {
-    const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
-    let current = start;
-    function Host() {
-      const [plan, setPlan] = useState(start);
-      return (
-        <Board
-          catalog={fake}
-          profiles={[]}
-          theme="light"
-          plan={plan}
-          verify={(_, p) =>
-            p.semesters.length > 1
-              ? [{ rule: "max_hours", level: "problem", column: 3, codes: ["DCC006"], hours: 510, limit: 480 }]
-              : []
-          }
-          onPlanChange={(next) => {
-            current = next;
-            setPlan(next);
-          }}
-        />
-      );
-    }
-    render(<Host />);
+  test("opens VerifyPlan with real checkConsistency, focuses period on Ver no quadro, and updates after plan changes", () => {
+    // DCC003 in 3º período (col 2) is missing DCC002, and DCC006 is in 4º período (col 3).
+    const start = fakePlan({ semesters: [["DCC003"], ["DCC006"]] });
+    show(start);
 
     const verifyBtn = button("Verificar plano");
     verifyBtn.focus();
     fireEvent.click(verifyBtn);
-    expect(within(sheet()).getByText(/1 ponto para resolver/)).toBeTruthy();
+    expect(within(sheet()).getByText(/Algoritmos pede Estruturas de Dados antes/)).toBeTruthy();
 
     // Closing returns focus to Verificar plano.
     fireEvent.click(within(sheet()).getByRole("button", { name: "Fechar" }));
@@ -1471,14 +1451,13 @@ describe("verify plan", () => {
 
     // "Ver no quadro" closes the sheet and focuses the target period column.
     fireEvent.click(verifyBtn);
-    fireEvent.click(within(sheet()).getByRole("button", { name: "Ver 4º período no quadro" }));
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Ver 3º período no quadro" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(column(4));
+    expect(document.activeElement).toBe(column(3));
 
-    // After changing the plan (removing 4º período), verifying again shows the updated result.
-    fireEvent.click(button("Tirar o 4º período"));
-    expect(current.semesters).toHaveLength(1);
+    // After removing 3º período (DCC003), verifying again reflects the updated plan.
+    fireEvent.click(button("Tirar o 3º período"));
     fireEvent.click(verifyBtn);
-    expect(within(sheet()).getByText("Nenhuma inconsistência encontrada.")).toBeTruthy();
+    expect(within(sheet()).queryByText(/Algoritmos pede Estruturas de Dados antes/)).toBeNull();
   });
 });

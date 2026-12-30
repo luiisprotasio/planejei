@@ -129,6 +129,16 @@
   line-height: 1.45;
 }
 
+.verify-sublist {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.45;
+}
+
+.verify-sublist li + li {
+  margin-top: 2px;
+}
+
 .verify-footer {
   margin-top: 20px;
   padding-top: 14px;

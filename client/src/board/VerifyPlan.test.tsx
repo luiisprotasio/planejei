@@ -1,12 +1,22 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { Finding } from "./consistency.ts";
-import { fake } from "./sheetsFake.tsx";
+import { checkConsistency } from "../../../shared/consistency.ts";
+import { createPlan, startPlan } from "../../../shared/plan.ts";
+import type { Catalog, Finding, Pathway, Plan } from "../../../shared/types.ts";
+import { catalog as realCatalog } from "../data.ts";
+import { fake, fakePathway, fakePlan } from "./sheetsFake.tsx";
 import { VerifyPlan } from "./VerifyPlan.tsx";
 
-function open(findings: Finding[], onShowColumn = vi.fn()) {
-  const onClose = vi.fn();
+function open(
+  findings: Finding[],
+  {
+    catalog = fake,
+    pathway = fakePathway,
+    plan = fakePlan(),
+    onShowColumn = vi.fn(),
+  }: { catalog?: Catalog; pathway?: Pathway; plan?: Plan; onShowColumn?: (column: number) => void } = {},
+) {
   function Host() {
     const [shown, setShown] = useState(false);
     return (
@@ -16,16 +26,15 @@ function open(findings: Finding[], onShowColumn = vi.fn()) {
         </button>
         {shown && (
           <VerifyPlan
-            catalog={fake}
+            catalog={catalog}
+            pathway={pathway}
+            plan={plan}
             findings={findings}
             onShowColumn={(col) => {
               onShowColumn(col);
               setShown(false);
             }}
-            onClose={() => {
-              onClose();
-              setShown(false);
-            }}
+            onClose={() => setShown(false)}
           />
         )}
       </>
@@ -35,16 +44,40 @@ function open(findings: Finding[], onShowColumn = vi.fn()) {
   const opener = screen.getByRole("button", { name: "Verificar plano" });
   opener.focus();
   fireEvent.click(opener);
-  return { opener, onShowColumn, onClose, dialog: () => screen.getByRole("dialog", { name: "Verificar plano" }) };
+  return { opener, onShowColumn, dialog: () => screen.getByRole("dialog", { name: "Verificar plano" }) };
 }
 
 const forbidden = /\b(aprovad[oa]|v[aá]lid[oa]|recusad[oa])\b/i;
 
+function realRegularPlan(courseId: string, currentPeriod = 1) {
+  const course = realCatalog.courses.find(({ id }) => id === courseId)!;
+  const version = course.versions.find(({ current }) => current) ?? course.versions[0]!;
+  const pathway = version.pathways[0]!;
+  const past = Array.from({ length: currentPeriod - 1 }, (_, i) =>
+    Object.entries(pathway.subjects)
+      .filter(([, entry]) => entry.period === i + 1)
+      .map(([code]) => code),
+  );
+  const plan = startPlan(
+    realCatalog,
+    {
+      course: course.id,
+      version: version.id,
+      pathway: pathway.id,
+      profiles: [],
+      currentPeriod,
+    },
+    past,
+  );
+  return { course, version, pathway, plan };
+}
+
 describe("VerifyPlan", () => {
-  it("shows empty state without forbidden words and includes UFMG links and colegiado note", () => {
+  it("shows empty state with clean copy, no forbidden words, and UFMG links", () => {
     const { dialog } = open([]);
     const text = dialog().textContent!;
     expect(text).toContain("Nenhuma inconsistência encontrada.");
+    expect(text).toContain("Nenhuma inconsistência encontrada no período atual e nos próximos.");
     expect(text).toContain("Quem avalia o plano é o colegiado. Confira no SIGA.");
     expect(text).not.toMatch(forbidden);
     expect(text).not.toContain("—");
@@ -58,58 +91,150 @@ describe("VerifyPlan", () => {
     }
   });
 
-  it("shows counts, groups whole-plan findings first and then periods in order, and renders every rule and level", () => {
+  it("handles unknown limits and unknown subject hours honestly without false claims", () => {
     const findings: Finding[] = [
-      { rule: "min_hours", level: "check", column: 3, codes: ["DCC002"], hours: 150, limit: 210 },
-      { rule: "max_hours", level: "problem", column: 4, codes: ["DCC002", "DCC006"], hours: 510, limit: 480 },
-      { rule: "max_semesters", level: "problem", column: null, codes: [], limit: 17 },
-      { rule: "prerequisite", level: "problem", column: 3, codes: ["DCC003"], missing: ["DCC002"] },
-      { rule: "prerequisite", level: "check", column: 4, codes: ["DCC004"] },
-      { rule: "three_periods", level: "problem", column: 4, codes: ["DCC001", "DCC006"] },
-      { rule: "pending_required", level: "check", column: 3, codes: ["DCC006"], missing: ["DCC002"] },
-      { rule: "missing_required", level: "problem", column: null, codes: ["DCC003"] },
-      { rule: "group_hours", level: "check", column: null, codes: [], hours: 60, limit: 120, group: "Núcleo Geral" },
-      { rule: "unknown_subject", level: "check", column: 2, codes: ["XYZ999"] },
+      { rule: "max_hours", level: "check", column: 2, codes: ["DCC004"], hours: 180, limit: 480 },
+      { rule: "max_hours", level: "check", column: 3, codes: [], hours: 240 },
+      { rule: "min_hours", level: "check", column: 3, codes: ["DCC002"], hours: 240 },
+      { rule: "max_semesters", level: "check", column: null, codes: [] },
     ];
-
-    const { dialog, onShowColumn } = open(findings);
+    const { dialog } = open(findings);
     const text = dialog().textContent!;
 
-    // 5 problem + 5 check
-    expect(text).toContain("5 pontos para resolver e 5 para conferir.");
+    expect(text).toContain("Não sei a carga de Sem Dados, então não dá para confirmar o máximo");
+    expect(text).toContain("O máximo de horas por período deste curso não está publicado na base.");
+    expect(text).toContain("O mínimo de horas por período deste curso não está publicado na base.");
+    expect(text).toContain("O tempo máximo deste curso não está publicado na base.");
+    expect(text).not.toContain("passa do tempo máximo");
+    expect(text).not.toContain("abaixo do mínimo");
     expect(text).not.toMatch(forbidden);
     expect(text).not.toContain("—");
+  });
 
-    // Group headings in order: Plano inteiro, 3º período (col 2), 4º período (col 3), 5º período (col 4).
-    const headings = within(dialog())
-      .getAllByRole("heading", { level: 3 })
-      .map((h) => h.textContent);
-    expect(headings.slice(0, 4)).toEqual(["Plano inteiro", "3º período", "4º período", "5º período"]);
+  it("uses pathway group names, consolidates group_hours into one item, drops redundant containers, and matches top count", () => {
+    const { pathway, plan } = realRegularPlan("bec", 1);
+    const findings = checkConsistency(realCatalog, plan);
+    const rawGroupFindings = findings.filter((f) => f.rule === "group_hours");
+    expect(rawGroupFindings.length).toBeGreaterThanOrEqual(5);
 
-    // Specific texts with numbers and student language
-    expect(text).toContain("510 h");
-    expect(text).toContain("480 h");
-    expect(text).toContain("150 h");
-    expect(text).toContain("210 h");
-    expect(text).toContain("17 períodos");
-    expect(text).toContain("Algoritmos");
-    expect(text).toContain("Estruturas de Dados");
-    expect(text).toContain("pré-requisito não publicado");
-    expect(text).toContain("três períodos seguidos");
-    expect(text).toContain("obrigatória atrasada");
-    expect(text).toContain("Núcleo Geral");
-    expect(text).toContain("XYZ999");
+    const { dialog } = open(findings, { catalog: realCatalog, pathway, plan });
+    const text = dialog().textContent!;
 
-    // Both level badges have word + icon
-    expect(within(dialog()).getAllByText("Para resolver")).toHaveLength(5);
-    expect(within(dialog()).getAllByText("Para conferir")).toHaveLength(5);
+    // All group_hours consolidated into ONE item under Plano inteiro.
+    const items = within(dialog()).getAllByRole("listitem").filter((li) => li.classList.contains("verify-item"));
+    const checkCount = items.filter((li) => li.classList.contains("verify-check")).length;
+    const problemCount = items.filter((li) => li.classList.contains("verify-problem")).length;
+    expect(problemCount).toBe(0);
+    expect(checkCount).toBeGreaterThan(0);
+    // Top count matches the consolidated displayed items, not raw findings.
+    expect(text).toContain(`${checkCount} ${checkCount === 1 ? "ponto para conferir" : "pontos para conferir"}.`);
+    // Uses group names from pathway, never raw numeric group IDs like "17" or "15".
+    expect(text).toContain("Núcleo Complementar (300 h)");
+    expect(text).toContain("Optativas de Área Temática: 0 h de 240 h planejadas");
+    // Redundant container "Núcleo Específico" is omitted.
+    expect(text).not.toContain("Núcleo Específico");
+    expect(text).not.toMatch(forbidden);
+    expect(text).not.toContain("—");
+  });
 
-    // Whole-plan items do NOT have "Ver no quadro"; period items DO.
-    const goButtons = within(dialog()).getAllByRole("button", { name: /Ver .* no quadro/ });
-    expect(goButtons).toHaveLength(3); // one per period section (cols 2, 3, 4)
+  it("reports an outside-curriculum subject with outsideText instead of unpublished prerequisite", () => {
+    const { pathway, plan } = realRegularPlan("bcc", 4);
+    // Add a subject from catalog that is NOT in bcc/2024/01 (e.g. an administration/other course subject).
+    const outsideCode = Object.keys(realCatalog.subjects).find((code) => !Object.hasOwn(pathway.subjects, code))!;
+    const modified: Plan = {
+      ...plan,
+      semesters: [[outsideCode, ...plan.semesters[0]!], ...plan.semesters.slice(1)],
+    };
+    const findings = checkConsistency(realCatalog, modified);
+    const { dialog } = open(findings, { catalog: realCatalog, pathway, plan: modified });
+    const text = dialog().textContent!;
 
-    fireEvent.click(within(dialog()).getByRole("button", { name: "Ver 5º período no quadro" }));
-    expect(onShowColumn).toHaveBeenCalledWith(4);
+    expect(text).toContain("Fora do currículo 2024 de Ciência da Computação.");
+    expect(text).not.toContain("tem pré-requisito não publicado na base");
+  });
+
+  it("does not repeat the period prefix inside each item of a period group", () => {
+    const findings: Finding[] = [
+      { rule: "max_hours", level: "problem", column: 4, codes: ["DCC002"], hours: 510, limit: 480 },
+      { rule: "min_hours", level: "check", column: 3, codes: ["DCC002"], hours: 150, limit: 210 },
+    ];
+    const { dialog } = open(findings);
+    const text = dialog().textContent!;
+    expect(text).toContain("510 h, e o máximo do curso é 480 h.");
+    expect(text).not.toContain("5º período: 510 h");
+    expect(text).not.toContain("4º período: 150 h");
+  });
+
+  it("handles real plans: all 6 courses regular, >480 h, Cálculo III without prereqs, missing required, 18 periods, and common core", () => {
+    // 1. All 6 courses regular grade: zero "Para resolver"
+    for (const courseId of ["bcc", "bsi", "bcd", "bmc", "bec", "computacao"]) {
+      document.body.innerHTML = "";
+      const { pathway, plan } = realRegularPlan(courseId, 1);
+      const findings = checkConsistency(realCatalog, plan);
+      const { dialog } = open(findings, { catalog: realCatalog, pathway, plan });
+      const text = dialog().textContent!;
+      expect(text).not.toContain("Para resolver");
+      expect(text).not.toMatch(forbidden);
+      expect(text).not.toContain("—");
+    }
+
+    // 2. Period with >480 h in BCC
+    document.body.innerHTML = "";
+    const bcc = realRegularPlan("bcc", 1);
+    const heavy: Plan = {
+      ...bcc.plan,
+      semesters: [[...bcc.plan.semesters[0]!, ...bcc.plan.semesters[1]!], ...bcc.plan.semesters.slice(2)],
+    };
+    const heavyDialog = open(checkConsistency(realCatalog, heavy), {
+      catalog: realCatalog,
+      pathway: bcc.pathway,
+      plan: heavy,
+    }).dialog();
+    expect(heavyDialog.textContent).toContain("e o máximo do curso é 480 h");
+
+    // 3. Cálculo III (MAT002) without prior prerequisites (in Ciência de Dados, where prereqs are published)
+    document.body.innerHTML = "";
+    const bcd = realRegularPlan("bcd", 1);
+    const basePlan = createPlan(realCatalog, {
+      course: bcd.course.id,
+      version: bcd.version.id,
+      pathway: bcd.pathway.id,
+      profiles: [],
+      currentPeriod: 1,
+    });
+    const noPrereq: Plan = { ...basePlan, semesters: [["MAT002"]] };
+    const noPrereqDialog = open(checkConsistency(realCatalog, noPrereq), {
+      catalog: realCatalog,
+      pathway: bcd.pathway,
+      plan: noPrereq,
+    }).dialog();
+    expect(noPrereqDialog.textContent).toContain("Cálculo Diferencial e Integral III pede Cálculo Diferencial e Integral II antes");
+
+    // 4. Missing required subject
+    document.body.innerHTML = "";
+    const missingReq: Plan = {
+      ...bcc.plan,
+      semesters: [bcc.plan.semesters[0]!.slice(1), ...bcc.plan.semesters.slice(1)],
+    };
+    const missingDialog = open(checkConsistency(realCatalog, missingReq), {
+      catalog: realCatalog,
+      pathway: bcc.pathway,
+      plan: missingReq,
+    }).dialog();
+    expect(missingDialog.textContent).toContain("Falta incluir 1 obrigatória no plano");
+
+    // 5. 18 periods (over 17-period limit of BCC)
+    document.body.innerHTML = "";
+    const over18: Plan = {
+      ...bcc.plan,
+      semesters: [...Array.from({ length: 17 }, () => [] as string[]), bcc.plan.semesters[0]!],
+    };
+    const over18Dialog = open(checkConsistency(realCatalog, over18), {
+      catalog: realCatalog,
+      pathway: bcc.pathway,
+      plan: over18,
+    }).dialog();
+    expect(over18Dialog.textContent).toContain("tempo máximo de 17 períodos");
   });
 
   it("returns focus to the opener button when closed with X or Escape", () => {

@@ -37,7 +37,7 @@ import { Arrows } from "./Arrows.tsx";
 import { prerequisiteLinks } from "./arrows.ts";
 import { watchPlan } from "./boardMotion.ts";
 import { columnCount, moveSubject, periodLabel } from "./columns.ts";
-import type { Finding } from "./consistency.ts";
+import { checkConsistency } from "../../../shared/consistency.ts";
 import { startColumnDrag, startDrag } from "./drag.ts";
 import { prerequisitePath } from "./path.ts";
 import { SubjectSheet } from "./SubjectSheet.tsx";
@@ -50,8 +50,6 @@ type Props = {
   profiles: Profile[];
   theme: Theme;
   plan: Plan;
-  /** Temporary hook until shared/consistency.ts (#91) lands. */
-  verify?(catalog: Catalog, plan: Plan): Finding[];
   /** Saves at once. */
   onPlanChange(plan: Plan): void;
 };
@@ -72,7 +70,7 @@ export function Board(props: Props) {
 type ColumnsProps = Props & { courseName: string; version: Version; pathway: Pathway };
 type Open = { code: string; column: number };
 
-function Columns({ catalog, profiles, theme, plan: stored, verify, onPlanChange, courseName, version, pathway }: ColumnsProps) {
+function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseName, version, pathway }: ColumnsProps) {
   // Plans of the version on the air have no past columns. Nothing is written until a change.
   const plan = withPast(catalog, stored);
   const past = plan.past!;
@@ -904,7 +902,9 @@ function Columns({ catalog, profiles, theme, plan: stored, verify, onPlanChange,
       {verifying && (
         <VerifyPlan
           catalog={catalog}
-          findings={verify ? verify(catalog, plan) : []}
+          pathway={pathway}
+          plan={plan}
+          findings={checkConsistency(catalog, plan)}
           onShowColumn={showColumn}
           onClose={() => setVerifying(false)}
           notice={toast}
