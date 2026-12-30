@@ -38,7 +38,7 @@ function other(value: string) {
 }
 
 function review(course = "Ciência da Computação", period = "4º") {
-  click(course, period, "Pular");
+  click(course, period, "Continuar");
   expect(title()).toBe(REVIEW);
 }
 
@@ -55,7 +55,7 @@ describe("questions", () => {
     expect(title()).toBe(PERIOD);
     click("4º");
     expect(title()).toBe(AREAS);
-    click("Pular");
+    click("Continuar");
     expect(title()).toBe(REVIEW);
     expect(saved()).toBeNull();
     click("Cursei assim");
@@ -80,7 +80,7 @@ describe("questions", () => {
     render(<App />);
     click("Computação");
     expect(title()).toBe(INTENDED);
-    click(name, "2º", "Pular", "Cursei assim");
+    click(name, "2º", "Continuar", "Cursei assim");
     expect(saved()).toMatchObject({ course, version: "2024", pathway: "01", entry: "computacao" });
   });
 
@@ -92,7 +92,7 @@ describe("questions", () => {
       ["Computação", INTENDED, "Passo 1 de 3"],
       ["Ainda não sei", PERIOD, "Passo 2 de 3"],
       ["2º", AREAS, "Passo 3 de 3"],
-      ["Pular", REVIEW, undefined],
+      ["Continuar", REVIEW, undefined],
       ["Cursei assim", "Meu plano", undefined],
     ] as const) {
       click(name);
@@ -102,9 +102,25 @@ describe("questions", () => {
     }
   });
 
+  test("no area is the answer until one is chosen, and it clears the others", () => {
+    const pressed = () =>
+      screen.getAllByRole("button", { pressed: true }).map(({ textContent }) => textContent);
+    render(<App />);
+    click("Ciência da Computação", "2º");
+    expect(pressed()).toEqual(["Ainda não sei minha área"]);
+    expect(screen.getByText("Vou sugerir primeiro as matérias básicas e gerais.")).toBeTruthy();
+    click("Matemática", "Dados e IA");
+    expect(pressed()).toEqual(["Dados e IA", "Matemática"]);
+    expect(screen.queryByText("Vou sugerir primeiro as matérias básicas e gerais.")).toBeNull();
+    click("Ainda não sei minha área");
+    expect(pressed()).toEqual(["Ainda não sei minha área"]);
+    click("Continuar", "Cursei assim");
+    expect(saved()!.profiles).toEqual([]);
+  });
+
   test("the 1st period goes straight to the plan", () => {
     render(<App />);
-    click("Ciência da Computação", "1º", "Pular");
+    click("Ciência da Computação", "1º", "Continuar");
     expect(title()).toBe("Meu plano");
     expect(saved()).toMatchObject({ course: "bcc", currentPeriod: 1, completed: [] });
   });
@@ -118,7 +134,7 @@ describe("questions", () => {
     choose("Currículo", "2019");
     const { pathways } = catalog.courses.find(({ id }) => id === "bcc")!.versions.find(({ id }) => id === "2019")!;
     choose("Percurso", pathways[1]!.id);
-    click("Pular");
+    click("Continuar");
     expect(saved()).toMatchObject({ version: "2019", pathway: pathways[1]!.id });
   });
 
@@ -129,7 +145,7 @@ describe("questions", () => {
     render(<App />);
     click("Ciência da Computação");
     other(value);
-    click("Pular");
+    click("Continuar");
     expect(periods()).toHaveLength(count);
     click("Cursei assim");
     expect(saved()!.currentPeriod).toBe(Number(value));
@@ -187,7 +203,7 @@ describe("questions", () => {
 
   test("another course forgets the intended one", () => {
     render(<App />);
-    click("Computação", "Sistemas de Informação", "Voltar", "Voltar", "Ciência da Computação", "2º", "Pular", "Cursei assim");
+    click("Computação", "Sistemas de Informação", "Voltar", "Voltar", "Ciência da Computação", "2º", "Continuar", "Cursei assim");
     expect(saved()!.course).toBe("bcc");
     expect(saved()).not.toHaveProperty("entry");
   });
@@ -199,7 +215,7 @@ describe("questions", () => {
     await screen.findByRole("heading", { level: 1, name: "Consulta" });
     history.back();
     await screen.findByRole("heading", { level: 1, name: AREAS });
-    click("Pular");
+    click("Continuar");
     expect(saved()).toBeNull();
     first.unmount();
     render(<App />);
@@ -293,7 +309,7 @@ describe("curriculum and pathway", () => {
 
   test("with a single curriculum, only the pathway is there to change", () => {
     render(<App />);
-    click("Ciência de Dados", "3º", "Pular");
+    click("Ciência de Dados", "3º", "Continuar");
     const details = fold("Mudar percurso");
     expect(details.open).toBe(false);
     expect(within(details).getAllByRole("combobox", { hidden: true })).toHaveLength(1);
@@ -301,7 +317,7 @@ describe("curriculum and pathway", () => {
 
   test("who entered through the core only gets the curricula of the core", () => {
     render(<App />);
-    click("Computação", "Sistemas de Informação", "3º", "Pular");
+    click("Computação", "Sistemas de Informação", "3º", "Continuar");
     fold(BOTH);
     expect([...select("Currículo").options].map(({ text }) => text)).toEqual(["2026 (novo)", "2024 (atual)"]);
   });
@@ -354,7 +370,7 @@ describe("graph of the steps", () => {
       click(name);
       wait(1000);
     }
-    click("Pular");
+    click("Continuar");
     expect(step()).toBe("Passo 3 de 3");
     expect(movedGraph()).toBe(true);
     wait(1000);
@@ -370,7 +386,7 @@ describe("graph of the steps", () => {
     click("1º");
     wait(1000);
     calls.length = 0;
-    click("Pular");
+    click("Continuar");
     expect(movedGraph()).toBe(true);
   });
 });
@@ -432,7 +448,7 @@ describe("review", () => {
 
   test("says every subject is already placed when nothing was searched", () => {
     render(<App />);
-    click("Computação", "Ainda não sei", "4º", "Pular", "Adicionar matéria ao 1º período");
+    click("Computação", "Ainda não sei", "4º", "Continuar", "Adicionar matéria ao 1º período");
     const dialog = within(screen.getByRole("dialog", { name: /^Adicionar matéria/ }));
     expect(dialog.getByText("Todas as matérias já estão em um dos períodos.")).toBeTruthy();
     fireEvent.change(dialog.getByRole("searchbox"), { target: { value: "Programação" } });
@@ -520,7 +536,7 @@ describe("review", () => {
 
   test("the core has only the curriculum to change, and its names are the ones of the core", () => {
     render(<App />);
-    click("Computação", "Ainda não sei", "3º", "Pular");
+    click("Computação", "Ainda não sei", "3º", "Continuar");
     expect(screen.getByText(/^Preenchi com a grade do tronco comum de Computação, currículo 2024\./)).toBeTruthy();
     expect(within(fold("Mudar currículo")).getAllByRole("combobox", { hidden: true })).toHaveLength(1);
     choose("Currículo", "2026");

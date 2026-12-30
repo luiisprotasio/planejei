@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type JSX, type ReactNode } from "react";
 import { generalCoreOf } from "../../../shared/consistency.ts";
+import { generalElectives } from "../../../shared/general.ts";
 import { placeSubject, studentAt } from "../../../shared/plan.ts";
 import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Entry, Pathway, Plan, Profile, Suggestion } from "../../../shared/types.ts";
@@ -70,6 +71,8 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
     suggests && chosenAreas.length > 0
       ? recommend(catalog, fit, profiles, { ...studentAt(plan, target - current), profiles: chosenAreas })
       : null;
+  // Without an area, what most courses require comes first.
+  const general = suggests && !result ? generalElectives(catalog, fit, plan.course, pathway) : [];
 
   const done = doneBefore(plan, target);
   // To the past, nothing that is already in a column. Ahead, also what was taken and not passed.
@@ -112,12 +115,17 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
   const suggested = withRows(result?.available ?? []);
   const topicSuggestions = withRows(result?.topics ?? []);
   const lockedSuggestions = withRows(result?.blocked ?? []);
-  const suggestedCodes = new Set([...suggested, ...topicSuggestions, ...lockedSuggestions].map(({ row }) => row.code));
+  const generalItems: Item[] = general.flatMap(({ code, courses }) => {
+    const row = foundByCode.get(code);
+    return row ? [{ row, reason: `Obrigatória em ${names.format(courses)}.` }] : [];
+  });
+  const suggestedCodes = new Set([...generalItems, ...suggested, ...topicSuggestions, ...lockedSuggestions].map(({ row }) => row.code));
   const electives = found.filter((row) => row.entry.period === null && !suggestedCodes.has(row.code));
   const locked: Item[] = [
     ...found.filter((row) => isBase(row) && blocked(row)).sort(byPeriod).map((row) => ({ row })),
     ...found.filter((row) => row.entry.period !== null && !isBase(row) && blocked(row)).map((row) => ({ row })),
     ...lockedSuggestions,
+    ...generalItems.filter(({ row }) => blocked(row as Row)),
     ...electives.filter(blocked).map((row) => ({ row })),
   ];
 
@@ -140,7 +148,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
     onClose();
   }
 
-  function item({ row, suggestion }: Item) {
+  function item({ row, suggestion, reason }: Item) {
     const { code, name, entry } = row;
     const { hours } = catalog.subjects[code]!;
     const missing = entry ? missingFor(entry, done) : [];
@@ -157,6 +165,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
           {missing.length > 0 && (
             <Warning>Falta cursar {names.format(missing.map((each) => nameOf(catalog, each)))} antes.</Warning>
           )}
+          {reason && <small>{reason}</small>}
           {suggestion ? (
             <>
               {suggestion.reasons.map((reason) => (
@@ -231,14 +240,19 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
       )}
       <Section title="Base do curso" items={plain(baseUnlocked)} limit={12} render={item} />
       <Section title={past ? "Obrigatórias" : "Obrigatórias liberadas"} items={plain(otherRequired)} limit={8} render={item} />
-      {suggests && chosenAreas.length === 0 && <p>Escolha uma área para ver sugestões de optativas.</p>}
       {needsReview(onScreen) && (
         <Notice>Sugestões em revisão: as notas por área ainda não foram conferidas por alguém do curso.</Notice>
       )}
+      <Section
+        title="Básicas e gerais"
+        items={generalItems.filter(({ row }) => !blocked(row as Row))}
+        limit={SUGGESTED}
+        render={item}
+      />
       <Section title="Das suas áreas" items={suggested} limit={SUGGESTED} render={item} />
       <Section title="Tópicos com tema da sua área" items={topicSuggestions} limit={SUGGESTED} render={item} />
       <Section
-        title={result ? "Outras optativas" : "Optativas"}
+        title={result || generalItems.length > 0 ? "Outras optativas" : "Optativas"}
         items={plain(electives.filter((row) => !blocked(row)))}
         limit={query ? 12 : 4}
         render={item}
@@ -266,7 +280,7 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
   );
 }
 
-type Item = { row: CatalogRow; suggestion?: Suggestion };
+type Item = { row: CatalogRow; suggestion?: Suggestion; reason?: string };
 
 function Section({
   title,
