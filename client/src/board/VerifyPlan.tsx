@@ -1,5 +1,6 @@
 import type { JSX, ReactNode } from "react";
-import type { Catalog, Finding, Group, Pathway, Plan } from "../../../shared/types.ts";
+import { semesterHours } from "../../../shared/plan.ts";
+import type { Catalog, Finding, Pathway, Plan } from "../../../shared/types.ts";
 import { nameOf } from "../home/facade.ts";
 import { outsideText } from "../plan/issues.ts";
 import { count } from "../plan/labels.ts";
@@ -153,29 +154,46 @@ function summaryText(problems: number, checks: number) {
   return `${count(checks, "ponto para conferir", "pontos para conferir")}.`;
 }
 
-function isRedundantContainer(group: Group, allGroups: Group[]) {
-  if (group.kind !== "container") return false;
-  const target = group.minHours;
-  if (target <= 0) return true;
-  const others = allGroups.filter((other) => other.id !== group.id && other.minHours > 0).map((other) => other.minHours);
-  const reachable = new Set<number>([0]);
-  for (const value of others) {
-    for (const sum of [...reachable]) {
-      if (sum + value === target) return true;
-      if (sum + value < target) reachable.add(sum + value);
-    }
-  }
-  return false;
-}
-
 function buildDisplayItems(catalog: Catalog, pathway: Pathway, plan: Plan, findings: Finding[]): DisplayItem[] {
   const items: DisplayItem[] = [];
   const groupFindings: Finding[] = [];
+  const missingRequired = new Set<string>();
+  const seenPending = new Set<string>();
 
-  findings.forEach((finding, index) => {
+  for (const finding of findings) {
+    if (finding.rule === "missing_required") {
+      finding.codes.forEach((code) => missingRequired.add(code));
+    }
+  }
+
+  // Process in column order so each pending_required subject appears only in its first period.
+  const ordered = findings
+    .map((finding, index) => ({ finding, index }))
+    .sort((a, b) => {
+      if (a.finding.column === b.finding.column) return a.index - b.index;
+      if (a.finding.column === null) return -1;
+      if (b.finding.column === null) return 1;
+      return a.finding.column - b.finding.column;
+    });
+
+  for (const { finding, index } of ordered) {
     if (finding.rule === "group_hours") {
       groupFindings.push(finding);
-      return;
+      continue;
+    }
+    if (finding.rule === "pending_required") {
+      const source = finding.missing?.length ? finding.missing : finding.codes;
+      const fresh = source.filter((code) => !seenPending.has(code));
+      if (fresh.length === 0) continue;
+      fresh.forEach((code) => seenPending.add(code));
+      const trimmed: Finding = finding.missing?.length ? { ...finding, missing: fresh } : { ...finding, codes: fresh };
+      items.push({
+        key: `${finding.rule}-${finding.column ?? "plan"}-${fresh.join(",")}-${index}`,
+        level: finding.level,
+        column: finding.column,
+        text: describeFinding(catalog, pathway, plan, trimmed),
+      });
+      continue;
     }
     items.push({
       key: `${finding.rule}-${finding.column ?? "plan"}-${finding.codes.join(",")}-${index}`,
@@ -183,14 +201,19 @@ function buildDisplayItems(catalog: Catalog, pathway: Pathway, plan: Plan, findi
       column: finding.column,
       text: describeFinding(catalog, pathway, plan, finding),
     });
-  });
+  }
 
-  const groupItem = consolidateGroupHours(pathway, groupFindings);
+  const groupItem = consolidateGroupHours(catalog, pathway, groupFindings, missingRequired);
   if (groupItem) items.push(groupItem);
   return items;
 }
 
-function consolidateGroupHours(pathway: Pathway, findings: Finding[]): DisplayItem | null {
+function consolidateGroupHours(
+  catalog: Catalog,
+  pathway: Pathway,
+  findings: Finding[],
+  missingRequired: Set<string>,
+): DisplayItem | null {
   if (findings.length === 0) return null;
   const byId = new Map(pathway.groups.map((group) => [group.id, group]));
   const listLines: string[] = [];
@@ -198,13 +221,22 @@ function consolidateGroupHours(pathway: Pathway, findings: Finding[]): DisplayIt
 
   for (const finding of findings) {
     const group = finding.group !== undefined ? byId.get(finding.group) : undefined;
-    if (group && isRedundantContainer(group, pathway.groups)) continue;
     const label = group?.name ?? finding.group ?? "Grupo curricular";
     if (group?.kind === "list") {
+      // Omit the group only when its exact shortfall equals the missing_required subjects in that same group.
+      if (finding.hours != null && finding.limit != null && missingRequired.size > 0) {
+        const missingInGroup = [...missingRequired].filter(
+          (code) => Object.hasOwn(pathway.subjects, code) && pathway.subjects[code]!.group === group.id,
+        );
+        if (missingInGroup.length > 0) {
+          const { known, unknown } = semesterHours(catalog, missingInGroup);
+          if (unknown === 0 && finding.hours + known === finding.limit) continue;
+        }
+      }
       if (finding.hours != null && finding.limit != null) {
         listLines.push(`${label}: ${finding.hours} h de ${finding.limit} h planejadas.`);
       } else {
-        listLines.push(`${label}: carga abaixo do mínimo.`);
+        unconfirmed.push(label);
       }
     } else {
       unconfirmed.push(finding.limit != null ? `${label} (${finding.limit} h)` : label);
@@ -213,7 +245,9 @@ function consolidateGroupHours(pathway: Pathway, findings: Finding[]): DisplayIt
 
   if (listLines.length === 0 && unconfirmed.length === 0) return null;
   const unconfirmedText =
-    unconfirmed.length > 0 ? `Não dá para confirmar pelo quadro: ${names.format(unconfirmed)}. Confira no SIGA.` : "Confira a carga dos grupos no SIGA.";
+    unconfirmed.length > 0
+      ? `Não dá para confirmar pelo quadro: ${names.format(unconfirmed)}. Confira no SIGA.`
+      : "Confira a carga dos grupos no SIGA.";
 
   return {
     key: "group_hours-consolidated",
@@ -264,7 +298,7 @@ function describeFinding(catalog: Catalog, pathway: Pathway, plan: Plan, finding
       if (finding.hours != null) {
         return `${finding.hours} h, abaixo do mínimo de ${finding.limit} h. Confira se outras matérias fora do quadro completam a carga.`;
       }
-      return `A carga está abaixo do mínimo de ${finding.limit} h. Confira se outras matérias completam o período.`;
+      return "Não dá para confirmar o mínimo de horas deste período. Confira no SIGA.";
 
     case "max_semesters":
       if (finding.level === "problem" && finding.limit != null) {

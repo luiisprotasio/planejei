@@ -1,4 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { checkConsistency } from "../../../shared/consistency.ts";
@@ -111,7 +113,7 @@ describe("VerifyPlan", () => {
     expect(text).not.toContain("—");
   });
 
-  it("uses pathway group names, consolidates group_hours into one item, drops redundant containers, and matches top count", () => {
+  it("uses pathway group names, consolidates group_hours into one item, keeps all containers (BEC 2025 and BCC 2019), and matches top count", () => {
     const { pathway, plan } = realRegularPlan("bec", 1);
     const findings = checkConsistency(realCatalog, plan);
     const rawGroupFindings = findings.filter((f) => f.rule === "group_hours");
@@ -128,13 +130,29 @@ describe("VerifyPlan", () => {
     expect(checkCount).toBeGreaterThan(0);
     // Top count matches the consolidated displayed items, not raw findings.
     expect(text).toContain(`${checkCount} ${checkCount === 1 ? "ponto para conferir" : "pontos para conferir"}.`);
-    // Uses group names from pathway, never raw numeric group IDs like "17" or "15".
+    // Uses group names from pathway and keeps all containers including Optativas (420 h) and Núcleo Específico (3300 h).
     expect(text).toContain("Núcleo Complementar (300 h)");
+    expect(text).toContain("Optativas (420 h)");
     expect(text).toContain("Optativas de Área Temática: 0 h de 240 h planejadas");
-    // Redundant container "Núcleo Específico" is omitted.
-    expect(text).not.toContain("Núcleo Específico");
     expect(text).not.toMatch(forbidden);
     expect(text).not.toContain("—");
+
+    // Also check BCC 2019: Optativas container stays in "Não dá para confirmar pelo quadro".
+    document.body.innerHTML = "";
+    const bcc2019 = realCatalog.courses.find(({ id }) => id === "bcc")!.versions.find(({ id }) => id === "2019")!;
+    const bcc2019Path = bcc2019.pathways[0]!;
+    const bcc2019Plan = startPlan(
+      realCatalog,
+      { course: "bcc", version: "2019", pathway: bcc2019Path.id, profiles: [], currentPeriod: 1 },
+      [],
+    );
+    const { dialog: bcc19Dialog } = open(checkConsistency(realCatalog, bcc2019Plan), {
+      catalog: realCatalog,
+      pathway: bcc2019Path,
+      plan: bcc2019Plan,
+    });
+    expect(bcc19Dialog().textContent).toContain("Optativas (");
+    expect(bcc19Dialog().textContent).toContain("Não dá para confirmar pelo quadro:");
   });
 
   it("reports an outside-curriculum subject with outsideText instead of unpublished prerequisite", () => {
@@ -248,5 +266,83 @@ describe("VerifyPlan", () => {
     fireEvent(dialog(), new Event("cancel", { cancelable: true }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(opener);
+  });
+
+  it("shows each pending_required subject only once in its first period and updates the top count", () => {
+    const bcc = realRegularPlan("bcc", 1);
+    const compiladores = Object.keys(bcc.pathway.subjects).find((code) =>
+      realCatalog.subjects[code]?.name.toUpperCase().includes("COMPILADORES I"),
+    )!;
+    const withoutComp: Plan = {
+      ...bcc.plan,
+      semesters: bcc.plan.semesters.map((codes) => codes.filter((code) => code !== compiladores)),
+    };
+    const findings = checkConsistency(realCatalog, withoutComp);
+    // Raw findings repeat pending_required across multiple later periods.
+    expect(findings.filter((f) => f.rule === "pending_required").length).toBeGreaterThan(1);
+
+    const { dialog } = open(findings, { catalog: realCatalog, pathway: bcc.pathway, plan: withoutComp });
+    const pendingItems = within(dialog())
+      .getAllByRole("listitem")
+      .filter((li) => li.classList.contains("verify-item") && li.textContent?.includes("obrigatória atrasada"));
+    expect(pendingItems).toHaveLength(1);
+
+    // Top count matches the exact number of rendered items.
+    const items = within(dialog()).getAllByRole("listitem").filter((li) => li.classList.contains("verify-item"));
+    const problems = items.filter((li) => li.classList.contains("verify-problem")).length;
+    const checks = items.filter((li) => li.classList.contains("verify-check")).length;
+    expect(dialog().textContent).toContain(`${problems} ${problems === 1 ? "ponto" : "pontos"} para resolver e ${checks} para conferir.`);
+  });
+
+  it("omits a group_hours list line when the shortfall is fully explained by missing_required, and keeps it when more is missing", () => {
+    const bcc = realRegularPlan("bcc", 1);
+    const pds1 = bcc.plan.semesters[0]![0]!;
+    const missingOne: Plan = {
+      ...bcc.plan,
+      semesters: [bcc.plan.semesters[0]!.slice(1), ...bcc.plan.semesters.slice(1)],
+    };
+    const { dialog } = open(checkConsistency(realCatalog, missingOne), {
+      catalog: realCatalog,
+      pathway: bcc.pathway,
+      plan: missingOne,
+    });
+    const text = dialog().textContent!;
+    expect(text).toContain("Falta incluir 1 obrigatória no plano");
+    // Obrigatórias shortfall is entirely from the removed required subject, so it must not be repeated in group_hours.
+    expect(text).not.toContain("Obrigatórias:");
+    // Optativas is NOT explained by missing_required, so it stays.
+    expect(text).toContain("Optativas: 0 h de 810 h planejadas.");
+
+    // If more is missing than just the cited required subject (e.g. 1800 h vs 1980 h with only 60 h missing_required),
+    // the Obrigatórias group line stays.
+    document.body.innerHTML = "";
+    const extraShortfall: Finding[] = [
+      { rule: "missing_required", level: "problem", column: null, codes: [pds1] },
+      { rule: "group_hours", level: "check", column: null, codes: [], group: "OB", hours: 1800, limit: 1980 },
+    ];
+    const { dialog: keptDialog } = open(extraShortfall, {
+      catalog: realCatalog,
+      pathway: bcc.pathway,
+      plan: missingOne,
+    });
+    expect(keptDialog().textContent).toContain("Obrigatórias: 1800 h de 1980 h planejadas.");
+  });
+
+  it("uses equal 8 px spacing between badge and text or list without extra paragraph margin", () => {
+    const css = readFileSync(join(import.meta.dirname, "verifyPlan.css"), "utf8");
+    expect(css).toMatch(/\.verify-item\s*\{[^}]*gap:\s*8px;/);
+    expect(css).toMatch(/\.sheet\s+\.verify-text\s*\{[^}]*margin:\s*0;/);
+  });
+
+  it("never claims below minimum when hours or limit is missing in min_hours or group_hours", () => {
+    const findings: Finding[] = [
+      { rule: "min_hours", level: "check", column: 2, codes: ["DCC002"], limit: 210 },
+      { rule: "group_hours", level: "check", column: null, codes: [], group: "OB" },
+    ];
+    const { dialog } = open(findings);
+    const text = dialog().textContent!;
+    expect(text).toContain("Não dá para confirmar o mínimo de horas deste período.");
+    expect(text).toContain("Não dá para confirmar pelo quadro:");
+    expect(text).not.toContain("abaixo do mínimo");
   });
 });

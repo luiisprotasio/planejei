@@ -85,7 +85,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -124,12 +124,12 @@
   color: var(--check);
 }
 
-.verify-text {
+.sheet .verify-text {
   margin: 0;
   line-height: 1.45;
 }
 
-.verify-sublist {
+.sheet .verify-sublist {
   margin: 0;
   padding-left: 18px;
   line-height: 1.45;
