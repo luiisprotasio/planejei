@@ -13,12 +13,15 @@ function isNonEmptyStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(isNonEmptyString);
 }
 
-function parsePlan(raw: string): Plan | null {
-  let value: unknown;
-  try {
-    value = JSON.parse(raw);
-  } catch {
-    return null;
+/** Validates the saved text or an object already read, such as an imported plan. */
+export function parsePlan(input: unknown): Plan | null {
+  let value = input;
+  if (typeof input === "string") {
+    try {
+      value = JSON.parse(input);
+    } catch {
+      return null;
+    }
   }
 
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
