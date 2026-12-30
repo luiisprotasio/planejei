@@ -111,6 +111,28 @@ Horas por período (1 crédito = 15 h). O máximo é definido no regulamento do 
 
 O relatório do currículo 2019 de Ciência da Computação, de 2024, traz 195 e 360. Vale o regulamento, que é mais novo e cobre todos os percursos.
 
+## Exportar e importar
+
+Pedido do usuário em 29/12/2026; entra nesta versão por decisão de 30/12/2026. Tudo acontece no navegador, sem enviar nada a servidor.
+
+**Onde fica.** Botão secundário "Exportar e importar" ao lado de "Verificar plano". Abre uma janela com "Baixar em CSV", "Salvar em PDF" e "Importar CSV". Quem ainda não tem plano encontra "Já tenho um plano salvo: importar CSV" na primeira pergunta.
+
+**CSV.** UTF-8 com BOM, separador `;`, uma tabela só depois do cabeçalho de identificação:
+
+| Parte | Conteúdo |
+|---|---|
+| Identificação | `Planejei;formato 1`, `Curso`, `Currículo`, `Percurso`, `Entrada` (só do tronco comum), `Áreas` e `Período atual`, uma por linha, com o identificador e, ao lado, o nome por extenso |
+| Tabela | `Período;Código;Matéria;Carga;Situação`, uma linha por matéria, na ordem do quadro |
+
+- Planilhas mudam `01` para `1` e `01-02` para data. Por isso todo identificador leva uma palavra junto: `currículo 2024`, `percurso 01-02`, `período 4`.
+- Período vazio tem uma linha sem código. Cursada fora do quadro tem o período `fora do quadro`.
+- A importação usa os identificadores e os códigos. Nome e carga são só para leitura.
+- O arquivo é dado não confiável: até 200 KB, mesma validação do plano salvo, e curso, currículo, percurso e áreas precisam existir na base. Matéria fora da base entra e aparece com o aviso de sempre.
+- Texto que uma planilha leria como fórmula (`=`, `+`, `-`, `@`, tabulação) sai neutralizado.
+- Antes de trocar, a janela mostra curso, currículo, período atual e quantas matérias vêm. Havendo plano, avisa que ele será substituído. Depois da troca, "Desfazer".
+
+**PDF.** Só exporta. Segue `docs/design/plano-pdf.html`: A4 deitado, cinco períodos por linha, sempre no tema claro, com o título "Plano de Estudos". Sai pela impressão do navegador, sem biblioteca nova; a pessoa escolhe "Salvar como PDF". Plano comprido continua em outra página, sem cortar matéria ao meio.
+
 ## Tronco comum em Computação
 
 Decidido em 29/12/2026. Desde o SiSU 2025, Ciência da Computação e Sistemas de Informação têm entrada única. O tronco comum dura três períodos, com 900 h obrigatórias, e a escolha entre os dois cursos é livre ([regulamento](https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegTroncoCom_SI_CC.pdf), arts. 3º, 19 e 20). Na base, os três primeiros períodos dos currículos 2024 são idênticos: 15 matérias, 900 h e os mesmos pré-requisitos.
