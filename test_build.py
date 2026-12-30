@@ -47,6 +47,8 @@ class CatalogTest(unittest.TestCase):
             ("bsi", "2024"): (210, 480, "reg-bsi"), ("bsi", "2019"): (210, 480, "reg-bsi"),
             ("bcd", "2026"): (210, 360, "bcd-2026"), ("bmc", "2025"): (180, 420, "reg-bmc"),
             ("bec", "2025"): (225, 450, "reg-bec"), ("computacao", "2024"): (180, 480, "reg-tc"),
+            ("bcc", "2026"): (210, 480, "reg-bcc"), ("bsi", "2026"): (210, 480, "reg-bsi"),
+            ("computacao", "2026"): (180, 480, "reg-tc"),
         })
         for _, _, source in found.values():
             self.assertIn(source, DATA["sources"])
@@ -112,6 +114,9 @@ class CatalogTest(unittest.TestCase):
             ("bec", "2025"): 17,
             ("bcc", "2019"): 17,
             ("bcc", "2024"): 17,
+            ("bcc", "2026"): 17,
+            ("bsi", "2026"): 15,
+            ("computacao", "2026"): None,
             ("bcd", "2026"): 15,
             ("computacao", COMPUTING_CORE_VERSION): None,
         }
@@ -154,6 +159,9 @@ class CatalogTest(unittest.TestCase):
             ("bec", "2025"): 10,
             ("bcc", "2019"): 8,
             ("bcc", "2024"): 10,
+            ("bcc", "2026"): 10,
+            ("bsi", "2026"): 9,
+            ("computacao", "2026"): None,
             ("bcd", "2026"): 9,
             ("computacao", COMPUTING_CORE_VERSION): None,
         }
@@ -241,7 +249,7 @@ class CatalogTest(unittest.TestCase):
         course = next((c for c in DATA["courses"] if c["id"] == "computacao"), None)
         self.assertIsNotNone(course)
         self.assertEqual(course["name"], "Computação")
-        self.assertEqual(len(course["versions"]), 1)
+        self.assertEqual([v["id"] for v in course["versions"]], ["2024", "2026"])
 
         version = course["versions"][0]
         self.assertEqual(version["id"], COMPUTING_CORE_VERSION)
@@ -270,6 +278,55 @@ class CatalogTest(unittest.TestCase):
                 if entry["period"] in (1, 2, 3)
             }
             self.assertEqual(pathway["subjects"], ref_core, ref_id)
+
+    def test_2026_core_matches_the_published_table(self):
+        table = {}
+        for line in read("ppc-tc-2026").splitlines():
+            if m := re.match(r"^([A-Z]{3}[\dX]{3})\*?\s+(.+?)\s{2,}(\d+)\s+(.*?)\s*(\d|OP)$", line):
+                table[m[1]] = (m[5], int(m[3]), sorted(re.findall(r"[A-Z]{3}\d{3}", m[4])))
+        self.assertEqual(len(table), 25)
+        core = {code: (str(e["period"]), DATA["subjects"][code]["hours"], sorted(e["prerequisites"]))
+                for code, e in self.version("computacao")["pathways"][0]["subjects"].items()}
+        self.assertEqual(core, {code: row for code, row in table.items() if row[0] != "OP"})
+
+        for course in ("bcc", "bsi"):
+            for pathway in self.version(course)["pathways"]:
+                for code, (_, hours, prerequisites) in table.items():
+                    entry = pathway["subjects"].get(code)
+                    if entry is None or entry["period"] is None:
+                        continue
+                    # The Information Systems grade also draws an arrow from DCC216 to DCC024.
+                    extra = ["DCC216"] if (course, code) == ("bsi", "DCC024") else []
+                    self.assertEqual(sorted(entry["prerequisites"]), sorted(prerequisites + extra), (course, code))
+                    self.assertEqual(DATA["subjects"][code]["hours"], hours, code)
+
+    def test_2026_hours_match_the_published_totals(self):
+        for course, required, total, electives in (("bcc", 2010, 3210, (1080, 780)), ("bsi", 2130, 3000, (750, 450))):
+            version = self.version(course)
+            self.assertEqual(version["totalHours"], total)
+            for pathway, elective in zip(version["pathways"], electives, strict=True):
+                hours = {g["id"]: g["maxHours"] for g in pathway["groups"] if g["id"] in ("OB", "OP", "NG", "NC")}
+                self.assertEqual((hours["OB"], hours["OP"]), (required, elective), course)
+                self.assertEqual(sum(hours.values()), total, course)
+        self.assertRegex(read("ppc-bcc-2026"), r"2010\s+780\s+1080(?s:.*)2010\s+480\s+780")
+
+    def test_2026_electives_keep_every_listed_name(self):
+        for course in ("bcc", "bsi"):
+            listed = read(f"ppc-{course}-2026").split("Disciplinas Optativas\n", 1)[1].count("○")
+            subjects = self.version(course)["pathways"][0]["subjects"]
+            self.assertEqual(sum(e["period"] is None for e in subjects.values()), listed, course)
+            self.assertNotIn("DCC212", subjects)
+            self.assertIn("DCC051", subjects)
+
+    def test_only_the_2026_projects_have_an_unknown_start(self):
+        flagged = {(c["id"], v["id"]) for c in DATA["courses"] for v in c["versions"] if v.get("startUnknown")}
+        self.assertEqual(flagged, {("bcc", "2026"), ("bsi", "2026"), ("computacao", "2026")})
+        self.assertFalse(any(self.version(c)["current"] for c in ("bcc", "bsi", "computacao")))
+
+    @staticmethod
+    def version(course_id, version_id="2026"):
+        course = next(c for c in DATA["courses"] if c["id"] == course_id)
+        return next(v for v in course["versions"] if v["id"] == version_id)
 
     def test_computing_core_fails_when_bcc_and_bsi_diverge(self):
         base_courses = {c["id"]: c for c in DATA["courses"] if c["id"] in ("bcc", "bsi")}

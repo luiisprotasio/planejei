@@ -12,6 +12,7 @@ const pathways = catalog.courses.flatMap((course) =>
 test.each([
   ["DCC001", "DCC"],
   ["ICE019", "ICE"],
+  ["DCCXXX", "DCC"],
   ["DCC", "Outros"],
   ["001", "Outros"],
   ["dcc001", "Outros"],

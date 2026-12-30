@@ -22,15 +22,24 @@ type Props = { catalog: Catalog; chosen: Chosen; onChange(chosen: Chosen): void 
 /** Closed, because the text above already names the curriculum. Shows nothing when there is nothing to change. */
 export function Curriculum({ catalog, chosen, onChange }: Props) {
   const { course, version, pathway } = find(catalog, chosen);
-  // The core belongs to one curriculum of each course.
-  const versions = chosen.entry === CORE ? [version] : course.versions;
-  if (versions.length === 1 && version.pathways.length === 1) return null;
+  // Who entered through the core only has the curricula that the core has.
+  const core = catalog.courses.find(({ id }) => id === CORE);
+  const versions =
+    chosen.entry === CORE
+      ? course.versions.filter(({ id }) => id === version.id || core?.versions.some((each) => each.id === id))
+      : course.versions;
+  const pathways = version.pathways;
+  if (versions.length === 1 && pathways.length === 1) return null;
 
   return (
     <details className="start-change">
       <summary>
         <Chevron />
-        {versions.length > 1 ? "Mudar currículo ou percurso" : "Mudar percurso"}
+        {versions.length === 1
+          ? "Mudar percurso"
+          : pathways.length === 1
+            ? "Mudar currículo"
+            : "Mudar currículo ou percurso"}
       </summary>
       <div className="start-curriculum">
         {versions.length > 1 && (
@@ -44,32 +53,34 @@ export function Curriculum({ catalog, chosen, onChange }: Props) {
                 onChange({ ...chosen, version: next.id, pathway: next.pathways[0]!.id });
               }}
             >
-              {versions.map(({ id, current }) => (
+              {versions.map(({ id, current, startUnknown }) => (
                 <option key={id} value={id}>
-                  {current ? `${id} (atual)` : id}
+                  {`${id}${current ? " (atual)" : startUnknown ? " (novo)" : ""}`}
                 </option>
               ))}
             </select>
           </div>
         )}
-        <div className="field">
-          <label htmlFor="start-pathway">Percurso</label>
-          <select
-            id="start-pathway"
-            value={pathway.id}
-            onChange={(event) => onChange({ ...chosen, pathway: event.target.value })}
-          >
-            {version.pathways.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {readableName(name)}
-              </option>
-            ))}
-          </select>
-          {/* A narrow select cuts long names. Screen readers already get the whole name from it. */}
-          <span className="start-pathway-name" aria-hidden="true">
-            {readableName(pathway.name)}
-          </span>
-        </div>
+        {pathways.length > 1 && (
+          <div className="field">
+            <label htmlFor="start-pathway">Percurso</label>
+            <select
+              id="start-pathway"
+              value={pathway.id}
+              onChange={(event) => onChange({ ...chosen, pathway: event.target.value })}
+            >
+              {pathways.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {readableName(name)}
+                </option>
+              ))}
+            </select>
+            {/* A narrow select cuts long names. Screen readers already get the whole name from it. */}
+            <span className="start-pathway-name" aria-hidden="true">
+              {readableName(pathway.name)}
+            </span>
+          </div>
+        )}
       </div>
     </details>
   );

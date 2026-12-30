@@ -485,6 +485,17 @@ test("createPlan handles computing core entry and omits entry for direct courses
   );
 });
 
+test("changeIntendedCourse keeps the curriculum when the core has it, and falls back when it does not", () => {
+  const setup = { course: "computacao", version: "2026", pathway: "01", entry: "computacao" as const, profiles: [], currentPeriod: 4 };
+  const core = startPlan(catalog, setup, regularPast(catalog, setup));
+  assert.deepEqual(core.past?.map((codes) => codes.length), [5, 5, 5]);
+  const toBsi = changeIntendedCourse(catalog, core, "bsi");
+  assert.equal(toBsi.version, "2026");
+  assert.ok(toBsi.semesters[0].includes("DCC222"));
+  assert.equal(changeIntendedCourse(catalog, toBsi, "bcc").version, "2026");
+  assert.equal(changeIntendedCourse(catalog, { ...toBsi, version: "2019" }, "bcc").version, "2024");
+});
+
 test("changeIntendedCourse round-trips across computacao, bcc and bsi keeping exclusive subjects and extra semesters", () => {
   const base = createPlan(catalog, {
     course: "computacao",

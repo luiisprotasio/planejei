@@ -8,6 +8,7 @@ ROOT = Path(__file__).parent
 SRC = ROOT / "sources"
 DCC = "https://dcc.ufmg.br/wp-content/uploads/"
 PPC = "https://www.ufmg.br/prograd/arquivos/cursos/projeto/"
+PPC_2026 = "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/"
 MATCOMP = "https://www.matcomp.dcc.ufmg.br/grade/"
 SOURCES = {
     "bcd-2026": DCC + "BCD-versao-V2026-1-1.pdf",
@@ -28,6 +29,10 @@ SOURCES = {
     "reg-bmc": "https://www.icex.ufmg.br/icex_novo/wp-content/uploads/2025/01/Regulamento-MATCOMP-2024.pdf",
     "reg-bec": "https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegEngenhariaComp",
     "reg-tc": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/Regulamento_EFTCC.pdf",
+    # Published in October 2026; only the parts used here are in sources/.
+    "ppc-bcc-2026": PPC_2026 + "PPC_BCC26.pdf",
+    "ppc-bsi-2026": PPC_2026 + "PPC_BSI26.pdf",
+    "ppc-tc-2026": PPC_2026 + "PPC_EFTCC.pdf",
     # Subjects for the general core (sources/general-core.json)
     "ft-2026-2": "https://www.ufmg.br/prograd/arquivos/FT/20262/QuadroOfertaFT",
     "face-2026-2": "https://face.ufmg.br/noticias/todas-as-noticias/1232-oferta-de-disciplinas-dos-cursos-de-gradua%C3%A7%C3%A3o-para-o-2%C2%BA-semestre-de-2026.html",
@@ -236,21 +241,37 @@ def classify_groups(pathway):
         group["kind"] = "list" if group["id"] in used else "free" if free else "container"
 
 
-def build_from_ppc(key, syllabi, specific_optional):
-    """BCC/BSI 2024: required subjects from the grade image, optional list from the PPC."""
+def grade_rows(*keys):
+    """Later lists win: Information Systems 2026 moves two subjects of the common core."""
     grades = json.loads((SRC / "manual-grades.json").read_text())
-    rows = grades["common"] + grades[key]
-    subjects = {c: {"name": s["name"], "hours": None} for c, s in syllabi.items()}
+    return list({row[0]: row for key in keys for row in grades[key]}.values())
+
+
+def plain(name):
+    name = "".join(c for c in unicodedata.normalize("NFD", name.lower()) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", name).strip()
+
+
+def electives_2026(key, syllabi):
+    """The 2026 PPCs list the electives by name only: the codes come from the 2024 sheets of the same course."""
+    known = {plain(PORTUGUESE_NAMES.get(code, s["name"])): code for code, s in syllabi.items()}
+    known |= {plain(name): code for name, code in ELECTIVE_CODES_2026.items()}
+    names = re.findall(r"^\s*○\s*(.+?)\s*$", read(f"ppc-{key}-2026").split("Disciplinas Optativas\n", 1)[1], re.M)
+    if unknown := [name for name in names if plain(name) not in known]:
+        raise ValueError(f"Electives without a code in {key} 2026: {unknown}")
+    return {known[plain(name)]: name for name in names}
+
+
+def build_from_ppc(rows, electives, specific_optional):
+    """BCC/BSI 2024 and 2026: required subjects from the grade image, optional list (code: name) from the PPC."""
+    subjects = {code: {"name": name, "hours": None} for code, name in electives.items()}
     entries = {}
     for code, period, hours, prerequisites in rows:
-        subjects.setdefault(code, {"name": code})["hours"] = hours
+        subjects.setdefault(code, {"name": NEW_SUBJECTS_2026.get(code, code)})["hours"] = hours
         entries[code] = {"group": "OB", "period": period, "prerequisites": prerequisites}
-    for code, s in syllabi.items():
+    for code, name in electives.items():
         # null = unknown: the PPC does not publish prerequisites of optional subjects
-        entries.setdefault(code, {"group": optional_group(s["name"]), "period": None, "prerequisites": None})
-    for code in PPC_EXTRA_ELECTIVES.get(key, ()):
-        subjects.setdefault(code, {"name": code, "hours": None})
-        entries.setdefault(code, {"group": "OP", "period": None, "prerequisites": None})
+        entries.setdefault(code, {"group": optional_group(name), "period": None, "prerequisites": None})
     required = sum(r[2] for r in rows)
     pathways = []
     for pid, title, complementary, optional in specific_optional:
@@ -290,6 +311,18 @@ BMC_OFFERED_2025 = ("DCC082", "DCC083", "DCC084", "DCC089", "DCC097")
 BMC_GENERAL_ELECTIVES_GROUP = {"01-07": "32", "01-05": "27", "01-04": "23"}
 # Listed in the CC/SI 2024 PPCs without a syllabus sheet.
 PPC_EXTRA_ELECTIVES = {"bcc": ("DCC077",), "bsi": ("DCC077",)}
+# Electives of the 2026 PPCs whose name is not the one in the 2024 sheets.
+ELECTIVE_CODES_2026 = {
+    "Introdução à Computação Visual": "DCC077",
+    "Prática do Desenvolvimento de Software": "DCC085",
+    "Divulgação do Conhecimento": "ICE164",
+    "Introdução à Ciência dos Dados": "DCC051",  # ppc-tc-2026; it was DCC212 until 2024
+}
+# The PPCs print this code: the subject has no definitive one yet.
+NEW_SUBJECTS_2026 = {"DCCXXX": "Orientação Profissional e de Carreira"}
+COMPUTING_CORE_HOURS_2026 = 870
+# Published curricula that do not say from when, or for whom, they are valid.
+START_UNKNOWN = {"ppc-bcc-2026", "ppc-bsi-2026"}
 # Portuguese name from the PPC elective list where the syllabus sheet only has English.
 PORTUGUESE_NAMES = {"TGI061": "Tópicos em Informação e Cultura D"}
 
@@ -345,6 +378,14 @@ def build_computing_core(courses, catalog, version_id=COMPUTING_CORE_VERSION, ex
     if total_hours != expected_hours:
         raise ValueError(f"Computing core total hours is {total_hours}, expected {expected_hours}")
 
+    return {
+        "id": "computacao",
+        "name": "Computação",
+        "versions": [computing_core_version(version_id, True, total_hours, sources, entries)],
+    }
+
+
+def computing_core_version(version_id, current, total_hours, sources, entries):
     pathway = {
         "id": "01",
         "name": "Tronco comum",
@@ -353,21 +394,29 @@ def build_computing_core(courses, catalog, version_id=COMPUTING_CORE_VERSION, ex
     }
     classify_groups(pathway)
     return {
-        "id": "computacao",
-        "name": "Computação",
-        "versions": [
-            {
-                "id": version_id,
-                "current": True,
-                "totalHours": total_hours,
-                "minSemesters": None,
-                "maxSemesters": None,
-                **semester_hours("computacao"),
-                "sources": sources,
-                "pathways": [pathway],
-            }
-        ],
+        "id": version_id,
+        "current": current,
+        "totalHours": total_hours,
+        "minSemesters": None,
+        "maxSemesters": None,
+        **semester_hours("computacao"),
+        "sources": sources,
+        "pathways": [pathway],
     }
+
+
+def build_computing_core_2026(courses, catalog):
+    """The 2026 core has its own table. Computer Science follows it; Information Systems swaps the period of two subjects."""
+    entries = {code: {"group": "OB", "period": period, "prerequisites": prerequisites}
+               for code, period, _, prerequisites in grade_rows("common2026")}
+    total_hours = sum(catalog[code]["hours"] for code in entries)
+    if total_hours != COMPUTING_CORE_HOURS_2026:
+        raise ValueError(f"2026 computing core total hours is {total_hours}, expected {COMPUTING_CORE_HOURS_2026}")
+    for cid in ("bcc", "bsi"):
+        version = next(v for v in courses[cid]["versions"] if v["id"] == "2026")
+        if core_entries(version, catalog).keys() != entries.keys():
+            raise ValueError(f"{cid} 2026 and the 2026 computing core have different subjects")
+    return computing_core_version("2026", False, total_hours, ["ppc-tc-2026"], entries) | {"startUnknown": True}
 
 
 def build():
@@ -380,13 +429,15 @@ def build():
             group_id = BMC_GENERAL_ELECTIVES_GROUP[pathway["id"]]
             for code in BMC_OFFERED_2025:
                 pathway["subjects"].setdefault(code, {"group": group_id, "period": None, "prerequisites": None})
+    electives_2024 = {key: {code: s["name"] for code, s in syllabi[key].items()} | {code: code for code in PPC_EXTRA_ELECTIVES[key]}
+                      for key in PPC_EXTRA_ELECTIVES}
     # course, name, version, current, total hours, sources, (subjects, pathways)
     versions = [
-        ("bcc", "Ciência da Computação", "2024", True, 3210, ["ppc-bcc", "grade-bcc"], build_from_ppc("bcc", syllabi["bcc"], [
+        ("bcc", "Ciência da Computação", "2024", True, 3210, ["ppc-bcc", "grade-bcc"], build_from_ppc(grade_rows("common", "bcc"), electives_2024["bcc"], [
             ("01", "Núcleo Geral e Avançado", False, (810, 1110, extra_bcc)),
             ("02", "Núcleo Geral, Complementar e Avançado", True, (510, 810, extra_bcc))])),
         ("bcc", "Ciência da Computação", "2019", False, 3240, ["bcc-2019"], parse_version_report("bcc-2019")),
-        ("bsi", "Sistemas de Informação", "2024", True, 3000, ["ppc-bsi", "grade-bsi"], build_from_ppc("bsi", syllabi["bsi"], [
+        ("bsi", "Sistemas de Informação", "2024", True, 3000, ["ppc-bsi", "grade-bsi"], build_from_ppc(grade_rows("common", "bsi"), electives_2024["bsi"], [
             ("01", "Núcleo Geral e Avançado", False, (780, 780, extra_bsi)),
             ("02", "Núcleo Geral, Complementar e Avançado", True, (480, 480, extra_bsi))])),
         ("bsi", "Sistemas de Informação", "2019", False, 3000, ["bsi-2019"], parse_pathway_report("bsi-2019")),
@@ -394,6 +445,14 @@ def build():
         ("bmc", "Matemática Computacional", "2025", True, 2400, [f"bmc-2025-{p}" for p in ("geral", "computacao", "matematica")],
          ({c: s for subjects, _ in bmc for c, s in subjects.items()}, [p for _, ps in bmc for p in ps])),
         ("bec", "Engenharia de Computação", "2025", True, 3600, ["bec-2025"], parse_version_report("bec-2025")),
+        ("bcc", "Ciência da Computação", "2026", False, 3210, ["ppc-bcc-2026"], build_from_ppc(
+            grade_rows("common2026", "bcc2026"), electives_2026("bcc", syllabi["bcc"]), [
+                ("01", "Núcleo Geral e Avançado", False, (780, 1080, extra_bcc)),
+                ("02", "Núcleo Geral, Complementar e Avançado", True, (480, 780, extra_bcc))])),
+        ("bsi", "Sistemas de Informação", "2026", False, 3000, ["ppc-bsi-2026"], build_from_ppc(
+            grade_rows("common2026", "bsi2026"), electives_2026("bsi", syllabi["bsi"]), [
+                ("01", "Núcleo Geral e Avançado", False, (750, 750, extra_bsi)),
+                ("02", "Núcleo Geral, Complementar e Avançado", True, (450, 450, extra_bsi))])),
     ]
     offers = parse_offers()
     catalog, courses = {}, {}
@@ -450,8 +509,9 @@ def build():
             **semester_hours(key),
             "sources": version_sources,
             "pathways": pathways,
-        })
+        } | ({"startUnknown": True} if version_sources[0] in START_UNKNOWN else {}))
     courses["computacao"] = build_computing_core(courses, catalog)
+    courses["computacao"]["versions"].append(build_computing_core_2026(courses, catalog))
     return {"sources": SOURCES, "offerTerms": sorted({t for o in offers.values() for t in o}),
             "courses": list(courses.values()), "generalCore": [row["code"] for row in general_core],
             "subjects": dict(sorted(catalog.items()))}

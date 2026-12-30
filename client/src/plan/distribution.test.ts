@@ -64,6 +64,7 @@ test("only says that it is distributed in pathways whose group hours add up to t
   expect(results.filter(([, result]) => result === "distributed")).toEqual([
     ["bsi/2019/01-01", "distributed"],
     ["computacao/2024/01", "distributed"],
+    ["computacao/2026/01", "distributed"],
   ]);
   expect(results.filter(([, result]) => result === "incomplete")).toEqual([]);
 });

@@ -18,6 +18,9 @@
   "reg-bmc": "https://www.icex.ufmg.br/icex_novo/wp-content/uploads/2025/01/Regulamento-MATCOMP-2024.pdf",
   "reg-bec": "https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegEngenhariaComp",
   "reg-tc": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/Regulamento_EFTCC.pdf",
+  "ppc-bcc-2026": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/PPC_BCC26.pdf",
+  "ppc-bsi-2026": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/PPC_BSI26.pdf",
+  "ppc-tc-2026": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/PPC_EFTCC.pdf",
   "ft-2026-2": "https://www.ufmg.br/prograd/arquivos/FT/20262/QuadroOfertaFT",
   "face-2026-2": "https://face.ufmg.br/noticias/todas-as-noticias/1232-oferta-de-disciplinas-dos-cursos-de-gradua%C3%A7%C3%A3o-para-o-2%C2%BA-semestre-de-2026.html",
   "ppc-soc": "https://www.ufmg.br/prograd/arquivos/cursos/projeto/PPCLicCienciasSoc.pdf",
@@ -3616,6 +3619,2325 @@
        }
       }
      ]
+    },
+    {
+     "id": "2026",
+     "current": false,
+     "totalHours": 3210,
+     "minSemesters": 10,
+     "maxSemesters": 17,
+     "minSemesterHours": 210,
+     "maxSemesterHours": 480,
+     "semesterHoursSource": "reg-bcc",
+     "sources": [
+      "ppc-bcc-2026"
+     ],
+     "pathways": [
+      {
+       "id": "01",
+       "name": "Núcleo Geral e Avançado",
+       "groups": [
+        {
+         "id": "OB",
+         "name": "Obrigatórias",
+         "minHours": 2010,
+         "maxHours": 2010,
+         "kind": "list"
+        },
+        {
+         "id": "OP",
+         "name": "Optativas",
+         "minHours": 780,
+         "maxHours": 1080,
+         "kind": "list"
+        },
+        {
+         "id": "NG",
+         "name": "Núcleo Geral",
+         "minHours": 120,
+         "maxHours": 120,
+         "kind": "free"
+        },
+        {
+         "id": "G1",
+         "name": "Atividades Complementares",
+         "minHours": 0,
+         "maxHours": 240,
+         "kind": "list"
+        },
+        {
+         "id": "G5",
+         "name": "Núcleo Avançado",
+         "minHours": 0,
+         "maxHours": 300,
+         "kind": "list"
+        },
+        {
+         "id": "G8",
+         "name": "Complementares de Extensão",
+         "minHours": 0,
+         "maxHours": 120,
+         "kind": "list"
+        }
+       ],
+       "subjects": {
+        "DCC203": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC096": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC638": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "ECN140": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "MAT038": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "CAD103": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "MAT001": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "DCC219": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC203"
+         ]
+        },
+        "DCC216": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "DCC114": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "MAT039": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT001"
+         ]
+        },
+        "DCC221": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "DCC219"
+         ]
+        },
+        "EST032": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC639": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT038"
+         ]
+        },
+        "DCCXXX": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC206": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC216",
+          "DCC221"
+         ]
+        },
+        "DCC006": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC114"
+         ]
+        },
+        "DCC222": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": []
+        },
+        "MAT034": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": []
+        },
+        "DCC129": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "DCC207": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "DCC206"
+         ]
+        },
+        "DCC642": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC051": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "EST032",
+          "DCC639",
+          "MAT001"
+         ]
+        },
+        "MAT040": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "MAT039"
+         ]
+        },
+        "DCC641": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": []
+        },
+        "DCC035": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": []
+        },
+        "DCC024": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC605": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC221",
+          "DCC006"
+         ]
+        },
+        "DCC094": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC222"
+         ]
+        },
+        "DCC095": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC053": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "DCC024",
+          "DCC129"
+         ]
+        },
+        "DCC637": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC636": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC604": {
+         "group": "OB",
+         "period": 9,
+         "prerequisites": []
+        },
+        "DCC009": {
+         "group": "OB",
+         "period": 10,
+         "prerequisites": [
+          "DCC604"
+         ]
+        },
+        "DCC194": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC072": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC603"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC030": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC097": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC189": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC078": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC079": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC080": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC081": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC082": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC083": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC215": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC077": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "DCC041": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC057": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC195": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC007": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC006"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC084": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC098": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC099": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC085": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC042": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC089": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC090": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC091": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC092": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC093": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC076": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC206"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "DCC027": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC028": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC029": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC049": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC055": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC058": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC068": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC069": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC070": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC071": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC186": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC188": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC190": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC191": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC192": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC193": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC198": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC199": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC216"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "DCC087": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE165": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE166": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE167": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE047": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE052": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE179": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE180": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE028": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE153": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE053": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE054": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE155": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE168": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE035": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE160": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE161": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE162": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE163": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE156": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE157": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE158": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE159": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC103": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC104": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC105": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC106": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC100": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE164": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT048": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "MAT002": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT039"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "MAT015": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT039"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "MAT016": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT213": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT048"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "MAT243": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT118": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT002"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "MAT047": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT232": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT233": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT234": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT237": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT238": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT239": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT240": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "FIS156": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "FIS065": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT001"
+          ],
+          "source": "bec-2025"
+         }
+        },
+        "FIS069": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS065",
+           "MAT039"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS069"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS087": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS069"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS069"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "FIS151": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "FIS152": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS065",
+           "MAT001"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS153": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS151",
+           "FIS065"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS154": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS151",
+           "FIS065"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS155": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS151",
+           "FIS065"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "CAD163": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CAD103"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CIC010": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CAD103"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CAD153": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CIC010"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CAD004": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CAD103"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CAD167": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CIC010"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CAD164": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CAD103"
+          ],
+          "source": "bsi-2019"
+         }
+        },
+        "CAD001": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD014": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD016": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD026": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD029": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD048": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD049": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD055": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD118": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD122": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD176": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD180": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD181": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI071": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI004": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI073": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI074": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI072": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ECI046": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI051": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI080": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI082": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI103": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI107": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI111": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI117": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI002": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI037": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI041": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI053": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI057": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI061": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI065": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "LET223": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        }
+       }
+      },
+      {
+       "id": "02",
+       "name": "Núcleo Geral, Complementar e Avançado",
+       "groups": [
+        {
+         "id": "OB",
+         "name": "Obrigatórias",
+         "minHours": 2010,
+         "maxHours": 2010,
+         "kind": "list"
+        },
+        {
+         "id": "OP",
+         "name": "Optativas",
+         "minHours": 480,
+         "maxHours": 780,
+         "kind": "list"
+        },
+        {
+         "id": "NG",
+         "name": "Núcleo Geral",
+         "minHours": 120,
+         "maxHours": 120,
+         "kind": "free"
+        },
+        {
+         "id": "NC",
+         "name": "Núcleo Complementar",
+         "minHours": 300,
+         "maxHours": 300,
+         "kind": "free"
+        },
+        {
+         "id": "G1",
+         "name": "Atividades Complementares",
+         "minHours": 0,
+         "maxHours": 240,
+         "kind": "list"
+        },
+        {
+         "id": "G5",
+         "name": "Núcleo Avançado",
+         "minHours": 0,
+         "maxHours": 300,
+         "kind": "list"
+        },
+        {
+         "id": "G8",
+         "name": "Complementares de Extensão",
+         "minHours": 0,
+         "maxHours": 120,
+         "kind": "list"
+        }
+       ],
+       "subjects": {
+        "DCC203": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC096": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC638": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "ECN140": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "MAT038": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "CAD103": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "MAT001": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "DCC219": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC203"
+         ]
+        },
+        "DCC216": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "DCC114": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "MAT039": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT001"
+         ]
+        },
+        "DCC221": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "DCC219"
+         ]
+        },
+        "EST032": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC639": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT038"
+         ]
+        },
+        "DCCXXX": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC206": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC216",
+          "DCC221"
+         ]
+        },
+        "DCC006": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC114"
+         ]
+        },
+        "DCC222": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": []
+        },
+        "MAT034": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": []
+        },
+        "DCC129": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "DCC207": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "DCC206"
+         ]
+        },
+        "DCC642": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC051": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "EST032",
+          "DCC639",
+          "MAT001"
+         ]
+        },
+        "MAT040": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "MAT039"
+         ]
+        },
+        "DCC641": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": []
+        },
+        "DCC035": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": []
+        },
+        "DCC024": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC605": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC221",
+          "DCC006"
+         ]
+        },
+        "DCC094": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC222"
+         ]
+        },
+        "DCC095": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC053": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "DCC024",
+          "DCC129"
+         ]
+        },
+        "DCC637": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC636": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC604": {
+         "group": "OB",
+         "period": 9,
+         "prerequisites": []
+        },
+        "DCC009": {
+         "group": "OB",
+         "period": 10,
+         "prerequisites": [
+          "DCC604"
+         ]
+        },
+        "DCC194": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC072": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC603"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC030": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC097": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC189": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC078": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC079": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC080": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC081": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC082": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC083": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC215": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC077": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "DCC041": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC057": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC195": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC007": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC006"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC084": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC098": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC099": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC085": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC042": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC089": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC090": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC091": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC092": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC093": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC076": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC206"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "DCC027": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC028": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC029": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC049": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC055": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC058": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC068": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC069": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC070": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC071": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC186": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC188": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC190": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC191": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC192": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC193": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC198": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC199": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC216"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "DCC087": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE165": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE166": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE167": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE047": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE052": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE179": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE180": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE028": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE153": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE053": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE054": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE155": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE168": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE035": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE160": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE161": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE162": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE163": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE156": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE157": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE158": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE159": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC103": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC104": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC105": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC106": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC100": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE164": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT048": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "MAT002": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT039"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "MAT015": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT039"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "MAT016": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT213": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT048"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "MAT243": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT118": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT002"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "MAT047": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT232": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT233": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT234": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT237": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT238": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT239": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT240": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "FIS156": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "FIS065": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT001"
+          ],
+          "source": "bec-2025"
+         }
+        },
+        "FIS069": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS065",
+           "MAT039"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS069"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS087": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS069"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS069"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "FIS151": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "FIS152": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS065",
+           "MAT001"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS153": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS151",
+           "FIS065"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS154": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS151",
+           "FIS065"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "FIS155": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "FIS151",
+           "FIS065"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "CAD163": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CAD103"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CIC010": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CAD103"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CAD153": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CIC010"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CAD004": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CAD103"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CAD167": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CIC010"
+          ],
+          "source": "ppc-bsi"
+         }
+        },
+        "CAD164": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "CAD103"
+          ],
+          "source": "bsi-2019"
+         }
+        },
+        "CAD001": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD014": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD016": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD026": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD029": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD048": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD049": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD055": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD118": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD122": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD176": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD180": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD181": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI071": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI004": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI073": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI074": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI072": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ECI046": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI051": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI080": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI082": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI103": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI107": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI111": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI117": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI002": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI037": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI041": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI053": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI057": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI061": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI065": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "LET223": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        }
+       }
+      }
+     ],
+     "startUnknown": true
     }
    ]
   },
@@ -6156,6 +8478,2071 @@
        }
       }
      ]
+    },
+    {
+     "id": "2026",
+     "current": false,
+     "totalHours": 3000,
+     "minSemesters": 9,
+     "maxSemesters": 15,
+     "minSemesterHours": 210,
+     "maxSemesterHours": 480,
+     "semesterHoursSource": "reg-bsi",
+     "sources": [
+      "ppc-bsi-2026"
+     ],
+     "pathways": [
+      {
+       "id": "01",
+       "name": "Núcleo Geral e Avançado",
+       "groups": [
+        {
+         "id": "OB",
+         "name": "Obrigatórias",
+         "minHours": 2130,
+         "maxHours": 2130,
+         "kind": "list"
+        },
+        {
+         "id": "OP",
+         "name": "Optativas",
+         "minHours": 750,
+         "maxHours": 750,
+         "kind": "list"
+        },
+        {
+         "id": "NG",
+         "name": "Núcleo Geral",
+         "minHours": 120,
+         "maxHours": 120,
+         "kind": "free"
+        },
+        {
+         "id": "G1",
+         "name": "Atividades Complementares",
+         "minHours": 0,
+         "maxHours": 180,
+         "kind": "list"
+        },
+        {
+         "id": "G5",
+         "name": "Núcleo Avançado",
+         "minHours": 0,
+         "maxHours": 240,
+         "kind": "list"
+        },
+        {
+         "id": "G8",
+         "name": "Complementares de Extensão",
+         "minHours": 0,
+         "maxHours": 120,
+         "kind": "list"
+        }
+       ],
+       "subjects": {
+        "DCC203": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC096": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC638": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "ECN140": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "MAT038": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "CAD103": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "MAT001": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "DCC219": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC203"
+         ]
+        },
+        "DCC216": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "DCC114": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "MAT039": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT001"
+         ]
+        },
+        "DCC221": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "DCC219"
+         ]
+        },
+        "EST032": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC639": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT038"
+         ]
+        },
+        "DCCXXX": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC206": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC216",
+          "DCC221"
+         ]
+        },
+        "DCC006": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC114"
+         ]
+        },
+        "DCC222": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": []
+        },
+        "CAD163": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "CAD103"
+         ]
+        },
+        "DCC024": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "DCC216",
+          "DCC221"
+         ]
+        },
+        "DCC194": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": []
+        },
+        "CIC010": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "CAD103"
+         ]
+        },
+        "CAD004": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "CAD103"
+         ]
+        },
+        "DCC605": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC094": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC222"
+         ]
+        },
+        "TGI004": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": []
+        },
+        "CAD153": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "CIC010"
+         ]
+        },
+        "DCC095": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC072": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "DCC094"
+         ]
+        },
+        "OTI071": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": []
+        },
+        "CAD167": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "CIC010"
+         ]
+        },
+        "DCC046": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC637": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC636": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "CAD164": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC073": {
+         "group": "OB",
+         "period": 9,
+         "prerequisites": [
+          "DCC046"
+         ]
+        },
+        "DCC207": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC206"
+          ],
+          "source": "ppc-bcc"
+         }
+        },
+        "DCC097": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC189": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC078": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC079": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC080": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC081": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC082": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC129": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC638"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC083": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC215": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC051": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "EST032"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "DCC077": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "DCC642": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC205"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC041": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC057": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC195": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC007": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC006"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC084": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC098": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC099": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC085": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC042": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC087": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC089": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC090": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC091": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC092": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC093": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC076": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC206"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "DCC027": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC028": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC029": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC035": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC216"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "DCC049": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC053": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC129"
+          ],
+          "source": "ppc-bcc"
+         }
+        },
+        "DCC055": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC058": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC068": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC069": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC070": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC071": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC186": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC188": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC190": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC191": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC192": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC193": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC198": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC199": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC216"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "DCC641": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC221"
+          ],
+          "source": "bec-2025"
+         }
+        },
+        "ICE165": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE166": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE167": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE047": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE052": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE179": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE180": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE028": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE153": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE053": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE054": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE155": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE168": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE035": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE160": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE161": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE162": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE163": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE156": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE157": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE158": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE159": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC103": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC104": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC105": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC106": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC100": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE164": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT034": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT048": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "MAT002": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT039"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "MAT015": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT039"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "MAT016": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT213": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT048"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "MAT243": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT118": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT002"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "MAT047": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT232": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT233": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT234": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT237": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT238": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT239": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT240": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD001": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD014": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD016": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD026": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD029": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD048": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD049": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD055": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD118": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD122": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD176": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD180": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD181": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI073": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI074": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI072": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ECI046": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI051": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI080": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI082": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI103": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI107": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI111": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI117": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI002": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI037": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI041": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI053": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI057": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI061": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI065": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "LET223": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        }
+       }
+      },
+      {
+       "id": "02",
+       "name": "Núcleo Geral, Complementar e Avançado",
+       "groups": [
+        {
+         "id": "OB",
+         "name": "Obrigatórias",
+         "minHours": 2130,
+         "maxHours": 2130,
+         "kind": "list"
+        },
+        {
+         "id": "OP",
+         "name": "Optativas",
+         "minHours": 450,
+         "maxHours": 450,
+         "kind": "list"
+        },
+        {
+         "id": "NG",
+         "name": "Núcleo Geral",
+         "minHours": 120,
+         "maxHours": 120,
+         "kind": "free"
+        },
+        {
+         "id": "NC",
+         "name": "Núcleo Complementar",
+         "minHours": 300,
+         "maxHours": 300,
+         "kind": "free"
+        },
+        {
+         "id": "G1",
+         "name": "Atividades Complementares",
+         "minHours": 0,
+         "maxHours": 180,
+         "kind": "list"
+        },
+        {
+         "id": "G5",
+         "name": "Núcleo Avançado",
+         "minHours": 0,
+         "maxHours": 240,
+         "kind": "list"
+        },
+        {
+         "id": "G8",
+         "name": "Complementares de Extensão",
+         "minHours": 0,
+         "maxHours": 120,
+         "kind": "list"
+        }
+       ],
+       "subjects": {
+        "DCC203": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC096": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC638": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "ECN140": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "MAT038": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "CAD103": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "MAT001": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "DCC219": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC203"
+         ]
+        },
+        "DCC216": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "DCC114": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "MAT039": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT001"
+         ]
+        },
+        "DCC221": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "DCC219"
+         ]
+        },
+        "EST032": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC639": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT038"
+         ]
+        },
+        "DCCXXX": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC206": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC216",
+          "DCC221"
+         ]
+        },
+        "DCC006": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "DCC114"
+         ]
+        },
+        "DCC222": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": []
+        },
+        "CAD163": {
+         "group": "OB",
+         "period": 4,
+         "prerequisites": [
+          "CAD103"
+         ]
+        },
+        "DCC024": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "DCC216",
+          "DCC221"
+         ]
+        },
+        "DCC194": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": []
+        },
+        "CIC010": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "CAD103"
+         ]
+        },
+        "CAD004": {
+         "group": "OB",
+         "period": 5,
+         "prerequisites": [
+          "CAD103"
+         ]
+        },
+        "DCC605": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC094": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "DCC222"
+         ]
+        },
+        "TGI004": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": []
+        },
+        "CAD153": {
+         "group": "OB",
+         "period": 6,
+         "prerequisites": [
+          "CIC010"
+         ]
+        },
+        "DCC095": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "DCC221"
+         ]
+        },
+        "DCC072": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "DCC094"
+         ]
+        },
+        "OTI071": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": []
+        },
+        "CAD167": {
+         "group": "OB",
+         "period": 7,
+         "prerequisites": [
+          "CIC010"
+         ]
+        },
+        "DCC046": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC637": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC636": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "CAD164": {
+         "group": "OB",
+         "period": 8,
+         "prerequisites": []
+        },
+        "DCC073": {
+         "group": "OB",
+         "period": 9,
+         "prerequisites": [
+          "DCC046"
+         ]
+        },
+        "DCC207": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC206"
+          ],
+          "source": "ppc-bcc"
+         }
+        },
+        "DCC097": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC189": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC078": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC079": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC080": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC081": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC082": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC129": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC638"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC083": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC215": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC051": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "EST032"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "DCC077": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "DCC642": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC205"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC041": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC057": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC195": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC007": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC006"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "DCC084": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC098": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC099": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC085": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC042": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC087": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC089": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC090": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC091": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC092": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC093": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC076": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC206"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "DCC027": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC028": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC029": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC035": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC216"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "DCC049": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC053": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC129"
+          ],
+          "source": "ppc-bcc"
+         }
+        },
+        "DCC055": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC058": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC068": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC069": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC070": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC071": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC186": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC188": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC190": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC191": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC192": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC193": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC198": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC199": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC216"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "DCC641": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "DCC221"
+          ],
+          "source": "bec-2025"
+         }
+        },
+        "ICE165": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE166": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE167": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE047": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE052": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE179": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE180": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE028": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE153": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE053": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE054": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE155": {
+         "group": "G1",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE168": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE035": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE160": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE161": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE162": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE163": {
+         "group": "G5",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE156": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE157": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE158": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE159": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC103": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC104": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC105": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC106": {
+         "group": "G8",
+         "period": null,
+         "prerequisites": null
+        },
+        "DCC100": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ICE164": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT034": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT048": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT038"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "MAT002": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT039"
+          ],
+          "source": "bcc-2019"
+         }
+        },
+        "MAT015": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT039"
+          ],
+          "source": "bcd-2026"
+         }
+        },
+        "MAT016": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT213": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT048"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "MAT243": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT118": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null,
+         "prerequisitesHint": {
+          "prerequisites": [
+           "MAT002"
+          ],
+          "source": "bmc-2025-geral"
+         }
+        },
+        "MAT047": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT232": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT233": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT234": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT237": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT238": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT239": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "MAT240": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD001": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD014": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD016": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD026": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD029": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD048": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD049": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD055": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD118": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD122": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD176": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD180": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "CAD181": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI073": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI074": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI072": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI088": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "ECI046": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI051": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI080": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI082": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI086": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI103": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI107": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI111": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "OTI117": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI002": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI037": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI041": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI053": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI057": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI061": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "TGI065": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        },
+        "LET223": {
+         "group": "OP",
+         "period": null,
+         "prerequisites": null
+        }
+       }
+      }
+     ],
+     "startUnknown": true
     }
    ]
   },
@@ -13182,6 +17569,124 @@
        }
       }
      ]
+    },
+    {
+     "id": "2026",
+     "current": false,
+     "totalHours": 870,
+     "minSemesters": null,
+     "maxSemesters": null,
+     "minSemesterHours": 180,
+     "maxSemesterHours": 480,
+     "semesterHoursSource": "reg-tc",
+     "sources": [
+      "ppc-tc-2026"
+     ],
+     "pathways": [
+      {
+       "id": "01",
+       "name": "Tronco comum",
+       "groups": [
+        {
+         "id": "OB",
+         "name": "Obrigatórias",
+         "minHours": 870,
+         "maxHours": 870,
+         "kind": "list"
+        }
+       ],
+       "subjects": {
+        "DCC203": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC096": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "DCC638": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "ECN140": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "MAT038": {
+         "group": "OB",
+         "period": 1,
+         "prerequisites": []
+        },
+        "CAD103": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "MAT001": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": []
+        },
+        "DCC219": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC203"
+         ]
+        },
+        "DCC216": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "DCC114": {
+         "group": "OB",
+         "period": 2,
+         "prerequisites": [
+          "DCC638"
+         ]
+        },
+        "MAT039": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT001"
+         ]
+        },
+        "DCC221": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "DCC219"
+         ]
+        },
+        "EST032": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        },
+        "DCC639": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": [
+          "MAT038"
+         ]
+        },
+        "DCCXXX": {
+         "group": "OB",
+         "period": 3,
+         "prerequisites": []
+        }
+       }
+      }
+     ],
+     "startUnknown": true
     }
    ]
   }
@@ -15569,6 +20074,15 @@
     "2025/2",
     "2026/1"
    ]
+  },
+  "DCCXXX": {
+   "code": "DCCXXX",
+   "name": "Orientação Profissional e de Carreira",
+   "hours": 30,
+   "hoursSource": "ppc-bcc-2026",
+   "syllabus": null,
+   "isTopic": false,
+   "offers": []
   },
   "DCP023": {
    "code": "DCP023",

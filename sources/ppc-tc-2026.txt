@@ -1,0 +1,33 @@
+Tabela 1 - Disciplinas da Estrutura Formativa de Tronco Comum em Computação.
+Código Disciplina                                       CH Pré-requisito               Per.
+DCC203     Programação e Desenvolvimento de Software I    60                           1
+DCC096     Introdução à Computação                        30                           1
+DCC638     Introdução à Lógica Computacional              60                           1
+ECN140     Introdução à Economia                          60                           1
+MAT038     Geometria Analítica e Álgebra Linear           60                           1
+CAD103     Administração TGA                              60                           2
+MAT001     Cálculo Diferencial e Integral I               90                           2
+DCC219*    Programação e Desenvolvimento de Software II   60    DCC203                 2
+DCC216     Matemática Discreta                            60    DCC638                 2
+DCC114     Introdução aos Sistemas Lógicos                60    DCC638                 2
+MAT039     Cálculo Diferencial e Integral II              60    MAT001                 3
+DCC221*    Estruturas de Dados                            60    DCC219                 3
+EST032     Probabilidade                                  60                           3
+DCC639     Álgebra Linear Computacional                   60    MAT038                 3
+DCCXXX     Orientação Profissional e de Carreira          30                           3
+DCC206     Algoritmos I                                   60    DCC216, DCC221         OP
+DCC006     Organização de Computadores I                  60    DCC114                 OP
+DCC222*    Introdução a Bancos de Dados                   60                           OP
+DCC024     Linguagens de Programação                      60    DCC221                 OP
+DCC194     Interação Humano Computador                    60                           OP
+DCC051*    Introdução à Ciência de Dados                  60    EST032,DCC639,MAT001   OP
+DCC642     Introdução à Inteligência Artificial           30    DCC221                 OP
+DCC641     Fund. Sistemas Paralelos e Distribuídos        30                           OP
+OTI071     Organização e Tratamento da Informação         60                           OP
+TGI004     Usuários da Informação                         60                           OP
+* Disciplinas de caráter extensionista.
+
+A carga horária mínima para integralização é 58 créditos, o que corresponde a 870 horas
+aula. Não há requisito mínimo de integralização das atividades acadêmicas optativas, e o
+requisito para sua integralização é ser aprovado em todas as disciplinas obrigatórias, em
+conformidade com o inciso I do Art. 26 das Normas Gerais de Graduação da UFMG.

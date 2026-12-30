@@ -129,6 +129,7 @@
     "DCC639": { "scores": { "software": 3, "data-ai": 6, "systems": 2, "theory": 5, "math": 9, "product": 1, "hardware": 3 }, "reviewed": false },
     "DCC641": { "scores": { "software": 6, "data-ai": 3, "systems": 10, "theory": 4, "math": 3, "product": 1, "hardware": 5 }, "reviewed": false },
     "DCC642": { "scores": { "software": 3, "data-ai": 10, "systems": 1, "theory": 4, "math": 3, "product": 3, "hardware": 2 }, "reviewed": false },
+    "DCCXXX": null,
     "ECI046": { "scores": { "software": 3, "data-ai": 4, "systems": 1, "theory": 3, "math": 1, "product": 3 }, "reviewed": false },
     "ECN015": { "scores": { "software": 1, "data-ai": 3, "systems": 1, "theory": 4, "math": 6, "product": 3, "hardware": 1 }, "reviewed": false },
     "ECN101": { "scores": { "software": 1, "data-ai": 3, "systems": 1, "theory": 2, "math": 3, "product": 5 }, "reviewed": false },

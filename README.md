@@ -97,14 +97,16 @@ Use a Lista para arrastar e editar. O Mapa mostra todos os períodos juntos, com
 
 | Curso | Currículos |
 |---|---|
-| Ciência da Computação | 2024 e 2019 |
-| Sistemas de Informação | 2024 e 2019 |
+| Ciência da Computação | 2026, 2024 e 2019 |
+| Sistemas de Informação | 2026, 2024 e 2019 |
 | Ciência de Dados | 2026 |
 | Matemática Computacional | 2025 |
 | Engenharia de Computação | 2025 |
-| Computação (tronco comum) | 2024 |
+| Computação (tronco comum) | 2026 e 2024 |
 
-A base tem 516 matérias, 71 delas na lista do Núcleo Geral. Falta alguma? [Sugira uma disciplina](https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml).
+Os currículos 2026 de Ciência da Computação, Sistemas de Informação e do tronco comum são novos, e os documentos não dizem a partir de quando valem. Confira com o colegiado antes de usar.
+
+A base tem 517 matérias, 71 delas na lista do Núcleo Geral. Falta alguma? [Sugira uma disciplina](https://github.com/luiisprotasio/planejei/issues/new?template=general_subject.yml).
 
 ## De onde vêm os dados
 
