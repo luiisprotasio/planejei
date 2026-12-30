@@ -276,7 +276,7 @@ html:has(.board-view .board-toast .undo) {
   border-radius: 10px;
   background: var(--bg);
   /* Pale by color, not by opacity: over another card, both would be unreadable. */
-  color: color-mix(in srgb, var(--muted) 85%, var(--bg));
+  color: color-mix(in srgb, var(--muted) 90%, var(--bg));
   pointer-events: none;
   transition: opacity 220ms var(--ease-out), translate 220ms var(--ease-out);
 }
@@ -545,6 +545,11 @@ html:has(.board-view .board-toast .undo) {
 .undo :focus-visible {
   outline-color: var(--bg);
   outline-offset: -6px;
+}
+
+/* The text has no padding: the ring goes around it, not over the letters. */
+.toasts .undo p:focus-visible {
+  outline-offset: 1px;
 }
 
 .undo:not(.undo-leaving) {

@@ -89,6 +89,16 @@ describe("AddSheet", () => {
     expect(screen.getByRole("dialog").textContent).toContain("O que você buscou já está no plano");
   });
 
+  it("says the list is over, and not that a search failed, when nothing was searched", () => {
+    const { plan, pathway } = realPlan("computacao", 4);
+    open(3, plan, real, pathway);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.textContent).toContain("Todas as matérias já estão no plano ou entre as cursadas.");
+    expect(dialog.textContent).not.toContain("buscou");
+    type("Programação");
+    expect(dialog.textContent).toContain("O que você buscou já está no plano");
+  });
+
   it("adds, keeps the window open and goes back to the search", () => {
     const { log } = open(2);
     add("Redes");

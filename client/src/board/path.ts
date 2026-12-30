@@ -53,6 +53,8 @@ export function prerequisitePath(
   }
 
   const placed = new Map(columnOf);
+  /** A chain that only another curriculum starts stays that curriculum's, all the way back. */
+  const hinted = new Map<string, boolean>();
   const ghosts = missing.reverse().map((code): Ghost => {
     const needed = edges.filter((edge) => edge.from === code);
     const latest = Math.min(...needed.map((edge) => (placed.get(edge.to) ?? columns.length) - 1));
@@ -60,7 +62,9 @@ export function prerequisitePath(
     const wanted = Math.max(earliest.get(code)!, regular == null ? latest : regular - 1);
     const column = Math.max(0, Math.min(latest, wanted));
     placed.set(code, column);
-    return { code, column, hint: needed.every((edge) => edge.hint) };
+    const hint = needed.every((edge) => edge.hint || hinted.get(edge.to) === true);
+    hinted.set(code, hint);
+    return { code, column, hint };
   });
   return { edges: edges.map(({ from, to, ghost }) => ({ from, to, ghost })), ghosts };
 }

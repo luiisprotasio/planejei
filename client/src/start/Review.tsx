@@ -216,6 +216,7 @@ export function Review({ catalog, answers, onPastChange, onCurriculumChange, onC
             pathway={pathway}
             exclude={past.flat().filter((code) => !isTopic(code))}
             excludedText="O que você buscou já está em um dos períodos."
+            allExcludedText="Todas as matérias já estão em um dos períodos."
             onPick={add}
           />
         )}

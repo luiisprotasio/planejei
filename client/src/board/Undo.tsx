@@ -263,6 +263,15 @@ function Card({
 }) {
   const { clock } = note;
   const textId = useId();
+  // With large text the notice is cut and scrolls: then it is a tab stop, so the keyboard can read the rest.
+  const text = useRef<HTMLParagraphElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    const measure = () => setScrolls(text.current!.scrollHeight > text.current!.clientHeight + 1);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [note.text]);
   const latest = useRef({ note, onExpire });
   latest.current = { note, onExpire };
 
@@ -294,7 +303,9 @@ function Card({
 
   return (
     <div className={leaving ? "undo undo-leaving" : held ? "undo undo-paused" : "undo"} data-note={note.id}>
-      <p id={textId}>{note.text}</p>
+      <p ref={text} id={textId} tabIndex={scrolls && !leaving ? 0 : undefined}>
+        {note.text}
+      </p>
       <div className="undo-actions" inert={leaving} aria-hidden={leaving || undefined}>
         {showUndo && (
           <button

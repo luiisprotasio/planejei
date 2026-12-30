@@ -65,6 +65,21 @@ describe("notice duration", () => {
 });
 
 describe("one notice", () => {
+  // With large text the notice is cut and scrolls; the keyboard has to get there.
+  test.each([
+    ["does not fit", 192, "0"],
+    ["fits", 96, null],
+  ])("lets the keyboard reach a text that %s", (_, full, tabIndex) => {
+    const size = [
+      vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(full),
+      vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(96),
+    ];
+    render(<Harness />);
+    info("Cálculo I entrou no 4º período.");
+    expect(cards()[0]!.querySelector("p")!.getAttribute("tabindex")).toBe(tabIndex);
+    size.forEach((spy) => spy.mockRestore());
+  });
+
   test("dismisses after the time of its text without Desfazer (3 s for a short one)", () => {
     render(<Harness />);
     info("Desfeito.");
