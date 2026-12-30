@@ -1,17 +1,5 @@
-import { semesterHours } from "../../../shared/plan.ts";
-import type { Catalog, Pathway, Plan, Version } from "../../../shared/types.ts";
-
-/**
- * The catalog does not say which groups a container adds up, nor how much of a group with a range
- * counts as electives. The rule is clear only when every group asks for exact hours and they add up
- * to the course.
- */
-function hasClearHours({ groups }: Pathway, { totalHours }: Version) {
-  return (
-    groups.every(({ kind, minHours, maxHours }) => kind !== "container" && minHours > 0 && minHours === maxHours) &&
-    groups.reduce((sum, { minHours }) => sum + minHours, 0) === totalHours
-  );
-}
+import { groupHours, hasClearHours } from "../../../shared/consistency.ts";
+import type { Catalog, Plan } from "../../../shared/types.ts";
 
 /** "unclear": every required subject is in the plan, but the data cannot confirm the electives. */
 export function distribution(catalog: Catalog, plan: Plan): "incomplete" | "unclear" | "distributed" {
@@ -23,15 +11,12 @@ export function distribution(catalog: Catalog, plan: Plan): "incomplete" | "uncl
 
   // A repeated topic counts once: the catalog does not say how many times it can count.
   const placed = new Set([...plan.completed, ...plan.semesters.flat()]);
-  const entries = Object.entries(pathway.subjects);
-  if (entries.some(([code, { period }]) => period !== null && !placed.has(code))) return "incomplete";
+  if (Object.entries(pathway.subjects).some(([code, { period }]) => period !== null && !placed.has(code))) {
+    return "incomplete";
+  }
   if (!hasClearHours(pathway, version)) return "unclear";
-
-  for (const { id, kind, minHours } of pathway.groups) {
-    if (kind === "free") continue;
-    const codes = entries.filter(([code, { group }]) => group === id && placed.has(code)).map(([code]) => code);
-    const { known, unknown } = semesterHours(catalog, codes);
-    if (known < minHours) return unknown > 0 ? "unclear" : "incomplete";
+  for (const { group, known, unknown } of groupHours(catalog, pathway, placed)) {
+    if (group.kind !== "free" && known < group.minHours) return unknown > 0 ? "unclear" : "incomplete";
   }
   return "distributed";
 }

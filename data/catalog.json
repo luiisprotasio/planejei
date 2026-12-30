@@ -12,7 +12,12 @@
   "ppc-bec": "https://www.ufmg.br/prograd/arquivos/cursos/projeto/PPCEngenhariaComp",
   "grade-bcc": "https://dcc.ufmg.br/wp-content/uploads/Grade-de-disciplinas-obrigatorias-do-BCC.png",
   "grade-bsi": "https://dcc.ufmg.br/wp-content/uploads/Grade-BSI-2025-Percurso-I.png",
-  "offers": "https://dcc.ufmg.br/horario-de-aulas/"
+  "offers": "https://dcc.ufmg.br/horario-de-aulas/",
+  "reg-bcc": "https://www.ufmg.br/drca/wp-content/uploads/2026/04/CIENCIA-DA-COMPUTACAO.pdf",
+  "reg-bsi": "https://www.ufmg.br/drca/wp-content/uploads/2026/04/SISTEMAS-DE-INFORMACAO.pdf",
+  "reg-bmc": "https://www.icex.ufmg.br/icex_novo/wp-content/uploads/2025/01/Regulamento-MATCOMP-2024.pdf",
+  "reg-bec": "https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegEngenhariaComp",
+  "reg-tc": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/Regulamento_EFTCC.pdf"
  },
  "offerTerms": [
   "2021/2",
@@ -37,6 +42,9 @@
      "totalHours": 3210,
      "minSemesters": 10,
      "maxSemesters": 17,
+     "minSemesterHours": 210,
+     "maxSemesterHours": 480,
+     "semesterHoursSource": "reg-bcc",
      "sources": [
       "ppc-bcc",
       "grade-bcc"
@@ -2477,6 +2485,9 @@
      "totalHours": 3240,
      "minSemesters": 8,
      "maxSemesters": 17,
+     "minSemesterHours": 210,
+     "maxSemesterHours": 480,
+     "semesterHoursSource": "reg-bcc",
      "sources": [
       "bcc-2019"
      ],
@@ -3588,6 +3599,9 @@
      "totalHours": 3000,
      "minSemesters": 9,
      "maxSemesters": 15,
+     "minSemesterHours": 210,
+     "maxSemesterHours": 480,
+     "semesterHoursSource": "reg-bsi",
      "sources": [
       "ppc-bsi",
       "grade-bsi"
@@ -5622,6 +5636,9 @@
      "totalHours": 3000,
      "minSemesters": 8,
      "maxSemesters": 15,
+     "minSemesterHours": 210,
+     "maxSemesterHours": 480,
+     "semesterHoursSource": "reg-bsi",
      "sources": [
       "bsi-2019"
      ],
@@ -6100,6 +6117,9 @@
      "totalHours": 3000,
      "minSemesters": 9,
      "maxSemesters": 15,
+     "minSemesterHours": 210,
+     "maxSemesterHours": 360,
+     "semesterHoursSource": "bcd-2026",
      "sources": [
       "bcd-2026"
      ],
@@ -7970,6 +7990,12 @@
      "totalHours": 2400,
      "minSemesters": 6,
      "maxSemesters": 14,
+     "minSemesterHours": 180,
+     "maxSemesterHours": 420,
+     "semesterHoursSource": "reg-bmc",
+     "hoursExemptGroups": [
+      "9"
+     ],
      "sources": [
       "bmc-2025-geral",
       "bmc-2025-computacao",
@@ -10616,6 +10642,10 @@
      "totalHours": 3600,
      "minSemesters": 10,
      "maxSemesters": 17,
+     "minSemesterHours": 225,
+     "maxSemesterHours": 450,
+     "semesterHoursSource": "reg-bec",
+     "internshipSemesterHours": 480,
      "sources": [
       "bec-2025"
      ],
@@ -12911,6 +12941,9 @@
      "totalHours": 900,
      "minSemesters": null,
      "maxSemesters": null,
+     "minSemesterHours": 180,
+     "maxSemesterHours": 480,
+     "semesterHoursSource": "reg-tc",
      "sources": [
       "ppc-bcc",
       "grade-bcc",

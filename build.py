@@ -23,6 +23,24 @@ SOURCES = {
     "grade-bcc": DCC + "Grade-de-disciplinas-obrigatorias-do-BCC.png",
     "grade-bsi": DCC + "Grade-BSI-2025-Percurso-I.png",
     "offers": "https://dcc.ufmg.br/horario-de-aulas/",
+    "reg-bcc": "https://www.ufmg.br/drca/wp-content/uploads/2026/04/CIENCIA-DA-COMPUTACAO.pdf",
+    "reg-bsi": "https://www.ufmg.br/drca/wp-content/uploads/2026/04/SISTEMAS-DE-INFORMACAO.pdf",
+    "reg-bmc": "https://www.icex.ufmg.br/icex_novo/wp-content/uploads/2025/01/Regulamento-MATCOMP-2024.pdf",
+    "reg-bec": "https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegEngenhariaComp",
+    "reg-tc": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/Regulamento_EFTCC.pdf",
+}
+# Hours per semester (1 credit = 15 h), copied by hand from each course regulation and
+# valid for all its curricula. No regulation was found for Data Science: the values come
+# from its 2026 curricular version report.
+HOUR_LIMITS = {
+    "bcc": (210, 480, "reg-bcc", {}),  # art. 20
+    "bsi": (210, 480, "reg-bsi", {}),  # art. 20
+    "bcd": (210, 360, "bcd-2026", {}),
+    # art. 11 § 1º: complementary activities (group 9) are outside both limits
+    "bmc": (180, 420, "reg-bmc", {"hoursExemptGroups": ["9"]}),
+    # art. 34, sole paragraph: 32 credits in the semester with the supervised internship
+    "bec": (225, 450, "reg-bec", {"internshipSemesterHours": 480}),
+    "computacao": (180, 480, "reg-tc", {}),  # art. 7º
 }
 CODE = r"[A-Z]{3}\d{3}"
 ROW = re.compile(rf"^\s*(?:DIG|PGG|PJG|EVG|ETG) - ({CODE}) - (.+?)\s{{2,}}(\d.*)$")
@@ -75,6 +93,11 @@ def min_semesters(sources: list[str]) -> int | None:
 
 def max_semesters(sources: list[str]) -> int | None:
     return only_value("maxSemesters", sources, [extract_semesters(read(name))[1] for name in sources])
+
+
+def semester_hours(course):
+    minimum, maximum, source, exceptions = HOUR_LIMITS[course]
+    return {"minSemesterHours": minimum, "maxSemesterHours": maximum, "semesterHoursSource": source, **exceptions}
 
 
 def codes(text):
@@ -320,6 +343,7 @@ def build_computing_core(courses, catalog, version_id=COMPUTING_CORE_VERSION, ex
                 "totalHours": total_hours,
                 "minSemesters": None,
                 "maxSemesters": None,
+                **semester_hours("computacao"),
                 "sources": sources,
                 "pathways": [pathway],
             }
@@ -389,6 +413,7 @@ def build():
             "totalHours": total,
             "minSemesters": min_semesters(text_sources),
             "maxSemesters": max_semesters(text_sources),
+            **semester_hours(key),
             "sources": sources,
             "pathways": pathways,
         })
