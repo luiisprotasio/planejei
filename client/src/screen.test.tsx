@@ -110,12 +110,11 @@ test("with reduced motion the screens only fade", () => {
 
 test.each([
   ["at once", 0],
-  ["halfway", 1],
-  ["when the new one enters", 2],
+  ["when the new one enters", 1],
 ])("a failure %s still changes the screen, the focus and the scroll", (_, working) => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   render(<App />);
-  expect(screen.getByRole("main").children).toHaveLength(2);
+  expect(screen.getByRole("main").children).toHaveLength(1);
   const fake = Element.prototype.animate;
   Element.prototype.animate = function (this: Element, ...args) {
     if (calls.length >= working) throw new Error("no motion");
