@@ -44,6 +44,14 @@
               : "light";
       })();
     </script>
+    <!-- Chromium offers the installation once, maybe before the site starts. See src/install.ts. -->
+    <script>
+      addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        window.installEvent = event;
+        dispatchEvent(new Event("planejei:install"));
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>

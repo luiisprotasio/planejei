@@ -4,6 +4,8 @@ import { catalog, profiles } from "./data.ts";
 import { Footer } from "./Footer.tsx";
 import { Header } from "./Header.tsx";
 import { Home } from "./home/Home.tsx";
+import { InstallSheet, isIos } from "./InstallSheet.tsx";
+import { useInstall } from "./install.ts";
 import { Intro, introIsDue, startVisit } from "./Intro.tsx";
 import { PlanPage } from "./plan/PlanPage.tsx";
 import { useRoute, type Route } from "./route.ts";
@@ -38,6 +40,7 @@ export function App() {
   const { plan, recovered, backedUp, saving, changePlan } = usePlan();
   // Here, so that a look at another screen does not lose the answers.
   const [answers, setAnswers] = useState(noAnswers);
+  const install = useInstall(shown === "home" && !intro);
   const title = titles[route];
 
   useEffect(() => {
@@ -78,7 +81,14 @@ export function App() {
         )}
         {shown === "subjects" && <Subjects />}
       </main>
-      <Footer />
+      <Footer
+        install={
+          install.way && { label: isIos(install.way) ? "Adicionar à Tela de Início" : "Instalar app", onOpen: install.show }
+        }
+      />
+      {install.open && (
+        <InstallSheet way={install.way!} hasPlan={plan !== null} onInstall={install.install} onClose={install.close} />
+      )}
     </>
   );
 }
