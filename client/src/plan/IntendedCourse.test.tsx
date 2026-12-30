@@ -152,9 +152,4 @@ describe("in the plan", () => {
     expect(select(FIELD).selectedOptions[0]!.textContent).toBe("Sistemas de Informação");
     expect(screen.getByRole("heading", { level: 2, name: "Computação" })).toBeTruthy();
   });
-
-  test("the home screen starts from Computação", () => {
-    open({ course: "bsi", pathway: "01" }, "#/");
-    expect(select("Curso").value).toBe("computacao");
-  });
 });

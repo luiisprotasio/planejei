@@ -426,12 +426,19 @@ input {
   stroke-linecap: round;
 }
 
+/* It is the whole page, so it stays in the middle of a tall window. */
+main:has(> .opening) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .opening {
   display: flex;
   flex-wrap: wrap;
+  align-content: center;
   align-items: center;
   gap: 24px 40px;
-  padding-bottom: 0;
+  width: 100%;
 }
 
 /*
@@ -478,210 +485,6 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   max-width: 400px;
   height: auto;
   margin: 0 auto;
-}
-
-.facade-section {
-  padding-block: 48px 72px;
-}
-
-.facade-intro {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px 40px;
-  margin-bottom: 28px;
-}
-
-.facade-intro p {
-  max-width: 460px;
-  margin: 8px 0 0;
-  text-wrap: balance;
-  color: var(--muted);
-}
-
-.facade-course {
-  flex: 0 1 330px;
-  min-width: min(100%, 240px);
-}
-
-/* Only this box scrolls sideways, not the page. */
-.facade {
-  overflow-x: auto;
-  padding-block: 4px;
-}
-
-.facade-building {
-  width: calc(var(--width) + 2rem);
-}
-
-.facade-slab {
-  height: 12px;
-  background: var(--text);
-}
-
-/* Facade.tsx sets the width and the columns. The gap must match GAP in home/facade.ts. */
-.facade-grid {
-  position: relative;
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  column-gap: 2rem;
-  width: var(--width);
-  margin: 0 auto;
-  padding: 16px 0;
-}
-
-/* Takes the size of the rows without changing it, so the lines follow the text. */
-.facade-grid svg {
-  position: absolute;
-  inset: 0;
-  grid-row: 2 / -1;
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-}
-
-.facade-grid path {
-  stroke: var(--line);
-  stroke-width: 3;
-  vector-effect: non-scaling-stroke;
-}
-
-.facade-grid .active path {
-  stroke: var(--text);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* On the <svg>, not on the path, whose box does not follow the stretched drawing. 4px is room for the stroke. */
-@keyframes reveal {
-  from {
-    clip-path: inset(-4px calc(100% - var(--start)) -4px -4px);
-  }
-
-  to {
-    clip-path: inset(-4px calc(100% - var(--end) - 4px) -4px -4px);
-  }
-}
-
-.facade-grid[data-changed] > svg:not(.active) {
-  --rise: 0px;
-  animation: enter var(--base) var(--ease-out);
-}
-
-.facade-grid[data-changed] .facade-column > * {
-  animation: enter var(--fast) var(--ease-out) calc(var(--column) * 30ms) backwards;
-}
-
-.facade-column {
-  display: contents;
-}
-
-.facade-semester {
-  margin-bottom: 6px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.facade-window {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  margin: 6px 0;
-  scroll-margin: 8px; /* room for the focus outline */
-  padding: 4px 9px;
-  border: 2.5px solid var(--surface);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 0.90625rem;
-  font-weight: 600;
-  line-height: 1.18;
-  text-align: left;
-  overflow-wrap: anywhere;
-  transition:
-    background-color var(--base) var(--ease-out),
-    border-color var(--base) var(--ease-out),
-    color var(--base) var(--ease-out),
-    scale var(--fast) var(--ease-out),
-    translate var(--fast) var(--ease-out);
-}
-
-.facade-window[data-state="before"] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
-}
-
-.facade-window[data-state="after"] {
-  border-color: var(--text);
-  background: var(--bg);
-  color: var(--text);
-}
-
-.facade-window[data-state="chosen"] {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: var(--on-brand);
-}
-
-.facade-code {
-  font-size: 0.8125rem;
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.facade-pillars {
-  display: flex;
-  justify-content: space-between;
-  height: 44px;
-  margin: 0 40px;
-}
-
-.facade-pillars i {
-  width: 10px;
-  background: var(--text);
-}
-
-.facade-ground {
-  height: 5px;
-  background: var(--text);
-}
-
-.facade-details {
-  min-height: 92px;
-  margin-top: 24px;
-}
-
-.facade-text {
-  --rise: 0px;
-  animation: enter var(--fast) var(--ease-out);
-}
-
-.facade-details p {
-  max-width: 900px;
-  margin: 6px 0 0;
-}
-
-.facade-details .facade-chosen {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.facade-source {
-  margin: 14px 0 0;
-  font-size: 0.9375rem;
-  color: var(--muted);
 }
 
 .plan {
@@ -817,6 +620,19 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   padding-block: 28px;
 }
 
+/* At the end of the page, the fixed "+" of the board stays below the links instead of over them. */
+body:has(.board-fab) .footer .container {
+  padding-bottom: 96px;
+}
+
+.footer a {
+  /* 44 px to touch, without making the line taller. */
+  padding-block: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 480px) {
   .header {
     gap: 8px 20px;
@@ -852,10 +668,6 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
     scale: 1;
   }
 
-  .facade-window:enabled:hover:not([data-state="chosen"]) {
-    border-color: var(--accent-text);
-  }
-
   select:enabled:hover,
   input:not([type="checkbox"], [type="radio"], [aria-invalid]):enabled:hover {
     border-color: var(--text);
@@ -866,10 +678,6 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   button:enabled:active,
   a.primary:active {
     scale: 0.97;
-  }
-
-  .facade-grid .active {
-    animation: reveal calc(var(--base) * 1.5) var(--ease-in-out);
   }
 
   .dialog:not([open]) {
@@ -948,17 +756,6 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .theme-toggle:hover svg {
     rotate: 180deg;
-  }
-
-  .facade-window:enabled:hover {
-    translate: 0 -2px;
-  }
-
-  /* Fills the space below the raised window, or the mouse would leave it and it would shake. */
-  .facade-window:enabled:hover::after {
-    content: "";
-    position: absolute;
-    inset: 100% -2.5px -5px;
   }
 
   .picker-list button:hover svg,
