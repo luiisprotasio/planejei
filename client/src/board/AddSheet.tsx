@@ -9,6 +9,7 @@ import { nameOf } from "../home/facade.ts";
 import { CORE } from "../plan/core.ts";
 import { count } from "../plan/labels.ts";
 import { Notice } from "../plan/Notice.tsx";
+import { ScoresLink } from "../plan/ScoresLink.tsx";
 import { fit, needsReview, themes } from "../plan/suggestionsData.ts";
 import { Warning } from "../plan/Warning.tsx";
 import { filterRows, normalize, pathwayRows, type Row } from "../subjects/search.ts";
@@ -241,7 +242,10 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
       <Section title="Base do curso" items={plain(baseUnlocked)} limit={12} render={item} />
       <Section title={past ? "Obrigatórias" : "Obrigatórias liberadas"} items={plain(otherRequired)} limit={8} render={item} />
       {needsReview(onScreen) && (
-        <Notice>Sugestões em revisão: as notas por área ainda não foram conferidas por alguém do curso.</Notice>
+        <>
+          <Notice>Sugestões em revisão: as notas por área ainda não foram conferidas por alguém do curso.</Notice>
+          <ScoresLink />
+        </>
       )}
       <Section
         title="Básicas e gerais"
