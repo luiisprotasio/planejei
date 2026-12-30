@@ -12,6 +12,7 @@ const OUTSIDE = "fora do quadro";
 /** Last line of the file: without it, a file cut between two rows would pass as a shorter plan. */
 const END = "Fim do plano";
 const STATUS = { done: "Cursada", notDone: "Não cursada", planned: "Planejada" };
+const LABELS = new Set(["Curso", "Currículo", "Percurso", "Entrada", "Áreas", "Período atual"]);
 const ENTRY_COURSES = new Set(["computacao", "bcc", "bsi"]);
 /** The first line, also after blank lines and with the separator a spreadsheet may have chosen. */
 const SIGNATURE = /^(?:[ ;,\t]*\r?\n)*"?Planejei"?([;,\t])/;
@@ -102,6 +103,14 @@ function parseRows(text: string, separator: string): string[][] | null {
   return rows;
 }
 
+/** A code typed by hand: without the spaces around, and as the catalog writes it when it knows it. */
+function toCode(catalog: Catalog, cell: string): string {
+  // Spaces only: a tab is part of the text that `toCell` neutralizes
+  const code = fromCell(cell.replace(/^[ \u00a0]+|[ \u00a0]+$/g, ""));
+  const upper = code.toUpperCase();
+  return !Object.hasOwn(catalog.subjects, code) && Object.hasOwn(catalog.subjects, upper) ? upper : code;
+}
+
 /** `currículo 2019` → `2019`: every identifier carries a word so spreadsheets keep it as text. */
 function identifier(word: string, cell: string | undefined): string | undefined {
   return cell?.startsWith(`${word} `) ? cell.slice(word.length + 1) : undefined;
@@ -126,7 +135,7 @@ export function planFromCsv(catalog: Catalog, text: string): { plan: Plan } | { 
   if (header < 0) return broken;
 
   const fields = new Map(rows.slice(1, header).map(([label, ...cells]) => [label, cells]));
-  if (fields.size !== header - 1) return broken;
+  if (fields.size !== header - 1 || [...fields.keys()].some((label) => !LABELS.has(label))) return broken;
   const course = identifier("curso", fields.get("Curso")?.[0]);
   const version = identifier("currículo", fields.get("Currículo")?.[0]);
   const pathway = identifier("percurso", fields.get("Percurso")?.[0]);
@@ -137,17 +146,21 @@ export function planFromCsv(catalog: Catalog, text: string): { plan: Plan } | { 
 
   const periods = new Map<number, string[]>();
   const completed = new Set<string>();
+  const emptyPeriods = new Set<number>();
   for (const [period, cell, , , status, ...extra] of rows.slice(header + 1, -1)) {
     const number = Number(/^período ([1-9]\d{0,2})$/.exec(period)?.[1]);
     if ((!number && period !== OUTSIDE) || extra.length > 0) return broken;
     const codes = number ? (periods.get(number) ?? []) : [];
     if (number) periods.set(number, codes);
-    if (!cell) {
-      if (!number || status) return broken;
+    const code = toCode(catalog, cell ?? "");
+    if (!code) {
+      if (!number || status || emptyPeriods.has(number)) return broken;
+      emptyPeriods.add(number);
       continue;
     }
-    if (!Object.values(STATUS).includes(status) || (!number && status !== STATUS.done)) return broken;
-    const code = fromCell(cell);
+    // What was not done reads differently before and from the current period; outside the board it is done
+    const notDone = number < currentPeriod ? STATUS.notDone : STATUS.planned;
+    if (status !== STATUS.done && (!number || status !== notDone)) return broken;
     codes.push(code);
     if (status === STATUS.done) completed.add(code);
   }
