@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import type { Plan } from "../../shared/types.ts";
-import { loadPlan, savePlan, type Loaded } from "./storage.ts";
+import { loadPlan, parsePlan, savePlan, type Loaded } from "./storage.ts";
 
 const PLAN_KEY = "planejei.plan";
 const BACKUP_KEY = "planejei.plan.backup";
@@ -251,5 +251,15 @@ describe("savePlan and loadPlan", () => {
     const plan = samplePlan();
     expect(savePlan(window.localStorage, plan)).toBe(true);
     expect(loadPlan(window.localStorage)).toEqual({ plan, recovered: false, backedUp: false });
+  });
+});
+
+describe("parsePlan", () => {
+  test("validates an object already read the same way as the saved text", () => {
+    const plan = samplePlan();
+    expect(parsePlan(plan)).toEqual(plan);
+    expect(parsePlan(JSON.stringify(plan))).toEqual(plan);
+    expect(parsePlan({ ...plan, currentPeriod: 100 })).toBeNull();
+    expect(parsePlan(null)).toBeNull();
   });
 });
