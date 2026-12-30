@@ -27,7 +27,7 @@ describe("opening", () => {
     fireEvent.click(screen.getByRole("link", { name: "Montar meu plano" }));
     await screen.findByRole("heading", { level: 1, name: "Qual é o seu curso?" });
     fireEvent.click(screen.getByRole("link", { name: "Planejei, início" }));
-    await screen.findByRole("heading", { level: 1, name: "O curso inteiro num só plano." });
+    await screen.findByRole("heading", { level: 1, name: "E o próximo semestre?" });
     expect(opens()).toBe(false);
   });
 });

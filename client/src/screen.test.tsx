@@ -40,7 +40,7 @@ test("the old screen leaves in 220 ms and the new one enters in 480 ms", () => {
   // The menu and the title answer at once. The rest waits for the new screen.
   expect(screen.getByRole("link", { current: "page" }).textContent).toBe("Meu plano");
   expect(document.title).toBe("Meu plano | Planejei");
-  expect(heading()).toBe("O curso inteiro num só plano.");
+  expect(heading()).toBe("E o próximo semestre?");
   expect(document.activeElement).toBe(link);
   expect(document.documentElement.scrollTop).toBe(300);
   expect(calls.map(({ target }) => target)).toEqual([...screen.getByRole("main").children]);
@@ -48,7 +48,7 @@ test("the old screen leaves in 220 ms and the new one enters in 480 ms", () => {
   expect(calls[0]!.keyframes).toEqual([{ opacity: 0, translate: "-20px 0" }]);
 
   wait(219);
-  expect(heading()).toBe("O curso inteiro num só plano.");
+  expect(heading()).toBe("E o próximo semestre?");
   calls.length = 0;
   wait(1);
   expect(heading()).toBe("Qual é o seu curso?");
@@ -90,12 +90,12 @@ test("going back before the old screen leaves keeps it, with the focus and the s
   wait(100);
   goTo("#/");
   expect(leaving.every(({ animation }) => animation.cancel.mock.calls.length === 1)).toBe(true);
-  expect(heading()).toBe("O curso inteiro num só plano.");
+  expect(heading()).toBe("E o próximo semestre?");
   expect(document.title).toBe("Planejei");
   expect(document.activeElement).toBe(screen.getByRole("main"));
   expect(document.documentElement.scrollTop).toBe(0);
   wait(2000);
-  expect(heading()).toBe("O curso inteiro num só plano.");
+  expect(heading()).toBe("E o próximo semestre?");
 });
 
 test("with reduced motion the screens only fade", () => {

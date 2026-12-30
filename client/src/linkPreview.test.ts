@@ -34,7 +34,7 @@ describe("link preview metadata", () => {
     expect(meta('meta[property="og:site_name"]')).toBe("Planejei");
     expect(meta('meta[property="og:locale"]')).toBe("pt_BR");
     expect(meta('meta[property="og:url"]')).toBe(SITE_URL);
-    expect(meta('meta[property="og:title"]')).toBe("Planejei: o curso inteiro num só plano");
+    expect(meta('meta[property="og:title"]')).toBe("Planejei: monte seu plano de estudos");
     expect(meta('meta[property="og:description"]')).toBe(
       "Veja as matérias do seu curso na UFMG, simule os próximos semestres e receba sugestões para a área que você quer seguir. Projeto independente.",
     );
