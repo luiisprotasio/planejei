@@ -64,3 +64,19 @@ describe("link preview metadata", () => {
     expect(String(height)).toBe(doc.head.querySelector('meta[property="og:image:height"]')?.getAttribute("content"));
   });
 });
+
+describe("installed app", () => {
+  it("opens the site on its own, with real icons of the declared sizes", () => {
+    const doc = parseIndexHtml();
+    expect(doc.head.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe("/manifest.webmanifest");
+    const manifest = JSON.parse(readFileSync(join(CLIENT_DIR, "public", "manifest.webmanifest"), "utf8"));
+    expect(manifest).toMatchObject({ name: "Planejei", start_url: "/planejei/", scope: "/planejei/", display: "standalone" });
+    expect(manifest.icons.map(({ purpose }: { purpose: string }) => purpose)).toEqual(["any", "any", "maskable"]);
+
+    const apple = doc.head.querySelector('link[rel="apple-touch-icon"]')!.getAttribute("href")!.slice(1);
+    for (const { src, sizes } of [...manifest.icons, { src: apple, sizes: "180x180" }]) {
+      const { width, height } = pngDimensions(readFileSync(join(CLIENT_DIR, "public", src)));
+      expect(`${width}x${height}`, src).toBe(sizes);
+    }
+  });
+});

@@ -1,0 +1,17 @@
+{
+  "name": "Planejei",
+  "short_name": "Planejei",
+  "description": "Veja as matérias do seu curso e simule os próximos semestres.",
+  "lang": "pt-BR",
+  "id": "/planejei/",
+  "start_url": "/planejei/",
+  "scope": "/planejei/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
