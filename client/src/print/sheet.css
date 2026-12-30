@@ -242,6 +242,8 @@ li.done {
   gap: 0 1mm;
   font-size: 7.2pt;
   color: var(--muted);
+  /* "break-word" does not let a flex item get narrower than its longest word, and a code can have no space. */
+  overflow-wrap: anywhere;
 }
 
 .meta em {
