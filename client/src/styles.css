@@ -620,6 +620,11 @@ main:not([data-entering]) :is(.opening-text > *, .opening-scene) {
   padding-block: 28px;
 }
 
+/* At the end of the page, the fixed "+" of the board stays below the links instead of over them. */
+body:has(.board-fab) .footer .container {
+  padding-bottom: 96px;
+}
+
 .footer a {
   /* 44 px to touch, without making the line taller. */
   padding-block: 13px;

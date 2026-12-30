@@ -130,6 +130,34 @@ test.each([
   expect(calls.every(({ animation }) => animation.cancel.mock.calls.length > 0)).toBe(true);
 });
 
+test("a failure halfway through a screen with two blocks still changes it, and stops the block that moved", () => {
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const onArrive = vi.fn();
+  function Steps({ step }: { step: string }) {
+    const box = useRef<HTMLElement>(null);
+    const shown = useScreen(box, step, ["one", "two"], onArrive);
+    return (
+      <section ref={box}>
+        <h1>{shown}</h1>
+        <p>Second block</p>
+      </section>
+    );
+  }
+  const { rerender } = render(<Steps step="one" />);
+  const fake = Element.prototype.animate;
+  Element.prototype.animate = function (this: Element, ...args) {
+    if (calls.length >= 1) throw new Error("no motion");
+    return fake.apply(this, args);
+  };
+  rerender(<Steps step="two" />);
+  wait(220);
+  expect(error).toHaveBeenCalled();
+  expect(heading()).toBe("two");
+  expect(onArrive).toHaveBeenCalledOnce();
+  expect(calls).toHaveLength(1);
+  expect(calls[0]!.animation.cancel).toHaveBeenCalled();
+});
+
 test("any box with steps can use it, even when the steps keep the same elements", () => {
   const onArrive = vi.fn();
   function Steps({ step }: { step: string }) {
