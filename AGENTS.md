@@ -5,7 +5,7 @@ Site estático para estudantes da UFMG verem as matérias do curso, simularem se
 - **Desenho:** `docs/superpowers/specs/2026-12-29-site-v1-design.md` e `docs/superpowers/specs/2026-12-29-recomendacao-design.md`
 - **Divisão e contratos:** `docs/superpowers/plans/2026-12-29-macroplano.md`
 - **Tarefas em detalhe:** os outros dois planos da mesma pasta
-- **Visual:** `docs/design/inicio.dc.html`, `docs/design/fluxo.html` (novo fluxo do plano), `docs/design/avisos.md` (toasts), `brand/tokens.css`, `brand/mascote-guia.md`
+- **Visual:** `docs/design/inicio.dc.html`, `docs/design/fluxo.html` (novo fluxo do plano), `docs/design/celular.html` (lista e mapa), `docs/design/avisos.md` (toasts), `brand/tokens.css`, `brand/mascote-guia.md`
 
 ## Stack
 
@@ -38,7 +38,7 @@ TypeScript 7, React 19 e Vite 8 em `client/`, com Vitest, Testing Library e jsdo
 | Hector | `build.py`, `test_build.py`, `sources/`, `data/` menos `fit.json`, `shared/` menos os arquivos do Linus, `client/src/storage.ts` e seu teste |
 | Linus | `shared/coverage.test.ts`, `shared/demo.ts`, `shared/README.md` |
 | Chaimo | `client/` menos os arquivos do Hector e da Zabe; na #52, também a limpeza de `shared/plan.ts`; na de mover períodos, `movePeriod` em `shared/plan.ts` |
-| Zabe | `client/src/subjects/`; `data/fit.json` e `shared/fit.test.ts` |
+| Zabe | `client/src/subjects/`; `client/src/board/map/`; `data/fit.json` e `shared/fit.test.ts` |
 | Ed | `.github/`, `README.md` da raiz |
 | Doug | revisa todas as PRs; não corrige |
 
