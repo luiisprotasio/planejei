@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type JSX, type ReactNode
 import { withPast } from "../../../shared/plan.ts";
 import type { Catalog, Plan } from "../../../shared/types.ts";
 import { readableName } from "../home/facade.ts";
+import { hasManual } from "../manual.ts";
 import { MAX_CSV_BYTES, planFromCsv, planToCsv, type CsvError } from "../planCsv.ts";
 import { count } from "../plan/labels.ts";
 import { Warning } from "../plan/Warning.tsx";
@@ -140,6 +141,9 @@ export function ExportImportSheet({
             <section className="ei-card">
               <h3>Baixar em CSV</h3>
               <p>Guarda o plano inteiro para levar a outro aparelho ou abrir em planilhas.</p>
+              {plan && hasManual(plan) && (
+                <Warning>As disciplinas adicionadas manualmente não vão para o arquivo.</Warning>
+              )}
               <button type="button" className="secondary ei-btn" onClick={downloadCsv}>
                 Baixar em CSV
               </button>

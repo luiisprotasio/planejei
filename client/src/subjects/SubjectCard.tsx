@@ -3,6 +3,7 @@ import type { Catalog, Course, Fit, FitEntry, Pathway, Profile, Subject } from "
 import { Sheet } from "../board/Sheet.tsx";
 import { profiles as defaultProfiles } from "../data.ts";
 import { nameOf, readableName } from "../home/facade.ts";
+import { generalCoreName } from "../plan/issues.ts";
 import { fit as defaultFit, themes } from "../plan/suggestionsData.ts";
 import { Warning } from "../plan/Warning.tsx";
 import "./subjectCard.css";
@@ -60,10 +61,9 @@ export function SubjectCard({
   const name = nameOf(catalog, code);
 
   const hours = subject?.hours == null ? "carga não publicada" : `${subject.hours} h`;
-  const groupName = entry
-    ? (pathway.groups.find(({ id }) => id === entry.group)?.name ?? entry.group)
-    : undefined;
-  const kind = !entry ? "" : entry.period === null ? " · optativa" : ` · obrigatória do ${entry.period}º`;
+  const groupName = entry && (pathway.groups.find(({ id }) => id === entry.group)?.name ?? entry.group);
+  const generalCore = generalCoreName(catalog, pathway, code);
+  const kind = !entry ? (generalCore ? ` · ${generalCore}` : "") : entry.period === null ? " · optativa" : ` · obrigatória do ${entry.period}º`;
 
   const completedSet = useMemo(() => new Set(completed ?? []), [completed]);
   const userAreaSet = useMemo(() => new Set(userProfiles ?? []), [userProfiles]);
@@ -144,7 +144,13 @@ export function SubjectCard({
     <Sheet title={name} subtitle={`${code} · ${hours}${kind}`} onClose={onClose} notice={notice} bodyRef={bodyRef}>
       {level === "main" ? (
         <div key="main" className={levelClass}>
-          {!subject ? <p>Esta matéria não está no catálogo atual.</p> : !entry && <p>Fora deste curso.</p>}
+          {!subject ? <p>Esta matéria não está no catálogo atual.</p> : !entry && (
+            <p>
+              {generalCore
+                ? `Matéria de outro curso. Aqui ela entra como ${generalCore}. Confira com o colegiado se conta para o seu.`
+                : "Fora deste curso."}
+            </p>
+          )}
           {topControls}
 
           <section className="card-section" aria-label="Bloqueios">

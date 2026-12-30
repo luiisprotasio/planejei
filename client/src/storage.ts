@@ -1,4 +1,5 @@
 import type { Plan } from "../../shared/types.ts";
+import { withoutManual } from "./manual.ts";
 
 const PLAN_KEY = "planejei.plan";
 const BACKUP_KEY = "planejei.plan.backup";
@@ -130,7 +131,7 @@ export function savePlan(storage: Storage, plan: Plan | null): boolean {
     if (plan === null) {
       storage.removeItem(PLAN_KEY);
     } else {
-      storage.setItem(PLAN_KEY, JSON.stringify(plan));
+      storage.setItem(PLAN_KEY, JSON.stringify(withoutManual(plan)));
     }
     return true;
   } catch {

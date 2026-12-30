@@ -25,7 +25,7 @@ import type { Catalog, Pathway, Plan, Profile, Version } from "../../../shared/t
 import { nameOf, readableName } from "../home/facade.ts";
 import { CORE, startedInCore, type Intended } from "../plan/core.ts";
 import { IntendedCourse, IntendedCourseInvite, intendedName } from "../plan/IntendedCourse.tsx";
-import { issueText, outsideText, planIssues, type PlanIssue } from "../plan/issues.ts";
+import { generalCoreName, issueText, outsideText, planIssues, type PlanIssue } from "../plan/issues.ts";
 import { count, hoursText } from "../plan/labels.ts";
 import { Notice, UnknownLimit } from "../plan/Notice.tsx";
 import { DOUBLE_TAP } from "../plan/PlanPage.tsx";
@@ -619,7 +619,14 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
     const issue = issues.find((each) => each.semester === column - current && each.code === code);
     if (issue) return issueText(catalog, plan, issue);
     if (!Object.hasOwn(catalog.subjects, code)) return "Matéria fora do catálogo atual.";
-    return Object.hasOwn(pathway.subjects, code) ? null : outsideText(catalog, plan);
+    if (Object.hasOwn(pathway.subjects, code) || generalCoreName(catalog, pathway, code)) return null;
+    return outsideText(catalog, plan);
+  }
+
+  function metaOf(code: string) {
+    const hours = Object.hasOwn(catalog.subjects, code) ? catalog.subjects[code]!.hours : null;
+    const group = generalCoreName(catalog, pathway, code);
+    return `${code} · ${hours === null ? "carga não publicada" : `${hours} h`}${group ? ` · ${group}` : ""}`;
   }
 
   const sheetOpen = card !== null || adding !== null || verifying || exporting;
@@ -751,6 +758,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
               shownMoveMenu={shownMoveMenu}
               dragged={dragged}
               warningOf={warningOf}
+              metaOf={metaOf}
               onTogglePeriod={togglePeriod}
               onEnsureOpen={ensurePeriodOpen}
               onSetMoveMenu={setMoveMenu}
@@ -910,8 +918,6 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                   {codes.map((code, position) => {
                     const done = isDone(plan, code, column);
                     const warning = warningOf(code, column);
-                    const inCatalog = Object.hasOwn(catalog.subjects, code);
-                    const hours = inCatalog ? catalog.subjects[code]!.hours : null;
                     return (
                       <li key={`${code}/${codes.slice(0, position).filter((other) => other === code).length}`}>
                         <button
@@ -927,9 +933,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
                         >
                           <span className="kard-name">{nameOf(catalog, code)}</span>
                           {warning && <Warning>{warning}</Warning>}
-                          <span className="kard-meta">
-                            {code} · {hours === null ? "carga não publicada" : `${hours} h`}
-                          </span>
+                          <span className="kard-meta">{metaOf(code)}</span>
                           {done ? (
                             <span className="kard-state">
                               <svg aria-hidden="true" viewBox="0 0 24 24">

@@ -85,7 +85,7 @@ describe("AddSheet", () => {
     expect(rows("Obrigatórias")).toEqual(["Cálculo <b>I</b>"]);
     expect(screen.getByRole("dialog").querySelector("b")).toBeNull();
     type("<img src=x>");
-    expect(screen.getByRole("dialog").textContent).toContain("Nenhuma matéria encontrada.");
+    expect(screen.getByRole("dialog").textContent).toContain("Disciplina não incluída nesta versão.");
     expect(screen.getByRole("dialog").querySelector("img")).toBeNull();
   });
 
@@ -254,25 +254,28 @@ describe("a required subject that was not passed", () => {
 describe("subjects outside the curriculum", () => {
   const OUTSIDE_SECTION = "Fora do seu currículo";
   const OUTSIDE_NOTICE = "Não estão no currículo escolhido. Confira com o colegiado se contam para o seu curso.";
+  const CORE_NOTICE = "Matérias de outros cursos. Confira com o colegiado se contam e se há vaga para o seu curso.";
 
   it.each([
-    ["bcc", "2019"],
-    ["bsi", "2019"],
-    ["computacao", "2024"],
-  ])("finds DCC084 in %s %s when searching 'competitiva' and lets the student add it", (course, version) => {
+    ["bcc", "2019", "Núcleo Geral", CORE_NOTICE],
+    ["bsi", "2019", "Formação Livre", CORE_NOTICE],
+    ["computacao", "2024", OUTSIDE_SECTION, OUTSIDE_NOTICE],
+  ])("finds DCC084 in %s %s when searching 'competitiva' and lets the student add it", (course, version, section, notice) => {
     const { plan, pathway } = realPlan(course, 2, [], version);
     const { log } = open(plan.past!.length, plan, real, pathway);
 
-    // Hidden when nothing is typed (or only spaces).
-    expect(sections()).not.toContain(OUTSIDE_SECTION);
-    type("   ");
-    expect(sections()).not.toContain(OUTSIDE_SECTION);
+    // Without a search (or with only spaces), only the list for the general core.
+    for (const query of ["", "   "]) {
+      type(query);
+      if (course === "computacao") expect(sections()).not.toContain(section);
+      else expect(rows(section).slice(0, 2)).toEqual(["Inglês Instrumental I", "Inglês Instrumental II"]);
+    }
 
     type("competitiva");
-    expect(sections().at(-1)).toBe(OUTSIDE_SECTION);
-    const region = screen.getByRole("region", { name: OUTSIDE_SECTION });
-    expect(region.textContent).toContain(OUTSIDE_NOTICE);
-    expect(rows(OUTSIDE_SECTION)).toContain("Programação Competitiva");
+    expect(sections().at(-1)).toBe(section);
+    const region = screen.getByRole("region", { name: section });
+    expect(region.textContent).toContain(notice);
+    expect(rows(section)).toContain("Programação Competitiva");
 
     // Item shows name, code and hours, with no "optativa", no period, and no invented prerequisite.
     const item = within(region).getByRole("button", { name: "Adicionar Programação Competitiva" }).closest("li")!;
@@ -283,7 +286,8 @@ describe("subjects outside the curriculum", () => {
 
     // Live count and empty state account for outside subjects.
     const dialog = screen.getByRole("dialog");
-    expect(dialog.textContent).not.toContain("Nenhuma matéria encontrada.");
+    expect(dialog.textContent).not.toContain("Disciplina não incluída nesta versão.");
+    expect(dialog.textContent).toContain("Não achou a disciplina?");
     expect(dialog.querySelector('[aria-live="polite"]')?.textContent).toMatch(/1 matéria encontrada/);
 
     add("Programação Competitiva");
@@ -296,7 +300,7 @@ describe("subjects outside the curriculum", () => {
     open(plan.past!.length, plan, real, pathway);
     type("competitiva");
     expect(sections()).toContain("Optativas");
-    expect(sections()).not.toContain(OUTSIDE_SECTION);
+    expect(sections()).not.toContain("Núcleo Geral");
     expect(rows("Optativas")).toContain("Programação Competitiva");
   });
 

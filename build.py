@@ -28,6 +28,15 @@ SOURCES = {
     "reg-bmc": "https://www.icex.ufmg.br/icex_novo/wp-content/uploads/2025/01/Regulamento-MATCOMP-2024.pdf",
     "reg-bec": "https://www.ufmg.br/prograd/arquivos/cursos/projeto/RegEngenhariaComp",
     "reg-tc": "https://www.ufmg.br/prograd/wp-content/uploads/2026/11/Regulamento_EFTCC.pdf",
+    # Subjects for the general core (sources/general-core.json)
+    "ft-2026-2": "https://www.ufmg.br/prograd/arquivos/FT/20262/QuadroOfertaFT",
+    "face-2026-2": "https://face.ufmg.br/noticias/todas-as-noticias/1232-oferta-de-disciplinas-dos-cursos-de-gradua%C3%A7%C3%A3o-para-o-2%C2%BA-semestre-de-2026.html",
+    "ppc-soc": PPC + "PPCLicCienciasSoc.pdf",
+    "letras-2022": "https://grad.letras.ufmg.br/curso/matriz-curricular",
+    "letras-uni001": "https://grad.letras.ufmg.br/arquivos/UNI001%20SEI.pdf",
+    "medicina-2024-2": "https://www.medicina.ufmg.br/nest/wp-content/uploads/sites/102/2024/09/Versao-Curricular-2024-2.pdf",
+    "fil028-2024-1": "https://www.fafich.ufmg.br/cich/wp-content/uploads/2025/04/FIL028-Introducao-a-Filosofia-Etica-2024-1-turma-TN-profa.-Fernanda-Belo-Gontijo.pdf",
+    "eeffto": "https://www.eeffto.ufmg.br/eeffto/institucional/departamento/2/disciplinas",
 }
 # Hours per semester (1 credit = 15 h), copied by hand from each course regulation and
 # valid for all its curricula. No regulation was found for Data Science: the values come
@@ -405,6 +414,12 @@ def build():
     for code, pt_name in PORTUGUESE_NAMES.items():
         if code in catalog:
             catalog[code]["name"] = pt_name
+    general_core = json.loads((SRC / "general-core.json").read_text())
+    for row in general_core:
+        code = row["code"]
+        item = catalog.setdefault(code, {"code": code, "name": row["name"], "hours": None, "hoursSource": None})
+        if item["hours"] is None:
+            item["hours"], item["hoursSource"] = row["hours"], row["source"]
     for code, item in catalog.items():
         item.setdefault("syllabus", None)
         item["isTopic"] = code in TOPIC_CODES
@@ -438,7 +453,8 @@ def build():
         })
     courses["computacao"] = build_computing_core(courses, catalog)
     return {"sources": SOURCES, "offerTerms": sorted({t for o in offers.values() for t in o}),
-            "courses": list(courses.values()), "subjects": dict(sorted(catalog.items()))}
+            "courses": list(courses.values()), "generalCore": [row["code"] for row in general_core],
+            "subjects": dict(sorted(catalog.items()))}
 
 
 if __name__ == "__main__":

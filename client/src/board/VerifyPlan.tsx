@@ -1,8 +1,9 @@
 import type { JSX, ReactNode } from "react";
+import { generalCoreOf } from "../../../shared/consistency.ts";
 import { semesterHours } from "../../../shared/plan.ts";
 import type { Catalog, Finding, Pathway, Plan } from "../../../shared/types.ts";
 import { nameOf } from "../home/facade.ts";
-import { outsideText } from "../plan/issues.ts";
+import { generalCoreName, outsideText } from "../plan/issues.ts";
 import { count } from "../plan/labels.ts";
 import { periodLabel } from "./columns.ts";
 import { Sheet } from "./Sheet.tsx";
@@ -218,11 +219,19 @@ function consolidateGroupHours(
   const byId = new Map(pathway.groups.map((group) => [group.id, group]));
   const listLines: string[] = [];
   const unconfirmed: string[] = [];
+  const generalCore = generalCoreOf(pathway);
 
   for (const finding of findings) {
     const group = finding.group !== undefined ? byId.get(finding.group) : undefined;
     const label = group?.name ?? finding.group ?? "Grupo curricular";
-    if (group?.kind === "list") {
+    if (group && group === generalCore) {
+      const { hours = 0, limit = 0 } = finding;
+      listLines.push(
+        hours > limit
+          ? `${label}: ${hours} h planejadas, e o máximo é ${limit} h. O que passa pode não contar.`
+          : `${label}: ${hours} h de ${limit} h planejadas.`,
+      );
+    } else if (group?.kind === "list") {
       // Omit the group only when its exact shortfall equals the missing_required subjects in that same group.
       if (finding.hours != null && finding.limit != null && missingRequired.size > 0) {
         const missingInGroup = [...missingRequired].filter(
@@ -310,6 +319,8 @@ function describeFinding(catalog: Catalog, pathway: Pathway, plan: Plan, finding
       const subjectText = finding.codes.length > 0 ? list(finding.codes) : "Esta matéria";
       if (finding.level === "check") {
         if (finding.codes.length > 0 && finding.codes.every((code) => !Object.hasOwn(pathway.subjects, code))) {
+          const group = generalCoreName(catalog, pathway, finding.codes[0]!);
+          if (group) return `${subjectText} entra como ${group}. Confira no SIGA se ela conta e se tem pré-requisito.`;
           return `${subjectText}: ${outsideText(catalog, plan)} Confira no SIGA se ela conta para o curso.`;
         }
         return `${subjectText} tem pré-requisito não publicado na base. Confira no SIGA se já pode cursar.`;

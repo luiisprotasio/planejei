@@ -155,7 +155,7 @@ describe("VerifyPlan", () => {
     expect(bcc19Dialog().textContent).toContain("Não dá para confirmar pelo quadro:");
   });
 
-  it("reports an outside-curriculum subject with outsideText instead of unpublished prerequisite", () => {
+  it("counts an outside-curriculum subject in the general core instead of an unpublished prerequisite", () => {
     const { pathway, plan } = realRegularPlan("bcc", 4);
     // Add a subject from catalog that is NOT in bcc/2024/01 (e.g. an administration/other course subject).
     const outsideCode = Object.keys(realCatalog.subjects).find((code) => !Object.hasOwn(pathway.subjects, code))!;
@@ -167,7 +167,8 @@ describe("VerifyPlan", () => {
     const { dialog } = open(findings, { catalog: realCatalog, pathway, plan: modified });
     const text = dialog().textContent!;
 
-    expect(text).toContain("Fora do currículo 2024 de Ciência da Computação.");
+    expect(text).toContain("entra como Núcleo Geral. Confira no SIGA se ela conta e se tem pré-requisito.");
+    expect(text).toMatch(/Núcleo Geral: \d+ h de 120 h planejadas\./);
     expect(text).not.toContain("tem pré-requisito não publicado na base");
   });
 

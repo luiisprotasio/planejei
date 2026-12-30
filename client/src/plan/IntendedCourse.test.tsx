@@ -87,13 +87,14 @@ describe("in the plan", () => {
     }
   });
 
-  test("a subject out of the new course stays, and the warning says so with the name of the course", () => {
+  test("a subject out of the new course stays, as general core or with a warning when there is none", () => {
     open({ course: "bcc", pathway: "01", semesters: [["MAT040"]] });
     expect(card("MAT040")).not.toContain("Fora do");
     choose(FIELD, "bsi");
-    expect(card("MAT040")).toContain("Fora do currículo 2024 de Sistemas de Informação.");
+    expect(card("MAT040")).toContain("MAT040 · 60 h · Núcleo Geral");
+    expect(card("MAT040")).not.toContain("Fora do");
     expect(card("MAT040")).not.toContain(UNPUBLISHED);
-    expect(announced()).toBe("Curso pretendido: Sistemas de Informação. 1 aviso novo no plano.");
+    expect(announced()).toBe("Curso pretendido: Sistemas de Informação.");
     choose(FIELD, "computacao");
     expect(card("MAT040")).toContain("Fora do tronco comum de Computação.");
   });
@@ -103,10 +104,10 @@ describe("in the plan", () => {
     expect(card("DCC049")).toContain(UNPUBLISHED);
   });
 
-  test("a completed subject out of the new course also stays with the warning", () => {
+  test("a completed subject out of the new course also stays, as general core", () => {
     open({ course: "bcc", pathway: "01", completed: [...core.completed, "MAT040"] });
     choose(FIELD, "bsi");
-    expect(card("MAT040")).toContain("Fora do currículo 2024 de Sistemas de Informação.");
+    expect(card("MAT040")).toContain("Núcleo Geral");
   });
 
   test("a plan over the limit of the new course loses nothing, warns and does not grow", () => {

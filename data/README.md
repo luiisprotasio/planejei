@@ -14,6 +14,7 @@ Conferência: `python3 test_build.py`.
 - `prerequisites: null` significa **desconhecido**; `[]` significa que não há. `prerequisitesHint` traz o pré-requisito em outro curso ou versão, só como referência.
 - `offers`: semestres em que o DCC listou a disciplina, de 2021/2 a 2026/1. Vazio não quer dizer que não é ofertada: outros departamentos não estão na lista.
 - `topicTitles`: temas já ofertados nas disciplinas de tópicos.
+- `generalCore`: matérias de outros cursos que costumam ser feitas como Núcleo Geral, das mais procuradas para as demais. Vêm de `sources/general-core.json`, copiado à mão, com a fonte do código e da carga em cada linha. Se um currículo da base já traz a matéria, vale o que ele diz.
 
 ## Limites conhecidos
 
@@ -21,6 +22,7 @@ Conferência: `python3 test_build.py`.
 - Nessas duas versões, os subgrupos das optativas foram deduzidos do nome, conforme a descrição do projeto pedagógico. A faixa de optativas de Sistemas foi calculada a partir da carga total.
 - Matemática Computacional 2025: `DCC082`, `DCC083`, `DCC084`, `DCC089` e `DCC097` constam na oferta de 2025/1 para MC (`CC / MC / SI`), mas não nos PDFs de maio de 2025; foram incluídas nos três percursos no grupo "Optativas Gerais" (`32`, `27` e `23`), deduzido por ser a única lista de optativas do percurso, com `period: null` e `prerequisites: null`.
 - CC e SI 2024: `DCC077` (Introdução à Computação Visual) consta na lista de optativas dos dois PPCs sem ficha com código; foi incluída nos dois percursos de cada curso em `OP`, com `prerequisites: null`. Em SI 2024, nove optativas aparecem só pelo nome no PPC, sem código em nenhuma fonte nossa, e ficam fora da base: Análise Financeira; Gerência de Comunicação Mercadológica; Gestão Competitividade e Produtividade; Mercado Internacional; Mudança Organizacional; Planejamento e Controle da Produção; Análise de Custos; Desenvolvimento de Recursos Humanos; Gerência de Produtos, Distribuição, Preços.
+- `generalCore` não é uma lista oficial nem completa, e estar nela não garante vaga nem que a matéria conta para o curso. Das Formações Transversais, só entraram as que apareceram em 2026/1 e 2026/2. As de tópicos mudam de tema a cada semestre, por isso ficam com o nome geral. A página da EEFFTO não tem data, e a Ciências Sociais está trocando os códigos `SOA`.
 - Ofertas de 2026/2 e 2027/1 não foram encontradas no site do DCC.
 
 ## Outros arquivos

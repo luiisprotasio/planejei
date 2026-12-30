@@ -2,6 +2,7 @@ import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { isDone } from "../../../../shared/plan.ts";
 import type { Catalog, Pathway, Plan } from "../../../../shared/types.ts";
 import { nameOf } from "../../home/facade.ts";
+import { generalCoreName } from "../../plan/issues.ts";
 import { Warning } from "../../plan/Warning.tsx";
 import { reducedMotion } from "../../subjects/motion.ts";
 import { Arrows } from "../Arrows.tsx";
@@ -174,6 +175,7 @@ function Details({ catalog, plan, pathway, columns, code, column, missing, warni
   const subject = Object.hasOwn(catalog.subjects, code) ? catalog.subjects[code]! : undefined;
   const entry = Object.hasOwn(pathway.subjects, code) ? pathway.subjects[code]! : undefined;
   const listed = (codes: string[]) => names.format(codes.map((each) => nameOf(catalog, each)));
+  const generalCore = generalCoreName(catalog, pathway, code);
   const needs = entry?.prerequisites;
   const opens = [...new Set(columns.flat())].filter(
     (each) => Object.hasOwn(pathway.subjects, each) && pathway.subjects[each]!.prerequisites?.includes(code),
@@ -183,6 +185,7 @@ function Details({ catalog, plan, pathway, columns, code, column, missing, warni
       <p className="map-name">{nameOf(catalog, code)}</p>
       <p>
         {code} · {subject?.hours == null ? "carga não publicada" : `${subject.hours} h`} · {periodLabel(column)}
+        {generalCore && ` · ${generalCore}`}
         {isDone(plan, code, column) && " · cursada"}
       </p>
       {warning && <Warning>{warning}</Warning>}

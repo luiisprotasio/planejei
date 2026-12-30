@@ -156,9 +156,14 @@ test("the file has only subjects and topics at the top", () => {
   assert.deepEqual(Object.keys(loadFit()).sort(), ["subjects", "topics"]);
 });
 
-test("every catalog subject has a key and no key is left over", () => {
+// The ones that are only in the general core list are never recommended, so they have no scores.
+test("every subject of a curriculum has a key and no key is left over", () => {
   const scored = Object.keys(loadFit().subjects);
-  const known = new Set(Object.keys(catalog.subjects));
+  const known = new Set(
+    catalog.courses.flatMap(({ versions }) =>
+      versions.flatMap(({ pathways }) => pathways.flatMap(({ subjects }) => Object.keys(subjects))),
+    ),
+  );
   assert.deepEqual([...known].filter((code) => !scored.includes(code)).sort(), [], "missing from fit.json");
   assert.deepEqual(scored.filter((code) => !known.has(code)).sort(), [], "not in the catalog");
 });

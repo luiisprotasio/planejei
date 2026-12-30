@@ -217,6 +217,25 @@ test("group_hours: what the data cannot confirm asks to check", () => {
   ]);
 });
 
+test("group_hours: known subjects outside the pathway fill the general core", () => {
+  const core: Group = { id: "7", name: "Núcleo Geral", minHours: 60, maxHours: 120, kind: "free" };
+  const other: Group = { id: "NC", name: "Núcleo Complementar", minHours: 300, maxHours: 300, kind: "free" };
+  const found = (codes: string[], groups: Group[]) => {
+    const catalog = fixture(free("H60_IN"), {}, groups);
+    for (const code of ["H45", "H60", "H180"]) catalog.subjects[code] = fixture(free(code)).subjects[code];
+    return of("group_hours", checkConsistency(catalog, plan([codes]))).map(({ group, codes, hours, limit }) => [
+      group, codes, hours, limit,
+    ]);
+  };
+  // What is in the pathway, or unknown, does not count
+  assert.deepEqual(found(["H60_IN", "H45", "XXX999"], [core]), [["7", ["H45"], 45, 60]]);
+  assert.deepEqual(found(["H60"], [core]), []);
+  assert.deepEqual(found(["H60", "H180"], [core]), [["7", ["H60", "H180"], 240, 120]]);
+  // The excess may belong to the complementary core
+  assert.deepEqual(found(["H60", "H180"], [core, other]), [["NC", [], 0, 300]]);
+  assert.deepEqual(found(["H45"], [{ ...core, name: "Formação Livre" }]), [["7", ["H45"], 45, 60]]);
+});
+
 test("unknown limits ask to check instead of staying silent", () => {
   const catalog = fixture(free("H210"), {
     maxSemesters: null, minSemesterHours: null, maxSemesterHours: null,
