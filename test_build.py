@@ -404,7 +404,7 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(DATA["subjects"][row["code"]]["hours"], row["hours"], row["code"])
             self.assertGreater(row["hours"], 0)
 
-    def test_general_core_keeps_what_the_curricula_say(self):
+    def test_general_core_fills_only_the_hours_that_the_curricula_do_not_have(self):
         self.assertEqual(DATA["subjects"]["LET223"]["hoursSource"], "bcc-2019")
         self.assertEqual(DATA["subjects"]["CAD048"]["hours"], 60)
         self.assertEqual(DATA["subjects"]["CAD048"]["hoursSource"], "face-2026-2")

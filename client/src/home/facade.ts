@@ -1,4 +1,5 @@
 import type { Catalog } from "../../../shared/types.ts";
+import { isManual } from "../manual.ts";
 
 const LOWERCASE = new Set(["à", "ao", "com", "da", "das", "de", "do", "dos", "e", "em"]);
 const NUMERAL = /^[IVX]+$/;
@@ -21,6 +22,8 @@ export function currentPathway(catalog: Catalog, courseId: string) {
 }
 
 export function nameOf(catalog: Catalog, code: string) {
+  // What the person typed stays as typed: "TCC" is not "Tcc".
+  if (isManual(code) && Object.hasOwn(catalog.subjects, code)) return catalog.subjects[code]!.name;
   // A saved plan can have any text as a code, such as "constructor".
   return Object.hasOwn(catalog.subjects, code) ? readableName(catalog.subjects[code]!.name) : code;
 }

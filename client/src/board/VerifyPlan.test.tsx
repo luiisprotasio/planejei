@@ -172,6 +172,15 @@ describe("VerifyPlan", () => {
     expect(text).not.toContain("tem pré-requisito não publicado na base");
   });
 
+  it("says when the general core has subjects without known hours", () => {
+    const { pathway, plan } = realRegularPlan("bcc", 4);
+    const catalog = structuredClone(realCatalog);
+    catalog.subjects.UNI001!.hours = null;
+    const modified: Plan = { ...plan, semesters: [["UNI001"], ...plan.semesters.slice(1)] };
+    const { dialog } = open(checkConsistency(catalog, modified), { catalog, pathway, plan: modified });
+    expect(dialog().textContent).toContain("Núcleo Geral: 0 h de 120 h planejadas. Mais 1 matéria sem carga conhecida.");
+  });
+
   it("does not repeat the period prefix inside each item of a period group", () => {
     const findings: Finding[] = [
       { rule: "max_hours", level: "problem", column: 4, codes: ["DCC002"], hours: 510, limit: 480 },

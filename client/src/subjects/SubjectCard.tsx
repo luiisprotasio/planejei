@@ -3,6 +3,7 @@ import type { Catalog, Course, Fit, FitEntry, Pathway, Profile, Subject } from "
 import { Sheet } from "../board/Sheet.tsx";
 import { profiles as defaultProfiles } from "../data.ts";
 import { nameOf, readableName } from "../home/facade.ts";
+import { isManual } from "../manual.ts";
 import { generalCoreName } from "../plan/issues.ts";
 import { fit as defaultFit, themes } from "../plan/suggestionsData.ts";
 import { Warning } from "../plan/Warning.tsx";
@@ -140,6 +141,22 @@ export function SubjectCard({
         ? "card-level card-level-back"
         : "card-level";
 
+  // Nothing else is known about what the person typed.
+  if (isManual(code)) {
+    return (
+      <Sheet
+        title={name}
+        subtitle={`${subject?.hours == null ? "carga não informada" : hours}${kind}`}
+        onClose={onClose}
+        notice={notice}
+      >
+        <p>Adicionada por você. Some quando você fechar o site. Confira com o colegiado se conta para o seu curso.</p>
+        {topControls}
+        {bottomControls}
+      </Sheet>
+    );
+  }
+
   return (
     <Sheet title={name} subtitle={`${code} · ${hours}${kind}`} onClose={onClose} notice={notice} bodyRef={bodyRef}>
       {level === "main" ? (
@@ -147,7 +164,7 @@ export function SubjectCard({
           {!subject ? <p>Esta matéria não está no catálogo atual.</p> : !entry && (
             <p>
               {generalCore
-                ? `Matéria de outro curso. Aqui ela entra como ${generalCore}. Confira com o colegiado se conta para o seu.`
+                ? `Matéria fora do seu percurso. Aqui ela entra como ${generalCore}. Confira com o colegiado se conta.`
                 : "Fora deste curso."}
             </p>
           )}

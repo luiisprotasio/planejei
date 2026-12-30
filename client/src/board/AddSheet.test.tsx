@@ -254,7 +254,7 @@ describe("a required subject that was not passed", () => {
 describe("subjects outside the curriculum", () => {
   const OUTSIDE_SECTION = "Fora do seu currículo";
   const OUTSIDE_NOTICE = "Não estão no currículo escolhido. Confira com o colegiado se contam para o seu curso.";
-  const CORE_NOTICE = "Matérias de outros cursos. Confira com o colegiado se contam e se há vaga para o seu curso.";
+  const CORE_NOTICE = "Matérias fora do seu percurso. Confira com o colegiado se contam e se há vaga para o seu curso.";
 
   it.each([
     ["bcc", "2019", "Núcleo Geral", CORE_NOTICE],

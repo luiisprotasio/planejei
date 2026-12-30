@@ -226,10 +226,12 @@ function consolidateGroupHours(
     const label = group?.name ?? finding.group ?? "Grupo curricular";
     if (group && group === generalCore) {
       const { hours = 0, limit = 0 } = finding;
+      const { unknown } = semesterHours(catalog, finding.codes);
+      const more = unknown > 0 ? ` Mais ${count(unknown, "matéria", "matérias")} sem carga conhecida.` : "";
       listLines.push(
         hours > limit
-          ? `${label}: ${hours} h planejadas, e o máximo é ${limit} h. O que passa pode não contar.`
-          : `${label}: ${hours} h de ${limit} h planejadas.`,
+          ? `${label}: ${hours} h planejadas, e o máximo é ${limit} h. O que passa pode não contar.${more}`
+          : `${label}: ${hours} h de ${limit} h planejadas.${more}`,
       );
     } else if (group?.kind === "list") {
       // Omit the group only when its exact shortfall equals the missing_required subjects in that same group.

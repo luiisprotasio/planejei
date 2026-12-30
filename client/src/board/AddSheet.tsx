@@ -5,7 +5,7 @@ import { recommend } from "../../../shared/recommend.ts";
 import type { Catalog, Entry, Pathway, Plan, Profile, Suggestion } from "../../../shared/types.ts";
 import { base } from "../data.ts";
 import { nameOf } from "../home/facade.ts";
-import { addManual } from "../manual.ts";
+import { addManual, isManual } from "../manual.ts";
 import { CORE } from "../plan/core.ts";
 import { count } from "../plan/labels.ts";
 import { Notice } from "../plan/Notice.tsx";
@@ -34,14 +34,14 @@ const SUGGESTED = 6;
 const LOCKED = 6;
 const UNPUBLISHED = "Pré-requisito não publicado; confira com o colegiado.";
 const OUTSIDE_NOTICE = "Não estão no currículo escolhido. Confira com o colegiado se contam para o seu curso.";
-const GENERAL_CORE_NOTICE = "Matérias de outros cursos. Confira com o colegiado se contam e se há vaga para o seu curso.";
+const GENERAL_CORE_NOTICE = "Matérias fora do seu percurso. Confira com o colegiado se contam e se há vaga para o seu curso.";
 const names = new Intl.ListFormat("pt-BR");
 
 type CatalogRow = Omit<Row, "entry"> & { entry?: Entry };
 
 function outsideRows(catalog: Catalog, pathway: Pathway, codes: string[]): CatalogRow[] {
   return codes
-    .filter((code) => !Object.hasOwn(pathway.subjects, code))
+    .filter((code) => !Object.hasOwn(pathway.subjects, code) && !isManual(code))
     .map((code) => {
       const name = nameOf(catalog, code);
       return { code, name, keys: [normalize(code), normalize(name)] };

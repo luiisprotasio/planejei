@@ -4,11 +4,14 @@ import { createPlan } from "../../shared/plan.ts";
 import type { Plan } from "../../shared/types.ts";
 import { App } from "./App.tsx";
 import { catalog } from "./data.ts";
+import { nameOf } from "./home/facade.ts";
 import { addManual, hasManual, withoutManual } from "./manual.ts";
 import { planFromCsv, planToCsv } from "./planCsv.ts";
 
 const KEY = "planejei.plan";
-const start = createPlan(catalog, { course: "bmc", version: "2025", pathway: "01-07", profiles: [], currentPeriod: 2 });
+const created = createPlan(catalog, { course: "bmc", version: "2025", pathway: "01-07", profiles: [], currentPeriod: 2 });
+// With an empty current period, its hours are only the ones of the test.
+const start = { ...created, semesters: created.semesters.map((codes, index) => (index === 0 ? [] : codes)) };
 
 const saved = () => JSON.parse(localStorage.getItem(KEY)!) as Plan;
 const button = (name: string) => screen.getByRole("button", { name });
@@ -27,7 +30,7 @@ function openForm(query: string) {
   fireEvent.click(button("Adicionar manualmente"));
 }
 
-test("a subject that is not found can be typed, counts in the plan and is not saved", () => {
+test("a subject that is not found can be typed, adds its hours to the period and is not saved", () => {
   const { unmount } = render(<App />);
   openForm(" fermentação de Bebidas");
   expect(screen.getByRole("dialog").textContent).toContain(
@@ -43,7 +46,20 @@ test("a subject that is not found can be typed, counts in the plan and is not sa
   expect(card.textContent).toContain("Fermentação de Bebidas");
   expect(card.textContent).toContain("30 h · Núcleo Geral");
   expect(card.textContent).not.toContain("Matéria fora do catálogo");
+  expect(document.querySelector('[data-column="1"]')!.textContent).toContain("30 h");
   expect(saved().semesters).toEqual(start.semesters);
+
+  fireEvent.click(card);
+  const details = screen.getByRole("dialog", { name: "Fermentação de Bebidas" });
+  expect(details.textContent).toContain("Adicionada por você. Some quando você fechar o site.");
+  expect(details.textContent).not.toMatch(/outro curso|fora do seu percurso|Última oferta/i);
+  fireEvent.click(within(details).getByRole("button", { name: "Tirar do plano" }));
+
+  // Taken out, it is not offered as if it were a known subject.
+  fireEvent.click(button("Adicionar matéria ao 2º período"));
+  type(screen.getByRole("searchbox"), "Fermentação");
+  expect(screen.queryByRole("button", { name: "Adicionar Fermentação de Bebidas" })).toBeNull();
+  expect(screen.getByRole("dialog").textContent).toContain("Disciplina não incluída nesta versão.");
 
   unmount();
   render(<App />);
@@ -68,7 +84,9 @@ test("the form refuses an empty name and hours that are not a whole number", () 
 
 test("what was typed leaves every list of the saved plan and of the CSV", () => {
   const code = addManual(catalog, "Cerveja; artesanal", null);
-  expect(addManual(catalog, "Outra", 60)).not.toBe(code);
+  const other = addManual(catalog, "TCC", 60);
+  expect(other).not.toBe(code);
+  expect(nameOf(catalog, other)).toBe("TCC");
   const plan: Plan = {
     ...start,
     completed: [...start.completed, code],

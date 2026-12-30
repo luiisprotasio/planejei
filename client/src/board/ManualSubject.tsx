@@ -60,7 +60,7 @@ export function ManualSubject({ found, query, period, onAdd }: Props) {
               onChange={(event) => setName(event.target.value)}
             />
             {error === "name" && (
-              <p id={`${id}-error`} className="field-error">
+              <p id={`${id}-error`} className="field-error" role="alert">
                 Escreva o nome da disciplina.
               </p>
             )}
@@ -78,7 +78,7 @@ export function ManualSubject({ found, query, period, onAdd }: Props) {
               onChange={(event) => setHours(event.target.value)}
             />
             {error === "hours" && (
-              <p id={`${id}-error`} className="field-error">
+              <p id={`${id}-error`} className="field-error" role="alert">
                 Use um número inteiro de 1 a {MAX_HOURS}, ou deixe em branco.
               </p>
             )}

@@ -32,11 +32,11 @@ SOURCES = {
     "ft-2026-2": "https://www.ufmg.br/prograd/arquivos/FT/20262/QuadroOfertaFT",
     "face-2026-2": "https://face.ufmg.br/noticias/todas-as-noticias/1232-oferta-de-disciplinas-dos-cursos-de-gradua%C3%A7%C3%A3o-para-o-2%C2%BA-semestre-de-2026.html",
     "ppc-soc": PPC + "PPCLicCienciasSoc.pdf",
-    "letras-2022": "https://grad.letras.ufmg.br/curso/matriz-curricular",
+    "letras-2022": "https://grad.letras.ufmg.br/arquivos/_D20212%20BACHARELADO%20EM%20ESTUDOS%20LITER%C3%81RIOS%20FORMA%C3%87%C3%83O%20LIVRE.pdf",
     "letras-uni001": "https://grad.letras.ufmg.br/arquivos/UNI001%20SEI.pdf",
-    "medicina-2024-2": "https://www.medicina.ufmg.br/nest/wp-content/uploads/sites/102/2024/09/Versao-Curricular-2024-2.pdf",
     "fil028-2024-1": "https://www.fafich.ufmg.br/cich/wp-content/uploads/2025/04/FIL028-Introducao-a-Filosofia-Etica-2024-1-turma-TN-profa.-Fernanda-Belo-Gontijo.pdf",
     "eeffto": "https://www.eeffto.ufmg.br/eeffto/institucional/departamento/2/disciplinas",
+    "eeffto-2": "https://www.eeffto.ufmg.br/eeffto/institucional/departamento/2/disciplinas/lista/2",
 }
 # Hours per semester (1 credit = 15 h), copied by hand from each course regulation and
 # valid for all its curricula. No regulation was found for Data Science: the values come
