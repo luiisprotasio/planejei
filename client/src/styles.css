@@ -648,12 +648,34 @@ body:has(.board-fab) .footer .container {
   padding-bottom: 96px;
 }
 
-.footer a {
+.footer :is(a, .footer-install) {
   /* 44 px to touch, without making the line taller. */
   padding-block: 13px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.footer-install {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.install-steps {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+  padding-left: 1.5em;
+}
+
+.install-actions {
+  margin-top: 20px;
 }
 
 @media (max-width: 480px) {

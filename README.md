@@ -44,7 +44,7 @@ Na Consulta, procure por nome, código ou setor e abra a matéria para ver o que
 
 O site também sugere matérias para até duas áreas de interesse, entre sete, e explica cada sugestão. As notas por trás disso são do projeto, e ninguém do curso conferiu ainda. Quem ainda não sabe a área recebe primeiro as matérias básicas e gerais: optativas que outros cursos da base cobram como obrigatórias.
 
-Matérias de outras escolas, como Inglês Instrumental, podem entrar no Núcleo Geral. Para levar o plano a outro aparelho, baixe o CSV. Para imprimir, use o PDF.
+Matérias de outras escolas, como Inglês Instrumental, podem entrar no Núcleo Geral. Para levar o plano a outro aparelho, baixe o CSV. Para imprimir, use o PDF. No celular, dá para instalar o Planejei como app; ele ainda precisa de internet para abrir.
 
 <table>
   <tr>
