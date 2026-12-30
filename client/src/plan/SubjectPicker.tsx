@@ -10,14 +10,24 @@ type Props = {
   exclude: string[];
   /** When everything found is in `exclude`. */
   excludedText?: string;
+  /** The same, when nothing was searched: there is nothing left to add. */
+  allExcludedText?: string;
   onPick(code: string): void;
 };
 
 const IN_PLAN = "O que você buscou já está no plano ou entre as cursadas.";
+const ALL_IN_PLAN = "Todas as matérias já estão no plano ou entre as cursadas.";
 
 const SHOWN = 8;
 
-export function SubjectPicker({ catalog, pathway, exclude, excludedText = IN_PLAN, onPick }: Props) {
+export function SubjectPicker({
+  catalog,
+  pathway,
+  exclude,
+  excludedText = IN_PLAN,
+  allExcludedText = ALL_IN_PLAN,
+  onPick,
+}: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -55,7 +65,9 @@ export function SubjectPicker({ catalog, pathway, exclude, excludedText = IN_PLA
           : available.length > 0
             ? `${available.length} ${available.length === 1 ? "matéria" : "matérias"}`
             : found.length > 0
-              ? excludedText
+              ? query
+                ? excludedText
+                : allExcludedText
               : "Nenhuma matéria encontrada."}
       </p>
       {visible.length > 0 && (

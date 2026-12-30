@@ -20,6 +20,6 @@ Em `data/fit.json`, `reviewed: false` quer dizer que a nota foi proposta a parti
 
 `coverage.test.ts` exige ao menos cinco matérias em destaque (`high`) ou boa opção (`medium`), sem histórico concluído, em todo percurso de versão atual, para cada perfil e cada par de perfis.
 
-Exceções atuais: nenhuma.
+Exceções atuais: `bec 2025 01-01 math` e `bec 2025 01-02 math`, porque Engenharia de Computação 2025 só tem quatro optativas de matemática com nota 7 ou mais (MAT034, MAT047, MAT048 e DCC199).
 
 Se faltarem matérias de verdade no catálogo, registre o caso em `EXCEPTIONS` como `"curso versão percurso perfil[,perfil]"`. Não force uma nota para passar. O teste falha quando uma exceção deixa de ser necessária ou não corresponde a nenhum caso.

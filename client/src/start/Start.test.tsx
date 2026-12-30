@@ -422,6 +422,15 @@ describe("review", () => {
     expect(message()).toBe("Tirei o 3º período.");
   });
 
+  test("says every subject is already placed when nothing was searched", () => {
+    render(<App />);
+    click("Computação", "Ainda não sei", "4º", "Pular", "Adicionar matéria ao 1º período");
+    const dialog = within(screen.getByRole("dialog", { name: /^Adicionar matéria/ }));
+    expect(dialog.getByText("Todas as matérias já estão em um dos períodos.")).toBeTruthy();
+    fireEvent.change(dialog.getByRole("searchbox"), { target: { value: "Programação" } });
+    expect(dialog.getByText("O que você buscou já está em um dos períodos.")).toBeTruthy();
+  });
+
   test("adds a period and a subject of the course to it", () => {
     render(<App />);
     review();

@@ -821,7 +821,8 @@ describe("moving periods", () => {
     expect(document.activeElement).toBe(button("Desfazer"));
     undo();
     expect(log.plan).toEqual(start);
-    expect(document.activeElement).toBe(button("Adicionar matéria ao 1º período"));
+    // The handle, at the top of the column: the foot would pull the page down.
+    expect(document.activeElement).toBe(button("Mover o 1º período"));
 
     // Not offered on a period that is already empty.
     fireEvent.click(button("Mover o 2º período"));
@@ -1266,8 +1267,8 @@ describe("path of prerequisites", () => {
       expect(ghosts()).toEqual([]);
       enter("MAT002");
       expect(ghosts()).toEqual([["MAT001", 2], ["MAT039", 3]]);
-      expect(document.querySelector('[data-ghost="MAT001"]')!.textContent).toContain("Falta no plano");
-      // Its curriculum publishes nothing: another one says it.
+      // MAT002 publishes nothing: another curriculum asks for MAT039, and so for what comes before it.
+      expect(document.querySelector('[data-ghost="MAT001"]')!.textContent).toContain("Pedida em outro currículo");
       expect(document.querySelector('[data-ghost="MAT039"]')!.textContent).toContain("Pedida em outro currículo");
       expect(card("MAT002").classList).toContain("path");
 
@@ -1279,6 +1280,12 @@ describe("path of prerequisites", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  test("what the current curriculum asks for is missing from the plan", () => {
+    show({ ...calculus(), semesters: [[], [], ["MAT039"]] }, catalog);
+    enter("MAT039");
+    expect(document.querySelector('[data-ghost="MAT001"]')!.textContent).toContain("Falta no plano");
   });
 
   test("coming back in the middle of the fade keeps the same card", () => {
@@ -1297,6 +1304,20 @@ describe("path of prerequisites", () => {
     expect(ghosts()).toEqual([]);
     fireEvent.click(card("MAT002"));
     expect(ghosts()).toHaveLength(2);
+  });
+
+  test.each([
+    ["the title", () => screen.getByRole("heading", { name: "Meu plano" })],
+    ["the totals", () => document.querySelector<HTMLElement>(".board-summary")!],
+  ])("a tap on %s, outside the plan, takes the highlighted path away", (_, place) => {
+    openApp(calculus());
+    fireEvent.click(card("MAT002"));
+    fireEvent.click(button("Fechar"));
+    expect(ghosts()).toHaveLength(2);
+
+    fireEvent.click(place());
+    expect(ghosts()).toEqual([]);
+    expect(card("MAT002").classList).not.toContain("sel");
   });
 });
 

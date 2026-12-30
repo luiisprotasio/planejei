@@ -190,9 +190,11 @@ export function AddSheet({ catalog, pathway, plan, profiles, column, onChange, o
       )}
       {found.length === 0 && (
         <p>
-          {filterRows(pathwayRows(catalog, pathway), query, "all").length > 0
-            ? "O que você buscou já está no plano ou entre as cursadas."
-            : "Nenhuma matéria encontrada."}
+          {filterRows(pathwayRows(catalog, pathway), query, "all").length === 0
+            ? "Nenhuma matéria encontrada."
+            : query
+              ? "O que você buscou já está no plano ou entre as cursadas."
+              : "Todas as matérias já estão no plano ou entre as cursadas."}
         </p>
       )}
       <Section title="Base do curso" items={plain(baseUnlocked)} limit={12} render={item} />

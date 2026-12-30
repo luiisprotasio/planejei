@@ -4,6 +4,7 @@
 (PDFs oficiais convertidos com `pdftotext -layout`; URLs no campo `sources` do JSON).
 Conferência: `python3 test_build.py`.
 
+- `courses[].versions[].minSemesters`: mínimo de semestres para integralização, o único declarado pelos textos oficiais do currículo (fontes que se contradizem param o `build.py`); fica `null` quando nenhum declara, como em `computacao`. O quadro sempre mostra do 1º período até o mínimo e só deixa excluir períodos depois dele. Com `null`, qualquer um pode ser excluído, menos o único que sobra de agora em diante.
 - `courses[].versions[].maxSemesters`: limite máximo de semestres para integralização, lido dos textos oficiais; fica `null` se um curso futuro não tiver limite publicado.
 - `courses[].versions[].pathways[]`: curso, versão curricular e percurso, com `groups` e `subjects`.
 - `groups[].kind`: `list` (tem disciplinas), `free` (livre escolha) ou `container` (soma outros grupos; não contar duas vezes).

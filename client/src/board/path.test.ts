@@ -76,6 +76,15 @@ describe("prerequisitePath", () => {
     expect(at(pathway, [["x"]], "x")).toEqual({ edges: [], ghosts: {} });
   });
 
+  it("says so all the way back a chain that only another curriculum starts", () => {
+    const pathway = pathwayOf({ t: [null, null, ["a", "own"]], a: [null, ["b"]], b: [null, ["c"]], c: [null, []], own: [null, ["b"]] });
+    const hints = (column: string[]) =>
+      Object.fromEntries(prerequisitePath(pathway, [column], "t", 0, new Set()).ghosts.map(({ code, hint }) => [code, hint]));
+    expect(hints(["t"])).toEqual({ own: true, a: true, b: true, c: true });
+    // A subject of the plan asks for b in the current curriculum: it is missing, and so is what it needs.
+    expect(hints(["t", "own"])).toEqual({ a: true, b: false, c: false });
+  });
+
   it("survives a cycle and a subject that is not on the board", () => {
     const cycle = pathwayOf({ a: [null, ["b"]], b: [null, ["a"]] });
     expect(at(cycle, [[], ["a"]], "a").ghosts).toEqual({ b: 0 });

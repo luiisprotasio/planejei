@@ -446,7 +446,10 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   function empty(column: number) {
     setMoveMenu(null);
     setSelected(null);
-    change(emptyPeriod(catalog, plan, column), `As matérias do ${periodLabel(column)} saíram do plano.`, { column });
+    change(emptyPeriod(catalog, plan, column), `As matérias do ${periodLabel(column)} saíram do plano.`, {
+      column,
+      handle: true,
+    });
     undoButton()?.focus();
   }
 
@@ -495,6 +498,18 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       },
     });
   }
+
+  // A tap on anything that is not a control takes the path away, also above the board: the title, the totals.
+  useEffect(() => {
+    if (selected === null) return;
+    // Not the document: iOS Safari does not take a tap on plain text that far.
+    const page = root.current!.closest("main") ?? document.body;
+    const clear = (event: Event) => {
+      if (!(event.target as Element).closest("button, a, input, select, label, summary, dialog, .toasts")) setSelected(null);
+    };
+    page.addEventListener("click", clear);
+    return () => page.removeEventListener("click", clear);
+  }, [selected]);
 
   function point(code: string | null) {
     // What a drag passes over is not being pointed at.
@@ -598,13 +613,7 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
       {version.maxSemesters === null && <UnknownLimit />}
       <PlanStatus catalog={catalog} pathway={pathway} plan={plan} theme={theme} />
 
-      <div
-        ref={scroller}
-        className="board-scroll"
-        onClick={(event) => {
-          if (!(event.target as Element).closest("button")) setSelected(null);
-        }}
-      >
+      <div ref={scroller} className="board-scroll">
         <div ref={board} className="board">
           <Arrows board={board} links={[...links, ...ghostLinks]} />
           {columns.map((codes, column) => {
