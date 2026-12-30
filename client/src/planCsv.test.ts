@@ -125,6 +125,17 @@ describe("after a spreadsheet saves the file", () => {
   });
 });
 
+describe("codes typed by hand", () => {
+  test("loses the spaces around and takes the catalog's uppercase", () => {
+    const edited = sample.replaceAll(";DCC203;", "; dcc203 ;").replace(";DCC999;", ";\u00a0DCC999 ;");
+    expect(sorted(read(edited))).toEqual(sorted(base));
+  });
+
+  test("an unknown code stays as typed", () => {
+    expect(read(sample.replace(";DCC221;", "; abc123 ;")).semesters[0]).toEqual(["abc123"]);
+  });
+});
+
 describe("errors", () => {
   const swap = (from: string, to: string) => {
     expect(sample).toContain(from);
@@ -157,6 +168,11 @@ describe("errors", () => {
     ["current period beyond the board", swap("Período atual;período 3", "Período atual;período 9"), "broken"],
     ["unknown situation", swap(";Planejada", ";Talvez"), "broken"],
     ["row after the end", `${sample}período 1;DCC203;;;Cursada\r\n`, "broken"],
+    ["planned card in a past period", swap(";Não cursada", ";Planejada"), "broken"],
+    ["not taken card in the current period", swap(";Planejada", ";Não cursada"), "broken"],
+    ["not taken card in a future period", swap(`${catalog.subjects.DCC203.hours};Planejada`, `${catalog.subjects.DCC203.hours};Não cursada`), "broken"],
+    ["unknown identification line", swap("Áreas;", "Observação;teste\r\nÁreas;"), "broken"],
+    ["repeated empty period", swap("período 4;;;;\r\n", "período 4;;;;\r\nperíodo 4;;;;\r\n"), "broken"],
     ["unterminated quote", swap("DCC219", '"DCC219'), "broken"],
   ])("%s", (_name, text, error) => {
     expect(errorOf(text)).toBe(error);
