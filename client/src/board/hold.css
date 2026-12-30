@@ -1,0 +1,45 @@
+/* The time to hold before dragging a period: its outline is drawn. The wait before it shows leaves taps clean. */
+.hold {
+  --wait: 150ms;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hold rect {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 3px;
+  stroke-dasharray: 1;
+  /* It goes on in reduced motion: it tells the time. */
+  animation:
+    hold-show 1ms var(--wait) both,
+    hold-draw calc(var(--hold) - var(--wait)) linear var(--wait) both;
+}
+
+.hold.leaving {
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.hold.leaving rect {
+  animation-play-state: paused;
+}
+
+/* The end of the line would be a dot at the start. */
+@keyframes hold-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hold-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

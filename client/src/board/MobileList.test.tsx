@@ -5,6 +5,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Catalog, Plan } from "../../../shared/types.ts";
 import { Board } from "./Board.tsx";
+import { HOLD_MS } from "./hold.ts";
 import { fake, fakePlan } from "./sheetsFake.tsx";
 
 let narrow = true;
@@ -173,6 +174,17 @@ describe("what follows a change on the list", () => {
   });
 });
 
+/** Presses the handle of a period until it can be dragged. */
+function hold(handle: HTMLElement, at: object) {
+  vi.useFakeTimers();
+  try {
+    fireEvent.pointerDown(handle, at);
+    act(() => void vi.advanceTimersByTime(HOLD_MS));
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 describe("MobileList touch drag", () => {
   function mockListRects() {
     const list = document.querySelector<HTMLElement>(".ml-list")!;
@@ -285,11 +297,98 @@ describe("MobileList touch drag", () => {
     mockListRects();
 
     const handle = screen.getByRole("button", { name: "Mover o 3º período" });
-    fireEvent.pointerDown(handle, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 220 });
+    hold(handle, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 220 });
     fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 450 });
     fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 450 });
 
     expect(log.plan.semesters).toEqual([["DCC006"], ["DCC003"], ["DCC002"]]);
+  });
+
+  describe("the wait before a period can be dragged", () => {
+    const at = (clientY: number, pointerId = 1) => ({ pointerType: "touch", pointerId, isPrimary: pointerId === 1, clientX: 30, clientY });
+    const handle = () => screen.getByRole("button", { name: "Mover o 3º período" });
+    const outline = () => document.querySelector(".hold:not(.leaving)");
+    const lifted = () => document.querySelector(".ml-period[data-dragging]") !== null;
+    const menu = () => screen.queryByRole("button", { name: "Mover para antes" });
+    const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    test("the outline is drawn, and only then the period is lifted", () => {
+      show();
+      fireEvent.pointerDown(handle(), at(220));
+      expect(outline()!.closest("[data-column]")!.getAttribute("aria-label")).toBe("3º período");
+      expect(outline()!.getAttribute("aria-hidden")).toBe("true");
+      wait(HOLD_MS - 1);
+      expect(outline()).not.toBeNull();
+      expect(lifted()).toBe(false);
+      wait(1);
+      expect(outline()).toBeNull();
+      expect(lifted()).toBe(true);
+      fireEvent.pointerUp(window, at(220));
+      expect(lifted()).toBe(false);
+    });
+
+    test.each([
+      ["moving", () => fireEvent.pointerMove(window, at(450))],
+      ["letting go", () => fireEvent.pointerUp(window, at(220))],
+      ["pointercancel", () => fireEvent.pointerCancel(window, at(220))],
+      ["a second finger", () => fireEvent.pointerDown(window, at(300, 2))],
+      ["Escape", () => fireEvent.keyDown(window, { key: "Escape" })],
+      ["another width", () => {
+        vi.stubGlobal("innerWidth", window.innerWidth + 300);
+        fireEvent(window, new Event("resize"));
+      }],
+    ])("%s too soon gives up", (_, giveUp) => {
+      const log = show();
+      mockListRects();
+      fireEvent.pointerDown(handle(), at(220));
+      wait(HOLD_MS / 2);
+      giveUp();
+      expect(outline()).toBeNull();
+      wait(HOLD_MS);
+      expect(document.querySelector(".hold")).toBeNull();
+      expect(lifted()).toBe(false);
+      fireEvent.pointerMove(window, at(450));
+      fireEvent.pointerUp(window, at(450));
+      expect(log.saves).toBe(0);
+    });
+
+    test("a finger that trembles does not give up", () => {
+      show();
+      fireEvent.pointerDown(handle(), at(220));
+      fireEvent.pointerMove(window, at(225));
+      wait(HOLD_MS);
+      expect(lifted()).toBe(true);
+      fireEvent.pointerUp(window, at(225));
+    });
+
+    test("a tap still opens the menu, and letting go after the wait does not", () => {
+      show();
+      fireEvent.pointerDown(handle(), at(220));
+      wait(HOLD_MS);
+      fireEvent.pointerUp(window, at(220));
+      fireEvent.click(handle(), { detail: 1 });
+      wait(HOLD_MS);
+      expect(menu()).toBeNull();
+
+      fireEvent.pointerDown(handle(), at(220));
+      wait(100);
+      fireEvent.pointerUp(window, at(220));
+      fireEvent.click(handle(), { detail: 1 });
+      expect(menu()).not.toBeNull();
+    });
+
+    test("a long press does not open the menu of the phone", () => {
+      show();
+      fireEvent.pointerDown(handle(), at(220));
+      expect(fireEvent.contextMenu(handle())).toBe(false);
+      fireEvent.pointerUp(window, at(220));
+      expect(fireEvent.contextMenu(handle())).toBe(true);
+    });
   });
 
   test("cancels a period drag on pointercancel, second finger, Escape or drop outside", () => {
@@ -304,7 +403,7 @@ describe("MobileList touch drag", () => {
       () => fireEvent.pointerMove(window, { ...touch, clientY: 900 }),
     ];
     for (const interrupt of interruptions) {
-      fireEvent.pointerDown(handle, { ...touch, clientY: 220 });
+      hold(handle, { ...touch, clientY: 220 });
       fireEvent.pointerMove(window, { ...touch, clientY: 450 });
       interrupt();
       fireEvent.pointerUp(window, { ...touch, clientY: 900 });

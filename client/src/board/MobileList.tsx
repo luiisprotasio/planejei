@@ -7,6 +7,7 @@ import { IntendedCourseInvite } from "../plan/IntendedCourse.tsx";
 import { count, hoursText } from "../plan/labels.ts";
 import { Warning } from "../plan/Warning.tsx";
 import { periodLabel } from "./columns.ts";
+import { holdToDrag } from "./hold.ts";
 import { startMobileCardDrag, startMobilePeriodDrag } from "./mobileDrag.ts";
 import "./mobileList.css";
 
@@ -81,18 +82,21 @@ export function MobileList({
     listRef.current?.querySelector<HTMLElement>(`[data-column="${column}"] .kol-handle`);
 
   function pressPeriodHandle(event: ReactPointerEvent<HTMLElement>, column: number) {
-    const listEl = listRef.current;
-    const sectionEl = listEl?.querySelector<HTMLElement>(`[data-column="${column}"]`);
-    if (!listEl || !sectionEl) return;
-    startMobilePeriodDrag(event.nativeEvent, sectionEl, listEl, column, {
-      dragged: () => {
-        dragged.current = true;
-        onSetMoveMenu(null);
-        setTimeout(() => (dragged.current = false));
-      },
-      drop: (to) => {
-        if (to !== column) onMovePeriod(column, to);
-      },
+    const start = event.nativeEvent;
+    holdToDrag(start, event.currentTarget, () => {
+      const listEl = listRef.current;
+      const sectionEl = listEl?.querySelector<HTMLElement>(`[data-column="${column}"]`);
+      if (!listEl || !sectionEl) return;
+      startMobilePeriodDrag(start, sectionEl, listEl, column, {
+        dragged: () => {
+          dragged.current = true;
+          onSetMoveMenu(null);
+          setTimeout(() => (dragged.current = false));
+        },
+        drop: (to) => {
+          if (to !== column) onMovePeriod(column, to);
+        },
+      });
     });
   }
 

@@ -76,7 +76,7 @@ Matérias de outras escolas, como Inglês Instrumental, podem entrar no Núcleo 
 
 ### No celular
 
-Use a Lista para arrastar e editar. O Mapa mostra todos os períodos juntos, com as setas de pré-requisito.
+Use a Lista para arrastar e editar. Para arrastar um período, segure a alça dele até o contorno se fechar. O Mapa mostra todos os períodos juntos, com as setas de pré-requisito.
 
 <p align="center">
   <picture>

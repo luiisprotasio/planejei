@@ -199,7 +199,7 @@ export function startMobileCardDrag(
 }
 
 /**
- * Drags a period section vertically by its handle on mobile (touch or mouse).
+ * Drags a period section vertically on mobile (touch or mouse). It begins lifted: call it after the hold (hold.ts).
  * Dropping outside the list, pointercancel, second finger, width change or Escape cancels.
  */
 export function startMobilePeriodDrag(
@@ -209,11 +209,10 @@ export function startMobilePeriodDrag(
   from: number,
   events: { dragged(): void; drop(to: number): void },
 ) {
-  if (start.pointerType === "mouse" ? start.button !== 0 : !start.isPrimary) return;
   const sections = [...listEl.querySelectorAll<HTMLElement>("[data-column]")];
   if (sections.length <= 1) return;
 
-  let moving = false;
+  let moving = true;
   let over: HTMLElement | null = null;
   let target: number | null = null;
   let lastX = start.clientX;
@@ -268,12 +267,6 @@ export function startMobilePeriodDrag(
     if (event.pointerId !== start.pointerId) return;
     lastX = event.clientX;
     lastY = event.clientY;
-    if (!moving && Math.hypot(lastX - start.clientX, lastY - start.clientY) < SLACK) return;
-    if (!moving) {
-      moving = true;
-      sectionEl.dataset.dragging = "";
-      if (typeof requestAnimationFrame === "function") frame = requestAnimationFrame(tick);
-    }
     event.preventDefault();
     scrollPageEdge(lastY);
     updateTarget();
@@ -314,6 +307,8 @@ export function startMobilePeriodDrag(
     if (event.key === "Escape") end(false, true);
   };
 
+  sectionEl.dataset.dragging = "";
+  frame = requestAnimationFrame(tick);
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", cancel);
