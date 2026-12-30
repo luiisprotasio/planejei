@@ -5,6 +5,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Catalog, Plan } from "../../../shared/types.ts";
 import { Board } from "./Board.tsx";
+import { HOLD_MS } from "./hold.ts";
 import { fake, fakePlan } from "./sheetsFake.tsx";
 
 let narrow = true;
@@ -173,6 +174,17 @@ describe("what follows a change on the list", () => {
   });
 });
 
+/** Presses the handle of a period until it can be dragged. */
+function hold(handle: HTMLElement, at: object) {
+  vi.useFakeTimers();
+  try {
+    fireEvent.pointerDown(handle, at);
+    act(() => void vi.advanceTimersByTime(HOLD_MS));
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 describe("MobileList touch drag", () => {
   function mockListRects() {
     const list = document.querySelector<HTMLElement>(".ml-list")!;
@@ -285,7 +297,7 @@ describe("MobileList touch drag", () => {
     mockListRects();
 
     const handle = screen.getByRole("button", { name: "Mover o 3º período" });
-    fireEvent.pointerDown(handle, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 220 });
+    hold(handle, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 220 });
     fireEvent.pointerMove(window, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 450 });
     fireEvent.pointerUp(window, { pointerType: "touch", pointerId: 10, isPrimary: true, clientX: 30, clientY: 450 });
 
@@ -304,7 +316,7 @@ describe("MobileList touch drag", () => {
       () => fireEvent.pointerMove(window, { ...touch, clientY: 900 }),
     ];
     for (const interrupt of interruptions) {
-      fireEvent.pointerDown(handle, { ...touch, clientY: 220 });
+      hold(handle, { ...touch, clientY: 220 });
       fireEvent.pointerMove(window, { ...touch, clientY: 450 });
       interrupt();
       fireEvent.pointerUp(window, { ...touch, clientY: 900 });

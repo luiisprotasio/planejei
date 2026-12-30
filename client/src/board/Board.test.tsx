@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createPlan, startPlan, regularPast } from "../../../shared/plan.ts";
 import type { Catalog, Plan } from "../../../shared/types.ts";
 import { App } from "../App.tsx";
@@ -8,6 +8,7 @@ import { catalog, profiles } from "../data.ts";
 import { fakeAnimations, preferReducedMotion, removeFakeAnimations } from "../subjects/motionFake.ts";
 import { planToCsv } from "../planCsv.ts";
 import { Board } from "./Board.tsx";
+import { HOLD_MS } from "./hold.ts";
 import { fake, fakePlan } from "./sheetsFake.tsx";
 
 const KEY = "planejei.plan";
@@ -52,6 +53,17 @@ function openApp(plan: object = old) {
   localStorage.setItem(KEY, JSON.stringify(plan));
   location.hash = "#/plano";
   return render(<App />);
+}
+
+/** Presses the handle of a period until it can be dragged. The clock is only fake meanwhile. */
+function hold(handle: HTMLElement, at: object, ms = HOLD_MS) {
+  vi.useFakeTimers();
+  try {
+    fireEvent.pointerDown(handle, at);
+    act(() => vi.advanceTimersByTime(ms));
+  } finally {
+    vi.useRealTimers();
+  }
 }
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
@@ -738,7 +750,7 @@ describe("moving periods", () => {
     });
 
     const handle = button("Mover o 4º período");
-    fireEvent.pointerDown(handle, { pointerType, button: 0, pointerId: 1, isPrimary: true, clientX: 850, clientY: 20 });
+    hold(handle, { pointerType, button: 0, pointerId: 1, isPrimary: true, clientX: 850, clientY: 20 });
     fireEvent.pointerMove(window, { pointerType, pointerId: 1, clientX: 100, clientY: 20 });
     fireEvent.pointerUp(window, { pointerType, pointerId: 1, clientX: 100, clientY: 20 });
     fireEvent.click(handle, { detail: 1 });
@@ -751,6 +763,75 @@ describe("moving periods", () => {
     expect(document.activeElement).toBe(button("Mover o 1º período"));
   });
 
+  describe("the wait before a period can be dragged", () => {
+    const at = (clientX: number) => ({ pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true, clientX, clientY: 20 });
+    const bar = () => document.querySelector(".hold:not(.draining)");
+    const lifted = () => document.querySelector(".kol-dragging") !== null;
+    const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    test("a bar fills up, and only then the column is lifted", () => {
+      show();
+      fireEvent.pointerDown(button("Mover o 4º período"), at(850));
+      expect(column(4).querySelector(".hold")!.getAttribute("aria-hidden")).toBe("true");
+      wait(HOLD_MS - 1);
+      expect(bar()).not.toBeNull();
+      expect(lifted()).toBe(false);
+      wait(1);
+      expect(bar()).toBeNull();
+      expect(lifted()).toBe(true);
+      fireEvent.pointerUp(window, at(850));
+      expect(lifted()).toBe(false);
+    });
+
+    test("moving too soon gives up, and a finger that trembles does not", () => {
+      const log = show();
+      const handle = button("Mover o 4º período");
+      fireEvent.pointerDown(handle, at(850));
+      wait(500);
+      fireEvent.pointerMove(window, at(854));
+      expect(bar()).not.toBeNull();
+      fireEvent.pointerMove(window, at(100));
+      expect(bar()).toBeNull();
+      wait(HOLD_MS);
+      expect(document.querySelector(".hold")).toBeNull();
+      expect(lifted()).toBe(false);
+      fireEvent.pointerUp(window, at(100));
+      expect(log.saves).toBe(0);
+    });
+
+    test("letting go too soon still opens the menu, and after the wait it does not", () => {
+      show();
+      const handle = button("Mover o 4º período");
+      fireEvent.pointerDown(handle, at(850));
+      wait(300);
+      fireEvent.pointerUp(window, at(850));
+      fireEvent.click(handle, { detail: 1 });
+      expect(button("Mover para antes")).toBeTruthy();
+      wait(HOLD_MS);
+      expect(lifted()).toBe(false);
+
+      fireEvent.click(handle, { detail: 1 });
+      wait(HOLD_MS);
+      fireEvent.pointerDown(handle, at(850));
+      wait(HOLD_MS);
+      fireEvent.pointerUp(window, at(850));
+      fireEvent.click(handle, { detail: 1 });
+      wait(HOLD_MS);
+      expect(absent("Mover para antes")).toBe(true);
+    });
+
+    test("a long press does not open the menu of the phone", () => {
+      show();
+      const touch = { ...at(850), pointerType: "touch" };
+      fireEvent.pointerDown(button("Mover o 4º período"), touch);
+      expect(fireEvent.contextMenu(button("Mover o 4º período"))).toBe(false);
+      fireEvent.pointerUp(window, touch);
+      expect(fireEvent.contextMenu(button("Mover o 4º período"))).toBe(true);
+    });
+  });
+
   test("Escape cancels column drag without moving or opening the handle menu", () => {
     const start = fakePlan({ semesters: [["DCC002"], ["DCC006"]] });
     const log = show(start);
@@ -761,7 +842,7 @@ describe("moving periods", () => {
     });
 
     const handle = button("Mover o 4º período");
-    fireEvent.pointerDown(handle, { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true, clientX: 850, clientY: 20 });
+    hold(handle, { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true, clientX: 850, clientY: 20 });
     fireEvent.pointerMove(window, { pointerType: "mouse", pointerId: 1, clientX: 100, clientY: 20 });
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.pointerUp(window, { pointerType: "mouse", pointerId: 1, clientX: 850, clientY: 20 });
@@ -880,7 +961,7 @@ describe("moving periods", () => {
     });
 
     const handle = button("Mover o 4º período");
-    fireEvent.pointerDown(handle, { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true, clientX: 850, clientY: 140 });
+    hold(handle, { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true, clientX: 850, clientY: 140 });
     // Drag sideways AND up onto the site header (y = 20 < top = 100).
     fireEvent.pointerMove(window, { pointerType: "mouse", pointerId: 1, clientX: 100, clientY: 20 });
     fireEvent.pointerUp(window, { pointerType: "mouse", pointerId: 1, clientX: 100, clientY: 20 });
@@ -1185,7 +1266,7 @@ describe("resizing the window during a drag", () => {
 
   test("a new width cancels the period drag and leaves the plan intact", () => {
     const { log, cols, handle } = showPeriods();
-    fireEvent.pointerDown(handle, at(850));
+    hold(handle, at(850));
     fireEvent.pointerMove(window, at(100));
     expect(cols[0]!.style.translate).not.toBe("");
 
@@ -1222,7 +1303,7 @@ describe("resizing the window during a drag", () => {
 
   test("a new width before the pointer moves gives up on the drag", () => {
     const { log, cols, handle } = showPeriods();
-    fireEvent.pointerDown(handle, at(850));
+    hold(handle, at(850));
     resizeTo(740, 360);
     fireEvent.pointerMove(window, at(100));
     fireEvent.pointerUp(window, at(100));
@@ -1230,9 +1311,24 @@ describe("resizing the window during a drag", () => {
     expect(cols.map((col) => col.style.translate)).toEqual(cols.map(() => ""));
   });
 
+  test("a new width during the wait gives up on it", () => {
+    const { log, handle } = showPeriods();
+    vi.useFakeTimers();
+    try {
+      fireEvent.pointerDown(handle, at(850));
+      resizeTo(740, 360);
+      act(() => vi.advanceTimersByTime(HOLD_MS));
+    } finally {
+      vi.useRealTimers();
+    }
+    fireEvent.pointerMove(window, at(100));
+    fireEvent.pointerUp(window, at(100));
+    expect(log.saves).toBe(0);
+  });
+
   test("a new height alone keeps the period drag going", () => {
     const { log, handle } = showPeriods();
-    fireEvent.pointerDown(handle, at(850));
+    hold(handle, at(850));
     fireEvent.pointerMove(window, at(100));
     resizeTo(360, 680);
     fireEvent.pointerUp(window, at(100));
