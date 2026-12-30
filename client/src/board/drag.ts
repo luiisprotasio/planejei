@@ -134,7 +134,7 @@ export function startDrag(
 }
 
 /**
- * Drags an entire period column, with both mouse and touch. It begins lifted: call it after the hold (hold.ts).
+ * Drags an entire period column by its handle, with both mouse and touch.
  * Sibling columns slide aside to open space at the target slot while dragging.
  * Dropping outside the board cancels the drag.
  */
@@ -146,6 +146,7 @@ export function startColumnDrag(
   from: number,
   events: { dragged(): void; drop(to: number): void },
 ) {
+  if (start.pointerType === "mouse" ? start.button !== 0 : !start.isPrimary) return;
   const cols = [...board.querySelectorAll<HTMLElement>("[data-column]")];
   if (cols.length <= 1) return;
 
@@ -155,7 +156,7 @@ export function startColumnDrag(
   const stride = cols.length > 1 ? cols[1]!.offsetLeft - cols[0]!.offsetLeft : columnEl.offsetWidth;
   const startCenter = centers[from]!;
 
-  let moving = true;
+  let moving = false;
   let inside = true;
   let target = from;
   let lastX = start.clientX;
@@ -214,6 +215,15 @@ export function startColumnDrag(
     if (event.pointerId !== start.pointerId) return;
     lastX = event.clientX;
     lastY = event.clientY;
+    const x = lastX - start.clientX;
+    const y = lastY - start.clientY;
+    if (!moving && Math.hypot(x, y) < SLACK) return;
+    if (!moving) {
+      moving = true;
+      board.classList.add("dragging-column");
+      columnEl.classList.add("kol-dragging");
+      if (typeof requestAnimationFrame === "function") frame = requestAnimationFrame(tick);
+    }
     event.preventDefault();
     if (isInsideBoard()) scrollEdge(scroller, lastX, maxScroll);
     place();
@@ -248,9 +258,6 @@ export function startColumnDrag(
     if (event.key === "Escape") end(false, true);
   };
 
-  board.classList.add("dragging-column");
-  columnEl.classList.add("kol-dragging");
-  frame = requestAnimationFrame(tick);
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", cancel);

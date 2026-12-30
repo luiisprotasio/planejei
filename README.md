@@ -38,7 +38,7 @@ A grade, os pré-requisitos, as ementas e as ofertas de cada curso ficam em docu
 
 ## O que dá para fazer
 
-Você escolhe o curso e o período em que está, e os períodos anteriores já vêm preenchidos pela grade regular. Dali em diante, arraste as matérias. Para arrastar um período, segure a alça dele até a barra encher. Se uma matéria ficar antes do pré-requisito, se faltar uma obrigatória ou se a carga passar do limite, o Verificar plano mostra onde.
+Você escolhe o curso e o período em que está, e os períodos anteriores já vêm preenchidos pela grade regular. Dali em diante, arraste matérias e períodos. Se uma matéria ficar antes do pré-requisito, se faltar uma obrigatória ou se a carga passar do limite, o Verificar plano mostra onde.
 
 Na Consulta, procure por nome, código ou setor e abra a matéria para ver o que ela exige e o que ela libera. Quando há ementa publicada, você lê ali mesmo e pode abrir o documento original.
 
@@ -76,7 +76,7 @@ Matérias de outras escolas, como Inglês Instrumental, podem entrar no Núcleo 
 
 ### No celular
 
-Use a Lista para arrastar e editar. O Mapa mostra todos os períodos juntos, com as setas de pré-requisito.
+Use a Lista para arrastar e editar. Para arrastar um período, segure a alça dele até o contorno se fechar. O Mapa mostra todos os períodos juntos, com as setas de pré-requisito.
 
 <p align="center">
   <picture>

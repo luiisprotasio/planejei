@@ -171,10 +171,6 @@ html:has(.board-view .board-toast .undo) {
   background: transparent;
   color: var(--muted);
   touch-action: none;
-  /* It is held to drag: no selection and no menu of the system. */
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
 }
 
 .kol-handle svg {

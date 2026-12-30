@@ -40,7 +40,6 @@ import { watchPlan } from "./boardMotion.ts";
 import { columnCount, moveSubject, periodLabel } from "./columns.ts";
 import { checkConsistency } from "../../../shared/consistency.ts";
 import { startColumnDrag, startDrag } from "./drag.ts";
-import { holdToDrag } from "./hold.ts";
 import { ExportImportSheet } from "./ExportImportSheet.tsx";
 import { MobileList, readMobileView, saveMobileView, type MobileView } from "./MobileList.tsx";
 import { PlanMap } from "./map/PlanMap.tsx";
@@ -493,20 +492,17 @@ function Columns({ catalog, profiles, theme, plan: stored, onPlanChange, courseN
   }
 
   function pressHandle(event: ReactPointerEvent<HTMLElement>, column: number) {
-    const start = event.nativeEvent;
-    holdToDrag(start, event.currentTarget, () => {
-      const columnEl = columnElement(column);
-      if (!columnEl || !board.current || !scroller.current) return;
-      startColumnDrag(start, columnEl, board.current, scroller.current, column, {
-        dragged: () => {
-          dragged.current = true;
-          setMoveMenu(null);
-          setTimeout(() => (dragged.current = false));
-        },
-        drop: (to) => {
-          if (to !== column) moveCol(column, to);
-        },
-      });
+    const columnEl = columnElement(column);
+    if (!columnEl || !board.current || !scroller.current) return;
+    startColumnDrag(event.nativeEvent, columnEl, board.current, scroller.current, column, {
+      dragged: () => {
+        dragged.current = true;
+        setMoveMenu(null);
+        setTimeout(() => (dragged.current = false));
+      },
+      drop: (to) => {
+        if (to !== column) moveCol(column, to);
+      },
     });
   }
 

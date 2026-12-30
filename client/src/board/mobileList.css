@@ -169,6 +169,13 @@
   touch-action: none;
 }
 
+/* It is held to drag: no selection and no menu of the system. */
+.ml-handle {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .ml-card-handle {
   display: grid;
   place-items: center;
