@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { Catalog, Plan } from "../../../shared/types.ts";
@@ -94,7 +94,8 @@ describe("ExportImportSheet", () => {
       expect(downloadedBlob).toBeInstanceOf(Blob);
       expect(downloadedBlob!.size).toBeGreaterThan(20);
       expect(clickSpy).toHaveBeenCalledOnce();
-      expect(revokeUrl).toHaveBeenCalledWith("blob:fake");
+      // Kept alive for Safari so the download isn't cancelled immediately.
+      expect(revokeUrl).not.toHaveBeenCalled();
 
       fireEvent.click(within(dialog()).getByRole("button", { name: "Salvar em PDF" }));
       await waitFor(() => expect(printPlan).toHaveBeenCalledWith(fake, plan));
@@ -103,6 +104,95 @@ describe("ExportImportSheet", () => {
       URL.revokeObjectURL = origRevoke;
       clickSpy.mockRestore();
     }
+  });
+
+  it("revokes the CSV object URL only after 60 seconds", () => {
+    vi.useFakeTimers();
+    const createUrl = vi.fn(() => "blob:delayed");
+    const revokeUrl = vi.fn();
+    const origCreate = URL.createObjectURL;
+    const origRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = createUrl as typeof URL.createObjectURL;
+    URL.revokeObjectURL = revokeUrl;
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    try {
+      const { dialog } = open();
+      fireEvent.click(within(dialog()).getByRole("button", { name: "Baixar em CSV" }));
+      expect(revokeUrl).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(59_999);
+      expect(revokeUrl).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(revokeUrl).toHaveBeenCalledWith("blob:delayed");
+    } finally {
+      vi.useRealTimers();
+      URL.createObjectURL = origCreate;
+      URL.revokeObjectURL = origRevoke;
+      clickSpy.mockRestore();
+    }
+  });
+
+  it("includes Android and Windows CSV MIME types in accept", () => {
+    const { dialog } = open();
+    const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
+    const accepted = input.accept.split(",").map((item) => item.trim());
+    expect(accepted).toEqual(
+      expect.arrayContaining([
+        ".csv",
+        "text/csv",
+        "text/plain",
+        "application/vnd.ms-excel",
+        "text/comma-separated-values",
+      ]),
+    );
+  });
+
+  it("keeps the latest chosen file when an earlier read finishes last, and discards reads after close", async () => {
+    const firstPlan = fakePlan({ currentPeriod: 2, completed: ["DCC001"], past: [["DCC001"]], semesters: [["DCC002"]] });
+    const secondPlan = fakePlan({
+      currentPeriod: 3,
+      completed: ["DCC001", "DCC002"],
+      past: [["DCC001"], ["DCC002"]],
+      semesters: [["DCC006"]],
+    });
+
+    let resolveFirst!: (buf: ArrayBuffer) => void;
+    const firstFile = makeCsvFile("", "primeiro.csv");
+    firstFile.arrayBuffer = () => new Promise<ArrayBuffer>((resolve) => { resolveFirst = resolve; });
+
+    const secondFile = makeCsvFile(planToCsv(fake, secondPlan), "segundo.csv");
+
+    const onImport = vi.fn();
+    const { dialog } = open({ onImport });
+    const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
+
+    fireEvent.change(input, { target: { files: [firstFile] } });
+    fireEvent.change(input, { target: { files: [secondFile] } });
+
+    await waitFor(() => expect(dialog().textContent).toContain("3º período"));
+
+    // Now the first (slower) file finishes reading: it must NOT overwrite the second one.
+    const firstBytes = new TextEncoder().encode(planToCsv(fake, firstPlan));
+    await act(async () => {
+      resolveFirst(firstBytes.buffer.slice(firstBytes.byteOffset, firstBytes.byteOffset + firstBytes.byteLength));
+    });
+
+    expect(dialog().textContent).toContain("3º período");
+    expect(dialog().textContent).not.toContain("2º período");
+
+    // Closing while a read is in flight discards it cleanly.
+    let resolveClosing!: (buf: ArrayBuffer) => void;
+    const slowFile = makeCsvFile("", "lento.csv");
+    slowFile.arrayBuffer = () => new Promise<ArrayBuffer>((resolve) => { resolveClosing = resolve; });
+
+    fireEvent.change(input, { target: { files: [slowFile] } });
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    await act(async () => {
+      resolveClosing(firstBytes.buffer.slice(firstBytes.byteOffset, firstBytes.byteOffset + firstBytes.byteLength));
+    });
+    expect(onImport).not.toHaveBeenCalled();
   });
 
   it("previews a real exported CSV, warns about replacement, and only imports on confirmation", async () => {
@@ -177,7 +267,7 @@ describe("ExportImportSheet", () => {
   it.each<[string, string, RegExp]>([
     ["not_planejei", "nome;idade\nAna;20\n", /não parece ser um CSV do Planejei/],
     ["newer_format", "Planejei;formato 2\r\nFim do plano\r\n", /versão mais nova/],
-    ["broken", "Planejei;formato 1\r\nCurso;curso bcc\r\n", /vazio, cortado ou corrompido/],
+    ["broken", "Planejei;formato 1\r\nCurso;curso bcc\r\n", /editado à mão/],
     [
       "unknown_course",
       planToCsv(fake, fakePlan()).replace("curso bcc", "curso inexistente"),

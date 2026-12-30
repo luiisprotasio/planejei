@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type JSX, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type JSX, type ReactNode } from "react";
 import { withPast } from "../../../shared/plan.ts";
 import type { Catalog, Plan } from "../../../shared/types.ts";
 import { readableName } from "../home/facade.ts";
@@ -42,9 +42,17 @@ export function ExportImportSheet({
 }: ExportImportSheetProps): JSX.Element {
   const fileInput = useRef<HTMLInputElement>(null);
   const importBtn = useRef<HTMLButtonElement>(null);
+  const readSeq = useRef(0);
   const [pending, setPending] = useState<Plan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
+
+  useEffect(
+    () => () => {
+      readSeq.current++;
+    },
+    [],
+  );
 
   const hasPlan = plan !== undefined;
 
@@ -60,7 +68,8 @@ export function ExportImportSheet({
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    // Safari may cancel the download if the object URL is revoked synchronously.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 
   async function savePdf() {
@@ -83,6 +92,7 @@ export function ExportImportSheet({
     input.value = "";
     if (!file) return;
 
+    const seq = ++readSeq.current;
     setError(null);
     setPending(null);
 
@@ -93,6 +103,7 @@ export function ExportImportSheet({
 
     try {
       const text = await readCsvText(file);
+      if (seq !== readSeq.current) return;
       const result = planFromCsv(catalog, text);
       if ("error" in result) {
         setError(csvErrorMessage(result.error));
@@ -100,11 +111,13 @@ export function ExportImportSheet({
       }
       setPending(result.plan);
     } catch {
+      if (seq !== readSeq.current) return;
       setError(csvErrorMessage("broken"));
     }
   }
 
   function cancelPending() {
+    readSeq.current++;
     setPending(null);
     setError(null);
     importBtn.current?.focus();
@@ -150,7 +163,7 @@ export function ExportImportSheet({
           <input
             ref={fileInput}
             type="file"
-            accept=".csv,text/csv,text/plain"
+            accept=".csv,text/csv,text/plain,application/vnd.ms-excel,text/comma-separated-values"
             className="sheet-hidden"
             tabIndex={-1}
             aria-hidden="true"
@@ -246,7 +259,7 @@ function csvErrorMessage(code: CsvError) {
     case "newer_format":
       return "Este arquivo foi salvo em uma versão mais nova do Planejei. Atualize a página e tente de novo.";
     case "broken":
-      return "Não deu para ler este arquivo: ele está vazio, cortado ou corrompido. Exporte o plano de novo e tente outra vez.";
+      return "Não deu para ler este arquivo: ele está vazio, cortado, corrompido ou foi editado à mão com dados que não combinam. Exporte o plano de novo e tente outra vez.";
     case "unknown_course":
       return "O curso, currículo, percurso ou área deste arquivo não existe na base atual. Confira se o arquivo é do Planejei.";
   }
