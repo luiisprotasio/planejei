@@ -42,7 +42,7 @@ A primeira versão, sem conta nem MCP, está em `2026-12-29-site-v1-design.md`. 
 **Proposta**
 - Vermelho `#C8102E` (Pantone 186) e preto, do [manual da marca](https://www.ufmg.br/marca/). Neutros no resto; vermelho só em ação principal e destaque.
 - Contraste do vermelho: 5,88 com branco, bom para texto; 3,13 sobre `#141414`, insuficiente. No escuro, texto e links usam um tom mais claro, como `#FF6B7A` (6,7).
-- Marca: `brand/Planejei_Brandbook_2026_v1.3.pdf` (gerado por `brand/build_brandbook.py`), cores em `brand/tokens.css` e grafismos em `brand/grafismos/`. Mascote: um nó de grafo, em `brand/mascote/`, com regras em `brand/mascote-guia.md`; o nome "Nó" aguarda aprovação. Janelas descartadas pelo usuário; o progresso usa a Trilha. Fonte Ubuntu Sans, assinatura e regras de voz são propostas do brandbook, ainda sem aprovação.
+- Marca: `brand/Planejei_Brandbook_2026_v1.4.pdf` (gerado por `brand/build_brandbook.py`), cores em `brand/tokens.css` e grafismos em `brand/grafismos/`. Mascote: um nó de grafo, em `brand/mascote/`, com regras em `brand/mascote-guia.md`; o nome "Nó" aguarda aprovação. Janelas descartadas pelo usuário; o progresso usa a Trilha. Fonte Ubuntu Sans, assinatura e regras de voz são propostas do brandbook, ainda sem aprovação.
 - Erro e bloqueio não dependem só de cor, para não se confundirem com o vermelho da marca.
 - O tema segue o sistema e pode ser trocado no header.
 - Logo do Planejei (decidida): visto formado por três matérias ligadas, com a última em vermelho, e "n" cursivo vermelho com barra. Arquivos em `brand/planejei-*.svg` e `brand/favicon.svg`.

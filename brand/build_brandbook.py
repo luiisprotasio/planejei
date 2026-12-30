@@ -45,7 +45,7 @@ def divider(t, d):
 
 # ---------- telas de estudo ----------
 def nav(t): return f'<div class="nav"><span class="lg">{tlogo(t)}</span><span>Matérias</span><span class="on">Meu plano</span><span class="sp"></span><span class="ghostb">Entrar</span>{UF}</div>'
-def home(t): return f'''<div class="site" data-theme="{t}">{nav(t).replace(' class="on"', '')}<div class="hero"><div><h1>O curso inteiro num só plano.</h1><p>Veja as matérias do seu curso na UFMG, simule os próximos semestres e receba sugestões para a área que você quer seguir.</p><span class="btn">Montar meu plano</span></div><div class="art">{G['fachada']}</div></div><div class="ft">Projeto independente, sem vínculo oficial com a UFMG.</div></div>'''
+def home(t): return f'''<div class="site" data-theme="{t}">{nav(t).replace(' class="on"', '')}<div class="hero"><div><h1>E o próximo semestre?</h1><p>Veja as matérias do seu curso na UFMG, simule os próximos semestres e receba sugestões para a área que você quer seguir.</p><span class="btn">Montar meu plano</span></div><div class="art">{G['fachada']}</div></div><div class="ft">Projeto independente, sem vínculo oficial com a UFMG.</div></div>'''
 def plan(t): return f'''<div class="site" data-theme="{t}">{nav(t)}<div class="pl"><div class="ph"><div><h1>Meu plano</h1><p>Ciência da Computação · 2024</p></div><div class="tr">{G['trilha-progresso']}</div></div><div class="cols">
 <div><h3>3º semestre</h3>{mat('DCC221', 'Estrutura de Dados', 'done', 'Concluída')}{mat('EST032', 'Probabilidade', 'done', 'Concluída')}{mat('DCC639', 'Álgebra Linear Computacional', 'done', 'Concluída')}</div>
 <div><h3>4º semestre</h3>{mat('DCC206', 'Algoritmos I', 'open', 'Liberada')}{mat('DCC006', 'Organização de Computadores I', 'open', 'Liberada')}{mat('DCC129', 'Fundamentos da Teoria da Computação', 'open', 'Liberada')}</div>
@@ -56,8 +56,8 @@ def mob(t): return phone(t, f'<div class="mh"><span class="lg">{tlogo(t)}</span>
 
 # ---------- páginas ----------
 page(f'''<div class="cover"><div><h1>Manual<br><em>de marca</em></h1><p class="lead">Identidade visual, voz e base de interface do site que ajuda estudantes da UFMG a planejar o curso.</p>
-<dl><div><dt>Marca</dt><dd>Planejei</dd></div><div><dt>Território</dt><dd>Cursos da UFMG</dd></div><div><dt>Versão</dt><dd>2026 · v1.3</dd></div></dl></div>
-<div class="cc"><div class="ci">{icon(OFF)}</div><div class="cw">{word(OFF)}</div><p>O curso inteiro num só plano.</p></div></div>''', True)
+<dl><div><dt>Marca</dt><dd>Planejei</dd></div><div><dt>Território</dt><dd>Cursos da UFMG</dd></div><div><dt>Versão</dt><dd>2026 · v1.4</dd></div></dl></div>
+<div class="cc"><div class="ci">{icon(OFF)}</div><div class="cw">{word(OFF)}</div></div></div>''', True)
 
 page(f'''<div class="intro"><div><h1>Apresen&shy;tação</h1>{MINI}</div><div class="card pad"><h3 class="big">Um manual curto para manter tudo com a mesma cara.</h3>
 <p>O Planejei mostra as matérias do seu curso, deixa você simular os próximos semestres e sugere caminhos. A decisão é sempre de quem estuda.</p>
@@ -170,7 +170,7 @@ page(head('07 · Componentes', 'As peças do site') + body(f'''<div class="card 
 
 divider('Tom de voz', 'Como o Planejei escreve: direto, calmo e honesto sobre o que não sabe.')
 def li(k, xs): return ''.join(f'<li>{ic(k)}{x}</li>' for x in xs)
-page(head('08 · Identidade verbal', 'Fale como colega que já passou por isso') + body(f'''<div class="say red"><small>Assinatura</small><p>O curso inteiro num só plano.</p></div><div class="say"><small>Campanha</small><p>E o próximo semestre? Planejei.</p></div><div class="say"><small>Recomendação</small><p>Combina com Dados e IA. Quer incluir?</p></div>
+page(head('08 · Identidade verbal', 'Fale como colega que já passou por isso') + body(f'''<div class="say red" style="grid-column:span 2"><small>Campanha</small><p>E o próximo semestre? Planejei.</p></div><div class="say"><small>Recomendação</small><p>Combina com Dados e IA. Quer incluir?</p></div>
 <div class="card pad vox" style="grid-column:span 3"><div><h3>Escreva assim</h3><ul class="ok">{li('done', ['Falta DCC206 para cursar esta matéria.', 'Não achamos o pré-requisito. Confira no SIGA antes da matrícula.', 'Seu plano está vazio. Comece pelas matérias do 1º semestre.', 'Você pode mudar tudo depois.'])}</ul></div><div><h3>Evite</h3><ul class="no">{li('x', ['Erro: dependência não satisfeita.', 'Você está atrasando o seu curso!', 'Nenhum registro encontrado.', 'Este é o melhor plano para você.'])}</ul></div><div><h3>Combinados</h3><p>Diga “matéria”, “semestre” e “plano”. Fale com “você” e prefira “estudante”, que serve para todo mundo. Recomendação sempre explica o motivo.</p></div></div>''', 'grid-template:1fr 1.15fr/repeat(3,1fr)'))
 
 divider('Aplicações', 'A marca no site, no celular, na divulgação e em objetos.')
@@ -185,11 +185,11 @@ def fm(n, t, d, f): return f'<div class="card pad fm"><b class="ext">{n}</b><h3>
 page(head('10 · Kit de marca', 'Qual arquivo usar') + body(
     fm('SVG', 'Logo, grafismos e mascote', 'Primeira opção para o site e para impressão. Aumenta sem perder qualidade.', 'planejei-logo-light.svg<br>mascote/no-boas-vindas-light.svg')
     + fm('PNG', 'Logo sem fundo', 'Para apresentação, documento e rede social, onde o SVG não abre.', 'logo-png/')
-    + fm('PDF', 'Este manual', 'Para consultar e mandar a quem for criar peças com a marca.', 'Planejei_Brandbook_2026_v1.3.pdf')
+    + fm('PDF', 'Este manual', 'Para consultar e mandar a quem for criar peças com a marca.', 'Planejei_Brandbook_2026_v1.4.pdf')
     + fm('CSS', 'Cores do site', 'Variáveis dos temas claro e escuro, com as cores de estado.', 'tokens.css')
     + fm('TTF', 'Ubuntu Sans', 'Um arquivo com todos os pesos. A licença acompanha a fonte.', 'fontes/UbuntuSans.ttf')
     + fm('ICO', 'Ícone da aba', 'SVG que troca de cor junto com o tema do sistema.', 'favicon.svg').replace('>ICO<', '>SVG<'), 'grid-template:1fr 1fr/repeat(3,1fr)'))
-page(f'<div class="end"><div style="width:760px">{logo(OFF)}</div><p>O curso inteiro num só plano.</p>{MINI}<small>Projeto independente, sem vínculo oficial com a UFMG.</small></div>', True)
+page(f'<div class="end"><div style="width:760px">{logo(OFF)}</div>{MINI}<small>Projeto independente, sem vínculo oficial com a UFMG.</small></div>', True)
 
 def vert(ink=INK): return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" role="img" aria-label="Planejei">' + icon(ink).replace('<svg ', '<svg x="110" y="0" width="140" height="140" ') + word(ink).replace('<svg ', '<svg x="0" y="152" width="360" height="118" ') + '</svg>')
 for name, svg in {'logo-branca': logo(W, W), 'logo-tinta': logo(INK, INK), 'logo-vermelha': logo(RED, RED), 'nome-light': word(), 'nome-dark': word(OFF),
