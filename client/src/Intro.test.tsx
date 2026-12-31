@@ -30,6 +30,11 @@ function land() {
   finishLogo();
 }
 
+function resizeTo(width: number, height: number) {
+  Object.assign(window, { innerWidth: width, innerHeight: height });
+  fireEvent(window, new Event("resize"));
+}
+
 function goTo(hash: string) {
   act(() => {
     location.hash = hash;
@@ -102,6 +107,16 @@ describe("while it plays", () => {
     expect(document.querySelector("[inert]")).toBeNull();
   });
 
+  test("it goes on when only the height changes, as when an installed app opens on the phone", () => {
+    render(<App />);
+    wait(400);
+    resizeTo(innerWidth, innerHeight - 48);
+    expect(cover()).toBeTruthy();
+    wait(1750);
+    land();
+    expect(cover()).toBeNull();
+  });
+
   test("the text enters with the logo on its way, and is not cut when the logo arrives", () => {
     render(<App />);
     expect(callsOn("main *")).toHaveLength(0);
@@ -122,7 +137,7 @@ describe("skipping", () => {
     ["a click", () => fireEvent.click(cover()!)],
     ["a key", () => fireEvent.keyDown(document.body, { key: "Escape" })],
     ["a scroll", () => fireEvent.scroll(window)],
-    ["another window size", () => fireEvent(window, new Event("resize"))],
+    ["another window width", () => resizeTo(innerWidth + 1, innerHeight)],
   ];
 
   test.each(skips)("%s ends it at once, in any part", (_, skip) => {

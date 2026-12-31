@@ -46,9 +46,14 @@ export function Intro({ theme, onEnd }: { theme: Theme; onEnd(): void }) {
       skip.current();
     };
     window.addEventListener("keydown", onKeyDown);
+    const width = window.innerWidth;
+    const onResize = () => {
+      // On a phone the height alone changes by itself: the bars of the browser, an installed app that opens.
+      if (window.innerWidth !== width) skip.current();
+    };
     // The place of the logo in the header changes with these.
     window.addEventListener("scroll", skip.current);
-    window.addEventListener("resize", skip.current);
+    window.addEventListener("resize", onResize);
     // Back and forward: the other screen must not come in under the curtain.
     window.addEventListener("hashchange", skip.current);
     const { current } = skip;
@@ -56,7 +61,7 @@ export function Intro({ theme, onEnd }: { theme: Theme; onEnd(): void }) {
       stop();
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("scroll", current);
-      window.removeEventListener("resize", current);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("hashchange", current);
     };
   }, []);
